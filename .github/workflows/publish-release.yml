@@ -1,0 +1,49 @@
+name: Publish release
+
+# Step 2: push a branch named publish/X.Y.Z whose release-files/ folder holds the three signed
+# APKs. They must be signed with the SimBridge release certificate (pinned below) and carry
+# versionName X.Y.Z; then they are published as release vX.Y.Z with checksums and the
+# CHANGELOG section as notes, and the matching unsigned draft is removed.
+on:
+  push:
+    branches: ['publish/**']
+
+permissions:
+  contents: write
+
+env:
+  CERT_SHA256: ca31ba04a72256f4b7786330890bd6c9ab00b72eae6606bc2ae7ae1e0546bd57
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check signatures and versions
+        run: |
+          V="${GITHUB_REF_NAME#publish/}"
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          cd release-files
+          for f in "SimBridge-Gateway-$V.apk" "SimBridge-$V.apk" "SimBridge-FOSS-$V.apk"; do
+            test -f "$f" || { echo "missing $f"; exit 1; }
+            "$BT/apksigner" verify --print-certs "$f" | grep -qi "certificate SHA-256 digest: $CERT_SHA256" || { echo "$f is not signed with the release key"; exit 1; }
+            "$BT/aapt2" dump badging "$f" | grep -q "versionName='$V'" || { echo "$f is not version $V"; exit 1; }
+            echo "$f ok"
+          done
+          sha256sum SimBridge-*.apk > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - name: Release notes from CHANGELOG
+        run: |
+          V="${GITHUB_REF_NAME#publish/}"
+          awk -v v="## SimBridge $V" '$0==v {on=1; next} on && /^## SimBridge / {exit} on' CHANGELOG.md > notes.md
+          test -s notes.md || { echo "no CHANGELOG section for $V"; exit 1; }
+          printf '\n### Install\nPhones on 2.9.3 or later update themselves (Settings > App > Updates). Otherwise install **SimBridge Gateway** on the SIM phone and **SimBridge** (or the FOSS build) on every main phone or tablet. Check the files against `SHA256SUMS.txt`.\n' >> notes.md
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="${GITHUB_REF_NAME#publish/}"
+          cd release-files
+          gh release create "v$V" "SimBridge-Gateway-$V.apk" "SimBridge-$V.apk" "SimBridge-FOSS-$V.apk" SHA256SUMS.txt \
+            --target main --title "SimBridge $V" --notes-file ../notes.md --latest
+          gh release delete "unsigned-$V" --yes --cleanup-tag 2>/dev/null || true
