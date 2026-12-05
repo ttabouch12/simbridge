@@ -581,4 +581,28 @@
     <string name="gateway_notification_data_limit">Alertes de données mobiles</string>
     <string name="gateway_notification_update">Mises à jour du Gateway</string>
     <string name="gateway_notification_other">Autres alertes</string>
+    <string name="set_tr_voice">Voix de la traduction parlée</string>
+    <string name="voice_system">Voix du téléphone</string>
+    <string name="voice_system_n">Synthèse vocale Android : fonctionne hors ligne, son robotique</string>
+    <string name="voice_gemini">Voix Gemini</string>
+    <string name="voice_gemini_n">Voix naturelles adaptées à chaque interlocuteur (homme ou femme). Utilise votre clé Gemini.</string>
+    <string name="voice_eleven">ElevenLabs</string>
+    <string name="voice_eleven_n">La plus naturelle et la plus rapide. Peut parler turc avec votre propre voix clonée.</string>
+    <string name="set_eleven_key">Clé API ElevenLabs</string>
+    <string name="set_my_voice_id">ID de ma voix (vide = une voix standard proche de la mienne)</string>
+    <string name="set_tts_model">Modèle de voix (vide = par défaut)</string>
+    <string name="clone_record">Enregistrer ma voix</string>
+    <string name="clone_read">Lisez ceci à voix haute, avec votre voix habituelle :</string>
+    <string name="clone_text">Bonjour, c\'est ma propre voix. Je l\'enregistre pour que mes appels soient traduits tout en gardant ma voix. Je parle à un rythme normal, calmement et clairement. Aujourd\'hui il fait beau, et plus tard j\'appellerai ma famille et quelques amis. Merci de votre écoute, et bonne journée.</string>
+    <string name="clone_stop">Arrêter et créer ma voix (%1$d s)</string>
+    <string name="clone_working">Création de votre voix…</string>
+    <string name="clone_done">Votre voix est prête. Vos paroles traduites pour l\'appelant l\'utilisent désormais.</string>
+    <string name="clone_failed">Impossible de créer la voix : %1$s</string>
+    <string name="clone_short">Enregistrez au moins 10 secondes.</string>
+    <string name="clone_consent">N\'enregistrez que votre propre voix. L\'enregistrement est envoyé à ElevenLabs pour créer le clone, ce qui demande une offre ElevenLabs payante.</string>
+    <string name="clone_mic">Autorisez le micro pour enregistrer votre voix.</string>
+    <string name="set_tr_filter">Ignorer les voix en arrière-plan</string>
+    <string name="set_tr_filter_n">Seul l\'interlocuteur principal de chaque côté est traduit : bruit, télé et personnes à proximité sont ignorés.</string>
+    <string name="set_tr_live_s2s">Gemini Live Translate (expérimental)</string>
+    <string name="set_tr_live_s2s_n">De la voix à la voix : chacun entend la traduction avec une voix proche de celle de l\'interlocuteur. Utilise votre clé Gemini ; quelques secondes de décalage.</string>
 </resources>

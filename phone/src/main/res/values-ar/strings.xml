@@ -581,4 +581,28 @@
     <string name="gateway_notification_data_limit">تنبيهات بيانات الجوال</string>
     <string name="gateway_notification_update">تحديثات Gateway</string>
     <string name="gateway_notification_other">تنبيهات أخرى</string>
+    <string name="set_tr_voice">صوت الترجمة المنطوقة</string>
+    <string name="voice_system">صوت الهاتف</string>
+    <string name="voice_system_n">تحويل النص إلى كلام في أندرويد: يعمل دون اتصال، وصوته آلي</string>
+    <string name="voice_gemini">أصوات Gemini</string>
+    <string name="voice_gemini_n">أصوات طبيعية تناسب كل متحدث (رجل أو امرأة). يستخدم مفتاح Gemini الخاص بك.</string>
+    <string name="voice_eleven">ElevenLabs</string>
+    <string name="voice_eleven_n">الأكثر طبيعية وسرعة. يمكنه التحدث بالتركية بصوتك المستنسخ.</string>
+    <string name="set_eleven_key">مفتاح API لـ ElevenLabs</string>
+    <string name="set_my_voice_id">معرّف صوتي (فارغ = صوت جاهز يشبه صوتي)</string>
+    <string name="set_tts_model">نموذج الصوت (فارغ = الافتراضي)</string>
+    <string name="clone_record">سجّل صوتي</string>
+    <string name="clone_read">اقرأ هذا بصوت عالٍ بصوتك المعتاد:</string>
+    <string name="clone_text">مرحبًا، هذا صوتي أنا. أسجّله حتى تُترجم مكالماتي ويبقى الصوت شبيهًا بصوتي. أتحدث بسرعة عادية، بهدوء ووضوح. الطقس جميل اليوم، وسأتصل لاحقًا بعائلتي وببعض الأصدقاء. شكرًا على الاستماع، ويومك سعيد.</string>
+    <string name="clone_stop">إيقاف وإنشاء صوتي (%1$d ث)</string>
+    <string name="clone_working">جارٍ إنشاء صوتك…</string>
+    <string name="clone_done">صوتك جاهز. كلماتك المترجمة للمتصل تُقرأ به الآن.</string>
+    <string name="clone_failed">تعذّر إنشاء الصوت: %1$s</string>
+    <string name="clone_short">سجّل 10 ثوانٍ على الأقل.</string>
+    <string name="clone_consent">سجّل صوتك أنت فقط. يُرسل التسجيل إلى ElevenLabs لإنشاء النسخة، وهذا يتطلب خطة مدفوعة من ElevenLabs.</string>
+    <string name="clone_mic">اسمح باستخدام الميكروفون لتسجيل صوتك.</string>
+    <string name="set_tr_filter">تجاهل الأصوات في الخلفية</string>
+    <string name="set_tr_filter_n">يُترجم المتحدث الرئيسي فقط في كل طرف: يتم تخطي الضجيج والتلفاز والأشخاص القريبين.</string>
+    <string name="set_tr_live_s2s">Gemini Live Translate (تجريبي)</string>
+    <string name="set_tr_live_s2s_n">من كلام إلى كلام: يسمع كل طرف الترجمة بصوت يشبه صوت المتحدث. يستخدم مفتاح Gemini؛ يتأخر بضع ثوانٍ.</string>
 </resources>

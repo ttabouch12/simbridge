@@ -581,4 +581,28 @@
     <string name="gateway_notification_data_limit">Предупреждения о мобильных данных</string>
     <string name="gateway_notification_update">Обновления Gateway</string>
     <string name="gateway_notification_other">Другие оповещения</string>
+    <string name="set_tr_voice">Голос для озвучивания перевода</string>
+    <string name="voice_system">Голос телефона</string>
+    <string name="voice_system_n">Синтез речи Android: работает офлайн, звучит роботизированно</string>
+    <string name="voice_gemini">Голоса Gemini</string>
+    <string name="voice_gemini_n">Естественные голоса под каждого собеседника (мужской или женский). Использует ваш ключ Gemini.</string>
+    <string name="voice_eleven">ElevenLabs</string>
+    <string name="voice_eleven_n">Самый естественный и быстрый. Может говорить по-турецки вашим клонированным голосом.</string>
+    <string name="set_eleven_key">API-ключ ElevenLabs</string>
+    <string name="set_my_voice_id">ID моего голоса (пусто = похожий стандартный голос)</string>
+    <string name="set_tts_model">Голосовая модель (пусто = по умолчанию)</string>
+    <string name="clone_record">Записать мой голос</string>
+    <string name="clone_read">Прочитайте вслух обычным голосом:</string>
+    <string name="clone_text">Здравствуйте, это мой собственный голос. Я записываю его, чтобы мои звонки переводились и при этом звучали моим голосом. Я говорю в обычном темпе, спокойно и чётко. Сегодня хорошая погода, а позже я позвоню семье и нескольким друзьям. Спасибо, что слушаете, хорошего дня.</string>
+    <string name="clone_stop">Остановить и создать голос (%1$d с)</string>
+    <string name="clone_working">Создаём ваш голос…</string>
+    <string name="clone_done">Ваш голос готов. Ваши переведённые слова для собеседника теперь звучат им.</string>
+    <string name="clone_failed">Не удалось создать голос: %1$s</string>
+    <string name="clone_short">Запишите не меньше 10 секунд.</string>
+    <string name="clone_consent">Записывайте только свой голос. Запись отправляется в ElevenLabs для создания клона; для этого нужен платный тариф ElevenLabs.</string>
+    <string name="clone_mic">Разрешите доступ к микрофону, чтобы записать голос.</string>
+    <string name="set_tr_filter">Игнорировать фоновые голоса</string>
+    <string name="set_tr_filter_n">Переводится только основной собеседник с каждой стороны: шум, телевизор и люди рядом пропускаются.</string>
+    <string name="set_tr_live_s2s">Gemini Live Translate (экспериментально)</string>
+    <string name="set_tr_live_s2s_n">Из речи в речь: каждая сторона слышит перевод голосом, похожим на голос говорящего. Использует ваш ключ Gemini; отстаёт на пару секунд.</string>
 </resources>

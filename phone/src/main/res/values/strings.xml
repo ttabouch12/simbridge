@@ -586,4 +586,28 @@
     <string name="gateway_notification_data_limit">Mobile data warnings</string>
     <string name="gateway_notification_update">Gateway updates</string>
     <string name="gateway_notification_other">Other alerts</string>
+    <string name="set_tr_voice">Voice for translated speech</string>
+    <string name="voice_system">Phone voice</string>
+    <string name="voice_system_n">Android text-to-speech: works offline, sounds robotic</string>
+    <string name="voice_gemini">Gemini voices</string>
+    <string name="voice_gemini_n">Natural voices matched to each speaker (male or female). Uses your Gemini key.</string>
+    <string name="voice_eleven">ElevenLabs</string>
+    <string name="voice_eleven_n">Most natural and fastest. Can speak Turkish in your own cloned voice.</string>
+    <string name="set_eleven_key">ElevenLabs API key</string>
+    <string name="set_my_voice_id">My voice ID (blank = a stock voice like mine)</string>
+    <string name="set_tts_model">Voice model (blank = default)</string>
+    <string name="clone_record">Record my voice</string>
+    <string name="clone_read">Read this aloud in your normal voice:</string>
+    <string name="clone_text">Hello, this is my own voice. I am recording it so my phone calls can be translated and still sound like me. I speak at a normal pace, calmly and clearly. Today the weather is nice, and later I will call my family and a few friends. Thank you for listening, and have a good day.</string>
+    <string name="clone_stop">Stop and create my voice (%1$d s)</string>
+    <string name="clone_working">Creating your voice…</string>
+    <string name="clone_done">Your voice is ready. Your translated words to the caller now use it.</string>
+    <string name="clone_failed">Couldn\'t create the voice: %1$s</string>
+    <string name="clone_short">Record at least 10 seconds.</string>
+    <string name="clone_consent">Only record your own voice. The recording is sent to ElevenLabs to make the clone, which needs a paid ElevenLabs plan.</string>
+    <string name="clone_mic">Allow the microphone to record your voice.</string>
+    <string name="set_tr_filter">Ignore background voices</string>
+    <string name="set_tr_filter_n">Only the main speaker on each side is translated: noise, TV and people nearby are skipped.</string>
+    <string name="set_tr_live_s2s">Gemini Live Translate (experimental)</string>
+    <string name="set_tr_live_s2s_n">Speech to speech: each side hears the translation in a voice like the speaker\'s. Uses your Gemini key; runs a couple of seconds behind.</string>
 </resources>

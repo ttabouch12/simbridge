@@ -14,8 +14,8 @@ android {
         applicationId = "io.github.simbridge"
         minSdk = 34
         targetSdk = 36
-        versionCode = 304
-        versionName = "2.9.4"
+        versionCode = 305
+        versionName = "2.10.0-beta1"
     }
     // Same signing source as the gateway app: a git-ignored signing.properties in the project root.
     val localSigning = Properties().apply {
@@ -62,6 +62,8 @@ android {
         create("foss") {
             dimension = "store"
             buildConfigField("boolean", "UPDATE_CHECK_DEFAULT", "false")
+            // The voice filter's ONNX runtime ships a native lib per ABI: keep only phones and tablets.
+            ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
         }
     }
     packaging {
@@ -79,6 +81,10 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation("androidx.compose.material:material-icons-extended:1.7.8")
     implementation(libs.kotlinx.coroutines.android)
+    // Voice filter: runs the Silero speech detector (MIT) on the phone.
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.20.0")
+    // WebSocket for Gemini Live Translate.
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
     // QR scanning for pairing via Google Play services (no camera permission needed).
     "fullImplementation"("com.google.android.gms:play-services-code-scanner:16.1.0")
     // On-device Turkish/English translation for call captions (offline fallback).

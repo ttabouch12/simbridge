@@ -517,6 +517,7 @@ private fun TranslationCard(core: LinkCore) {
                 OutlinedTextField(model, { model = it; prefs.translateModel = it }, Modifier.fillMaxWidth(), singleLine = true,
                     label = { Text(stringResource(R.string.set_translate_model)) }, placeholder = { Text(engine.model) })
         }
+        VoiceSettings(prefs, geminiKeyShown = !onDevice && engine == io.github.simbridge.Engine.GEMINI, open = ::open)
 
         Spacer(Modifier.size(8.dp))
         Text(stringResource(R.string.set_tr_pause), style = MaterialTheme.typography.labelLarge)
@@ -553,7 +554,7 @@ internal fun SwitchRow(text: String, on: Boolean, set: (Boolean) -> Unit) {
 }
 
 @Composable
-private fun KeyField(label: String, value: String, url: String, open: (String) -> Unit, set: (String) -> Unit) {
+internal fun KeyField(label: String, value: String, url: String, open: (String) -> Unit, set: (String) -> Unit) {
     var show by remember { mutableStateOf(false) }
     OutlinedTextField(value, set, Modifier.fillMaxWidth(), singleLine = true, label = { Text(label) },
         visualTransformation = if (show) VisualTransformation.None else PasswordVisualTransformation(),

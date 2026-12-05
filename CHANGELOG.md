@@ -1,5 +1,26 @@
 # Changelog
 
+## SimBridge 2.10.0-beta1
+
+Beta for testing the new call translation. It is a pre-release, so apps don't update to it by
+themselves: install it from the release page.
+
+- **Natural voices** (Settings > Translation > Voice for translated speech): translations can now be
+  read by **Gemini** voices (your Gemini key) or **ElevenLabs** (its own key) instead of the robotic
+  phone voice. The voice follows each speaker: a male or female voice picked from how they sound.
+  Speech starts with the first finished sentence while the rest is still being translated.
+- **Your own voice in Turkish**: with ElevenLabs you can record about 30 seconds of your voice once
+  (*Record my voice*); the caller then hears your translated words in a clone of your voice. Cloning
+  needs a paid ElevenLabs plan; only record your own voice.
+- **Gemini Live Translate** (experimental switch): speech-to-speech translation in a voice like the
+  speaker's, for both sides of the call, translating while people talk. It runs a couple of seconds
+  behind and the voice match can vary.
+- **Ignore background voices** (on by default): a speech detector (Silero VAD) replaces the loudness
+  threshold, speech much quieter than the main talker on each side (TV, people nearby) is skipped,
+  pieces that Whisper itself is unsure about are dropped, and the translator leaves out words that
+  weren't meant for the call.
+- Fixed a CI test that failed now and then when a network port was released late.
+
 ## SimBridge 2.9.4
 
 Both apps update themselves from 2.9.3 on (Settings > App > Updates).

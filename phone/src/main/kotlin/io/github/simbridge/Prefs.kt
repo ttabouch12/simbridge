@@ -300,6 +300,35 @@ class Prefs(context: Context) {
         get() = p.getBoolean("speak_to_me", false)
         set(v) = p.edit().putBoolean("speak_to_me", v).apply()
 
+    /** Translation: who reads translations aloud (the phone, Gemini or ElevenLabs voices). */
+    var voiceEngine: VoiceEngine
+        get() = runCatching { VoiceEngine.valueOf(p.getString("voice_engine", null) ?: "SYSTEM") }.getOrDefault(VoiceEngine.SYSTEM)
+        set(v) = p.edit().putString("voice_engine", v.name).apply()
+
+    var elevenKey: String
+        get() = sealed("eleven_sealed")
+        set(v) = sealed("eleven_sealed", v)
+
+    /** Translation: ElevenLabs voice for my words to the caller (my clone); blank = a stock voice like mine. */
+    var myVoiceId: String
+        get() = p.getString("my_voice_id", null) ?: ""
+        set(v) = p.edit().putString("my_voice_id", v.trim()).apply()
+
+    /** Translation: Gemini TTS model override (blank = the default). */
+    var ttsModel: String
+        get() = p.getString("tts_model", null) ?: ""
+        set(v) = p.edit().putString("tts_model", v.trim()).apply()
+
+    /** Translation: only translate the main talker (speech detector + level check), skip background voices. */
+    var voiceFilter: Boolean
+        get() = p.getBoolean("voice_filter", true)
+        set(v) = p.edit().putBoolean("voice_filter", v).apply()
+
+    /** Translation: Gemini Live Translate, speech to speech in a voice like the speaker's (experimental). */
+    var liveTranslate: Boolean
+        get() = p.getBoolean("live_translate", false)
+        set(v) = p.edit().putBoolean("live_translate", v).apply()
+
     /** Translation: floating translate button over the call screen. */
     var captionBubble: Boolean
         get() = p.getBoolean("caption_bubble", true)
