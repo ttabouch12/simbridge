@@ -591,21 +591,7 @@
     <string name="voice_system_n">Android 文字转语音：可离线使用，声音较机械</string>
     <string name="voice_gemini">Gemini 语音</string>
     <string name="voice_gemini_n">按说话人匹配的自然声音（男声或女声），使用你的 Gemini 密钥。</string>
-    <string name="voice_eleven">ElevenLabs</string>
-    <string name="voice_eleven_n">最自然、最快。可以用你克隆的声音说土耳其语。</string>
-    <string name="set_eleven_key">ElevenLabs API 密钥</string>
-    <string name="set_my_voice_id">我的声音 ID（留空 = 相近的预设声音）</string>
     <string name="set_tts_model">语音模型（留空 = 默认）</string>
-    <string name="clone_record">录制我的声音</string>
-    <string name="clone_read">请用平常的声音朗读：</string>
-    <string name="clone_text">你好，这是我自己的声音。我录下它，是为了让通话被翻译后听起来仍然像我。我用正常的语速，平静而清楚地说话。今天天气很好，待会儿我会给家人和几位朋友打电话。谢谢收听，祝你今天愉快。</string>
-    <string name="clone_stop">停止并生成我的声音（%1$d 秒）</string>
-    <string name="clone_working">正在生成你的声音…</string>
-    <string name="clone_done">你的声音已就绪，翻译给对方的话现在会用它朗读。</string>
-    <string name="clone_failed">无法生成声音：%1$s</string>
-    <string name="clone_short">请至少录制 10 秒。</string>
-    <string name="clone_consent">只能录制你自己的声音。录音会发送到 ElevenLabs 生成克隆声音，这需要 ElevenLabs 付费套餐。</string>
-    <string name="clone_mic">请允许使用麦克风来录制你的声音。</string>
     <string name="set_tr_filter">忽略背景人声</string>
     <string name="set_tr_filter_n">每一方只翻译主要说话人：噪音、电视和附近的人声会被跳过。</string>
     <string name="set_tr_live_s2s">Gemini 实时翻译（实验性）</string>

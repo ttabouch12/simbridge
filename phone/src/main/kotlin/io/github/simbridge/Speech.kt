@@ -323,7 +323,8 @@ class Voice(ctx: Context) {
     }
 
     /** Speech for [text] as mono PCM at [rate], or null if the voice isn't installed. One at a time. */
-    @Synchronized fun synth(text: String, lang: String, rate: Int): ShortArray? {
+    /** [speed] 1.0 = normal; faster when translations pile up behind a nonstop talker. */
+    @Synchronized fun synth(text: String, lang: String, rate: Int, speed: Float = 1f): ShortArray? {
         if (!ready.await(5, TimeUnit.SECONDS) || !ok) { Captions.say("Text-to-speech isn't available"); return null }
         val r = tts.setLanguage(Langs.locale(lang))
         if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) {
@@ -332,6 +333,7 @@ class Voice(ctx: Context) {
         val f = File.createTempFile("tts", ".wav", dir)
         try {
             spoken = CountDownLatch(1)
+            tts.setSpeechRate(speed)
             if (tts.synthesizeToFile(text, Bundle(), f, "u" + System.nanoTime()) != TextToSpeech.SUCCESS) return null
             if (!spoken.await(15, TimeUnit.SECONDS)) return null
             return Pcm.readWav(f, rate)

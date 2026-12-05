@@ -1,5 +1,26 @@
 # Changelog
 
+## SimBridge 2.10.0-beta2
+
+Second beta of the new call translation, from the first test calls.
+
+- **No more translation loop:** the translation played into your ear could reach the microphone
+  and be translated back to the caller. SimBridge now learns how loud that leak is and only
+  translates your mic when you are clearly the one talking. Lines your mic "heard" that repeat a
+  translation just played to you are dropped too.
+- **Talk over a nonstop caller:** when you start talking, the translation in your ear drops to a
+  low volume, and your own words still get through.
+- **Faster with people who don't pause:** speech is translated in chunks of about 5 seconds (at
+  most 8) cut at a breath, instead of waiting for a pause that never comes. When translations pile
+  up, they are spoken faster to catch up.
+- **Translate button missing in some calls:** when the call audio arrived a moment after the call
+  connected, translation (and its floating button) never started. It now starts as soon as the
+  audio is there.
+- **Free services only:** ElevenLabs (paid) is removed. Gemini voices and Gemini Live Translate
+  use the free tier of your Gemini key; the phone's own voice stays as the offline choice.
+- **Readable call transcripts:** text in saved transcripts now uses full-contrast colors, and the
+  translation is as large as the original.
+
 ## SimBridge 2.10.0-beta1
 
 Beta for testing the new call translation. It is a pre-release, so apps don't update to it by

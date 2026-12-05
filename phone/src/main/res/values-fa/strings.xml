@@ -586,21 +586,7 @@
     <string name="voice_system_n">تبدیل متن به گفتار اندروید: آفلاین کار می‌کند، صدایش ماشینی است</string>
     <string name="voice_gemini">صداهای Gemini</string>
     <string name="voice_gemini_n">صداهای طبیعی متناسب با هر گوینده (مرد یا زن). از کلید Gemini شما استفاده می‌کند.</string>
-    <string name="voice_eleven">ElevenLabs</string>
-    <string name="voice_eleven_n">طبیعی‌ترین و سریع‌ترین. می‌تواند با صدای شبیه‌سازی‌شدهٔ خودتان ترکی صحبت کند.</string>
-    <string name="set_eleven_key">کلید API ‏ElevenLabs</string>
-    <string name="set_my_voice_id">شناسهٔ صدای من (خالی = صدای آماده‌ای شبیه من)</string>
     <string name="set_tts_model">مدل صدا (خالی = پیش‌فرض)</string>
-    <string name="clone_record">صدایم را ضبط کن</string>
-    <string name="clone_read">این را با صدای معمولی خودتان بلند بخوانید:</string>
-    <string name="clone_text">سلام، این صدای خود من است. آن را ضبط می‌کنم تا تماس‌هایم ترجمه شوند و باز هم صدای خودم شنیده شود. با سرعت معمولی، آرام و واضح صحبت می‌کنم. امروز هوا خوب است و بعداً با خانواده و چند دوستم تماس می‌گیرم. ممنون که گوش می‌دهید، روز خوبی داشته باشید.</string>
-    <string name="clone_stop">توقف و ساخت صدای من (%1$d ث)</string>
-    <string name="clone_working">در حال ساخت صدای شما…</string>
-    <string name="clone_done">صدای شما آماده است. حرف‌های ترجمه‌شدهٔ شما برای تماس‌گیرنده اکنون با آن پخش می‌شود.</string>
-    <string name="clone_failed">ساخت صدا ممکن نشد: %1$s</string>
-    <string name="clone_short">دست‌کم ۱۰ ثانیه ضبط کنید.</string>
-    <string name="clone_consent">فقط صدای خودتان را ضبط کنید. ضبط برای ساخت نسخهٔ شبیه‌سازی‌شده به ElevenLabs فرستاده می‌شود و به اشتراک پولی ElevenLabs نیاز دارد.</string>
-    <string name="clone_mic">برای ضبط صدایتان اجازهٔ میکروفون را بدهید.</string>
     <string name="set_tr_filter">نادیده گرفتن صداهای پس‌زمینه</string>
     <string name="set_tr_filter_n">فقط گویندهٔ اصلی هر طرف ترجمه می‌شود: نویز، تلویزیون و افراد اطراف نادیده گرفته می‌شوند.</string>
     <string name="set_tr_live_s2s">Gemini Live Translate (آزمایشی)</string>

@@ -300,19 +300,10 @@ class Prefs(context: Context) {
         get() = p.getBoolean("speak_to_me", false)
         set(v) = p.edit().putBoolean("speak_to_me", v).apply()
 
-    /** Translation: who reads translations aloud (the phone, Gemini or ElevenLabs voices). */
+    /** Translation: who reads translations aloud (the phone's voice or Gemini voices). */
     var voiceEngine: VoiceEngine
         get() = runCatching { VoiceEngine.valueOf(p.getString("voice_engine", null) ?: "SYSTEM") }.getOrDefault(VoiceEngine.SYSTEM)
         set(v) = p.edit().putString("voice_engine", v.name).apply()
-
-    var elevenKey: String
-        get() = sealed("eleven_sealed")
-        set(v) = sealed("eleven_sealed", v)
-
-    /** Translation: ElevenLabs voice for my words to the caller (my clone); blank = a stock voice like mine. */
-    var myVoiceId: String
-        get() = p.getString("my_voice_id", null) ?: ""
-        set(v) = p.edit().putString("my_voice_id", v.trim()).apply()
 
     /** Translation: Gemini TTS model override (blank = the default). */
     var ttsModel: String

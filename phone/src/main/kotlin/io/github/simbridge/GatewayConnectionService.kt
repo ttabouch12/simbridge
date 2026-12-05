@@ -83,9 +83,10 @@ class GatewayConnection(private val core: LinkCore, private val leg: CallLeg, pr
     /** Live translation of this call, for CaptionActivity's mode buttons. */
     val translator get() = audio.translator
 
+    /** Main thread. Safe to call again: does nothing once translation runs for this call. */
     private fun startTranslator() {
         if (audio.translator != null) return
-        val f = leg.media?.format ?: return
+        val f = leg.media?.format ?: return Log.i("translate: waiting for call audio before starting")
         Captions.clear()
         audio.translator = CallTranslator(core.context, core.prefs, f.sampleRate, f.frameSamples)
         if (core.prefs.captionBubble) bubble = CaptionBubble(core.context).also { it.show() }
@@ -198,6 +199,9 @@ class GatewayConnection(private val core: LinkCore, private val leg: CallLeg, pr
                 if (media != null && leg.state == LegState.CONNECTED) {
                     if (!boosted) { boosted = true; WifiBoost.acquire(core.context) }
                     audio.start(media)
+                    // Call audio can arrive just after the call connects: start translation (and its
+                    // floating button) then, or it never appears for this call.
+                    android.os.Handler(android.os.Looper.getMainLooper()).post { if (!done) startTranslator() }
                 }
             }
         })

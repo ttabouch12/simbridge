@@ -151,3 +151,39 @@ class FrameSink(private val q: java.util.concurrent.BlockingQueue<ShortArray>, p
 
     fun flush() { if (n > 0) { q.offer(cur); cur = ShortArray(frame); n = 0 } }
 }
+
+/**
+ * Tells my voice apart from what the earpiece or speaker plays (the caller and the translations)
+ * leaking back into my mic. It learns how loud that leak is compared with what was played, and
+ * counts mic audio as me only when it is clearly louder than the leak. Audio threads.
+ */
+class EchoGuard {
+    private val played = DoubleArray(16)   // last ~320 ms of what was played to me
+    private var next = 0
+    @Volatile private var lastPlayed = 0L
+    @Volatile private var holdUntil = 0L
+    private var coupling = 0.5
+
+    /** Downlink thread: one frame was just played to me at this loudness. */
+    fun played(rms: Double) {
+        synchronized(played) { played[next++ % played.size] = rms }
+        if (rms > 100) lastPlayed = System.currentTimeMillis()
+    }
+
+    /** Mic thread: true when this mic frame is (also) me talking, not only the leak. */
+    fun isMe(micRms: Double): Boolean {
+        val now = System.currentTimeMillis()
+        if (now - lastPlayed > TAIL_MS) return true
+        val p = synchronized(played) { played.max() }.coerceAtLeast(50.0)
+        val r = micRms / p
+        // Follow the quietest leak quickly and louder ones slowly, so my own speech doesn't teach it.
+        coupling = if (r < coupling) coupling * 0.9 + r * 0.1 else coupling * 0.995 + r * 0.005
+        if (micRms > maxOf(300.0, 4 * coupling * p)) holdUntil = now + 500
+        return now < holdUntil
+    }
+
+    /** I'm talking over something being played to me. */
+    val meTalking: Boolean get() = System.currentTimeMillis() < holdUntil
+
+    private companion object { const val TAIL_MS = 300L }
+}
