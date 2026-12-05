@@ -15,8 +15,8 @@ android {
         applicationId = "io.github.simbridge.gateway"
         minSdk = 30
         targetSdk = 36
-        versionCode = 504
-        versionName = "2.9.4"
+        versionCode = 507
+        versionName = "2.10.0-beta3"
         // Filter all transitive JNI libraries as well as PJSIP's own module outputs.
         ndk {
             //abiFilters += listOf("arm64-v8a", "x86_64")

@@ -584,4 +584,14 @@
     <string name="gateway_notification_data_limit">Mobil veri uyarıları</string>
     <string name="gateway_notification_update">Gateway güncellemeleri</string>
     <string name="gateway_notification_other">Diğer uyarılar</string>
+    <string name="set_tr_voice">Çevrilen konuşmanın sesi</string>
+    <string name="voice_system">Telefonun sesi</string>
+    <string name="voice_system_n">Android metin okuma: çevrimdışı çalışır, robotik duyulur</string>
+    <string name="voice_gemini">Gemini sesleri</string>
+    <string name="voice_gemini_n">Her konuşmacıya uygun doğal sesler (erkek veya kadın). Gemini anahtarınızı kullanır.</string>
+    <string name="set_tts_model">Ses modeli (boş = varsayılan)</string>
+    <string name="set_tr_filter">Arka plandaki sesleri yok say</string>
+    <string name="set_tr_filter_n">Her iki tarafta yalnızca ana konuşmacı çevrilir: gürültü, TV ve yakındaki kişiler atlanır.</string>
+    <string name="set_tr_live_s2s">Gemini Canlı Çeviri (deneysel)</string>
+    <string name="set_tr_live_s2s_n">Sesten sese: her taraf çeviriyi konuşana benzeyen bir sesle duyar. Gemini anahtarınızı kullanır; birkaç saniye geriden gelir.</string>
 </resources>

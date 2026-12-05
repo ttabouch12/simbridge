@@ -106,13 +106,20 @@ fun TranscriptsScreen(core: LinkCore, onBack: () -> Unit) {
 @Composable
 private fun Line(c: io.github.simbridge.Caption, who: String) {
     val mine = !c.fromCaller
+    // Every text uses the full-contrast "on" color of its bubble, so it stays readable in light, dark and black themes.
+    val cs = MaterialTheme.colorScheme
+    val bg = if (mine) cs.primaryContainer else cs.surfaceContainerHighest
+    val fg = if (mine) cs.onPrimaryContainer else cs.onSurface
     Box(Modifier.fillMaxWidth(), contentAlignment = if (mine) Alignment.CenterEnd else Alignment.CenterStart) {
         Column(Modifier.widthIn(max = 520.dp)
-            .background(if (mine) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(20.dp))
+            .background(bg, RoundedCornerShape(20.dp))
             .padding(horizontal = 14.dp, vertical = 10.dp)) {
-            Text(who, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-            Text(c.heard, style = MaterialTheme.typography.bodyLarge)
-            c.translated?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            Text(who, style = MaterialTheme.typography.labelMedium, color = fg, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+            Text(c.heard, style = MaterialTheme.typography.bodyLarge, color = fg)
+            c.translated?.takeIf { it.isNotBlank() }?.let {
+                androidx.compose.material3.HorizontalDivider(Modifier.padding(vertical = 6.dp), color = fg.copy(alpha = 0.25f))
+                Text(it, style = MaterialTheme.typography.bodyLarge, color = fg, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium)
+            }
         }
     }
 }

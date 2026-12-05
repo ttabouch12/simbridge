@@ -268,7 +268,7 @@ class Prefs(context: Context) {
 
     /** Translation: engine for text translation. */
     var translateEngine: Engine
-        get() = runCatching { Engine.valueOf(p.getString("translate_engine", null) ?: "GROQ_120B") }.getOrDefault(Engine.GROQ_120B)
+        get() = runCatching { Engine.valueOf(p.getString("translate_engine", null) ?: "GROQ_20B") }.getOrDefault(Engine.GROQ_20B)
         set(v) = p.edit().putString("translate_engine", v.name).apply()
 
     /** Translation: model override for the engine (blank = the engine's default). */
@@ -287,7 +287,7 @@ class Prefs(context: Context) {
 
     /** Translation: quiet time that ends a sentence. Shorter is faster but may split sentences. */
     var pauseMs: Int
-        get() = p.getInt("pause_ms", 450)
+        get() = p.getInt("pause_ms", 250)
         set(v) = p.edit().putInt("pause_ms", v).apply()
 
     /** Translation: show words while they are still being spoken (cloud speech only). */
@@ -299,6 +299,26 @@ class Prefs(context: Context) {
     var speakToMe: Boolean
         get() = p.getBoolean("speak_to_me", false)
         set(v) = p.edit().putBoolean("speak_to_me", v).apply()
+
+    /** Translation: who reads translations aloud (the phone's voice or Gemini voices). */
+    var voiceEngine: VoiceEngine
+        get() = runCatching { VoiceEngine.valueOf(p.getString("voice_engine", null) ?: "SYSTEM") }.getOrDefault(VoiceEngine.SYSTEM)
+        set(v) = p.edit().putString("voice_engine", v.name).apply()
+
+    /** Translation: Gemini TTS model override (blank = the default). */
+    var ttsModel: String
+        get() = p.getString("tts_model", null) ?: ""
+        set(v) = p.edit().putString("tts_model", v.trim()).apply()
+
+    /** Translation: only translate the main talker (speech detector + level check), skip background voices. */
+    var voiceFilter: Boolean
+        get() = p.getBoolean("voice_filter", true)
+        set(v) = p.edit().putBoolean("voice_filter", v).apply()
+
+    /** Translation: Gemini Live Translate, speech to speech in a voice like the speaker's (experimental). */
+    var liveTranslate: Boolean
+        get() = p.getBoolean("live_translate", false)
+        set(v) = p.edit().putBoolean("live_translate", v).apply()
 
     /** Translation: floating translate button over the call screen. */
     var captionBubble: Boolean

@@ -135,12 +135,29 @@ class Speech(private val ctx: Context, private val prefs: Prefs) {
             field("model", "whisper-large-v3-turbo")
             field("language", lang)
             field("temperature", "0")
-            field("response_format", "json")
-            o.write("--$boundary\r\nContent-Disposition: form-data; name=\"file\"; filename=\"speech.wav\"\r\nContent-Type: audio/wav\r\n\r\n".toByteArray())
-            o.write(Pcm.wav(pcm, rate))
+            field("response_format", "verbose_json")
+            // A small AAC file uploads much faster than WAV on a slow connection; WAV if the phone can't encode.
+            val m4a = Aac.m4a(ctx, pcm, rate)
+            val (name, type) = if (m4a != null) "speech.m4a" to "audio/mp4" else "speech.wav" to "audio/wav"
+            o.write("--$boundary\r\nContent-Disposition: form-data; name=\"file\"; filename=\"$name\"\r\nContent-Type: $type\r\n\r\n".toByteArray())
+            o.write(m4a ?: Pcm.wav(pcm, rate))
             o.write("\r\n--$boundary--\r\n".toByteArray())
         }
-        return JSONObject(read(c)).getString("text")
+        val j = JSONObject(read(c))
+        val segs = j.optJSONArray("segments") ?: return j.optString("text")
+        // Whisper's own confidence per piece: drop pieces it "heard" in noise or silence.
+        val sb = StringBuilder()
+        var dropped = 0
+        for (i in 0 until segs.length()) {
+            val seg = segs.getJSONObject(i)
+            val noSpeech = seg.optDouble("no_speech_prob", 0.0)
+            val logProb = seg.optDouble("avg_logprob", 0.0)
+            val ratio = seg.optDouble("compression_ratio", 1.0)
+            if ((noSpeech > 0.6 && logProb < -1.0) || ratio > 2.4) { dropped++; continue }
+            sb.append(seg.optString("text"))
+        }
+        if (dropped > 0) Log.i("translate: dropped $dropped unsure piece(s) of speech")
+        return sb.toString()
     }
 
     private fun chat(e: Engine, key: String, text: String, from: String, to: String, context: List<String>,
@@ -155,7 +172,9 @@ class Speech(private val ctx: Context, private val prefs: Prefs) {
             .put("messages", JSONArray()
                 .put(JSONObject().put("role", "system").put("content",
                     "Translate the user's message from ${Langs.name(from)} to ${Langs.name(to)}. It is speech recognized from a phone call: " +
-                        "keep meaning and tone, fix obvious recognition mistakes, keep names and numbers. Reply with the translation only.$earlier"))
+                        "keep meaning and tone, fix obvious recognition mistakes, keep names and numbers. Reply with the translation only. " +
+                        "If the message is not speech meant for the call (random words from a TV or people in the background, or noise " +
+                        "recognized as words), reply with exactly $SKIP instead. Short replies like yes, no, okay or thanks are real speech.$earlier"))
                 .put(JSONObject().put("role", "user").put("content", text)))
         if (model.contains("gpt-oss")) body.put("reasoning_effort", "low")
         if (onPartial != null) body.put("stream", true)
@@ -206,6 +225,11 @@ class Speech(private val ctx: Context, private val prefs: Prefs) {
 
     companion object {
         private const val LIVE_PER_MIN = 12
+        /** What the translator answers for words that weren't meant for the call. */
+        const val SKIP = "<skip>"
+
+        /** True when a (possibly partial) translation is the skip answer. */
+        fun isSkip(text: String): Boolean = text.trimStart().startsWith("<")
 
         /** Lines Whisper invents from silence or noise (video-subtitle habits). */
         private val junk = listOf("altyazı", "izlediğiniz için", "abone ol", "thank you for watching", "thanks for watching",
@@ -302,7 +326,8 @@ class Voice(ctx: Context) {
     }
 
     /** Speech for [text] as mono PCM at [rate], or null if the voice isn't installed. One at a time. */
-    @Synchronized fun synth(text: String, lang: String, rate: Int): ShortArray? {
+    /** [speed] 1.0 = normal; faster when translations pile up behind a nonstop talker. */
+    @Synchronized fun synth(text: String, lang: String, rate: Int, speed: Float = 1f): ShortArray? {
         if (!ready.await(5, TimeUnit.SECONDS) || !ok) { Captions.say("Text-to-speech isn't available"); return null }
         val r = tts.setLanguage(Langs.locale(lang))
         if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) {
@@ -311,6 +336,7 @@ class Voice(ctx: Context) {
         val f = File.createTempFile("tts", ".wav", dir)
         try {
             spoken = CountDownLatch(1)
+            tts.setSpeechRate(speed)
             if (tts.synthesizeToFile(text, Bundle(), f, "u" + System.nanoTime()) != TextToSpeech.SUCCESS) return null
             if (!spoken.await(15, TimeUnit.SECONDS)) return null
             return Pcm.readWav(f, rate)

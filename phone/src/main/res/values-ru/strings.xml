@@ -581,4 +581,14 @@
     <string name="gateway_notification_data_limit">Предупреждения о мобильных данных</string>
     <string name="gateway_notification_update">Обновления Gateway</string>
     <string name="gateway_notification_other">Другие оповещения</string>
+    <string name="set_tr_voice">Голос для озвучивания перевода</string>
+    <string name="voice_system">Голос телефона</string>
+    <string name="voice_system_n">Синтез речи Android: работает офлайн, звучит роботизированно</string>
+    <string name="voice_gemini">Голоса Gemini</string>
+    <string name="voice_gemini_n">Естественные голоса под каждого собеседника (мужской или женский). Использует ваш ключ Gemini.</string>
+    <string name="set_tts_model">Голосовая модель (пусто = по умолчанию)</string>
+    <string name="set_tr_filter">Игнорировать фоновые голоса</string>
+    <string name="set_tr_filter_n">Переводится только основной собеседник с каждой стороны: шум, телевизор и люди рядом пропускаются.</string>
+    <string name="set_tr_live_s2s">Gemini Live Translate (экспериментально)</string>
+    <string name="set_tr_live_s2s_n">Из речи в речь: каждая сторона слышит перевод голосом, похожим на голос говорящего. Использует ваш ключ Gemini; отстаёт на пару секунд.</string>
 </resources>

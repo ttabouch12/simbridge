@@ -586,4 +586,14 @@
     <string name="gateway_notification_data_limit">Mobile data warnings</string>
     <string name="gateway_notification_update">Gateway updates</string>
     <string name="gateway_notification_other">Other alerts</string>
+    <string name="set_tr_voice">Voice for translated speech</string>
+    <string name="voice_system">Phone voice</string>
+    <string name="voice_system_n">Android text-to-speech: works offline, sounds robotic</string>
+    <string name="voice_gemini">Gemini voices</string>
+    <string name="voice_gemini_n">Natural voices matched to each speaker (male or female). Uses your Gemini key.</string>
+    <string name="set_tts_model">Voice model (blank = default)</string>
+    <string name="set_tr_filter">Ignore background voices</string>
+    <string name="set_tr_filter_n">Only the main speaker on each side is translated: noise, TV and people nearby are skipped.</string>
+    <string name="set_tr_live_s2s">Gemini Live Translate (experimental)</string>
+    <string name="set_tr_live_s2s_n">Speech to speech: each side hears the translation in a voice like the speaker\'s. Uses your Gemini key; runs a couple of seconds behind.</string>
 </resources>

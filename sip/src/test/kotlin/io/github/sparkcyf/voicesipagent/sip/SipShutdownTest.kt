@@ -34,7 +34,17 @@ class SipShutdownTest {
                 assertFalse(ua.status.ready)
                 assertEquals("stopped", ua.status.detail)
                 assertEquals(0, lateTask.get())
-                DatagramSocket(port).use { assertEquals(port, it.localPort) }
+                // The OS can take a moment to release the port after close, so retry briefly.
+                val deadline = System.currentTimeMillis() + 2000
+                var rebound: DatagramSocket? = null
+                while (rebound == null) {
+                    rebound = runCatching { DatagramSocket(port) }.getOrNull()
+                    if (rebound == null) {
+                        assertTrue("port $port was never released", System.currentTimeMillis() < deadline)
+                        Thread.sleep(20)
+                    }
+                }
+                rebound.use { assertEquals(port, it.localPort) }
             } finally {
                 if (thread.get()?.isAlive == true) ua.stop(timeoutMs = 50)
             }

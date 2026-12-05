@@ -33,3 +33,6 @@ sip-pjsua2/src/.generated-stage.*/
 .vscode/
 .DS_Store
 .kotlin/
+
+# Signed APKs live only on publish/* branches.
+release-files/

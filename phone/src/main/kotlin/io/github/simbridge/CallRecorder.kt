@@ -71,7 +71,7 @@ class CallRecorder(private val ctx: Context, private val rate: Int, label: Strin
                 }
                 codec = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_AUDIO_AAC).apply { configure(fmt, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE); start() }
                 muxer = MediaMuxer(pfd.fileDescriptor, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
-                ok = pump(codec!!, muxer!!)
+                ok = pump(codec, muxer)
             }
         } catch (t: Throwable) {
             Log.w("recording failed", t)

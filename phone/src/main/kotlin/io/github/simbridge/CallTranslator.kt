@@ -40,6 +40,8 @@ object Captions {
             onChange?.invoke(c)
         }
     }
+    /** Removes a line that turned out not to be speech meant for the call (noise, a background voice). */
+    fun remove(id: Long) { main.post { lines.removeAll { it.id == id } } }
     fun endLive(fromCaller: Boolean) { main.post { lines.removeAll { it.id == if (fromCaller) LIVE_CALLER else LIVE_ME } } }
     private const val LIVE_CALLER = -1L
     private const val LIVE_ME = -2L
@@ -69,14 +71,36 @@ class CallTranslator(private val ctx: Context, private val prefs: Prefs, private
     /** Sentence counters (caller, me): a live result for a sentence that already ended is dropped. */
     private val callerGen = AtomicLong()
     private val myGen = AtomicLong()
-    private val theirs = Segmenter(rate, prefs.pauseMs, onPartial = if (live) ({ pcm: ShortArray -> partial(pcm, fromCaller = true) }) else null) { pcm ->
+    // Voice filter: a speech detector instead of loudness, and only the main talker on each side.
+    private val filter = prefs.voiceFilter
+    /** Gemini Live Translate: speech to speech in a voice like the speaker's, instead of the steps below. */
+    private val useLive = prefs.liveTranslate && prefs.geminiKey.isNotBlank()
+    private val callerVad = if (filter) SileroVad.create(ctx, rate) else null
+    private val myVad = if (filter) SileroVad.create(ctx, rate) else null
+    private val callerLevel = LevelGate()
+    private val myLevel = LevelGate()
+    private val theirs = Segmenter(rate, prefs.pauseMs, callerVad, onPartial = if (live) ({ pcm: ShortArray -> partial(pcm, fromCaller = true) }) else null) { pcm, level ->
         callerGen.incrementAndGet()
-        runCatching { callerJobs.execute { handle(pcm, fromCaller = true) } }
+        if (filter && !callerLevel.accept(level)) { Captions.endLive(true); Log.i("translate: skipped quiet background speech (caller side)") }
+        else runCatching { callerJobs.execute { handle(pcm, fromCaller = true) } }
     }
-    private val mine = Segmenter(rate, prefs.pauseMs, onPartial = if (live) ({ pcm: ShortArray -> partial(pcm, fromCaller = false) }) else null) { pcm ->
+    private val mine = Segmenter(rate, prefs.pauseMs, myVad, onPartial = if (live) ({ pcm: ShortArray -> partial(pcm, fromCaller = false) }) else null) { pcm, level ->
         myGen.incrementAndGet()
-        runCatching { myJobs.execute { handle(pcm, fromCaller = false) } }
+        if (filter && !myLevel.accept(level)) { Captions.endLive(false); Log.i("translate: skipped quiet background speech (my side)") }
+        else runCatching { myJobs.execute { handle(pcm, fromCaller = false) } }
     }
+    // Natural voices: spoken on their own thread per direction, sentence by sentence as the translation arrives.
+    private val natural = NaturalVoice(prefs)
+    private val callerTts = Executors.newSingleThreadExecutor()
+    private val myTts = Executors.newSingleThreadExecutor()
+    private val callerPitch = ArrayDeque<Double>()
+    private val myPitch = ArrayDeque<Double>()
+    private var liveCaller: LiveTranslate? = null
+    private var liveMine: LiveTranslate? = null
+    private val hangMs = IntArray(2)
+    // Echo guard: what was just played into my ear can leak into my mic and get translated back.
+    private val echo = EchoGuard()
+    private val echoes = ArrayDeque<Pair<Long, List<String>>>()
     /** Translated speech for the caller, and for me, in call-sized frames (up to 60 s each). */
     private val toCaller = LinkedBlockingQueue<ShortArray>(3000)
     private val toMe = LinkedBlockingQueue<ShortArray>(3000)
@@ -100,29 +124,112 @@ class CallTranslator(private val ctx: Context, private val prefs: Prefs, private
 
     /** Audio thread: one frame of the caller's voice, as received. */
     fun heard(down: ShortArray) {
-        if (mode != TranslateMode.OFF) theirs.push(down)
+        if (mode == TranslateMode.OFF) return
+        if (useLive) liveSession(fromCaller = true)?.push(gated(down, callerVad, 0)) else theirs.push(down)
     }
 
     /** Audio thread: what I hear; translations read to me are mixed over the (quieter) caller. */
     fun downlink(down: ShortArray): ShortArray {
         if (mode == TranslateMode.OFF) { toMe.clear(); return down }
-        val t = toMe.poll() ?: return down
-        return ShortArray(down.size) { i -> (down[i] * 0.3 + t[i]).toInt().coerceIn(-32768, 32767).toShort() }
+        val t = toMe.poll() ?: return down.also { echo.played(Pcm.rms(it)) }
+        // While I talk, the translation in my ear goes quiet so the mic doesn't pick it up.
+        val gain = if (mode == TranslateMode.VOICE && echo.meTalking) 0.3 else 1.0
+        val out = ShortArray(down.size) { i -> (down[i] * 0.3 + t[i] * gain).toInt().coerceIn(-32768, 32767).toShort() }
+        echo.played(Pcm.rms(out))
+        return out
     }
 
     /** Audio thread: one frame from my mic; returns what the caller hears instead. */
     fun uplink(mic: ShortArray): ShortArray {
         if (mode != TranslateMode.VOICE) { toCaller.clear(); return mic }
-        mine.push(mic)
+        // Only my own voice is translated, not the caller or a translation leaking from the earpiece.
+        val me = echo.isMe(Pcm.rms(mic))
+        if (useLive) liveSession(fromCaller = false)?.push(if (me) gated(mic, myVad, 1) else ShortArray(mic.size))
+        else mine.push(if (me) mic else ShortArray(mic.size))
         return toCaller.poll() ?: silence
     }
 
     fun close() {
         callerJobs.shutdownNow(); myJobs.shutdownNow(); callerMt.shutdownNow(); myMt.shutdownNow(); liveJobs.shutdownNow()
-        synchronized(this) { voice?.shutdown(); voice = null }
+        callerTts.shutdownNow(); myTts.shutdownNow()
+        synchronized(this) {
+            voice?.shutdown(); voice = null
+            liveCaller?.close(); liveCaller = null; liveMine?.close(); liveMine = null
+        }
+        callerVad?.close(); myVad?.close()
     }
 
     @Synchronized private fun voice(): Voice = voice ?: Voice(ctx).also { voice = it }
+
+    /** The Live Translate session for one direction, opened on first use. */
+    @Synchronized private fun liveSession(fromCaller: Boolean): LiveTranslate? {
+        if (fromCaller) return liveCaller ?: LiveTranslate(prefs.geminiKey, myLang, rate, true) { pcm ->
+            if (prefs.speakToMe) liveToMe.add(pcm)
+        }.also { liveCaller = it }
+        return liveMine ?: LiveTranslate(prefs.geminiKey, callerLang, rate, false) { pcm ->
+            if (mode == TranslateMode.VOICE) liveToCaller.add(pcm)
+        }.also { liveMine = it }
+    }
+    private val liveToMe = FrameSink(toMe, frame)
+    private val liveToCaller = FrameSink(toCaller, frame)
+
+    /** Audio thread: the frame while someone is talking (plus 600 ms), silence otherwise. */
+    private fun gated(x: ShortArray, vad: SileroVad?, side: Int): ShortArray {
+        if (vad == null) return x
+        vad.push(x)
+        if (vad.prob > 0.5f) hangMs[side] = 600 else hangMs[side] -= x.size * 1000 / rate
+        return if (hangMs[side] > 0) x else ShortArray(x.size)
+    }
+
+    private fun words(t: String) = t.lowercase().split(Regex("[^\\p{L}\\p{N}]+")).filter { it.length > 1 }
+
+    /** Remembers words just spoken into my ear, to recognize them if my mic hears them again. */
+    private fun rememberEcho(text: String) {
+        val w = words(text)
+        if (w.isNotEmpty()) synchronized(echoes) { echoes.addLast(System.currentTimeMillis() to w); while (echoes.size > 12) echoes.removeFirst() }
+    }
+
+    /** My mic "heard" mostly the words of a translation played to me in the last 30 s: a loop, not me. */
+    private fun isEcho(heard: String): Boolean {
+        val w = words(heard)
+        if (w.size < 2) return false
+        val now = System.currentTimeMillis()
+        val recent = synchronized(echoes) {
+            echoes.removeAll { now - it.first > 30_000 }
+            echoes.flatMap { it.second }.toHashSet()
+        }
+        return w.count { it in recent } * 10 >= w.size * 6
+    }
+
+    /** Voice-matched speech: remembers whether each side sounds male or female. */
+    private fun notePitch(pcm: ShortArray, fromCaller: Boolean) {
+        val f = Pitch.median(pcm, rate)
+        if (f <= 0) return
+        val q = if (fromCaller) callerPitch else myPitch
+        synchronized(q) { q.addLast(f); while (q.size > 5) q.removeFirst() }
+    }
+
+    private fun male(fromCaller: Boolean): Boolean? {
+        val q = if (fromCaller) callerPitch else myPitch
+        val v = synchronized(q) { q.sorted() }
+        return if (v.isEmpty()) null else v[v.size / 2] < 165
+    }
+
+    /** Speaks one piece of a translation on this direction's voice thread, in order. */
+    private fun speak(text: String, to: String, target: LinkedBlockingQueue<ShortArray>, fromCaller: Boolean) {
+        runCatching {
+            (if (fromCaller) callerTts else myTts).execute {
+                val t0 = System.currentTimeMillis()
+                val sink = FrameSink(target, frame)
+                // More than 2.5 s still waiting to be played: speak faster to catch up with a nonstop talker.
+                val fast = target.size.toLong() * frame * 1000 / rate > 2500
+                val ok = natural.speak(text, to, toCaller = !fromCaller, male = male(fromCaller), fast = fast, rate = rate) { sink.add(it) }
+                if (!ok) voice().synth(text, to, rate, if (fast) 1.3f else 1.1f)?.let { sink.add(it) }
+                sink.flush()
+                Log.i("translate: voice ${if (fromCaller) "to me" else "to caller"} ${System.currentTimeMillis() - t0}ms (${prefs.voiceEngine.name.lowercase()})")
+            }
+        }
+    }
 
     /** Audio thread: the sentence so far. One live job at a time; extra ones are skipped. */
     private fun partial(pcm: ShortArray, fromCaller: Boolean) {
@@ -137,7 +244,7 @@ class CallTranslator(private val ctx: Context, private val prefs: Prefs, private
                     val heard = speech.transcribeLive(pcm, rate, from)?.trim().orEmpty()
                     if (heard.isNotEmpty() && !Speech.isJunk(heard) && gen.get() == g) {
                         Captions.live(fromCaller, heard, null)
-                        speech.translateLive(heard, from, to) { soFar -> if (gen.get() == g) Captions.live(fromCaller, heard, soFar) }
+                        speech.translateLive(heard, from, to) { soFar -> if (gen.get() == g && !Speech.isSkip(soFar)) Captions.live(fromCaller, heard, soFar) }
                     }
                 } finally {
                     liveBusy.set(false)
@@ -154,55 +261,80 @@ class CallTranslator(private val ctx: Context, private val prefs: Prefs, private
         val t1 = System.currentTimeMillis()
         Captions.endLive(fromCaller)
         if (heard.isEmpty() || Speech.isJunk(heard)) return
+        if (!fromCaller && isEcho(heard)) { Log.i("translate: skipped my mic hearing the translation played to me"); return }
+        if (prefs.voiceEngine != VoiceEngine.SYSTEM) notePitch(pcm, fromCaller)
         val id = seq.incrementAndGet()
         Captions.add(Caption(id, fromCaller, heard, null))   // show what was heard right away
         val audioMs = pcm.size * 1000L / rate
         runCatching { (if (fromCaller) callerMt else myMt).execute { finish(id, heard, fromCaller, audioMs, t1 - t0) } }
     }
 
-    /** Translates one recognized line (shown as it is written) and speaks it where asked. */
+    /** Translates one recognized line (shown as it is written) and speaks it where asked, sentence by sentence. */
     private fun finish(id: Long, heard: String, fromCaller: Boolean, audioMs: Long, sttMs: Long) {
         val from = if (fromCaller) callerLang else myLang
         val to = if (fromCaller) myLang else callerLang
         val t1 = System.currentTimeMillis()
         val context = synchronized(recent) { recent.toList() }
-        val said = speech.translate(heard, from, to, context) { soFar -> Captions.update(id, soFar) }?.trim()
+        val target = when {
+            !fromCaller && mode == TranslateMode.VOICE -> toCaller
+            fromCaller && prefs.speakToMe -> toMe
+            else -> null
+        }
+        // Finished sentences are spoken while the rest is still being translated.
+        var spoken = 0
+        var firstVoice = 0L
+        fun speakUpTo(text: String, all: Boolean) {
+            if (target == null || Speech.isSkip(text)) return
+            val end = if (all) text.length else sentenceEnd(text, spoken)
+            if (end <= spoken) return
+            val piece = text.substring(spoken, end).trim()
+            spoken = end
+            if (piece.isEmpty()) return
+            if (firstVoice == 0L) firstVoice = System.currentTimeMillis()
+            if (fromCaller) rememberEcho(piece)
+            speak(piece, to, target, fromCaller)
+        }
+        var streamed = ""
+        val raw = speech.translate(heard, from, to, context) { soFar ->
+            if (!Speech.isSkip(soFar)) { Captions.update(id, soFar); streamed = soFar; speakUpTo(soFar, all = false) }
+        }
         val t2 = System.currentTimeMillis()
+        if (raw != null && Speech.isSkip(raw)) {
+            Captions.remove(id)
+            Log.i("translate: skipped a line that wasn't meant for the call")
+            return
+        }
+        val said = raw?.trim()
         Captions.update(id, said ?: "(not translated)")
         synchronized(recent) { recent.addLast(heard); while (recent.size > 3) recent.removeFirst() }
-        var tts = 0L
         if (!said.isNullOrEmpty()) {
-            val target = when {
-                !fromCaller && mode == TranslateMode.VOICE -> toCaller
-                fromCaller && prefs.speakToMe -> toMe
-                else -> null
-            }
-            if (target != null) {
-                val out = voice().synth(said, to, rate)
-                tts = System.currentTimeMillis() - t2
-                if (out != null) enqueue(out, target)
-            }
+            // A retried (non-streamed) answer can differ from what was already spoken: then say only new text.
+            if (spoken == 0 || raw.startsWith(streamed.substring(0, minOf(spoken, streamed.length)))) speakUpTo(raw, all = true)
         }
-        Log.i("translate: ${if (fromCaller) "caller" else "me"} audio=${audioMs}ms stt=${sttMs}ms mt=${t2 - t1}ms tts=${tts}ms")
+        val voiceMs = if (firstVoice == 0L) 0L else firstVoice - t1
+        Log.i("translate: ${if (fromCaller) "caller" else "me"} audio=${audioMs}ms stt=${sttMs}ms mt=${t2 - t1}ms first-voice-queued=${voiceMs}ms")
     }
 
-    private fun enqueue(out: ShortArray, q: LinkedBlockingQueue<ShortArray>) {
-        var i = 0
-        while (i < out.size) {
-            val f = ShortArray(frame)
-            System.arraycopy(out, i, f, 0, minOf(frame, out.size - i))
-            if (!q.offer(f)) break
-            i += frame
+    /** End of the last whole sentence after [from], if the piece is long enough to be worth its own request. */
+    private fun sentenceEnd(text: String, from: Int): Int {
+        var end = -1
+        for (i in from until text.length - 1) {
+            if (text[i] in ".!?…。؟" && text[i + 1].isWhitespace()) end = i + 1
         }
+        return if (end > 0 && end - from >= 40) end else from
     }
+
 }
 
 /**
  * Cuts 20 ms frames into utterances by loudness: starts on speech (with 300 ms lead-in),
  * ends after [pauseMs] of quiet (350 ms once a sentence runs past 4 s) or 12 s. The noise floor adapts so line hiss doesn't count as speech.
  */
-class Segmenter(private val rate: Int, private val pauseMs: Int, private val onPartial: ((ShortArray) -> Unit)? = null,
-                private val onUtterance: (ShortArray) -> Unit) {
+class Segmenter(private val rate: Int, private val pauseMs: Int, private val vad: SileroVad? = null,
+                private val onPartial: ((ShortArray) -> Unit)? = null,
+                private val onUtterance: (pcm: ShortArray, level: Double) -> Unit) {
+    private var levelSum = 0.0
+    private var levelFrames = 0
     private var nextPartialMs = FIRST_PARTIAL_MS
     private val lead = ArrayDeque<ShortArray>()
     private val out = ArrayList<ShortArray>()
@@ -215,22 +347,35 @@ class Segmenter(private val rate: Int, private val pauseMs: Int, private val onP
         val f = frame.copyOf()
         val ms = f.size * 1000 / rate
         val level = rms(f)
-        val loud = level > max(MIN_LEVEL, floor * 3)
+        val loud = if (vad != null) {
+            // Speech detector: hysteresis so a sentence isn't cut at a soft syllable.
+            vad.push(f)
+            level > MIN_LEVEL / 3 && vad.prob > if (speaking) 0.35f else 0.5f
+        } else level > max(MIN_LEVEL, floor * 3)
+        if (loud) { levelSum += level; levelFrames++ }
         if (!speaking) {
             if (!loud) floor = floor * 0.95 + level * 0.05
             lead.addLast(f)
             while (lead.size * ms > 300) lead.removeFirst()
             if (loud) { speaking = true; loudMs = ms; quietMs = 0; nextPartialMs = FIRST_PARTIAL_MS; out.addAll(lead); lead.clear() }
+            else { levelSum = 0.0; levelFrames = 0 }
             return
         }
         out += f
         if (loud) { loudMs += ms; quietMs = 0 } else quietMs += ms
         val lenMs = out.size * ms
         // A long sentence ends on a shorter pause, so its translation doesn't wait for a full stop.
-        val pause = if (lenMs > 4000) minOf(pauseMs, 350) else pauseMs
-        if (quietMs >= pause || lenMs >= 12_000) {
-            if (loudMs >= 300) onUtterance(Pcm.concat(out))
-            speaking = false
+        val pause = if (lenMs > 3000) minOf(pauseMs, SHORT_PAUSE_MS) else pauseMs
+        // Someone who talks without stopping is translated in chunks: cut at the next breath or
+        // soft syllable after 3 s, and at 6 s whatever happens, then carry on listening.
+        val avg = if (levelFrames > 0) levelSum / levelFrames else level
+        val dip = !loud || (vad != null && vad.prob < 0.5f) || level < avg * 0.4
+        val chunk = (lenMs >= SOFT_MS && dip) || lenMs >= HARD_MS
+        if (quietMs >= pause || chunk) {
+            if (loudMs >= 300) onUtterance(Pcm.concat(out), avg)
+            speaking = quietMs < pause    // still talking: the next chunk starts right away
+            levelSum = 0.0; levelFrames = 0
+            loudMs = 0; quietMs = 0; nextPartialMs = FIRST_PARTIAL_MS
             out.clear()
         } else if (onPartial != null && loud && lenMs >= nextPartialMs) {
             nextPartialMs = lenMs + PARTIAL_EVERY_MS
@@ -248,11 +393,20 @@ class Segmenter(private val rate: Int, private val pauseMs: Int, private val onP
         const val MIN_LEVEL = 300.0
         const val FIRST_PARTIAL_MS = 2000
         const val PARTIAL_EVERY_MS = 3000
+        const val SHORT_PAUSE_MS = 200
+        const val SOFT_MS = 3000
+        const val HARD_MS = 6000
     }
 }
 
 /** Small PCM16 helpers: join, resample, WAV in and out. */
 object Pcm {
+    fun rms(f: ShortArray): Double {
+        var s = 0.0
+        for (v in f) s += v.toDouble() * v
+        return kotlin.math.sqrt(s / maxOf(1, f.size))
+    }
+
     fun concat(parts: List<ShortArray>): ShortArray {
         val all = ShortArray(parts.sumOf { it.size })
         var o = 0
@@ -278,6 +432,12 @@ object Pcm {
                 (a + (b - a) * t).toInt().toShort()
             }
         }
+    }
+
+    /** Little-endian 16-bit PCM bytes to samples (an odd last byte is ignored). */
+    fun fromBytes(b: ByteArray): ShortArray {
+        val bb = java.nio.ByteBuffer.wrap(b).order(java.nio.ByteOrder.LITTLE_ENDIAN).asShortBuffer()
+        return ShortArray(bb.remaining()).also { bb.get(it) }
     }
 
     fun bytes(x: ShortArray): ByteArray {

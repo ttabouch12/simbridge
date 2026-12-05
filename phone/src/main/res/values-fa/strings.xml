@@ -581,4 +581,14 @@
     <string name="gateway_notification_data_limit">هشدارهای داده همراه</string>
     <string name="gateway_notification_update">به‌روزرسانی‌های Gateway</string>
     <string name="gateway_notification_other">هشدارهای دیگر</string>
+    <string name="set_tr_voice">صدای ترجمهٔ گفتاری</string>
+    <string name="voice_system">صدای گوشی</string>
+    <string name="voice_system_n">تبدیل متن به گفتار اندروید: آفلاین کار می‌کند، صدایش ماشینی است</string>
+    <string name="voice_gemini">صداهای Gemini</string>
+    <string name="voice_gemini_n">صداهای طبیعی متناسب با هر گوینده (مرد یا زن). از کلید Gemini شما استفاده می‌کند.</string>
+    <string name="set_tts_model">مدل صدا (خالی = پیش‌فرض)</string>
+    <string name="set_tr_filter">نادیده گرفتن صداهای پس‌زمینه</string>
+    <string name="set_tr_filter_n">فقط گویندهٔ اصلی هر طرف ترجمه می‌شود: نویز، تلویزیون و افراد اطراف نادیده گرفته می‌شوند.</string>
+    <string name="set_tr_live_s2s">Gemini Live Translate (آزمایشی)</string>
+    <string name="set_tr_live_s2s_n">گفتار به گفتار: هر طرف ترجمه را با صدایی شبیه صدای گوینده می‌شنود. از کلید Gemini شما استفاده می‌کند؛ چند ثانیه عقب‌تر است.</string>
 </resources>

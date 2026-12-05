@@ -581,4 +581,14 @@
     <string name="gateway_notification_data_limit">Alertes de données mobiles</string>
     <string name="gateway_notification_update">Mises à jour du Gateway</string>
     <string name="gateway_notification_other">Autres alertes</string>
+    <string name="set_tr_voice">Voix de la traduction parlée</string>
+    <string name="voice_system">Voix du téléphone</string>
+    <string name="voice_system_n">Synthèse vocale Android : fonctionne hors ligne, son robotique</string>
+    <string name="voice_gemini">Voix Gemini</string>
+    <string name="voice_gemini_n">Voix naturelles adaptées à chaque interlocuteur (homme ou femme). Utilise votre clé Gemini.</string>
+    <string name="set_tts_model">Modèle de voix (vide = par défaut)</string>
+    <string name="set_tr_filter">Ignorer les voix en arrière-plan</string>
+    <string name="set_tr_filter_n">Seul l\'interlocuteur principal de chaque côté est traduit : bruit, télé et personnes à proximité sont ignorés.</string>
+    <string name="set_tr_live_s2s">Gemini Live Translate (expérimental)</string>
+    <string name="set_tr_live_s2s_n">De la voix à la voix : chacun entend la traduction avec une voix proche de celle de l\'interlocuteur. Utilise votre clé Gemini ; quelques secondes de décalage.</string>
 </resources>

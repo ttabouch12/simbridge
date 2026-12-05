@@ -1,5 +1,60 @@
 # Changelog
 
+## SimBridge 2.10.0-beta3
+
+Faster translation in real calls.
+
+- **Shorter wait after someone stops talking:** 250 ms instead of 450 ms by default (the new speech
+  detector makes a short wait safe). The *Fast / Normal / Patient* choices are now 250, 450 and 800 ms.
+- **Smaller chunks for nonstop talkers:** about 3 seconds (at most 6) instead of 5 (at most 8), so
+  you hear them sooner.
+- **Smaller uploads:** speech is sent to Groq as compressed AAC, about 8 times smaller than before,
+  so it arrives sooner on mobile data or weak Wi-Fi.
+- **Faster default translator:** new installs use Groq gpt-oss-20b, about twice as fast as 120b.
+  If you picked 120b yourself, it stays; switch in Settings > Translation.
+
+## SimBridge 2.10.0-beta2
+
+Second beta of the new call translation, from the first test calls.
+
+- **No more translation loop:** the translation played into your ear could reach the microphone
+  and be translated back to the caller. SimBridge now learns how loud that leak is and only
+  translates your mic when you are clearly the one talking. Lines your mic "heard" that repeat a
+  translation just played to you are dropped too.
+- **Talk over a nonstop caller:** when you start talking, the translation in your ear drops to a
+  low volume, and your own words still get through.
+- **Faster with people who don't pause:** speech is translated in chunks of about 5 seconds (at
+  most 8) cut at a breath, instead of waiting for a pause that never comes. When translations pile
+  up, they are spoken faster to catch up.
+- **Translate button missing in some calls:** when the call audio arrived a moment after the call
+  connected, translation (and its floating button) never started. It now starts as soon as the
+  audio is there.
+- **Free services only:** ElevenLabs (paid) is removed. Gemini voices and Gemini Live Translate
+  use the free tier of your Gemini key; the phone's own voice stays as the offline choice.
+- **Readable call transcripts:** text in saved transcripts now uses full-contrast colors, and the
+  translation is as large as the original.
+
+## SimBridge 2.10.0-beta1
+
+Beta for testing the new call translation. It is a pre-release, so apps don't update to it by
+themselves: install it from the release page.
+
+- **Natural voices** (Settings > Translation > Voice for translated speech): translations can now be
+  read by **Gemini** voices (your Gemini key) or **ElevenLabs** (its own key) instead of the robotic
+  phone voice. The voice follows each speaker: a male or female voice picked from how they sound.
+  Speech starts with the first finished sentence while the rest is still being translated.
+- **Your own voice in Turkish**: with ElevenLabs you can record about 30 seconds of your voice once
+  (*Record my voice*); the caller then hears your translated words in a clone of your voice. Cloning
+  needs a paid ElevenLabs plan; only record your own voice.
+- **Gemini Live Translate** (experimental switch): speech-to-speech translation in a voice like the
+  speaker's, for both sides of the call, translating while people talk. It runs a couple of seconds
+  behind and the voice match can vary.
+- **Ignore background voices** (on by default): a speech detector (Silero VAD) replaces the loudness
+  threshold, speech much quieter than the main talker on each side (TV, people nearby) is skipped,
+  pieces that Whisper itself is unsure about are dropped, and the translator leaves out words that
+  weren't meant for the call.
+- Fixed a CI test that failed now and then when a network port was released late.
+
 ## SimBridge 2.9.4
 
 Both apps update themselves from 2.9.3 on (Settings > App > Updates).

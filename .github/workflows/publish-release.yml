@@ -44,6 +44,11 @@ jobs:
         run: |
           V="${GITHUB_REF_NAME#publish/}"
           cd release-files
+          # A version with a suffix (2.10.0-beta1) is a pre-release: apps' self-update skips it.
+          case "$V" in
+            *-*) FLAGS="--prerelease --target $GITHUB_SHA" ;;
+            *)   FLAGS="--latest --target main" ;;
+          esac
           gh release create "v$V" "SimBridge-Gateway-$V.apk" "SimBridge-$V.apk" "SimBridge-FOSS-$V.apk" SHA256SUMS.txt \
-            --target main --title "SimBridge $V" --notes-file ../notes.md --latest
+            $FLAGS --title "SimBridge $V" --notes-file ../notes.md
           gh release delete "unsigned-$V" --yes --cleanup-tag 2>/dev/null || true

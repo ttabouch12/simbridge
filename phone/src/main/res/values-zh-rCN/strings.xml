@@ -586,4 +586,14 @@
     <string name="gateway_notification_data_limit">流量预警</string>
     <string name="gateway_notification_update">Gateway 更新</string>
     <string name="gateway_notification_other">其他提醒</string>
+    <string name="set_tr_voice">翻译语音的声音</string>
+    <string name="voice_system">手机语音</string>
+    <string name="voice_system_n">Android 文字转语音：可离线使用，声音较机械</string>
+    <string name="voice_gemini">Gemini 语音</string>
+    <string name="voice_gemini_n">按说话人匹配的自然声音（男声或女声），使用你的 Gemini 密钥。</string>
+    <string name="set_tts_model">语音模型（留空 = 默认）</string>
+    <string name="set_tr_filter">忽略背景人声</string>
+    <string name="set_tr_filter_n">每一方只翻译主要说话人：噪音、电视和附近的人声会被跳过。</string>
+    <string name="set_tr_live_s2s">Gemini 实时翻译（实验性）</string>
+    <string name="set_tr_live_s2s_n">语音到语音：双方听到的译文声音与说话人相似。使用你的 Gemini 密钥，会延迟几秒。</string>
 </resources>
