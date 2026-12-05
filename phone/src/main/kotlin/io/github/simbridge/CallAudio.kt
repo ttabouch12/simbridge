@@ -99,7 +99,7 @@ class CallAudio(
             val zero = ShortArray(n)
             repeat(2) { track.write(zero, 0, n) }
             var upPeak = 0; var downPeak = 0; var frames = 0
-            val silenced = runCatching { rec?.activeRecordingConfiguration?.isClientSilenced }.getOrNull()
+            val silenced = runCatching { rec.activeRecordingConfiguration?.isClientSilenced }.getOrNull()
             AudioMeter.rate = rate
             Log.i("audio: started ${rate}Hz, aec=${effects.size}, micSilenced=$silenced, source=${MicSources.name(sources[sourceAt])}")
             // Mic watchdog: Android may silence the recorder (no mic access yet) or the audio server

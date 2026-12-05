@@ -584,4 +584,28 @@
     <string name="gateway_notification_data_limit">Mobil veri uyarıları</string>
     <string name="gateway_notification_update">Gateway güncellemeleri</string>
     <string name="gateway_notification_other">Diğer uyarılar</string>
+    <string name="set_tr_voice">Çevrilen konuşmanın sesi</string>
+    <string name="voice_system">Telefonun sesi</string>
+    <string name="voice_system_n">Android metin okuma: çevrimdışı çalışır, robotik duyulur</string>
+    <string name="voice_gemini">Gemini sesleri</string>
+    <string name="voice_gemini_n">Her konuşmacıya uygun doğal sesler (erkek veya kadın). Gemini anahtarınızı kullanır.</string>
+    <string name="voice_eleven">ElevenLabs</string>
+    <string name="voice_eleven_n">En doğal ve en hızlısı. Türkçeyi kendi klonlanmış sesinizle konuşabilir.</string>
+    <string name="set_eleven_key">ElevenLabs API anahtarı</string>
+    <string name="set_my_voice_id">Ses kimliğim (boş = bana benzeyen hazır ses)</string>
+    <string name="set_tts_model">Ses modeli (boş = varsayılan)</string>
+    <string name="clone_record">Sesimi kaydet</string>
+    <string name="clone_read">Bunu normal sesinizle yüksek sesle okuyun:</string>
+    <string name="clone_text">Merhaba, bu benim kendi sesim. Telefon görüşmelerim çevrilirken yine benim gibi duyulsun diye kaydediyorum. Normal hızda, sakin ve net konuşuyorum. Bugün hava güzel, birazdan ailemi ve birkaç arkadaşımı arayacağım. Dinlediğiniz için teşekkürler, iyi günler.</string>
+    <string name="clone_stop">Durdur ve sesimi oluştur (%1$d sn)</string>
+    <string name="clone_working">Sesiniz oluşturuluyor…</string>
+    <string name="clone_done">Sesiniz hazır. Arayana giden çevirileriniz artık bu sesle okunuyor.</string>
+    <string name="clone_failed">Ses oluşturulamadı: %1$s</string>
+    <string name="clone_short">En az 10 saniye kaydedin.</string>
+    <string name="clone_consent">Yalnızca kendi sesinizi kaydedin. Kayıt, klonu oluşturmak için ElevenLabs\'e gönderilir; bunun için ücretli bir ElevenLabs planı gerekir.</string>
+    <string name="clone_mic">Sesinizi kaydetmek için mikrofona izin verin.</string>
+    <string name="set_tr_filter">Arka plandaki sesleri yok say</string>
+    <string name="set_tr_filter_n">Her iki tarafta yalnızca ana konuşmacı çevrilir: gürültü, TV ve yakındaki kişiler atlanır.</string>
+    <string name="set_tr_live_s2s">Gemini Canlı Çeviri (deneysel)</string>
+    <string name="set_tr_live_s2s_n">Sesten sese: her taraf çeviriyi konuşana benzeyen bir sesle duyar. Gemini anahtarınızı kullanır; birkaç saniye geriden gelir.</string>
 </resources>
