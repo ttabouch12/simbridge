@@ -136,8 +136,11 @@ class Speech(private val ctx: Context, private val prefs: Prefs) {
             field("language", lang)
             field("temperature", "0")
             field("response_format", "verbose_json")
-            o.write("--$boundary\r\nContent-Disposition: form-data; name=\"file\"; filename=\"speech.wav\"\r\nContent-Type: audio/wav\r\n\r\n".toByteArray())
-            o.write(Pcm.wav(pcm, rate))
+            // A small AAC file uploads much faster than WAV on a slow connection; WAV if the phone can't encode.
+            val m4a = Aac.m4a(ctx, pcm, rate)
+            val (name, type) = if (m4a != null) "speech.m4a" to "audio/mp4" else "speech.wav" to "audio/wav"
+            o.write("--$boundary\r\nContent-Disposition: form-data; name=\"file\"; filename=\"$name\"\r\nContent-Type: $type\r\n\r\n".toByteArray())
+            o.write(m4a ?: Pcm.wav(pcm, rate))
             o.write("\r\n--$boundary--\r\n".toByteArray())
         }
         val j = JSONObject(read(c))

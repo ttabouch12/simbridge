@@ -1,5 +1,18 @@
 # Changelog
 
+## SimBridge 2.10.0-beta3
+
+Faster translation in real calls.
+
+- **Shorter wait after someone stops talking:** 250 ms instead of 450 ms by default (the new speech
+  detector makes a short wait safe). The *Fast / Normal / Patient* choices are now 250, 450 and 800 ms.
+- **Smaller chunks for nonstop talkers:** about 3 seconds (at most 6) instead of 5 (at most 8), so
+  you hear them sooner.
+- **Smaller uploads:** speech is sent to Groq as compressed AAC, about 8 times smaller than before,
+  so it arrives sooner on mobile data or weak Wi-Fi.
+- **Faster default translator:** new installs use Groq gpt-oss-20b, about twice as fast as 120b.
+  If you picked 120b yourself, it stays; switch in Settings > Translation.
+
 ## SimBridge 2.10.0-beta2
 
 Second beta of the new call translation, from the first test calls.

@@ -268,7 +268,7 @@ class Prefs(context: Context) {
 
     /** Translation: engine for text translation. */
     var translateEngine: Engine
-        get() = runCatching { Engine.valueOf(p.getString("translate_engine", null) ?: "GROQ_120B") }.getOrDefault(Engine.GROQ_120B)
+        get() = runCatching { Engine.valueOf(p.getString("translate_engine", null) ?: "GROQ_20B") }.getOrDefault(Engine.GROQ_20B)
         set(v) = p.edit().putString("translate_engine", v.name).apply()
 
     /** Translation: model override for the engine (blank = the engine's default). */
@@ -287,7 +287,7 @@ class Prefs(context: Context) {
 
     /** Translation: quiet time that ends a sentence. Shorter is faster but may split sentences. */
     var pauseMs: Int
-        get() = p.getInt("pause_ms", 450)
+        get() = p.getInt("pause_ms", 250)
         set(v) = p.edit().putInt("pause_ms", v).apply()
 
     /** Translation: show words while they are still being spoken (cloud speech only). */

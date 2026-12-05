@@ -522,7 +522,7 @@ private fun TranslationCard(core: LinkCore) {
         Spacer(Modifier.size(8.dp))
         Text(stringResource(R.string.set_tr_pause), style = MaterialTheme.typography.labelLarge)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(450 to R.string.set_tr_fast, 600 to R.string.set_tr_normal, 900 to R.string.set_tr_patient).forEach { (ms, label) ->
+            listOf(250 to R.string.set_tr_fast, 450 to R.string.set_tr_normal, 800 to R.string.set_tr_patient).forEach { (ms, label) ->
                 androidx.compose.material3.FilterChip(pause == ms, { pause = ms; prefs.pauseMs = ms }, { Text(stringResource(label)) })
             }
         }

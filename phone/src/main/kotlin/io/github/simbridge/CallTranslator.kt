@@ -367,7 +367,7 @@ class Segmenter(private val rate: Int, private val pauseMs: Int, private val vad
         // A long sentence ends on a shorter pause, so its translation doesn't wait for a full stop.
         val pause = if (lenMs > 3000) minOf(pauseMs, SHORT_PAUSE_MS) else pauseMs
         // Someone who talks without stopping is translated in chunks: cut at the next breath or
-        // soft syllable after 5 s, and at 8 s whatever happens, then carry on listening.
+        // soft syllable after 3 s, and at 6 s whatever happens, then carry on listening.
         val avg = if (levelFrames > 0) levelSum / levelFrames else level
         val dip = !loud || (vad != null && vad.prob < 0.5f) || level < avg * 0.4
         val chunk = (lenMs >= SOFT_MS && dip) || lenMs >= HARD_MS
@@ -394,8 +394,8 @@ class Segmenter(private val rate: Int, private val pauseMs: Int, private val vad
         const val FIRST_PARTIAL_MS = 2000
         const val PARTIAL_EVERY_MS = 3000
         const val SHORT_PAUSE_MS = 200
-        const val SOFT_MS = 5000
-        const val HARD_MS = 8000
+        const val SOFT_MS = 3000
+        const val HARD_MS = 6000
     }
 }
 
