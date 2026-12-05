@@ -273,7 +273,7 @@ class CallTranslator(private val ctx: Context, private val prefs: Prefs, private
         val said = raw?.trim()
         Captions.update(id, said ?: "(not translated)")
         synchronized(recent) { recent.addLast(heard); while (recent.size > 3) recent.removeFirst() }
-        if (!said.isNullOrEmpty() && raw != null) {
+        if (!said.isNullOrEmpty()) {
             // A retried (non-streamed) answer can differ from what was already spoken: then say only new text.
             if (spoken == 0 || raw.startsWith(streamed.substring(0, minOf(spoken, streamed.length)))) speakUpTo(raw, all = true)
         }
