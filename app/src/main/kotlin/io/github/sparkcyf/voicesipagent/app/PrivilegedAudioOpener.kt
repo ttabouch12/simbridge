@@ -1,6 +1,7 @@
 package io.github.sparkcyf.voicesipagent.app
 
 import android.os.ParcelFileDescriptor
+import io.github.sparkcyf.voicesipagent.privileged.AudioMethod
 import io.github.sparkcyf.voicesipagent.privileged.PcmSocketPort
 import io.github.sparkcyf.voicesipagent.privileged.ShizukuConnector
 import io.github.sparkcyf.voicesipagent.telephony.CallAudioHandle
@@ -18,10 +19,14 @@ class PrivilegedAudioOpener(
     private val lock = Any()
     private var generation = 0L
 
-    override fun open(onLost: (String) -> Unit): CallAudioHandle = synchronized(lock) {
+    override fun open(onLost: (String) -> Unit): CallAudioHandle = open(early = false, onLost)
+
+    override fun openEarly(onLost: (String) -> Unit): CallAudioHandle = open(early = true, onLost)
+
+    private fun open(early: Boolean, onLost: (String) -> Unit): CallAudioHandle = synchronized(lock) {
         val svc = shizuku.service ?: error("privileged service not connected (${shizuku.state})")
         val pcm0 = format()
-        val selectedMethod = method()
+        val selectedMethod = method() or (if (early) AudioMethod.EARLY_FLAG else 0)
         val suppressLocal = muteEarpiece()
         val ticket = ++generation
         // HD voice: try the call's rate first; if this phone's tap can't do 16 kHz, fall back to

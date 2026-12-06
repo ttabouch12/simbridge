@@ -16,6 +16,8 @@ import android.provider.Telephony
  * Without it, texts simply stay in SimBridge.
  */
 object SystemSms {
+    // WRITE_SMS has no public OPSTR constant, so the string form (deprecated) is the only way to ask.
+    @Suppress("DEPRECATION")
     fun permitted(context: Context): Boolean = isDefaultSmsApp(context) || runCatching {
         context.getSystemService(AppOpsManager::class.java)
             .unsafeCheckOpNoThrow("android:write_sms", Process.myUid(), context.packageName) == AppOpsManager.MODE_ALLOWED

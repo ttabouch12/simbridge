@@ -35,6 +35,7 @@ class FakeLeg(kind: String, dir: LegDirection, remote: Party, target: String?) :
 
     override fun ring() { actions += "ring"; transition(LegState.RINGING) }
     override fun answer() { actions += "answer"; if (autoConfirmAnswer) transition(LegState.CONNECTED) }
+    override fun earlyMedia() { actions += "early" }
     override fun hangup(cause: HangupCause) { actions += "hangup:$cause"; transition(LegState.ENDED, cause) }
     override fun sendDtmf(digit: Char, durationMs: Int) { dtmf += digit }
 
@@ -44,6 +45,7 @@ class FakeLeg(kind: String, dir: LegDirection, remote: Party, target: String?) :
     fun remoteAnswered() = transition(LegState.CONNECTED)
     fun remoteEnded(cause: HangupCause) = transition(LegState.ENDED, cause)
     fun mediaUp(port: MediaPort) = publishMedia(port)
+    fun mediaDown() = publishMedia(null)
     fun remoteDtmf(c: Char) = publishDtmf(c, 100)
 }
 

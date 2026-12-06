@@ -33,4 +33,6 @@ object AudioMethod {
     const val AUTO = 0
     const val OFFICIAL = 1
     const val LEGACY = 2
+    /** Added to a method: the call is still dialing (early media); skip the in-call probes. */
+    const val EARLY_FLAG = 0x100
 }

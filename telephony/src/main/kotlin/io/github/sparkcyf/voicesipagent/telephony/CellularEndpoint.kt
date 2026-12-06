@@ -266,6 +266,11 @@ class CellularEndpoint(
         leg.call?.let { legs[it] === leg && it.telecomState == Call.STATE_ACTIVE && isCellular(it) } == true &&
         observed.keys.count { it.telecomState != Call.STATE_DISCONNECTED } == 1
 
+    /** Like [canTap], for an outgoing call that is still dialing (early media). */
+    internal fun canTapEarly(leg: CellularLeg): Boolean = !closed && !leg.stopping && status.ready && service != null &&
+        leg.call?.let { legs[it] === leg && it.telecomState == Call.STATE_DIALING && isCellular(it) } == true &&
+        observed.keys.count { it.telecomState != Call.STATE_DISCONNECTED } == 1
+
     internal fun acquireMute(leg: CellularLeg): Boolean {
         if (!canTap(leg)) return false
         val svc = service ?: return false

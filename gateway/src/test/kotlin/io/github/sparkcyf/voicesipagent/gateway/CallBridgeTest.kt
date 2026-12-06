@@ -63,6 +63,47 @@ class CallBridgeTest {
     }
 
     @Test
+    fun outgoingCallPassesEarlyMediaBeforeAnswer() {
+        // Main phone calls out; the cellular call plays an operator message while still dialing.
+        val a = sip.incoming("phone", target = "05550000000")
+        settle()
+        val b = cell.dialed.single()
+        val early = FakePort(isClockSource = true, fill = 7)
+        b.mediaUp(early); settle()
+        assertTrue("the phone's leg is asked for early media", "early" in a.actions)
+        val phonePort = FakePort(isClockSource = false, fill = 1)
+        a.mediaUp(phonePort); settle()
+        assertNotNull("early audio is bridged before answer", bridge.session?.media)
+        early.clock!!.onFrame()
+        assertEquals(7.toShort(), phonePort.written.single()[0])
+        assertTrue("not answered by early media", "answer" !in a.actions)
+
+        // Answer: the cellular side reopens its audio; the bridge follows the new port.
+        b.mediaDown(); settle()
+        assertNull(bridge.session?.media)
+        b.remoteAnswered(); settle()
+        assertEquals(LegState.CONNECTED, a.state)
+        val live = FakePort(isClockSource = true, fill = 9)
+        b.mediaUp(live); settle()
+        assertNotNull(bridge.session?.media)
+        live.clock!!.onFrame()
+        assertEquals(9.toShort(), phonePort.written.last()[0])
+    }
+
+    @Test
+    fun earlyMediaThenUnreachableEndsTheCall() {
+        val a = sip.incoming("phone", target = "05550000000")
+        settle()
+        val b = cell.dialed.single()
+        b.mediaUp(FakePort(isClockSource = true, fill = 7)); settle()
+        a.mediaUp(FakePort(isClockSource = false, fill = 1)); settle()
+        b.remoteEnded(HangupCause.UNAVAILABLE); settle()
+        assertEquals(LegState.ENDED, a.state)
+        assertEquals(HangupCause.UNAVAILABLE, a.endCause)
+        assertNull(bridge.session)
+    }
+
+    @Test
     fun sipFailureRejectsCellular() {
         val a = cell.incoming("13800001234")
         settle()

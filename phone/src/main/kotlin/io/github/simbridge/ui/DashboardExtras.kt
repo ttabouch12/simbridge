@@ -4,7 +4,7 @@ import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material.icons.filled.Call
-import androidx.compose.material.icons.filled.PhoneMissed
+import androidx.compose.material.icons.automirrored.filled.PhoneMissed
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -213,7 +213,7 @@ fun MissedCalls(core: LinkCore) {
     ElevatedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Filled.PhoneMissed, null, tint = Tint.Red)
+                Icon(Icons.AutoMirrored.Filled.PhoneMissed, null, tint = Tint.Red)
                 Text(stringResource(R.string.missed_title), Modifier.weight(1f).padding(start = 12.dp), style = MaterialTheme.typography.titleMedium)
             }
             if (calls.isEmpty()) Text(stringResource(R.string.missed_none), style = MaterialTheme.typography.bodySmall,

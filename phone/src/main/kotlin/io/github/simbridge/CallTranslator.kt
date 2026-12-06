@@ -98,6 +98,8 @@ class CallTranslator(private val ctx: Context, private val prefs: Prefs, private
     private var liveCaller: LiveTranslate? = null
     private var liveMine: LiveTranslate? = null
     private val hangMs = IntArray(2)
+    /** Before an outgoing call is answered: captions only, nothing is spoken (operator messages). */
+    @Volatile var early = false
     // Echo guard: what was just played into my ear can leak into my mic and get translated back.
     private val echo = EchoGuard()
     private val echoes = ArrayDeque<Pair<Long, List<String>>>()
@@ -164,7 +166,7 @@ class CallTranslator(private val ctx: Context, private val prefs: Prefs, private
     /** The Live Translate session for one direction, opened on first use. */
     @Synchronized private fun liveSession(fromCaller: Boolean): LiveTranslate? {
         if (fromCaller) return liveCaller ?: LiveTranslate(prefs.geminiKey, myLang, rate, true) { pcm ->
-            if (prefs.speakToMe) liveToMe.add(pcm)
+            if (prefs.speakToMe && !early) liveToMe.add(pcm)
         }.also { liveCaller = it }
         return liveMine ?: LiveTranslate(prefs.geminiKey, callerLang, rate, false) { pcm ->
             if (mode == TranslateMode.VOICE) liveToCaller.add(pcm)
@@ -277,7 +279,7 @@ class CallTranslator(private val ctx: Context, private val prefs: Prefs, private
         val context = synchronized(recent) { recent.toList() }
         val target = when {
             !fromCaller && mode == TranslateMode.VOICE -> toCaller
-            fromCaller && prefs.speakToMe -> toMe
+            fromCaller && prefs.speakToMe && !early -> toMe
             else -> null
         }
         // Finished sentences are spoken while the rest is still being translated.

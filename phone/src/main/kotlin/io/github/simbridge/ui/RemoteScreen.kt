@@ -35,8 +35,8 @@ import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material.icons.filled.VolumeDown
-import androidx.compose.material.icons.filled.VolumeUp
+import androidx.compose.material.icons.automirrored.filled.VolumeDown
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -183,8 +183,8 @@ fun RemoteScreen(core: LinkCore, onBack: () -> Unit) {
             Key(Icons.AutoMirrored.Filled.ArrowBack, R.string.back) { key(4) }
             Key(Icons.Filled.Home, R.string.remote_home) { key(3) }
             Key(Icons.Filled.CropSquare, R.string.remote_recents) { key(187) }
-            Key(Icons.Filled.VolumeDown, R.string.remote_vol_down) { key(25) }
-            Key(Icons.Filled.VolumeUp, R.string.remote_vol_up) { key(24) }
+            Key(Icons.AutoMirrored.Filled.VolumeDown, R.string.remote_vol_down) { key(25) }
+            Key(Icons.AutoMirrored.Filled.VolumeUp, R.string.remote_vol_up) { key(24) }
             Key(Icons.Filled.PowerSettingsNew, R.string.remote_power) { key(26) }
             Key(Icons.Filled.Keyboard, R.string.remote_type) { dialog = "type" }
             Key(Icons.Filled.PhotoCamera, R.string.remote_screenshot) { view?.let { screenshot(ctx, it) } }

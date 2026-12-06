@@ -111,8 +111,7 @@ object Pitch {
             var energy = 0.0
             for (i in start until start + win) energy += pcm[i].toDouble() * pcm[i]
             if (sqrt(energy / win) > 500) {
-                var bestLag = 0
-                var best = 0.0
+                val r = DoubleArray(maxLag + 2)
                 for (lag in minLag..maxLag) {
                     var c = 0.0
                     var e2 = 0.0
@@ -121,10 +120,14 @@ object Pitch {
                         c += pcm[i] * b
                         e2 += b * b
                     }
-                    val r = c / sqrt(energy * e2 + 1e-9)
-                    if (r > best) { best = r; bestLag = lag }
+                    r[lag] = c / sqrt(energy * e2 + 1e-9)
                 }
-                if (best > 0.6 && bestLag > 0) found += rate.toDouble() / bestLag
+                val best = r.max()
+                // The first strong peak is the pitch; later ones (2 or 3 periods) would read an octave low.
+                if (best > 0.6) {
+                    val lag = (minLag..maxLag).firstOrNull { r[it] >= best * 0.9 && r[it] >= r[it - 1] && r[it] >= r[it + 1] }
+                    if (lag != null) found += rate.toDouble() / lag
+                }
             }
             start += win
         }

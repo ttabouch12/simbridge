@@ -29,6 +29,8 @@ class BridgeSession internal constructor(
     var endedAtMs: Long? = null
         internal set
     internal var answerTimer: ScheduledFuture<*>? = null
+    /** The far end sent audio before answering and we asked the caller's leg to play it. */
+    internal var earlyMediaRequested = false
     internal var inboundAnswerRequested = false
     internal var mediaTimer: ScheduledFuture<*>? = null
 
@@ -172,6 +174,15 @@ class CallBridge(
             s.inboundAnswerRequested = true
             a.answer()
         }
+        // Early media: an outgoing cellular call has audio before it is answered (operator messages
+        // like "the number can't be reached"). Pass it to the main phone, one way, until answer.
+        val early = s.connectedAtMs == null && b.media != null && b.state < LegState.CONNECTED && a.state < LegState.CONNECTED
+        if (early && !s.earlyMediaRequested) {
+            s.earlyMediaRequested = true
+            log("$s: early media")
+            a.earlyMedia()
+        }
+        if (early) syncMedia(s, a, b)
         if (a.state == LegState.CONNECTED && b.state == LegState.CONNECTED) {
             if (s.connectedAtMs == null) {
                 s.connectedAtMs = System.currentTimeMillis()
@@ -184,26 +195,35 @@ class CallBridge(
                     }
                 }, config.mediaSetupTimeoutMs, TimeUnit.MILLISECONDS)
             }
-            val ma = a.media
-            var mb = b.media
-            if (s.media == null && ma != null && mb != null) {
-                if (ma.format != mb.format) {
-                    val adapted = runCatching { ResamplingPort(mb, ma.format) }.getOrNull()
-                    if (adapted == null) {
-                        log("$s: incompatible media formats ${ma.format} / ${mb.format}")
-                        endSession(s, HangupCause.INTERNAL_ERROR)
-                        return
-                    }
-                    log("$s: resampling ${mb.format.sampleRate} -> ${ma.format.sampleRate} Hz")
-                    mb = adapted
+            syncMedia(s, a, b)
+        } else if (!early && s.media != null) {
+            // Early media ended without an answer (or the cellular side reopened its audio).
+            s.media?.stop()
+            s.media = null
+        }
+    }
+
+    /** Bridges the two legs' audio when both have it, and drops the bridge when either loses it. */
+    private fun syncMedia(s: BridgeSession, a: CallLeg, b: CallLeg) {
+        val ma = a.media
+        var mb = b.media
+        if (s.media == null && ma != null && mb != null) {
+            if (ma.format != mb.format) {
+                val adapted = runCatching { ResamplingPort(mb, ma.format) }.getOrNull()
+                if (adapted == null) {
+                    log("$s: incompatible media formats ${ma.format} / ${mb.format}")
+                    endSession(s, HangupCause.INTERNAL_ERROR)
+                    return
                 }
-                s.media = MediaBridge(ma, mb).also { it.start() }
-                s.mediaTimer?.cancel(false)
-                log("$s: media bridged")
-            } else if (s.media != null && (ma == null || mb == null)) {
-                s.media?.stop()
-                s.media = null
+                log("$s: resampling ${mb.format.sampleRate} -> ${ma.format.sampleRate} Hz")
+                mb = adapted
             }
+            s.media = MediaBridge(ma, mb).also { it.start() }
+            if (s.connectedAtMs != null) s.mediaTimer?.cancel(false)
+            log("$s: media bridged${if (s.connectedAtMs == null) " (early)" else ""}")
+        } else if (s.media != null && (ma == null || mb == null)) {
+            s.media?.stop()
+            s.media = null
         }
     }
 

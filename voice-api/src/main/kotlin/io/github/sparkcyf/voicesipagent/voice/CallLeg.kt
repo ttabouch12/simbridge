@@ -44,6 +44,12 @@ interface CallLeg {
     /** Inbound only: signal alerting to the caller (e.g. SIP 180). */
     fun ring()
 
+    /**
+     * Inbound only: send audio before answering, so the caller hears what the far end plays
+     * before it picks up (operator messages such as "the number can't be reached"). Optional.
+     */
+    fun earlyMedia() {}
+
     /** Inbound only: accept the call. */
     fun answer()
 

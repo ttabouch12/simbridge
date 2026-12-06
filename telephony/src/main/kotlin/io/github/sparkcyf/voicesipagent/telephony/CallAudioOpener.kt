@@ -15,4 +15,10 @@ interface CallAudioHandle {
 fun interface CallAudioOpener {
     /** Throws if audio is unavailable; [onLost] fires if the tap dies mid-call. */
     fun open(onLost: (String) -> Unit): CallAudioHandle
+
+    /**
+     * Audio of an outgoing call that is still dialing (operator messages before answer). The tap
+     * skips its in-call checks; it is closed and reopened with [open] once the call is answered.
+     */
+    fun openEarly(onLost: (String) -> Unit): CallAudioHandle = open(onLost)
 }

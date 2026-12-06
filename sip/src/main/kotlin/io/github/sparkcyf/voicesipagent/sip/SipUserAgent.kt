@@ -599,7 +599,7 @@ class SipUserAgent(
         if (ok) {
             authFailTimes.remove(ip); authBanUntil.remove(ip)
             (transport as? ServerTransport)?.trust(from)
-            cred?.nonce?.let { issuedNonces.remove(it) }   // single use: a captured request can't be replayed
+            cred.nonce?.let { issuedNonces.remove(it) }   // single use: a captured request can't be replayed
             return true
         }
         // A credential-bearing REGISTER that failed counts toward the ban; a first, challenge-less

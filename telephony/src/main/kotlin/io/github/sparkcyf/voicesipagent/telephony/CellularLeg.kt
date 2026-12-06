@@ -60,10 +60,15 @@ class CellularLeg internal constructor(
         if (stopping) return
         when (s) {
             Call.STATE_NEW, Call.STATE_CONNECTING, Call.STATE_DIALING, Call.STATE_RINGING,
-            Call.STATE_SELECT_PHONE_ACCOUNT, Call.STATE_PULLING_CALL -> transition(LegState.PROCEEDING)
+            Call.STATE_SELECT_PHONE_ACCOUNT, Call.STATE_PULLING_CALL -> {
+                transition(LegState.PROCEEDING)
+                if (s == Call.STATE_DIALING) openEarly()
+            }
             Call.STATE_ACTIVE -> {
                 if (transition(LegState.CONNECTED)) {
                     endpoint.log("cell $id active")
+                    // The early (dialing) tap skipped the in-call checks: drop it and open the real one.
+                    if (media != null) { audio.invalidate(); publishMedia(null) }
                     if (!endpoint.canTap(this)) return abortAudio("call no longer eligible")
                     try {
                         check(endpoint.acquireMute(this)) { "microphone mute state unavailable" }
@@ -79,6 +84,44 @@ class CellularLeg internal constructor(
                 stopMedia()
             }
         }
+    }
+
+    private var earlyTried = false
+
+    /**
+     * Outgoing call still dialing: open audio already, so operator messages played before answer
+     * ("the number can't be reached") reach the main phone. Best effort: failures only log.
+     */
+    private fun openEarly() {
+        if (direction != LegDirection.OUTBOUND || earlyTried || !endpoint.canTapEarly(this)) return
+        earlyTried = true
+        val ticket = audio.begin()
+        val opener = endpoint.audioOpener
+        endpoint.audioExecutor.execute {
+            if (!audio.isCurrent(ticket)) return@execute
+            val h = try {
+                opener.openEarly { reason -> main.post { onEarlyLost(ticket, reason) } }
+            } catch (e: Exception) {
+                main.post { endpoint.log("cell $id early audio unavailable: ${e.message}") }
+                return@execute
+            }
+            main.post {
+                if (state < LegState.CONNECTED && endpoint.canTapEarly(this) && audio.install(ticket, h)) {
+                    endpoint.log("cell $id early audio up")
+                    publishMedia(h.port)
+                } else if (audio.isCurrent(ticket)) {
+                    audio.invalidate()
+                    runCatching { h.close() }
+                }
+            }
+        }
+    }
+
+    private fun onEarlyLost(ticket: AudioLease.Ticket, reason: String) {
+        if (state >= LegState.CONNECTED || !audio.isCurrent(ticket)) return
+        endpoint.log("cell $id early audio closed: $reason")
+        audio.invalidate()
+        publishMedia(null)
     }
 
     private fun openAudio(ticket: AudioLease.Ticket) {

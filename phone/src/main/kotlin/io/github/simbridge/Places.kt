@@ -31,7 +31,9 @@ object Places {
     }.getOrNull()
 
     /** Wi-Fi names this phone sees now, strongest first. */
+    // ScanResult.SSID is deprecated for wifiSsid, whose text form differs; saved places use the old one.
     @SuppressLint("MissingPermission")
+    @Suppress("DEPRECATION")
     fun nearby(ctx: Context): List<String> = runCatching {
         ctx.getSystemService(WifiManager::class.java).scanResults.sortedByDescending { it.level }.map { it.SSID }
             .filter { it.isNotBlank() }.distinct()
@@ -49,7 +51,7 @@ object Places {
         // channel for seconds (voice gaps, slow internet). The system's own scans are enough.
         if (ActiveCall.current != null) return
         val wm = ctx.getSystemService(WifiManager::class.java) ?: return
-        val seen = runCatching { wm.scanResults.map { it.SSID } }.getOrDefault(emptyList()).toSet()
+        @Suppress("DEPRECATION") val seen = runCatching { wm.scanResults.map { it.SSID } }.getOrDefault(emptyList()).toSet()
         val p = places.firstOrNull { it.ssid in seen } ?: return
         lastAsk = System.currentTimeMillis()
         Log.i("places: ${p.name.ifBlank { "a saved place" }} in range, asking the SIM phone to switch")

@@ -92,6 +92,9 @@ internal class SipCall(
     }
     private var sdpVersion = 0L
     private var finished = false
+    /** Our SDP answer, built once: a 183 and the later 200 must carry the same session version. */
+    private var answerBody: ByteArray? = null
+    private var earlySent = false
 
     // ------------------------------------------------------------ CallLeg API (any thread)
 
@@ -103,6 +106,8 @@ internal class SipCall(
     }
 
     override fun answer() = ua.post { doAnswer() }
+
+    override fun earlyMedia() = ua.post { doEarlyMedia() }
 
     override fun hangup(cause: HangupCause) = ua.post { doHangup(cause) }
 
@@ -177,6 +182,16 @@ internal class SipCall(
             if (r.code > 100) r.to?.tag?.let { remoteTag = it }
             if (cancelPending && !cancelSent) sendCancel()
             if ((r.code == 180 || r.code == 183) && state != LegState.ENDED) transition(LegState.RINGING)
+            if (r.code == 183 && rtp == null && state == LegState.RINGING && r.contentType == "application/sdp") {
+                // Early media: the far end sends audio before answering (an operator message, network ringback).
+                val sdp = Sdp.parse(r.bodyText)
+                val codec = sdp?.firstSupportedCodec(config.codecs)
+                if (sdp != null && codec != null && srtpAcceptable(sdp)) {
+                    startMedia(paramsFor(sdp, codec))
+                    log.info("call $id early media (${codec.name})")
+                    publishMedia(rtp)
+                }
+            }
             return
         }
         if (r.isSuccess) {
@@ -284,8 +299,7 @@ internal class SipCall(
         resp.headers.add("Contact", "<${ua.contactUri()}>")
         ua.addCapabilities(resp)
         resp.headers.add("Content-Type", "application/sdp")
-        resp.body = localSdp(listOf(sdp.payloadFor(codec) to codec), sdp.telephoneEventPt(codec.clockRate), Sdp.answerDirection(sdp.direction),
-            cryptoFor(sdp), sdp.secure).toByteArray()
+        resp.body = answerSdp(sdp, codec)
         tx.onAckTimeout = {
             if (state == LegState.CONNECTED) {
                 log.warn("call $id: 200 OK never ACKed")
@@ -298,6 +312,27 @@ internal class SipCall(
         startMedia(paramsFor(sdp, codec))
         log.info("call $id answered (${codec.name})")
         transition(LegState.CONNECTED)
+        publishMedia(rtp)
+    }
+
+    private fun answerSdp(sdp: SdpAudio, codec: io.github.sparkcyf.voicesipagent.sip.media.AudioCodec): ByteArray =
+        answerBody ?: localSdp(listOf(sdp.payloadFor(codec) to codec), sdp.telephoneEventPt(codec.clockRate), Sdp.answerDirection(sdp.direction),
+            cryptoFor(sdp), sdp.secure).toByteArray().also { answerBody = it }
+
+    /** 183 Session Progress with our SDP: media flows before the call is answered. */
+    private fun doEarlyMedia() {
+        val tx = inviteServerTx ?: return
+        val sdp = offer ?: return
+        if (direction != LegDirection.INBOUND || tx.isFinal || state >= LegState.CONNECTED || earlySent) return
+        val codec = sdp.firstSupportedCodec(config.codecs)!!
+        val resp = ua.buildResponse(tx.request, 183, localTag)
+        resp.headers.add("Contact", "<${ua.contactUri()}>")
+        resp.headers.add("Content-Type", "application/sdp")
+        resp.body = answerSdp(sdp, codec)
+        tx.respond(resp)
+        earlySent = true
+        startMedia(paramsFor(sdp, codec))
+        log.info("call $id early media sent (${codec.name})")
         publishMedia(rtp)
     }
 

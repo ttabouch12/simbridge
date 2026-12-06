@@ -1,5 +1,20 @@
 # Changelog
 
+## SimBridge 2.10.0-rc1
+
+Release candidate for 2.10.0.
+
+- **Operator messages before answer reach the main phone.** When you call out and the network plays
+  a message before anyone picks up ("the number you called can't be reached"), the SIM phone now
+  passes it on (SIP early media, 183 Session Progress) and the main phone plays it. With translation
+  on, captions start right away and translate the message; nothing is spoken over it.
+- **Smaller downloads:** native libraries are stored compressed, so the APKs are about half the
+  size (Android unpacks them at install).
+- Fixed: voice-matched translation could take a high voice for a low one (an octave error in the
+  pitch detection), picking a male voice for a female caller.
+- Unit tests for the translation logic (noise filter, echo guard, chunking, pitch), a gateway test
+  for early media, fewer build warnings, and CI retries when Maven Central rate-limits downloads.
+
 ## SimBridge 2.10.0-beta4
 
 - **Gateway: no audio at all on some phones (#21).** With *Cellular audio* on *Automatic*, some

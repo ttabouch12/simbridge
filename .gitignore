@@ -36,3 +36,4 @@ sip-pjsua2/src/.generated-stage.*/
 
 # Signed APKs live only on publish/* branches.
 release-files/
+gradle.log

@@ -14,8 +14,8 @@ android {
         applicationId = "io.github.simbridge"
         minSdk = 34
         targetSdk = 36
-        versionCode = 308
-        versionName = "2.10.0-beta4"
+        versionCode = 309
+        versionName = "2.10.0-rc1"
     }
     // Same signing source as the gateway app: a git-ignored signing.properties in the project root.
     val localSigning = Properties().apply {
@@ -66,8 +66,13 @@ android {
             ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
         }
     }
+    // JVM unit tests for the translation logic; android.util.Log calls return defaults there.
+    testOptions { unitTests.isReturnDefaultValues = true }
     packaging {
         resources.excludes += "META-INF/*.kotlin_module"
+        // Store native libraries compressed: the APK downloads about half as big (ONNX Runtime and
+        // ML Kit libraries shrink ~60%); Android unpacks them once at install.
+        jniLibs.useLegacyPackaging = true
     }
 }
 
@@ -81,6 +86,7 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation("androidx.compose.material:material-icons-extended:1.7.8")
     implementation(libs.kotlinx.coroutines.android)
+    testImplementation(libs.junit)
     // Voice filter: runs the Silero speech detector (MIT) on the phone.
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.20.0")
     // WebSocket for Gemini Live Translate.

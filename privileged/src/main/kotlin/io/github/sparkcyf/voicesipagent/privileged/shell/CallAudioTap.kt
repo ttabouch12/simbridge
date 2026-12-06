@@ -26,11 +26,15 @@ import java.io.FileDescriptor
  */
 internal class CallAudioTap(
     private val ctx: Context,
-    private val method: Int,
+    /** An [AudioMethod] value, plus [AudioMethod.EARLY_FLAG] while the call is still dialing. */
+    methodFlags: Int,
     sampleRate: Int,
     /** Runs once when the tap shuts down, from whichever thread closed it. */
     private val onClosed: () -> Unit,
 ) {
+    private val method = methodFlags and 0xFF
+    /** Early media (outgoing call still dialing): no HAL or silence probes, which assume an answered call. */
+    private val early = (methodFlags and AudioMethod.EARLY_FLAG) != 0
     private val pcm = PcmFormat(sampleRate)
     private val rate = pcm.sampleRate
     private val frameBytes = pcm.frameBytes
@@ -93,11 +97,11 @@ internal class CallAudioTap(
                     }
                 }
             }, "tap-mode").apply { isDaemon = true; start() }
-            Log.i(TAG, "tap open method=$usedMethod rate=$rate frameBytes=$frameBytes")
+            Log.i(TAG, "tap open method=$usedMethod rate=$rate frameBytes=$frameBytes${if (early) " (early media)" else ""}")
             openedAt = System.currentTimeMillis()
             // Automatic + redirection: check that the HAL really took the uplink stream. Some HALs
             // accept the track and then drop every write; switch the uplink to direct if so.
-            if (method == AudioMethod.AUTO && usedMethod.startsWith("redirection") && AudioCapabilities.inspect(ctx).direct) {
+            if (!early && method == AudioMethod.AUTO && usedMethod.startsWith("redirection") && AudioCapabilities.inspect(ctx).direct) {
                 Thread({
                     SystemClock.sleep(1500)
                     if (running && halRefusals() >= 3) swapToDirectTrack("audio HAL refused the redirected uplink")

@@ -351,7 +351,7 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
         }
         val day = cal.timeInMillis
         cal.set(java.util.Calendar.DAY_OF_MONTH, 1)
-        fun used(from: Long) = nsm.querySummaryForDevice(android.net.ConnectivityManager.TYPE_MOBILE, null, from, now)
+        fun used(from: Long) = nsm.querySummaryForDevice(MOBILE_NETWORK, null, from, now)
             .let { it.rxBytes + it.txBytes }
         used(day) to used(cal.timeInMillis)
     }.getOrNull()
@@ -759,12 +759,12 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
             repeat(30) {
                 val from = cal.timeInMillis
                 cal.add(java.util.Calendar.DAY_OF_MONTH, 1)
-                val b = nsm.querySummaryForDevice(android.net.ConnectivityManager.TYPE_MOBILE, null, from, minOf(cal.timeInMillis, System.currentTimeMillis()))
+                val b = nsm.querySummaryForDevice(MOBILE_NETWORK, null, from, minOf(cal.timeInMillis, System.currentTimeMillis()))
                 days.put(JSONObject().put("day", from).put("bytes", b.rxBytes + b.txBytes))
             }
             o.put("days", days)
             val perUid = HashMap<Int, Long>()
-            nsm.querySummary(android.net.ConnectivityManager.TYPE_MOBILE, null, start, System.currentTimeMillis()).use { st ->
+            nsm.querySummary(MOBILE_NETWORK, null, start, System.currentTimeMillis()).use { st ->
                 val b = android.app.usage.NetworkStats.Bucket()
                 while (st.hasNextBucket()) { st.getNextBucket(b); perUid.merge(b.uid, b.rxBytes + b.txBytes, Long::plus) }
             }
@@ -824,9 +824,10 @@ object FindPhone {
             }
         }.onFailure { AppLog.w("find: no sound", it) }.getOrNull()
         runCatching {
-            ctx.getSystemService(VibratorManager::class.java).defaultVibrator
-                .vibrate(VibrationEffect.createWaveform(longArrayOf(0, 800, 400), 0),
-                    AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build())
+            val effect = VibrationEffect.createWaveform(longArrayOf(0, 800, 400), 0)
+            val vibrator = ctx.getSystemService(VibratorManager::class.java).defaultVibrator
+            if (android.os.Build.VERSION.SDK_INT >= 33) vibrator.vibrate(effect, android.os.VibrationAttributes.createForUsage(android.os.VibrationAttributes.USAGE_ALARM))
+            else @Suppress("DEPRECATION") vibrator.vibrate(effect, AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build())
         }
         main.postDelayed({ stop(ctx) }, 60_000)
         this.ctx = ctx.applicationContext
@@ -844,3 +845,7 @@ object FindPhone {
         savedVolume = -1
     }
 }
+
+/** Mobile data in NetworkStatsManager queries. Deprecated, but its replacement (NetworkTemplate) is a system API. */
+@Suppress("DEPRECATION")
+private const val MOBILE_NETWORK = android.net.ConnectivityManager.TYPE_MOBILE

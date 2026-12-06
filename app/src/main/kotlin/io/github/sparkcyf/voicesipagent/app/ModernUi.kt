@@ -46,7 +46,7 @@ import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Smartphone
 import androidx.compose.material.icons.rounded.Sms
 import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material.icons.rounded.VolumeOff
+import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material.icons.rounded.WifiTethering
 import androidx.compose.material3.Button
@@ -219,7 +219,7 @@ fun ModernScreen(rt: GatewayRuntime, setTakeover: (Boolean) -> Unit, openAdvance
                         quiet, 4, rt::setQuietFlags)
                     QuietRow(Icons.Rounded.MobileOff, stringResource(R.string.oled_saver), stringResource(R.string.oled_saver_details),
                         quiet, 8, rt::setQuietFlags)
-                    SwitchRow(Icons.Rounded.VolumeOff, stringResource(R.string.silent_in_call),
+                    SwitchRow(Icons.AutoMirrored.Rounded.VolumeOff, stringResource(R.string.silent_in_call),
                         stringResource(R.string.silent_in_call_details), cur.muteEarpiece, { rt.setMuteEarpiece(it) })
                 }
             }

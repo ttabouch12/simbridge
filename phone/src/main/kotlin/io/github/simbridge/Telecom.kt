@@ -24,7 +24,7 @@ object Telecom {
         val now = android.os.SystemClock.elapsedRealtime()
         cachedSelf?.let { if (now - cachedAt < 30_000) return it }
         return runCatching {
-            !context.getSystemService(android.telephony.TelephonyManager::class.java).isVoiceCapable ||
+            !voiceCapable(context.getSystemService(android.telephony.TelephonyManager::class.java)) ||
                 context.getSystemService(TelecomManager::class.java).defaultDialerPackage == null
         }.getOrDefault(false).also { cachedSelf = it; cachedAt = now }
     }
@@ -97,7 +97,7 @@ object Telecom {
         runCatching { tm.unregisterPhoneAccount(PhoneAccountHandle(ComponentName(context, GatewayConnectionService::class.java),
             if (self) "simbridge" else "simbridge-app")) }
         val account = PhoneAccount.builder(handle(context), "SimBridge")
-            .setCapabilities(if (self) PhoneAccount.CAPABILITY_SELF_MANAGED else PhoneAccount.CAPABILITY_CALL_PROVIDER)
+            .setCapabilities(if (self) SELF_MANAGED else PhoneAccount.CAPABILITY_CALL_PROVIDER)
             .setShortDescription("Calls through your SIM phone")
             .setSupportedUriSchemes(listOf(PhoneAccount.SCHEME_TEL))
             .setIcon(Icon.createWithResource(context, R.drawable.ic_link).setTint(0xFF1A73E8.toInt()))
@@ -112,3 +112,10 @@ object Telecom {
         context.getSystemService(TelecomManager::class.java).callCapablePhoneAccounts.contains(h)
     }.getOrDefault(false)
 }
+
+private fun voiceCapable(tm: android.telephony.TelephonyManager): Boolean =
+    if (android.os.Build.VERSION.SDK_INT >= 35) tm.isDeviceVoiceCapable else @Suppress("DEPRECATION") tm.isVoiceCapable
+
+/** Deprecated in favour of the Core-Telecom library; SimBridge's self-managed mode still uses the platform API. */
+@Suppress("DEPRECATION")
+private const val SELF_MANAGED = PhoneAccount.CAPABILITY_SELF_MANAGED

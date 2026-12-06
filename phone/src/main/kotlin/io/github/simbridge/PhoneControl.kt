@@ -477,7 +477,8 @@ data class WifiLink(val ssid: String, val freq: Int, val rssi: Int, val tx: Int,
         fun local(ctx: android.content.Context): WifiLink? = runCatching {
             // The active network's Wi-Fi details; the old connectionInfo is hidden on newer Android without location.
             val cm = ctx.getSystemService(android.net.ConnectivityManager::class.java)
-            val fromNet = cm.allNetworks.firstNotNullOfOrNull { n ->
+            // allNetworks is deprecated for callbacks, which can't answer synchronously here.
+            @Suppress("DEPRECATION") val fromNet = cm.allNetworks.firstNotNullOfOrNull { n ->
                 cm.getNetworkCapabilities(n)?.takeIf { it.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) }
                     ?.transportInfo as? android.net.wifi.WifiInfo
             }

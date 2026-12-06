@@ -1,6 +1,6 @@
 package io.github.simbridge.ui
 
-import androidx.compose.material.icons.filled.PhoneCallback
+import androidx.compose.material.icons.automirrored.filled.PhoneCallback
 import androidx.compose.material.icons.filled.Subtitles
 import android.content.Intent
 import android.net.Uri
@@ -78,7 +78,7 @@ fun CallsScreen(core: LinkCore, onTool: (Tool) -> Unit, onSettings: (Int) -> Uni
                 { GroupRow(Icons.Filled.Subtitles, stringResource(R.string.tx_title), stringResource(R.string.tx_row_sub), Tint.Green, onTranscripts) },
                 {
                     var asked by remember { mutableStateOf(false) }
-                    GroupRow(Icons.Filled.PhoneCallback, stringResource(R.string.testcall_title),
+                    GroupRow(Icons.AutoMirrored.Filled.PhoneCallback, stringResource(R.string.testcall_title),
                         stringResource(if (asked) R.string.testcall_asked else R.string.testcall_sub), Tint.Teal,
                         { asked = core.control.testCall(10) })
                 },
