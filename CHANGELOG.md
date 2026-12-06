@@ -1,5 +1,17 @@
 # Changelog
 
+## SimBridge 2.11.0-beta3
+
+**Ad blocking dashboard built into the app** (SIM phone tab > Ad blocking on the hotspot)
+- Native screen instead of a web page: switch, live status, pause for 1, 5 or 30 minutes.
+- Overview with animated numbers, a 24-hour chart, query types and top sites, devices and DNS servers.
+- Live query log with search and filters; tap a site to allow or block it.
+- Lists: one-switch protection levels (Pi-hole default, HaGeZi Light / Pro, OISD, threat intelligence,
+  Samsung and Xiaomi trackers), add any list, live update progress.
+- Domains: allow or block exact names, wildcards and regexes. Devices on the hotspot with names.
+  Local DNS and CNAME records. All DNS settings. Search, backup and restore, clear the log.
+- Faster forwarding for hotspot traffic.
+
 ## SimBridge 2.11.0-beta2
 
 **Ad blocking for every device on the SIM phone's hotspot** (main phone: Settings > Ad blocking on the hotspot)
