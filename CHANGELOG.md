@@ -1,5 +1,13 @@
 # Changelog
 
+## SimBridge 2.10.0-beta4
+
+- **Gateway: no audio at all on some phones (#21).** With *Cellular audio* on *Automatic*, some
+  audio HALs accept the official call-redirection streams but deliver pure silence, so neither side
+  hears anything. The gateway now checks the caller's audio 4 seconds into the call; if it is
+  digitally silent, it moves the whole call to *Direct telephony* in the same call and remembers it
+  for that phone (until the next system update). The log says `switched the call to direct telephony`.
+
 ## SimBridge 2.10.0-beta3
 
 Faster translation in real calls.
