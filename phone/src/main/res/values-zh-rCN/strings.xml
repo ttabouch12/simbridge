@@ -603,4 +603,19 @@
     <string name="upd_whats_new">更新内容</string>
     <string name="upd_avail_title">SimBridge %1$s 已发布</string>
     <string name="upd_progress_title">正在下载 SimBridge %1$s</string>
+    <string name="ph_title">广告拦截（Pi-hole）</string>
+    <string name="ph_protected">此手机已受保护：DNS 经过你的 Pi-hole。</string>
+    <string name="ph_not_protected">此手机当前未使用 Pi-hole。</string>
+    <string name="ph_checking">正在检查…</string>
+    <string name="ph_today">今日拦截：%2$d 次查询中的 %1$d 次（%3$.1f%%）</string>
+    <string name="ph_on">拦截已开启</string>
+    <string name="ph_paused">拦截已暂停</string>
+    <string name="ph_pause">暂停 5 分钟</string>
+    <string name="ph_resume">恢复</string>
+    <string name="ph_recent">最近拦截</string>
+    <string name="ph_allow">允许</string>
+    <string name="ph_url">Pi-hole 地址</string>
+    <string name="ph_password">Pi-hole 应用密码</string>
+    <string name="ph_help">要在任何地方拦截广告：在装有 Tailscale 的家用服务器上运行 Pi-hole，然后在 Tailscale 的 DNS 设置中把 Pi-hole 的 Tailscale IP 添加为域名服务器，并开启 Override DNS servers。手机上保持 Tailscale 开启、私人 DNS 关闭。这里填写 Tailscale IP。</string>
+    <string name="ph_guide">设置指南</string>
 </resources>

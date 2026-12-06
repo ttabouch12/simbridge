@@ -598,4 +598,19 @@
     <string name="upd_whats_new">Nouveautés</string>
     <string name="upd_avail_title">SimBridge %1$s est disponible</string>
     <string name="upd_progress_title">Téléchargement de SimBridge %1$s</string>
+    <string name="ph_title">Blocage des pubs (Pi-hole)</string>
+    <string name="ph_protected">Ce téléphone est protégé : son DNS passe par votre Pi-hole.</string>
+    <string name="ph_not_protected">Ce téléphone n\'utilise pas de Pi-hole en ce moment.</string>
+    <string name="ph_checking">Vérification…</string>
+    <string name="ph_today">Bloquées aujourd\'hui : %1$d sur %2$d requêtes (%3$.1f %%)</string>
+    <string name="ph_on">Le blocage est actif</string>
+    <string name="ph_paused">Le blocage est en pause</string>
+    <string name="ph_pause">Pause 5 min</string>
+    <string name="ph_resume">Reprendre</string>
+    <string name="ph_recent">Bloqués récemment</string>
+    <string name="ph_allow">Autoriser</string>
+    <string name="ph_url">Adresse du Pi-hole</string>
+    <string name="ph_password">Mot de passe d\'application Pi-hole</string>
+    <string name="ph_help">Pour bloquer les pubs partout : faites tourner Pi-hole sur un serveur à la maison avec Tailscale, puis dans les réglages DNS de Tailscale ajoutez l\'IP Tailscale du Pi-hole comme serveur et activez Override DNS servers. Gardez Tailscale activé et le DNS privé désactivé sur le téléphone. Utilisez ici l\'IP Tailscale.</string>
+    <string name="ph_guide">Guide d\'installation</string>
 </resources>

@@ -598,4 +598,19 @@
     <string name="upd_whats_new">تازه‌ها</string>
     <string name="upd_avail_title">SimBridge %1$s منتشر شد</string>
     <string name="upd_progress_title">در حال دانلود SimBridge %1$s</string>
+    <string name="ph_title">مسدودسازی تبلیغات (Pi-hole)</string>
+    <string name="ph_protected">این گوشی محافظت می‌شود: DNS آن از Pi-hole شما عبور می‌کند.</string>
+    <string name="ph_not_protected">این گوشی الان از Pi-hole استفاده نمی‌کند.</string>
+    <string name="ph_checking">در حال بررسی…</string>
+    <string name="ph_today">مسدود شده امروز: %1$d از %2$d درخواست (%3$.1f%%)</string>
+    <string name="ph_on">مسدودسازی روشن است</string>
+    <string name="ph_paused">مسدودسازی متوقف شده است</string>
+    <string name="ph_pause">توقف ۵ دقیقه</string>
+    <string name="ph_resume">ادامه</string>
+    <string name="ph_recent">اخیراً مسدود شده</string>
+    <string name="ph_allow">اجازه</string>
+    <string name="ph_url">نشانی Pi-hole</string>
+    <string name="ph_password">رمز برنامه Pi-hole</string>
+    <string name="ph_help">برای مسدودسازی تبلیغات در همه‌جا: Pi-hole را روی یک سرور خانگی با Tailscale اجرا کنید، سپس در تنظیمات DNS در Tailscale، نشانی Tailscale مربوط به Pi-hole را به‌عنوان سرور نام اضافه و Override DNS servers را روشن کنید. روی گوشی Tailscale روشن و DNS خصوصی خاموش باشد. اینجا نشانی Tailscale را وارد کنید.</string>
+    <string name="ph_guide">راهنمای راه‌اندازی</string>
 </resources>

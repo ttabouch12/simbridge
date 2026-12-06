@@ -598,4 +598,19 @@
     <string name="upd_whats_new">Что нового</string>
     <string name="upd_avail_title">Доступна версия SimBridge %1$s</string>
     <string name="upd_progress_title">Загрузка SimBridge %1$s</string>
+    <string name="ph_title">Блокировка рекламы (Pi-hole)</string>
+    <string name="ph_protected">Телефон защищён: его DNS идёт через ваш Pi-hole.</string>
+    <string name="ph_not_protected">Сейчас телефон не использует Pi-hole.</string>
+    <string name="ph_checking">Проверка…</string>
+    <string name="ph_today">Заблокировано сегодня: %1$d из %2$d запросов (%3$.1f%%)</string>
+    <string name="ph_on">Блокировка включена</string>
+    <string name="ph_paused">Блокировка приостановлена</string>
+    <string name="ph_pause">Пауза 5 мин</string>
+    <string name="ph_resume">Возобновить</string>
+    <string name="ph_recent">Недавно заблокировано</string>
+    <string name="ph_allow">Разрешить</string>
+    <string name="ph_url">Адрес Pi-hole</string>
+    <string name="ph_password">Пароль приложения Pi-hole</string>
+    <string name="ph_help">Чтобы блокировать рекламу везде: запустите Pi-hole на домашнем сервере с Tailscale, затем в настройках DNS Tailscale добавьте Tailscale-IP Pi-hole как сервер имён и включите Override DNS servers. На телефоне держите Tailscale включённым, а частный DNS выключенным. Здесь укажите Tailscale-IP.</string>
+    <string name="ph_guide">Инструкция по настройке</string>
 </resources>

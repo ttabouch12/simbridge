@@ -598,4 +598,19 @@
     <string name="upd_whats_new">ما الجديد</string>
     <string name="upd_avail_title">SimBridge %1$s متاح</string>
     <string name="upd_progress_title">جارٍ تنزيل SimBridge %1$s</string>
+    <string name="ph_title">حظر الإعلانات (Pi-hole)</string>
+    <string name="ph_protected">هذا الهاتف محمي: يمر DNS الخاص به عبر Pi-hole.</string>
+    <string name="ph_not_protected">هذا الهاتف لا يستخدم Pi-hole حاليًا.</string>
+    <string name="ph_checking">جارٍ التحقق…</string>
+    <string name="ph_today">المحظور اليوم: %1$d من %2$d طلب (%3$.1f%%)</string>
+    <string name="ph_on">الحظر مفعّل</string>
+    <string name="ph_paused">الحظر متوقف مؤقتًا</string>
+    <string name="ph_pause">إيقاف 5 دقائق</string>
+    <string name="ph_resume">استئناف</string>
+    <string name="ph_recent">المحظور مؤخرًا</string>
+    <string name="ph_allow">سماح</string>
+    <string name="ph_url">عنوان Pi-hole</string>
+    <string name="ph_password">كلمة مرور تطبيق Pi-hole</string>
+    <string name="ph_help">لحظر الإعلانات في كل مكان: شغّل Pi-hole على خادم منزلي مع Tailscale، ثم في إعدادات DNS في Tailscale أضف عنوان Tailscale الخاص بـ Pi-hole كخادم أسماء وفعّل Override DNS servers. أبقِ Tailscale مفعّلًا وDNS الخاص متوقفًا على الهاتف. استخدم عنوان Tailscale هنا.</string>
+    <string name="ph_guide">دليل الإعداد</string>
 </resources>

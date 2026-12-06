@@ -92,6 +92,16 @@ class Prefs(context: Context) {
         get() = p.getBoolean("auto_update", BuildConfig.UPDATE_CHECK_DEFAULT)
         set(v) = p.edit().putBoolean("auto_update", v).apply()
 
+    /** Ad blocking: the Pi-hole's address, e.g. http://100.64.0.5 (its Tailscale IP) or http://pi.hole. */
+    var piholeUrl: String
+        get() = p.getString("pihole_url", null) ?: ""
+        set(v) = p.edit().putString("pihole_url", v.trim().trimEnd('/')).apply()
+
+    /** Ad blocking: a Pi-hole app password (Settings > Web interface / API > app password). */
+    var piholePassword: String
+        get() = sealed("pihole_sealed")
+        set(v) = sealed("pihole_sealed", v)
+
     /** Updates: also offer betas and release candidates (testers). */
     var updateBeta: Boolean
         get() = p.getBoolean("update_beta", false)

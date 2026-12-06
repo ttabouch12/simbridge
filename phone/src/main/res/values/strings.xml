@@ -603,4 +603,19 @@
     <string name="upd_whats_new">What\'s new</string>
     <string name="upd_avail_title">SimBridge %1$s is available</string>
     <string name="upd_progress_title">Downloading SimBridge %1$s</string>
+    <string name="ph_title">Ad blocking (Pi-hole)</string>
+    <string name="ph_protected">This phone is protected: its DNS goes through your Pi-hole.</string>
+    <string name="ph_not_protected">This phone is not using a Pi-hole right now.</string>
+    <string name="ph_checking">Checking…</string>
+    <string name="ph_today">Blocked today: %1$d of %2$d queries (%3$.1f%%)</string>
+    <string name="ph_on">Blocking is on</string>
+    <string name="ph_paused">Blocking is paused</string>
+    <string name="ph_pause">Pause 5 min</string>
+    <string name="ph_resume">Resume</string>
+    <string name="ph_recent">Recently blocked</string>
+    <string name="ph_allow">Allow</string>
+    <string name="ph_url">Pi-hole address</string>
+    <string name="ph_password">Pi-hole app password</string>
+    <string name="ph_help">For ad blocking everywhere: run Pi-hole on a home server with Tailscale, then in Tailscale\'s DNS settings add the Pi-hole\'s Tailscale IP as a nameserver and turn on Override DNS servers. Keep Tailscale on and Private DNS off on the phone. Use the Tailscale IP as the address here.</string>
+    <string name="ph_guide">Setup guide</string>
 </resources>

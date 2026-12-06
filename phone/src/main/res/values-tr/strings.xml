@@ -601,4 +601,19 @@
     <string name="upd_whats_new">Yenilikler</string>
     <string name="upd_avail_title">SimBridge %1$s yayında</string>
     <string name="upd_progress_title">SimBridge %1$s indiriliyor</string>
+    <string name="ph_title">Reklam engelleme (Pi-hole)</string>
+    <string name="ph_protected">Bu telefon korunuyor: DNS\'i Pi-hole\'unuzdan geçiyor.</string>
+    <string name="ph_not_protected">Bu telefon şu anda Pi-hole kullanmıyor.</string>
+    <string name="ph_checking">Kontrol ediliyor…</string>
+    <string name="ph_today">Bugün engellenen: %2$d sorgudan %1$d (%%%3$.1f)</string>
+    <string name="ph_on">Engelleme açık</string>
+    <string name="ph_paused">Engelleme duraklatıldı</string>
+    <string name="ph_pause">5 dk duraklat</string>
+    <string name="ph_resume">Devam et</string>
+    <string name="ph_recent">Son engellenenler</string>
+    <string name="ph_allow">İzin ver</string>
+    <string name="ph_url">Pi-hole adresi</string>
+    <string name="ph_password">Pi-hole uygulama şifresi</string>
+    <string name="ph_help">Her yerde reklam engelleme için: Pi-hole\'u Tailscale yüklü bir ev sunucusunda çalıştırın, Tailscale DNS ayarlarında Pi-hole\'un Tailscale IP\'sini ad sunucusu olarak ekleyip DNS sunucularını geçersiz kıl seçeneğini açın. Telefonda Tailscale açık, Özel DNS kapalı olsun. Buraya Tailscale IP\'sini yazın.</string>
+    <string name="ph_guide">Kurulum rehberi</string>
 </resources>
