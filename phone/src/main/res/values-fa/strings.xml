@@ -652,7 +652,7 @@
     <string name="ab_title">مسدودسازی تبلیغات در هات‌اسپات</string>
     <string name="ab_off">خاموش</string>
     <string name="ab_active">مسدودسازی تبلیغات برای تمام دستگاه‌های روی هات‌اسپات سیم‌کارت</string>
-    <string name="ab_waiting"> روشن: روشن کردن هات‌اسپات سیم‌کارت برای شروع حجبه</string>
+    <string name="ab_waiting"> روشن: روشن کردن هات‌اسپات سیم‌کارت برای شروع مسدودسازی</string>
     <string name="ab_starting">شروع می‌شود…</string>
     <string name="ab_error">مشکل: %1$s</string>
     <string name="ab_switch">مسدود کردن تبلیغات روی هات‌اسپات</string>
