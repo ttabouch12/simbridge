@@ -1,5 +1,18 @@
 # Changelog
 
+## SimBridge 2.11.0-beta2
+
+**Ad blocking for every device on the SIM phone's hotspot** (main phone: Settings > Ad blocking on the hotspot)
+- Works like Pi-hole, but runs on the SIM phone itself: nothing to install or set up on the devices,
+  any phone, tablet or laptop on the hotspot is covered. No root: it uses Shizuku.
+- Block lists (StevenBlack by default, plus suggested HaGeZi and OISD lists), allow and deny rules
+  (exact, wildcard, regex), deep CNAME inspection, local DNS records, `pi.hole`, choice of upstream
+  DNS, blocking modes, query log, 24-hour statistics, pause.
+- Full dashboard in the browser: `http://pi.hole:8080` from the hotspot, or "Open dashboard" on the
+  main phone. Pi-hole compatible API.
+- Uses noticeably more battery on the SIM phone while the hotspot is on: all hotspot traffic passes
+  through SimBridge. Off by default; if anything goes wrong the hotspot falls back to normal by itself.
+
 ## SimBridge 2.11.0-beta1
 
 **Photo and file backup to the SIM phone** (Settings > Photo and file backup)
