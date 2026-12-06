@@ -363,7 +363,10 @@ fun SettingsScreen(core: LinkCore, section: Int? = null, onSection: (Int?) -> Un
 
                 BackupCard()
 
-                PiholeCard(core.prefs) { u -> runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(u))) } }
+                val openUrl: (String) -> Unit = { u -> runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(u))) } }
+                var ownPihole by remember { mutableStateOf(core.prefs.piholeUrl.isNotBlank()) }
+                AdblockCard(openUrl) { ownPihole = !ownPihole }
+                if (ownPihole) PiholeCard(core.prefs, openUrl)
 
                 val upState by io.github.simbridge.Updater.state.collectAsState()
                 var auto by remember { mutableStateOf(core.prefs.autoUpdate) }

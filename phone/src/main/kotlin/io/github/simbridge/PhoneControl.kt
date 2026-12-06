@@ -188,6 +188,7 @@ class PhoneControl(private val core: LinkCore) {
                 if (o.optInt("part") >= o.optInt("of", 1) - 1) core.contacts.setSimPhoneContacts(contactParts)
             }
             "data-detail" -> _dataDetail.value = DataDetail.parse(o)
+            "adblock-state" -> _adblock.value = o
             "screen-ready" -> _screen.value = ScreenOffer.parse(o)
             "voicemail-msg" -> Voicemails.onMessage(core.context, core, o)
             "screened" -> Voicemails.onScreened(core.context, core, o)
@@ -311,6 +312,13 @@ class PhoneControl(private val core: LinkCore) {
     private val _dataDetail = MutableStateFlow<DataDetail?>(null)
     val dataDetail: StateFlow<DataDetail?> = _dataDetail
     fun loadDataDetail() = send(JSONObject().put("op", "data-detail"))
+
+    // ---- ad blocking on the SIM phone's hotspot
+    private val _adblock = MutableStateFlow<JSONObject?>(null)
+    /** Last "adblock-state" from the SIM phone: on, state, message, password, urls, sid, summary, blocking. */
+    val adblock: StateFlow<JSONObject?> = _adblock
+    fun loadAdblock() = send(JSONObject().put("op", "adblock-state"))
+    fun setAdblock(on: Boolean) = send(JSONObject().put("op", "adblock-set").put("on", on))
 
     // ---- remote screen
 
