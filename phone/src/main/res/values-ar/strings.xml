@@ -812,7 +812,7 @@
     <string name="abd_add">إضافة</string>
     <string name="abd_delete">حذف</string>
     <string name="abd_ld_records">سجلات DNS المحلية</string>
-    <string name="abd_ld_records_hint">ربط اسم بعنوان، مثل nas.lan إلى 192.168.1.20.</string>
+    <string name="abd_ld_records_hint">ربط اسم بعنوان، مثل nas.lan إلى 10.0.0.20.</string>
     <string name="abd_ld_cnames">سجلات CNAME</string>
     <string name="abd_ld_cnames_hint">جعل اسم ما مستعاراً لاسم آخر.</string>
     <string name="abd_ld_domain">النطاق</string>

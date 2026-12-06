@@ -804,7 +804,7 @@
     <string name="abd_add">Ajouter</string>
     <string name="abd_delete">Supprimer</string>
     <string name="abd_ld_records">Enregistrements DNS locaux</string>
-    <string name="abd_ld_records_hint">Associez un nom à une adresse, par exemple nas.lan à 192.168.1.20.</string>
+    <string name="abd_ld_records_hint">Associez un nom à une adresse, par exemple nas.lan à 10.0.0.20.</string>
     <string name="abd_ld_cnames">Enregistrements CNAME</string>
     <string name="abd_ld_cnames_hint">Créez un alias pour un autre nom.</string>
     <string name="abd_ld_domain">Nom de domaine</string>

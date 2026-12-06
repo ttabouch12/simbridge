@@ -768,7 +768,7 @@
     <string name="abd_add">Add</string>
     <string name="abd_delete">Delete</string>
     <string name="abd_ld_records">Local DNS records</string>
-    <string name="abd_ld_records_hint">Make a name point to an address, for example nas.lan to 192.168.1.20.</string>
+    <string name="abd_ld_records_hint">Make a name point to an address, for example nas.lan to 10.0.0.20.</string>
     <string name="abd_ld_cnames">CNAME records</string>
     <string name="abd_ld_cnames_hint">Make one name an alias of another.</string>
     <string name="abd_ld_domain">Domain</string>

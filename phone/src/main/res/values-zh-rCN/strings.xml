@@ -814,7 +814,7 @@
     <string name="abd_add">添加</string>
     <string name="abd_delete">删除</string>
     <string name="abd_ld_records">本地 DNS 记录</string>
-    <string name="abd_ld_records_hint">将名称指向地址，例如将 nas.lan 指向 192.168.1.20。</string>
+    <string name="abd_ld_records_hint">将名称指向地址，例如将 nas.lan 指向 10.0.0.20。</string>
     <string name="abd_ld_cnames">CNAME 记录</string>
     <string name="abd_ld_cnames_hint">将一个名称设为另一个的别名。</string>
     <string name="abd_ld_domain">域名</string>

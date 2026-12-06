@@ -812,7 +812,7 @@
     <string name="abd_add">Ekle</string>
     <string name="abd_delete">Sil</string>
     <string name="abd_ld_records">Yerel DNS kayıtları</string>
-    <string name="abd_ld_records_hint">Bir ismi bir adrese yönlendirin, örneğin nas.lan\'ı 192.168.1.20\'ye bağlayın.</string>
+    <string name="abd_ld_records_hint">Bir ismi bir adrese yönlendirin, örneğin nas.lan\'ı 10.0.0.20\'ye bağlayın.</string>
     <string name="abd_ld_cnames">CNAME kayıtları</string>
     <string name="abd_ld_cnames_hint">Bir ismi başka bir ismin takma adı haline getirin.</string>
     <string name="abd_ld_domain">Alan adı</string>

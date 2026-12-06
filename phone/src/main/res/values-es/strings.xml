@@ -809,7 +809,7 @@
     <string name="abd_add">Agregar</string>
     <string name="abd_delete">Eliminar</string>
     <string name="abd_ld_records">Registros DNS locales</string>
-    <string name="abd_ld_records_hint">Asigna un nombre a una dirección, por ejemplo, nas.lan a 192.168.1.20.</string>
+    <string name="abd_ld_records_hint">Asigna un nombre a una dirección, por ejemplo, nas.lan a 10.0.0.20.</string>
     <string name="abd_ld_cnames">Registros CNAME</string>
     <string name="abd_ld_cnames_hint">Convierte un nombre en alias de otro.</string>
     <string name="abd_ld_domain">Dominio</string>
