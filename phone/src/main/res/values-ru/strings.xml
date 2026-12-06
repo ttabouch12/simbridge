@@ -613,4 +613,13 @@
     <string name="ph_password">Пароль приложения Pi-hole</string>
     <string name="ph_help">Чтобы блокировать рекламу везде: запустите Pi-hole на домашнем сервере с Tailscale, затем в настройках DNS Tailscale добавьте Tailscale-IP Pi-hole как сервер имён и включите Override DNS servers. На телефоне держите Tailscale включённым, а частный DNS выключенным. Здесь укажите Tailscale-IP.</string>
     <string name="ph_guide">Инструкция по настройке</string>
+    <string name="msg_keep_title">Сообщения на этом телефоне</string>
+    <string name="msg_keep_text">SIM-телефон хранит все сообщения. Храните здесь только недавние; чтобы вернуть старые, откройте чат и нажмите «Загрузить старые».</string>
+    <string name="keep_all">Все</string>
+    <string name="keep_1y">1 год</string>
+    <string name="keep_3m">3 месяца</string>
+    <string name="keep_1m">1 месяц</string>
+    <string name="older_load">Загрузить старые с SIM-телефона</string>
+    <string name="older_loading">Загрузка…</string>
+    <string name="older_none">Более старых сообщений нет</string>
 </resources>

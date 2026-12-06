@@ -613,4 +613,13 @@
     <string name="ph_password">كلمة مرور تطبيق Pi-hole</string>
     <string name="ph_help">لحظر الإعلانات في كل مكان: شغّل Pi-hole على خادم منزلي مع Tailscale، ثم في إعدادات DNS في Tailscale أضف عنوان Tailscale الخاص بـ Pi-hole كخادم أسماء وفعّل Override DNS servers. أبقِ Tailscale مفعّلًا وDNS الخاص متوقفًا على الهاتف. استخدم عنوان Tailscale هنا.</string>
     <string name="ph_guide">دليل الإعداد</string>
+    <string name="msg_keep_title">الرسائل على هذا الهاتف</string>
+    <string name="msg_keep_text">يحتفظ هاتف SIM بكل الرسائل. احتفظ هنا بالحديثة فقط؛ افتح محادثة واضغط تحميل الأقدم لاستعادة القديمة.</string>
+    <string name="keep_all">الكل</string>
+    <string name="keep_1y">سنة</string>
+    <string name="keep_3m">3 أشهر</string>
+    <string name="keep_1m">شهر</string>
+    <string name="older_load">تحميل الأقدم من هاتف SIM</string>
+    <string name="older_loading">جارٍ التحميل…</string>
+    <string name="older_none">لا توجد رسائل أقدم</string>
 </resources>

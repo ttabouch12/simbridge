@@ -92,6 +92,11 @@ class Prefs(context: Context) {
         get() = p.getBoolean("auto_update", BuildConfig.UPDATE_CHECK_DEFAULT)
         set(v) = p.edit().putBoolean("auto_update", v).apply()
 
+    /** Texts kept on this phone, in days (0 = all). Older ones stay on the SIM phone. */
+    var keepMessagesDays: Int
+        get() = p.getInt("keep_messages_days", 0)
+        set(v) = p.edit().putInt("keep_messages_days", v).apply()
+
     /** Ad blocking: the Pi-hole's address, e.g. http://100.64.0.5 (its Tailscale IP) or http://pi.hole. */
     var piholeUrl: String
         get() = p.getString("pihole_url", null) ?: ""

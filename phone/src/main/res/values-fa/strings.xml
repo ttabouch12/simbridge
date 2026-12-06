@@ -613,4 +613,13 @@
     <string name="ph_password">رمز برنامه Pi-hole</string>
     <string name="ph_help">برای مسدودسازی تبلیغات در همه‌جا: Pi-hole را روی یک سرور خانگی با Tailscale اجرا کنید، سپس در تنظیمات DNS در Tailscale، نشانی Tailscale مربوط به Pi-hole را به‌عنوان سرور نام اضافه و Override DNS servers را روشن کنید. روی گوشی Tailscale روشن و DNS خصوصی خاموش باشد. اینجا نشانی Tailscale را وارد کنید.</string>
     <string name="ph_guide">راهنمای راه‌اندازی</string>
+    <string name="msg_keep_title">پیام‌های روی این گوشی</string>
+    <string name="msg_keep_text">گوشی سیم‌کارت همه پیام‌ها را نگه می‌دارد. اینجا فقط پیام‌های اخیر را نگه دارید؛ برای برگرداندن پیام‌های قدیمی، گفتگو را باز کنید و «بارگیری قدیمی‌ترها» را بزنید.</string>
+    <string name="keep_all">همه</string>
+    <string name="keep_1y">۱ سال</string>
+    <string name="keep_3m">۳ ماه</string>
+    <string name="keep_1m">۱ ماه</string>
+    <string name="older_load">بارگیری قدیمی‌ترها از گوشی سیم‌کارت</string>
+    <string name="older_loading">در حال بارگیری…</string>
+    <string name="older_none">پیام قدیمی‌تری نیست</string>
 </resources>

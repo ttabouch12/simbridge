@@ -618,4 +618,13 @@
     <string name="ph_password">Pi-hole 应用密码</string>
     <string name="ph_help">要在任何地方拦截广告：在装有 Tailscale 的家用服务器上运行 Pi-hole，然后在 Tailscale 的 DNS 设置中把 Pi-hole 的 Tailscale IP 添加为域名服务器，并开启 Override DNS servers。手机上保持 Tailscale 开启、私人 DNS 关闭。这里填写 Tailscale IP。</string>
     <string name="ph_guide">设置指南</string>
+    <string name="msg_keep_title">本机短信</string>
+    <string name="msg_keep_text">SIM 手机保存所有短信。这里只保留最近的；打开对话并点按“加载更早的消息”即可取回旧短信。</string>
+    <string name="keep_all">全部</string>
+    <string name="keep_1y">1 年</string>
+    <string name="keep_3m">3 个月</string>
+    <string name="keep_1m">1 个月</string>
+    <string name="older_load">从 SIM 手机加载更早的消息</string>
+    <string name="older_loading">正在加载…</string>
+    <string name="older_none">没有更早的消息</string>
 </resources>

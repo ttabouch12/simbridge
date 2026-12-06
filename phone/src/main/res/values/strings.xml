@@ -618,4 +618,13 @@
     <string name="ph_password">Pi-hole app password</string>
     <string name="ph_help">For ad blocking everywhere: run Pi-hole on a home server with Tailscale, then in Tailscale\'s DNS settings add the Pi-hole\'s Tailscale IP as a nameserver and turn on Override DNS servers. Keep Tailscale on and Private DNS off on the phone. Use the Tailscale IP as the address here.</string>
     <string name="ph_guide">Setup guide</string>
+    <string name="msg_keep_title">Texts on this phone</string>
+    <string name="msg_keep_text">The SIM phone keeps every text. Keep only recent ones here; open a chat and tap Load older to bring older ones back.</string>
+    <string name="keep_all">All</string>
+    <string name="keep_1y">1 year</string>
+    <string name="keep_3m">3 months</string>
+    <string name="keep_1m">1 month</string>
+    <string name="older_load">Load older from the SIM phone</string>
+    <string name="older_loading">Loading…</string>
+    <string name="older_none">No older texts</string>
 </resources>

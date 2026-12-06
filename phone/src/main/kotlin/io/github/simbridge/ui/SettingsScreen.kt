@@ -63,6 +63,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.material.icons.filled.Computer
 import androidx.compose.material.icons.filled.Contacts
+import androidx.compose.material.icons.filled.Inbox
 import androidx.compose.material.icons.filled.Refresh
 import io.github.simbridge.R
 import androidx.compose.ui.graphics.Color
@@ -345,6 +346,18 @@ fun SettingsScreen(core: LinkCore, section: Int? = null, onSection: (Int?) -> Un
                             hideRecents = it; core.prefs.hideFromRecents = it
                             (ctx as? android.app.Activity)?.let(io.github.simbridge.Recents::apply)
                         })
+                    }
+                }
+
+                // Texts on this phone: the SIM phone keeps them all, so older ones can live there.
+                var keep by remember { mutableStateOf(core.prefs.keepMessagesDays) }
+                Card(Icons.Filled.Inbox, stringResource(R.string.msg_keep_title), stringResource(R.string.msg_keep_text), ok = true) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(0 to R.string.keep_all, 365 to R.string.keep_1y, 90 to R.string.keep_3m, 30 to R.string.keep_1m).forEach { (d, label) ->
+                            androidx.compose.material3.FilterChip(keep == d, {
+                                keep = d; core.prefs.keepMessagesDays = d; core.store.applyRetention(d)
+                            }, { Text(stringResource(label)) })
+                        }
                     }
                 }
 

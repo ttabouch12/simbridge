@@ -616,4 +616,13 @@
     <string name="ph_password">Pi-hole uygulama şifresi</string>
     <string name="ph_help">Her yerde reklam engelleme için: Pi-hole\'u Tailscale yüklü bir ev sunucusunda çalıştırın, Tailscale DNS ayarlarında Pi-hole\'un Tailscale IP\'sini ad sunucusu olarak ekleyip DNS sunucularını geçersiz kıl seçeneğini açın. Telefonda Tailscale açık, Özel DNS kapalı olsun. Buraya Tailscale IP\'sini yazın.</string>
     <string name="ph_guide">Kurulum rehberi</string>
+    <string name="msg_keep_title">Bu telefondaki mesajlar</string>
+    <string name="msg_keep_text">SIM telefonu tüm mesajları saklar. Burada yalnızca yenilerini tutun; eskileri geri getirmek için bir sohbet açıp Daha eskileri yükle\'ye dokunun.</string>
+    <string name="keep_all">Hepsi</string>
+    <string name="keep_1y">1 yıl</string>
+    <string name="keep_3m">3 ay</string>
+    <string name="keep_1m">1 ay</string>
+    <string name="older_load">Daha eskileri SIM telefondan yükle</string>
+    <string name="older_loading">Yükleniyor…</string>
+    <string name="older_none">Daha eski mesaj yok</string>
 </resources>

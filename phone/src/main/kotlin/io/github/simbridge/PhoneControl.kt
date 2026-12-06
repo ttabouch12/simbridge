@@ -162,6 +162,21 @@ class PhoneControl(private val core: LinkCore) {
             "missed", "blocked" -> callEvent(o)
             "mms" -> core.onIncomingMms(o)
             "read" -> core.readElsewhere(o.optString("key"))
+            "history-part" -> {
+                val a = o.optJSONArray("items") ?: JSONArray()
+                for (i in 0 until a.length()) {
+                    val m = a.getJSONObject(i)
+                    val addr = m.optString("a").ifBlank { o.optString("addr") }
+                    if (!core.store.hasExact(addr, m.optLong("t"), m.optString("b")))
+                        core.store.add(addr, m.optString("b"), m.optBoolean("o"),
+                            if (m.optBoolean("o")) MessageStore.SENT else MessageStore.RECEIVED, m.optLong("t"), read = true)
+                }
+                if (o.optInt("part") >= o.optInt("of", 1) - 1) {
+                    val k = MessageStore.keyOf(o.optString("addr"))
+                    _historyLoading.value = _historyLoading.value - k
+                    if (!o.optBoolean("more")) _historyEnd.value = _historyEnd.value + k
+                }
+            }
             "contacts-list" -> {
                 if (o.optInt("part") == 0) contactParts = JSONArray()
                 o.optJSONArray("list")?.let { a -> for (i in 0 until a.length()) contactParts.put(a.get(i)) }
@@ -204,6 +219,19 @@ class PhoneControl(private val core: LinkCore) {
     private var contactParts = JSONArray()
 
     /** Asks the SIM phone to download and install the latest SimBridge Gateway now. */
+    private val _historyLoading = kotlinx.coroutines.flow.MutableStateFlow<Set<String>>(emptySet())
+    private val _historyEnd = kotlinx.coroutines.flow.MutableStateFlow<Set<String>>(emptySet())
+    /** Conversations waiting for older texts from the SIM phone. */
+    val historyLoading: kotlinx.coroutines.flow.StateFlow<Set<String>> = _historyLoading
+    /** Conversations whose whole history is on this phone already. */
+    val historyEnd: kotlinx.coroutines.flow.StateFlow<Set<String>> = _historyEnd
+
+    /** Older texts of [address] than [before], from the SIM phone (it keeps them all). */
+    fun loadOlder(address: String, before: Long): Boolean {
+        _historyLoading.value = _historyLoading.value + MessageStore.keyOf(address)
+        return send(JSONObject().put("op", "history").put("addr", address).put("before", before).put("limit", 40))
+    }
+
     /** Asks the SIM phone to update now; [beta] lets it take a beta, like this phone. */
     fun updateGateway(beta: Boolean = false) = send(JSONObject().put("op", "self-update").put("beta", beta))
 

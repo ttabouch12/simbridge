@@ -613,4 +613,13 @@
     <string name="ph_password">Contraseña de app de Pi-hole</string>
     <string name="ph_help">Para bloquear anuncios en todas partes: ejecuta Pi-hole en un servidor de casa con Tailscale y, en los ajustes DNS de Tailscale, añade la IP de Tailscale del Pi-hole como servidor y activa Override DNS servers. Deja Tailscale activado y el DNS privado desactivado en el teléfono. Usa aquí la IP de Tailscale.</string>
     <string name="ph_guide">Guía de configuración</string>
+    <string name="msg_keep_title">Mensajes en este teléfono</string>
+    <string name="msg_keep_text">El teléfono con SIM guarda todos los mensajes. Guarda aquí solo los recientes; abre un chat y toca Cargar anteriores para recuperar los antiguos.</string>
+    <string name="keep_all">Todos</string>
+    <string name="keep_1y">1 año</string>
+    <string name="keep_3m">3 meses</string>
+    <string name="keep_1m">1 mes</string>
+    <string name="older_load">Cargar anteriores del teléfono con SIM</string>
+    <string name="older_loading">Cargando…</string>
+    <string name="older_none">No hay mensajes anteriores</string>
 </resources>

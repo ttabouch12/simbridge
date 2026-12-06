@@ -33,6 +33,7 @@ class LinkService : Service() {
         instance = this
         if (LinkApp.core(this).prefs.webTexts) LinkApp.core(this).web.start()
         UpdateCheck.maybeCheck(this)
+        LinkApp.core(this).let { it.store.applyRetention(it.prefs.keepMessagesDays) }
         if (placesJob == null) placesJob = scope.launch {
             while (true) { kotlinx.coroutines.delay(60_000); runCatching { Places.check(this@LinkService, LinkApp.core(this@LinkService)) } }
         }
