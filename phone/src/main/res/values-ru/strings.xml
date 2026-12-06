@@ -591,4 +591,11 @@
     <string name="set_tr_filter_n">Переводится только основной собеседник с каждой стороны: шум, телевизор и люди рядом пропускаются.</string>
     <string name="set_tr_live_s2s">Gemini Live Translate (экспериментально)</string>
     <string name="set_tr_live_s2s_n">Из речи в речь: каждая сторона слышит перевод голосом, похожим на голос говорящего. Использует ваш ключ Gemini; отстаёт на пару секунд.</string>
+    <string name="upd_wifi">Загружать обновления только по Wi-Fi</string>
+    <string name="upd_beta">Бета-версии</string>
+    <string name="upd_beta_n">Получать и тестовые версии раньше. В них могут быть ошибки.</string>
+    <string name="upd_skip">Пропустить эту версию</string>
+    <string name="upd_whats_new">Что нового</string>
+    <string name="upd_avail_title">Доступна версия SimBridge %1$s</string>
+    <string name="upd_progress_title">Загрузка SimBridge %1$s</string>
 </resources>

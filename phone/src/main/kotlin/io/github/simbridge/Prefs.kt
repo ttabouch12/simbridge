@@ -92,6 +92,21 @@ class Prefs(context: Context) {
         get() = p.getBoolean("auto_update", BuildConfig.UPDATE_CHECK_DEFAULT)
         set(v) = p.edit().putBoolean("auto_update", v).apply()
 
+    /** Updates: also offer betas and release candidates (testers). */
+    var updateBeta: Boolean
+        get() = p.getBoolean("update_beta", false)
+        set(v) = p.edit().putBoolean("update_beta", v).apply()
+
+    /** Updates: download automatically only on Wi-Fi or another unmetered network. */
+    var updateWifiOnly: Boolean
+        get() = p.getBoolean("update_wifi_only", true)
+        set(v) = p.edit().putBoolean("update_wifi_only", v).apply()
+
+    /** Updates: a version the user chose to skip. */
+    var skippedVersion: String
+        get() = p.getString("skipped_version", null) ?: ""
+        set(v) = p.edit().putString("skipped_version", v).apply()
+
     /** Keep SimBridge out of the Recents screen (icon, notifications and connection stay). */
     var hideFromRecents: Boolean
         get() = p.getBoolean("hide_recents", false)

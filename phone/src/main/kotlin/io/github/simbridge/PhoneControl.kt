@@ -204,7 +204,8 @@ class PhoneControl(private val core: LinkCore) {
     private var contactParts = JSONArray()
 
     /** Asks the SIM phone to download and install the latest SimBridge Gateway now. */
-    fun updateGateway() = send(JSONObject().put("op", "self-update"))
+    /** Asks the SIM phone to update now; [beta] lets it take a beta, like this phone. */
+    fun updateGateway(beta: Boolean = false) = send(JSONObject().put("op", "self-update").put("beta", beta))
 
     /** Asks the SIM phone for a test call in [delay] seconds (it echoes your voice back). */
     fun testCall(delay: Int = 10) = send(JSONObject().put("op", "test-call").put("delay", delay))

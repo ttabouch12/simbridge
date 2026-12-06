@@ -25,4 +25,11 @@ class GitHubReleaseTest {
         assertTrue(GitHubRelease.newer("2.10.0-rc1", "2.10.0-beta4"))
         assertFalse(GitHubRelease.newer("2.10.0-beta4", "2.10.0-beta4"))
     }
+
+    @Test
+    fun releaseNotesBecomePlainLines() {
+        val md = GitHubRelease.unescape("## SimBridge 2.10.0\\n\\n- **Faster** translation\\n- See [#21](https://x/21) \\u00e7")
+        val plain = GitHubRelease.plainNotes(md)
+        org.junit.Assert.assertEquals("SimBridge 2.10.0\n- Faster translation\n- See #21 \u00e7", plain)
+    }
 }

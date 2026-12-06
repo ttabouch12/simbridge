@@ -596,4 +596,11 @@
     <string name="set_tr_filter_n">每一方只翻译主要说话人：噪音、电视和附近的人声会被跳过。</string>
     <string name="set_tr_live_s2s">Gemini 实时翻译（实验性）</string>
     <string name="set_tr_live_s2s_n">语音到语音：双方听到的译文声音与说话人相似。使用你的 Gemini 密钥，会延迟几秒。</string>
+    <string name="upd_wifi">仅在 Wi-Fi 下下载更新</string>
+    <string name="upd_beta">测试版</string>
+    <string name="upd_beta_n">提前获取测试版本，可能存在问题。</string>
+    <string name="upd_skip">跳过此版本</string>
+    <string name="upd_whats_new">更新内容</string>
+    <string name="upd_avail_title">SimBridge %1$s 已发布</string>
+    <string name="upd_progress_title">正在下载 SimBridge %1$s</string>
 </resources>

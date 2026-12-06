@@ -594,4 +594,11 @@
     <string name="set_tr_filter_n">Her iki tarafta yalnızca ana konuşmacı çevrilir: gürültü, TV ve yakındaki kişiler atlanır.</string>
     <string name="set_tr_live_s2s">Gemini Canlı Çeviri (deneysel)</string>
     <string name="set_tr_live_s2s_n">Sesten sese: her taraf çeviriyi konuşana benzeyen bir sesle duyar. Gemini anahtarınızı kullanır; birkaç saniye geriden gelir.</string>
+    <string name="upd_wifi">Güncellemeleri yalnızca Wi-Fi\'de indir</string>
+    <string name="upd_beta">Beta sürümler</string>
+    <string name="upd_beta_n">Test sürümlerini erken al. Hata içerebilirler.</string>
+    <string name="upd_skip">Bu sürümü atla</string>
+    <string name="upd_whats_new">Yenilikler</string>
+    <string name="upd_avail_title">SimBridge %1$s yayında</string>
+    <string name="upd_progress_title">SimBridge %1$s indiriliyor</string>
 </resources>

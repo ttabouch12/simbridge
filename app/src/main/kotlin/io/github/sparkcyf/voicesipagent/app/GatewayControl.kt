@@ -134,7 +134,8 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
             "test-call" -> android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(
                 { rt.testCall("+905550000002") }, o.optInt("delay", 10).coerceIn(0, 60) * 1000L)
             // A main phone asks the SIM phone to update SimBridge Gateway now.
-            "self-update" -> GatewayUpdater.check(app, force = true, privileged = { a, x -> rt.shizuku.service?.let { privilegedRaw(a, x) } }) { rt.alerts.post(GatewayAlertKind.UPDATE, it) }
+            "self-update" -> GatewayUpdater.check(app, force = true, privileged = { a, x -> rt.shizuku.service?.let { privilegedRaw(a, x) } },
+                beta = if (o.has("beta")) o.optBoolean("beta") else null) { rt.alerts.post(GatewayAlertKind.UPDATE, it) }
             "contacts-get" -> rt.worker {
                 val all = ContactNames.everyNumber(app)
                 val parts = all.chunked(300).ifEmpty { listOf(emptyList()) }

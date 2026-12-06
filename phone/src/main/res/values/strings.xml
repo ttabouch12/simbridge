@@ -596,4 +596,11 @@
     <string name="set_tr_filter_n">Only the main speaker on each side is translated: noise, TV and people nearby are skipped.</string>
     <string name="set_tr_live_s2s">Gemini Live Translate (experimental)</string>
     <string name="set_tr_live_s2s_n">Speech to speech: each side hears the translation in a voice like the speaker\'s. Uses your Gemini key; runs a couple of seconds behind.</string>
+    <string name="upd_wifi">Download updates only on Wi-Fi</string>
+    <string name="upd_beta">Beta versions</string>
+    <string name="upd_beta_n">Also get test versions early. They may have bugs.</string>
+    <string name="upd_skip">Skip this version</string>
+    <string name="upd_whats_new">What\'s new</string>
+    <string name="upd_avail_title">SimBridge %1$s is available</string>
+    <string name="upd_progress_title">Downloading SimBridge %1$s</string>
 </resources>

@@ -591,4 +591,11 @@
     <string name="set_tr_filter_n">فقط گویندهٔ اصلی هر طرف ترجمه می‌شود: نویز، تلویزیون و افراد اطراف نادیده گرفته می‌شوند.</string>
     <string name="set_tr_live_s2s">Gemini Live Translate (آزمایشی)</string>
     <string name="set_tr_live_s2s_n">گفتار به گفتار: هر طرف ترجمه را با صدایی شبیه صدای گوینده می‌شنود. از کلید Gemini شما استفاده می‌کند؛ چند ثانیه عقب‌تر است.</string>
+    <string name="upd_wifi">دانلود به‌روزرسانی‌ها فقط با Wi-Fi</string>
+    <string name="upd_beta">نسخه‌های بتا</string>
+    <string name="upd_beta_n">نسخه‌های آزمایشی را زودتر دریافت کنید. ممکن است اشکال داشته باشند.</string>
+    <string name="upd_skip">رد کردن این نسخه</string>
+    <string name="upd_whats_new">تازه‌ها</string>
+    <string name="upd_avail_title">SimBridge %1$s منتشر شد</string>
+    <string name="upd_progress_title">در حال دانلود SimBridge %1$s</string>
 </resources>

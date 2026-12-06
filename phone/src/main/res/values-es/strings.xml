@@ -591,4 +591,11 @@
     <string name="set_tr_filter_n">Solo se traduce a quien habla principalmente en cada lado: se omiten ruido, TV y personas cercanas.</string>
     <string name="set_tr_live_s2s">Gemini Live Translate (experimental)</string>
     <string name="set_tr_live_s2s_n">De voz a voz: cada lado oye la traducción con una voz parecida a la de quien habla. Usa tu clave de Gemini; va un par de segundos por detrás.</string>
+    <string name="upd_wifi">Descargar actualizaciones solo con Wi-Fi</string>
+    <string name="upd_beta">Versiones beta</string>
+    <string name="upd_beta_n">Recibe también versiones de prueba antes. Pueden tener errores.</string>
+    <string name="upd_skip">Omitir esta versión</string>
+    <string name="upd_whats_new">Novedades</string>
+    <string name="upd_avail_title">SimBridge %1$s está disponible</string>
+    <string name="upd_progress_title">Descargando SimBridge %1$s</string>
 </resources>
