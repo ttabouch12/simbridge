@@ -43,9 +43,14 @@ object AdblockRouter {
     private var lastIface = ""
     private var notOursSince = 0L
     private var nudged = false
+    /** The helper may still hold an open tunnel: keep trying to close it, or hotspot devices lose internet. */
+    @Volatile private var helperOpen = false
+    private var failures = 0
+    private var nextTry = 0L
 
     // Gravity update progress for the web page.
-    @Volatile var gravityRunning = false; private set
+    private val gravityBusy = java.util.concurrent.atomic.AtomicBoolean(false)
+    val gravityRunning: Boolean get() = gravityBusy.get()
     val gravityLog = java.util.Collections.synchronizedList(ArrayList<String>())
     @Volatile var gravityFinished = 0L; private set
 
@@ -85,11 +90,17 @@ object AdblockRouter {
     }
 
     private fun tick() {
-        if (!store.enabled) { if (state != State.OFF) stop("off"); return }
+        if (!store.enabled) {
+            if (state != State.OFF || helperOpen) stop("off")
+            return
+        }
         if (store.gravityUpdated == 0L || System.currentTimeMillis() - store.gravityUpdated > 7 * 86_400_000L) {
             if (!gravityRunning) updateGravity()
         }
-        if (tunnel == null || !TProxy.TProxyIsRunning()) { start(); return }
+        if (tunnel == null || !TProxy.TProxyIsRunning()) {
+            if (System.currentTimeMillis() >= nextTry) start()
+            return
+        }
         // Is the hotspot actually using our network? Android re-picks the hotspot's upstream only
         // on network events; if it keeps the mobile network, restart the hotspot once.
         val st = runCatching { service()?.remoteAction("router-state", "") }.getOrNull().orEmpty()
@@ -97,7 +108,7 @@ object AdblockRouter {
         val upstream = Regex("upstream=(.*)").find(st)?.groupValues?.get(1).orEmpty()
         val hotspot = st.contains("hotspot=true")
         upstreamIface = upstream
-        if (iface.isEmpty()) { restart("helper lost the tunnel"); return }
+        if (iface.isEmpty()) { restart("the tunnel was lost"); return }
         lastIface = iface
         when {
             !hotspot -> { set(State.WAITING_HOTSPOT, "Turn on the hotspot: devices on it get ads blocked"); notOursSince = 0 }
@@ -105,6 +116,7 @@ object AdblockRouter {
             else -> {
                 if (notOursSince == 0L) notOursSince = System.currentTimeMillis()
                 set(State.STARTING, "Waiting for the hotspot to switch over")
+                if (nudged && System.currentTimeMillis() - notOursSince > 180_000) { restart("hotspot never switched over"); return }
                 if (!nudged && System.currentTimeMillis() - notOursSince > 75_000) {
                     nudged = true
                     AppLog.i("adblock: restarting the hotspot so it uses the filter")
@@ -119,11 +131,12 @@ object AdblockRouter {
     @Synchronized
     private fun start() {
         if (tunnel != null && TProxy.TProxyIsRunning()) return
-        stopNative()
         val svc = service() ?: run { set(State.ERROR, "Shizuku is not running on this phone"); return }
+        stopNative()
         set(State.STARTING, "")
         try {
             val life = Binder()
+            helperOpen = true
             val fd = svc.openRouterTunnel(life)
             val port = socks.start()
             val conf = File(app.filesDir, "adblock/tunnel.yml")
@@ -143,13 +156,16 @@ object AdblockRouter {
                 |""".trimMargin())
             check(TProxy.TProxyStartService(conf.absolutePath, fd.fd)) { "tunnel did not start" }
             tunnel = fd; lifeline = life
-            startedAt = System.currentTimeMillis(); nudged = false; notOursSince = 0
+            startedAt = System.currentTimeMillis(); nudged = false; notOursSince = 0; failures = 0; nextTry = 0
             set(State.STARTING, "")
             AppLog.i("adblock: tunnel up, socks on $port")
         } catch (e: Throwable) {
             AppLog.w("adblock: start failed: ${e.message}")
             stopNative()
-            runCatching { svc.closeRouterTunnel() }
+            if (runCatching { svc.closeRouterTunnel() }.isSuccess) helperOpen = false
+            failures++
+            // Back off after repeated failures: 15 s, 30 s, 1 min ... up to 10 min.
+            nextTry = System.currentTimeMillis() + (15_000L shl (failures - 1).coerceAtMost(6)).coerceAtMost(600_000L)
             set(State.ERROR, e.message ?: e.javaClass.simpleName)
         }
     }
@@ -159,7 +175,8 @@ object AdblockRouter {
     @Synchronized
     private fun stop(why: String) {
         stopNative()
-        runCatching { service()?.closeRouterTunnel() }
+        val svc = service()
+        if (svc != null && runCatching { svc.closeRouterTunnel() }.isSuccess) helperOpen = false
         set(State.OFF, if (why == "off") "" else why)
     }
 
@@ -191,8 +208,7 @@ object AdblockRouter {
 
     /** Downloads every enabled list (in the background) and rebuilds the blocked set. */
     fun updateGravity() {
-        if (gravityRunning) return
-        gravityRunning = true
+        if (!gravityBusy.compareAndSet(false, true)) return
         gravityLog.clear()
         Thread({
             try {
@@ -214,7 +230,7 @@ object AdblockRouter {
                 gravityLog += "Done: ${engine.gravity.size} domains blocked"
                 store.gravityUpdated = System.currentTimeMillis()
             } finally {
-                gravityRunning = false
+                gravityBusy.set(false)
                 gravityFinished = System.currentTimeMillis() / 1000
             }
         }, "gravity").apply { isDaemon = true }.start()
@@ -230,10 +246,16 @@ object AdblockRouter {
                 setRequestProperty("User-Agent", "SimBridge-adblock")
             }
             val code = conn.responseCode
-            if (code in 300..399 && hops++ < 5) { url = URL(url, conn.getHeaderField("Location")); conn.disconnect(); continue }
-            check(code == 200) { "HTTP $code" }
+            if (code in 300..399 && hops++ < 5) {
+                val next = URL(url, conn.getHeaderField("Location"))
+                conn.disconnect()
+                check(!(url.protocol == "https" && next.protocol != "https")) { "refused a redirect from https to http" }
+                url = next; continue
+            }
+            if (code != 200) { conn.disconnect(); error("HTTP $code") }
             break
         }
+        try {
         val tmp = File(dest.parentFile, dest.name + ".part")
         var ok = 0; var bad = 0; var bytes = 0L
         conn.inputStream.bufferedReader().use { r ->
@@ -250,6 +272,7 @@ object AdblockRouter {
         check(ok > 0) { "no domains in the file" }
         tmp.renameTo(dest)
         return ok to bad
+        } finally { conn.disconnect() }
     }
 
     // ---- addresses ----

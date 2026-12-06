@@ -40,6 +40,8 @@ internal object RouterTunnel {
     private var cm: ConnectivityManager? = null
     private var netId = -1
     private var lifeline: IBinder? = null
+    @Volatile private var lost = false
+    private var prefer = false
     private val death = IBinder.DeathRecipient { Log.i(TAG, "app died, closing"); close() }
 
     private fun testNetworkBinder(): IBinder {
@@ -72,7 +74,11 @@ internal object RouterTunnel {
     private fun preferTestNetworks(on: Boolean) {
         val tc = Class.forName("android.net.ITetheringConnector\$Stub").getMethod("asInterface", IBinder::class.java)
             .invoke(null, serviceBinder("tethering"))!!
-        tc.javaClass.methods.first { it.name == "setPreferTestNetworks" }.invoke(tc, on, null)
+        // A do-nothing result listener: older tethering code calls it without a null check.
+        val lt = Class.forName("android.net.IIntResultListener")
+        val stub = Binder()
+        val listener = Proxy.newProxyInstance(lt.classLoader, arrayOf(lt)) { _, m, _ -> if (m.name == "asBinder") stub else null }
+        tc.javaClass.methods.first { it.name == "setPreferTestNetworks" }.invoke(tc, on, listener)
     }
 
     private fun neu(cls: String, types: Array<Class<*>>, vararg args: Any?): Any =
@@ -84,6 +90,12 @@ internal object RouterTunnel {
     @Synchronized
     fun open(ctx: Context, appLifeline: IBinder): ParcelFileDescriptor {
         close()
+        // The raw binder layouts below match Android 14 and newer.
+        check(android.os.Build.VERSION.SDK_INT >= 34) { "ad blocking needs Android 14 or newer on the SIM phone" }
+        try { return openInner(ctx, appLifeline) } catch (t: Throwable) { close(); throw t }
+    }
+
+    private fun openInner(ctx: Context, appLifeline: IBinder): ParcelFileDescriptor {
         val tb = testNetworkBinder()
         val desc = tb.interfaceDescriptor ?: "android.net.ITestNetworkManager"
         val la = Class.forName("android.net.LinkAddress")
@@ -106,6 +118,7 @@ internal object RouterTunnel {
             fd = r.readParcelable(ParcelFileDescriptor::class.java.classLoader)!!
             name = r.readString()!!
         } finally { d.recycle(); r.recycle() }
+        pfd = fd; iface = name; lost = false
 
         val lp = neu("android.net.LinkProperties", arrayOf())
         call(lp, "setInterfaceName", arrayOf(String::class.java), name)
@@ -130,6 +143,7 @@ internal object RouterTunnel {
             tb.transact(3, d, r, 0)
             r.readException()
         } finally { d.recycle(); r.recycle() }
+        token = tok
 
         // Unrequested networks are torn down after a few seconds: keep a request on it.
         val manager = connectivity(ctx)
@@ -139,21 +153,24 @@ internal object RouterTunnel {
         }.build()
         val ncb = object : ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: Network) { netId = network.toString().toIntOrNull() ?: -1; Log.i(TAG, "test network $network up") }
-            override fun onLost(network: Network) { Log.w(TAG, "test network $network lost") }
+            override fun onLost(network: Network) { Log.w(TAG, "test network $network lost"); lost = true }
         }
+        cm = manager
         manager.requestNetwork(req, ncb)
+        callback = ncb
         preferTestNetworks(true)
+        prefer = true
 
         appLifeline.linkToDeath(death, 0)
-        pfd = fd; iface = name; token = tok; callback = ncb; cm = manager; lifeline = appLifeline
+        lifeline = appLifeline
         Log.i(TAG, "open $name")
         return fd.dup()
     }
 
     @Synchronized
     fun close() {
-        if (pfd == null && callback == null) return
-        runCatching { preferTestNetworks(false) }.onFailure { Log.w(TAG, "prefer off", it) }
+        if (pfd == null && callback == null && !prefer) return
+        runCatching { preferTestNetworks(false); prefer = false }.onFailure { Log.w(TAG, "prefer off", it) }
         callback?.let { cb -> runCatching { cm?.unregisterNetworkCallback(cb) } }
         if (netId > 0) runCatching {
             val tb = testNetworkBinder()
@@ -169,7 +186,7 @@ internal object RouterTunnel {
 
     /** "open <iface>" or "closed", plus the hotspot's current upstream from the tethering log. */
     fun state(): String {
-        val open = iface?.let { "open $it" } ?: "closed"
+        val open = iface?.takeIf { !lost }?.let { "open $it" } ?: "closed"
         val dump = ShellEnv.run("dumpsys", "tethering").out
         val upstream = Regex("Found upstream interface\\(s\\): \\[([^\\]]*)]").findAll(dump).lastOrNull()?.groupValues?.get(1).orEmpty()
         val dns = Regex("SET DNS forwarders: network=\\d+ dnsServers=\\[([^\\]]*)]").findAll(dump).lastOrNull()?.groupValues?.get(1).orEmpty()

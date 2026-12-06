@@ -100,6 +100,9 @@ class AdblockStore(private val ctx: Context) {
     @Synchronized fun lists(): List<AdList> = root.optJSONArray("lists")?.let { a -> (0 until a.length()).map { AdList.of(a.getJSONObject(it)) } }.orEmpty()
     @Synchronized fun putLists(l: List<AdList>) { root.put("lists", JSONArray(l.map { it.json() })); save() }
     @Synchronized fun updateList(id: Long, f: (AdList) -> AdList) = putLists(lists().map { if (it.id == id) f(it) else it })
+    /** Read-modify-write in one lock, so concurrent edits are not lost. */
+    @Synchronized fun editLists(f: (List<AdList>) -> List<AdList>) = putLists(f(lists()))
+    @Synchronized fun editRules(f: (List<DomainRule>) -> List<DomainRule>) = putRules(f(rules()))
     fun listFile(id: Long) = File(listDir, "$id.txt")
 
     @get:Synchronized @set:Synchronized
@@ -137,13 +140,15 @@ class AdblockStore(private val ctx: Context) {
     }
 
     // ---- clients (names the user gave, and when devices were seen) ----
-    @Synchronized fun clients(): JSONObject = root.optJSONObject("clients") ?: JSONObject().also { root.put("clients", it) }
+    /** A copy: callers iterate it while devices keep being recorded. */
+    @Synchronized fun clients(): JSONObject = JSONObject((root.optJSONObject("clients") ?: JSONObject()).toString())
+    private fun liveClients(): JSONObject = root.optJSONObject("clients") ?: JSONObject().also { root.put("clients", it) }
     @Synchronized fun touchClient(mac: String, ip: String, host: String, now: Long) {
-        val all = clients()
+        val all = liveClients()
         val c = all.optJSONObject(mac) ?: JSONObject().put("first_seen", now).also { all.put(mac, it) }
         c.put("last_seen", now).put("ip", ip).put("hostname", host)
     }
-    @Synchronized fun nameClient(mac: String, name: String) { clients().optJSONObject(mac)?.put("name", name); save() }
+    @Synchronized fun nameClient(mac: String, name: String) { liveClients().optJSONObject(mac)?.put("name", name); save() }
 
     /** Backup without the password. */
     @Synchronized fun export(): JSONObject = JSONObject(root.toString()).apply { remove("password"); put("simbridge_adblock_backup", 1) }

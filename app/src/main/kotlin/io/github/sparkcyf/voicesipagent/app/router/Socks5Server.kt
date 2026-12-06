@@ -24,7 +24,10 @@ import java.util.concurrent.atomic.AtomicLong
 class Socks5Server(private val dns: (ByteArray, Int, String) -> ByteArray?) {
     private var server: ServerSocket? = null
     private val pool: ExecutorService = Executors.newCachedThreadPool { r -> Thread(r, "socks").apply { isDaemon = true } }
-    private val dnsPool: ExecutorService = Executors.newFixedThreadPool(8) { r -> Thread(r, "socks-dns").apply { isDaemon = true } }
+    // Bounded: when upstream DNS is slow, drop extra queries rather than answer them too late.
+    private val dnsPool: ExecutorService = java.util.concurrent.ThreadPoolExecutor(8, 8, 30, java.util.concurrent.TimeUnit.SECONDS,
+        java.util.concurrent.ArrayBlockingQueue(256), { r -> Thread(r, "socks-dns").apply { isDaemon = true } },
+        java.util.concurrent.ThreadPoolExecutor.DiscardPolicy())
     val connections = AtomicLong()
     val active = AtomicLong()
 
@@ -96,11 +99,14 @@ class Socks5Server(private val dns: (ByteArray, Int, String) -> ByteArray?) {
             return
         }
         reply(out, 0)
-        s.soTimeout = 0
+        // Idle connections end after 5 minutes, like hev's own tcp-read-write-timeout.
+        s.soTimeout = 300_000
+        up.soTimeout = 300_000
         up.use {
             val back = pool.submit { pipe(up.getInputStream(), s.getOutputStream()); runCatching { s.shutdownOutput() } }
             pipe(inp, up.getOutputStream()); runCatching { up.shutdownOutput() }
-            runCatching { back.get() }
+            runCatching { back.get(300, java.util.concurrent.TimeUnit.SECONDS) }
+            runCatching { s.close() }
         }
     }
 
@@ -155,14 +161,17 @@ class Socks5Server(private val dns: (ByteArray, Int, String) -> ByteArray?) {
                 while (!relay.isClosed) {
                     try { relay.receive(pk) } catch (_: Exception) { break }
                     if (pk.length < 10 || buf[2].toInt() != 0) continue
-                    peerRef.set(InetSocketAddress(pk.address, pk.port))
+                    // Only the tunnel that opened this association may use it.
+                    val sender = InetSocketAddress(pk.address, pk.port)
+                    if (peerRef.get() == null) peerRef.set(sender) else if (peerRef.get() != sender) continue
                     var o = 3
                     val addr: InetAddress = when (buf[o++].toInt()) {
-                        1 -> InetAddress.getByAddress(buf.copyOfRange(o, o + 4)).also { o += 4 }
-                        4 -> InetAddress.getByAddress(buf.copyOfRange(o, o + 16)).also { o += 16 }
+                        1 -> if (pk.length < o + 6) continue else InetAddress.getByAddress(buf.copyOfRange(o, o + 4)).also { o += 4 }
+                        4 -> if (pk.length < o + 18) continue else InetAddress.getByAddress(buf.copyOfRange(o, o + 16)).also { o += 16 }
                         3 -> { val l = buf[o].toInt() and 255; runCatching { InetAddress.getByName(String(buf, o + 1, l)) }.getOrNull().also { o += 1 + l } ?: continue }
                         else -> continue
                     }
+                    if (pk.length < o + 2) continue
                     val port = ((buf[o].toInt() and 255) shl 8) or (buf[o + 1].toInt() and 255); o += 2
                     val data = buf.copyOfRange(o, pk.length)
                     if (port == 53) {

@@ -34,6 +34,8 @@ object AdminServer {
     private val sessions = ConcurrentHashMap<String, Long>()
     private val rnd = SecureRandom()
     private val failed = ConcurrentHashMap<String, Pair<Int, Long>>()
+    @Volatile private var globalMinute = 0L
+    @Volatile private var globalFails = 0
 
     @Synchronized fun start(ctx: Context) {
         if (server != null) return
@@ -56,7 +58,7 @@ object AdminServer {
     }
 
     /** A session for the main phone, so its "Open dashboard" button logs straight in. */
-    fun newSession(): String = ByteArray(18).also(rnd::nextBytes).joinToString("") { "%02x".format(it) }
+    fun newSession(): String = ByteArray(18).also { val now = System.currentTimeMillis(); sessions.entries.removeIf { e -> e.value < now } }.also(rnd::nextBytes).joinToString("") { "%02x".format(it) }
         .also { sessions[it] = System.currentTimeMillis() + SESSION_SECONDS * 1000L }
 
     private class Req(val method: String, val path: String, val query: Map<String, String>, val headers: Map<String, String>, val body: ByteArray, val remote: String) {
@@ -66,14 +68,20 @@ object AdminServer {
     private class HttpError(val code: Int, msg: String) : Exception(msg)
 
     private fun serve(s: Socket) {
-        s.soTimeout = 15_000
+        // Only devices on the hotspot or the local Wi-Fi: never from the mobile network.
+        // (Mobile carriers also use 10.x addresses, so check the interface, not the address.)
+        val local = s.localAddress
+        val ifName = runCatching { java.net.NetworkInterface.getByInetAddress(local)?.name }.getOrNull().orEmpty()
+        if (!local.isLoopbackAddress && !(ifName.startsWith("wlan") || ifName.startsWith("swlan") || ifName.startsWith("ap") || ifName.startsWith("softap"))) return
+        s.soTimeout = 10_000
         val inp = BufferedInputStream(s.getInputStream())
         val head = readHead(inp) ?: return
         val lines = head.split("\r\n")
         val (method, target) = lines[0].split(' ').let { if (it.size < 2) return else it[0] to it[1] }
         val headers = lines.drop(1).mapNotNull { l -> l.indexOf(':').takeIf { it > 0 }?.let { l.substring(0, it).trim().lowercase() to l.substring(it + 1).trim() } }.toMap()
         val len = headers["content-length"]?.toIntOrNull() ?: 0
-        if (len > 8_000_000) return
+        // Small bodies only, except a backup being restored.
+        if (len > (if (target.startsWith("/api/teleporter")) 4_000_000 else 65_536) || len < 0) return
         val body = ByteArray(len); var got = 0
         while (got < len) { val n = inp.read(body, got, len - got); if (n < 0) break; got += n }
         val path = URLDecoder.decode(target.substringBefore('?'), "UTF-8")
@@ -143,8 +151,14 @@ object AdminServer {
         // Slow down guessing: 5 tries a minute per address.
         val (n, since) = failed[r.remote] ?: (0 to System.currentTimeMillis())
         if (n >= 5 && System.currentTimeMillis() - since < 60_000) throw HttpError(429, "too many attempts, wait a minute")
+        // Overall limit too, so changing address does not help: 20 wrong passwords a minute in total.
+        val minute = System.currentTimeMillis() / 60_000
+        if (globalMinute != minute) { globalMinute = minute; globalFails = 0 }
+        if (globalFails >= 20) throw HttpError(429, "too many attempts, wait a minute")
+        if (failed.size > 1000) failed.clear()
         val pw = r.json().optString("password")
         if (!AdblockRouter.store.checkPassword(pw)) {
+            globalFails++
             failed[r.remote] = (if (System.currentTimeMillis() - since > 60_000) 1 else n + 1) to (if (System.currentTimeMillis() - since > 60_000) System.currentTimeMillis() else since)
             return json(JSONObject().put("session", JSONObject().put("valid", false).put("sid", JSONObject.NULL).put("validity", 0)
                 .put("message", "password incorrect")), 401)
@@ -240,7 +254,7 @@ object AdminServer {
                 require(addr.startsWith("https://") || addr.startsWith("http://")) { "the address must start with https://" }
                 require(st.lists().none { it.address == addr }) { "this list is already added" }
                 val l = AdList(st.nextId(), addr, b.optString("comment"), b.optBoolean("enabled", true))
-                st.putLists(st.lists() + l)
+                st.editLists { it + l }
                 return json(JSONObject().put("lists", JSONArray().put(l.json())), 201)
             }
             "PUT", "PATCH" -> {
@@ -252,7 +266,7 @@ object AdminServer {
                 return json(JSONObject().put("lists", JSONArray(st.lists().filter { it.id == id }.map { it.json() })))
             }
             "DELETE" -> {
-                st.putLists(st.lists().filter { it.id != id }); id?.let { st.listFile(it).delete() }
+                st.editLists { all -> all.filter { it.id != id } }; id?.let { st.listFile(it).delete() }
                 AdblockRouter.updateGravity()
                 return json(JSONObject().put("deleted", true))
             }
@@ -271,18 +285,18 @@ object AdminServer {
                 if (kind == "exact") require(Gravity.isValidDomain(d)) { "not a valid domain" } else Rules.compile(d)
                 require(all.none { it.domain == d && it.type == type && it.kind == kind }) { "already in the list" }
                 val rule = DomainRule(st.nextId(), d, type!!, kind!!, b.optString("comment"), b.optBoolean("enabled", true))
-                st.putRules(all + rule); AdblockRouter.applyConfig()
+                st.editRules { it + rule }; AdblockRouter.applyConfig()
                 return json(JSONObject().put("domains", JSONArray().put(st.ruleJson(rule))), 201)
             }
             "PUT", "PATCH" -> {
                 val b = r.json()
-                st.putRules(all.map { x -> if (x.domain == target && x.type == type && x.kind == kind)
-                    x.copy(enabled = if (b.has("enabled")) b.getBoolean("enabled") else x.enabled, comment = if (b.has("comment")) b.getString("comment") else x.comment) else x })
+                st.editRules { cur -> cur.map { x -> if (x.domain == target && x.type == type && x.kind == kind)
+                    x.copy(enabled = if (b.has("enabled")) b.getBoolean("enabled") else x.enabled, comment = if (b.has("comment")) b.getString("comment") else x.comment) else x } }
                 AdblockRouter.applyConfig()
                 return json(JSONObject().put("domains", JSONArray(st.rules().filter { it.domain == target && it.type == type }.map { st.ruleJson(it) })))
             }
             "DELETE" -> {
-                st.putRules(all.filterNot { it.domain == target && it.type == type && it.kind == kind }); AdblockRouter.applyConfig()
+                st.editRules { cur -> cur.filterNot { it.domain == target && it.type == type && it.kind == kind } }; AdblockRouter.applyConfig()
                 return json(JSONObject().put("deleted", true))
             }
         }
