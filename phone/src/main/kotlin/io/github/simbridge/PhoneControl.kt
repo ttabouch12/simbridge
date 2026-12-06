@@ -162,6 +162,11 @@ class PhoneControl(private val core: LinkCore) {
             "missed", "blocked" -> callEvent(o)
             "mms" -> core.onIncomingMms(o)
             "read" -> core.readElsewhere(o.optString("key"))
+            "backup-ready" -> {
+                val roots = o.optJSONArray("roots") ?: JSONArray()
+                val free = (0 until roots.length()).associate { roots.getJSONObject(it).optString("id") to roots.getJSONObject(it).optLong("free") }
+                BackupOffer(o.optBoolean("ok"), o.optInt("port"), o.optString("token"), free).also { _backup.value = it; _backupRoots.value = free }
+            }
             "history-part" -> {
                 val a = o.optJSONArray("items") ?: JSONArray()
                 for (i in 0 until a.length()) {
@@ -219,6 +224,22 @@ class PhoneControl(private val core: LinkCore) {
     private var contactParts = JSONArray()
 
     /** Asks the SIM phone to download and install the latest SimBridge Gateway now. */
+    data class BackupOffer(val ok: Boolean, val port: Int, val token: String, val free: Map<String, Long>) {
+        val roots: Set<String> get() = free.keys
+    }
+    private val _backup = kotlinx.coroutines.flow.MutableStateFlow<BackupOffer?>(null)
+    private val _backupRoots = kotlinx.coroutines.flow.MutableStateFlow<Map<String, Long>>(emptyMap())
+    /** Where the SIM phone can keep backups ("internal", "sd") and its free bytes, from the last session. */
+    val backupRoots: kotlinx.coroutines.flow.StateFlow<Map<String, Long>> = _backupRoots
+
+    /** Opens a backup session on the SIM phone; null when it doesn't answer in 10 s. Worker thread. */
+    fun startBackup(device: String): BackupOffer? {
+        _backup.value = null
+        if (!send(JSONObject().put("op", "backup-start").put("device", device))) return null
+        repeat(100) { _backup.value?.let { return it }; Thread.sleep(100) }
+        return null
+    }
+
     private val _historyLoading = kotlinx.coroutines.flow.MutableStateFlow<Set<String>>(emptySet())
     private val _historyEnd = kotlinx.coroutines.flow.MutableStateFlow<Set<String>>(emptySet())
     /** Conversations waiting for older texts from the SIM phone. */

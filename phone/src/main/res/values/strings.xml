@@ -627,4 +627,27 @@
     <string name="older_load">Load older from the SIM phone</string>
     <string name="older_loading">Loading…</string>
     <string name="older_none">No older texts</string>
+    <string name="bk_title">Photo and file backup</string>
+    <string name="bk_text">Copies the folders you choose to the SIM phone, on Wi-Fi while charging. Only new or changed files are sent, and each copy is checked.</string>
+    <string name="bk_switch">Back up automatically</string>
+    <string name="bk_remove_folder">Remove folder</string>
+    <string name="bk_add_folder">Add a folder</string>
+    <string name="bk_to_phone">SIM phone storage</string>
+    <string name="bk_to_sd">SIM phone SD card</string>
+    <string name="bk_free_gb">%1$.1f GB free</string>
+    <string name="bk_last">Last backup: %1$s</string>
+    <string name="bk_when">Runs on Wi-Fi while charging. Pick folders, then tap Back up now for the first run.</string>
+    <string name="bk_now">Back up now</string>
+    <string name="bk_free_space">Free up space: %1$d backed-up files (%2$d MB)</string>
+    <string name="bk_freed">Freed %1$d MB</string>
+    <string name="bk_scanning">Looking for new files…</string>
+    <string name="bk_up_to_date">Everything is backed up.</string>
+    <string name="bk_no_gateway">The SIM phone isn\'t reachable.</string>
+    <string name="bk_no_access">The SIM phone can\'t write files yet: check that Shizuku is running on it.</string>
+    <string name="bk_done">Backed up %1$d files (%2$d MB).</string>
+    <string name="bk_failed">Backup stopped: %1$s</string>
+    <string name="bk_ask_title">Backup done</string>
+    <string name="bk_ask_text">%1$d files (%2$d MB) are safe on the SIM phone. Remove them from this phone to free space?</string>
+    <string name="bk_free">Free up space</string>
+    <string name="bk_keep">Keep them</string>
 </resources>

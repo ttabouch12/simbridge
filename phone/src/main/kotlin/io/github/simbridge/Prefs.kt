@@ -92,6 +92,30 @@ class Prefs(context: Context) {
         get() = p.getBoolean("auto_update", BuildConfig.UPDATE_CHECK_DEFAULT)
         set(v) = p.edit().putBoolean("auto_update", v).apply()
 
+    /** Photo / file backup to the SIM phone. */
+    var backupOn: Boolean
+        get() = p.getBoolean("backup_on", false)
+        set(v) = p.edit().putBoolean("backup_on", v).apply()
+
+    /** Backup: chosen folders (document tree URIs). */
+    var backupFolders: Set<String>
+        get() = p.getStringSet("backup_folders", null)?.toSet() ?: emptySet()
+        set(v) = p.edit().putStringSet("backup_folders", v).apply()
+
+    /** Backup: "internal" (the SIM phone's storage) or "sd" (its SD card). */
+    var backupTarget: String
+        get() = p.getString("backup_target", null) ?: "internal"
+        set(v) = p.edit().putString("backup_target", v).apply()
+
+    /** Backup: the "free up space?" question was answered (never ask again). */
+    var backupAsked: Boolean
+        get() = p.getBoolean("backup_asked", false)
+        set(v) = p.edit().putBoolean("backup_asked", v).apply()
+
+    var lastBackup: Long
+        get() = p.getLong("last_backup", 0)
+        set(v) = p.edit().putLong("last_backup", v).apply()
+
     /** Texts kept on this phone, in days (0 = all). Older ones stay on the SIM phone. */
     var keepMessagesDays: Int
         get() = p.getInt("keep_messages_days", 0)

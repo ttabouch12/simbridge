@@ -154,6 +154,15 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
                         .put("more", items.size >= limit).put("items", JSONArray(part)), from)
                 }
             }
+            // A main phone starts a photo / file backup to this phone (Wi-Fi, charging).
+            "backup-start" -> rt.worker {
+                // Writing into shared storage needs "all files access"; Shizuku grants it.
+                if (!android.os.Environment.isExternalStorageManager()) privilegedRaw("all-files", "")
+                val token = java.util.UUID.randomUUID().toString().replace("-", "")
+                val ok = runCatching { BackupServer.start(app, token, o.optString("device")) }.isSuccess
+                send(JSONObject().put("op", "backup-ready").put("ok", ok && android.os.Environment.isExternalStorageManager())
+                    .put("port", BackupServer.PORT).put("token", token).put("roots", BackupServer.roots(app)), from)
+            }
             "data-detail" -> send(dataDetail(), from)
             "screen-start" -> screenStart(o.optInt("w", 1080), o.optInt("bitrate", 6_000_000), o.optInt("flags", 1), from)
             "screen-stop" -> privilegedRaw("screen-stop", "")
