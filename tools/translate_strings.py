@@ -41,18 +41,23 @@ def ask(endpoint, model, lang, batch):
     return json.loads(out)
 
 def ok(src, dst):
-    return isinstance(dst, str) and dst.strip() and sorted(PH.findall(src)) == sorted(PH.findall(dst))
+    if not (isinstance(dst, str) and dst.strip()): return False
+    if sorted(PH.findall(src)) != sorted(PH.findall(dst)): return False
+    # Came back untranslated (and it is real text, not a name or symbol): try again.
+    if dst.strip() == src.strip() and len(re.findall(r"[A-Za-z]", src)) > 3: return False
+    return True
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("res"); ap.add_argument("langs", nargs="+")
     ap.add_argument("--endpoint", default="http://127.0.0.1:8089/v1/chat/completions")
     ap.add_argument("--model", default="auto"); ap.add_argument("--batch", type=int, default=25)
+    ap.add_argument("--redo", action="store_true", help="translate every key again, replacing what is there")
     a = ap.parse_args()
     en = load(os.path.join(a.res, "values", "strings.xml"))
     for lang in a.langs:
         path = os.path.join(a.res, DIRS.get(lang, "values-" + lang), "strings.xml")
-        have = load(path)
+        have = {} if a.redo else load(path)
         todo = {k: decode(v) for k, v in en.items() if k not in have}
         done, bad = {}, []
         keys = list(todo)
@@ -72,6 +77,8 @@ def main():
             except Exception: pass
         os.makedirs(os.path.dirname(path), exist_ok=True)
         s = open(path, encoding="utf-8").read() if os.path.exists(path) else '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n</resources>\n'
+        if a.redo:   # replace in place what was re-translated, keep the rest
+            s = STR.sub(lambda m: f'<string name="{m.group(1)}"{m.group(2)}>{encode(done.pop(m.group(1)))}</string>' if m.group(1) in done else m.group(0), s)
         add = "".join(f'    <string name="{k}">{encode(v)}</string>\n' for k, v in done.items())
         j = s.rindex("</resources>"); open(path, "w", encoding="utf-8").write(s[:j] + add + s[j:])
         print(f"{lang}: added {len(done)}, left in English {len(bad)}: {bad[:20]}", flush=True)
