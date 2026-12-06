@@ -162,6 +162,26 @@ class PhoneControl(private val core: LinkCore) {
             "missed", "blocked" -> callEvent(o)
             "mms" -> core.onIncomingMms(o)
             "read" -> core.readElsewhere(o.optString("key"))
+            "backup-ready" -> {
+                val roots = o.optJSONArray("roots") ?: JSONArray()
+                val free = (0 until roots.length()).associate { roots.getJSONObject(it).optString("id") to roots.getJSONObject(it).optLong("free") }
+                BackupOffer(o.optBoolean("ok"), o.optInt("port"), o.optString("token"), free).also { _backup.value = it; _backupRoots.value = free }
+            }
+            "history-part" -> {
+                val a = o.optJSONArray("items") ?: JSONArray()
+                for (i in 0 until a.length()) {
+                    val m = a.getJSONObject(i)
+                    val addr = m.optString("a").ifBlank { o.optString("addr") }
+                    if (!core.store.hasExact(addr, m.optLong("t"), m.optString("b")))
+                        core.store.add(addr, m.optString("b"), m.optBoolean("o"),
+                            if (m.optBoolean("o")) Msg.SENT else Msg.RECEIVED, m.optLong("t"), read = true)
+                }
+                if (o.optInt("part") >= o.optInt("of", 1) - 1) {
+                    val k = MessageStore.keyOf(o.optString("addr"))
+                    _historyLoading.value = _historyLoading.value - k
+                    if (!o.optBoolean("more")) _historyEnd.value = _historyEnd.value + k
+                }
+            }
             "contacts-list" -> {
                 if (o.optInt("part") == 0) contactParts = JSONArray()
                 o.optJSONArray("list")?.let { a -> for (i in 0 until a.length()) contactParts.put(a.get(i)) }
@@ -204,7 +224,37 @@ class PhoneControl(private val core: LinkCore) {
     private var contactParts = JSONArray()
 
     /** Asks the SIM phone to download and install the latest SimBridge Gateway now. */
-    fun updateGateway() = send(JSONObject().put("op", "self-update"))
+    data class BackupOffer(val ok: Boolean, val port: Int, val token: String, val free: Map<String, Long>) {
+        val roots: Set<String> get() = free.keys
+    }
+    private val _backup = kotlinx.coroutines.flow.MutableStateFlow<BackupOffer?>(null)
+    private val _backupRoots = kotlinx.coroutines.flow.MutableStateFlow<Map<String, Long>>(emptyMap())
+    /** Where the SIM phone can keep backups ("internal", "sd") and its free bytes, from the last session. */
+    val backupRoots: kotlinx.coroutines.flow.StateFlow<Map<String, Long>> = _backupRoots
+
+    /** Opens a backup session on the SIM phone; null when it doesn't answer in 10 s. Worker thread. */
+    fun startBackup(device: String): BackupOffer? {
+        _backup.value = null
+        if (!send(JSONObject().put("op", "backup-start").put("device", device))) return null
+        repeat(100) { _backup.value?.let { return it }; Thread.sleep(100) }
+        return null
+    }
+
+    private val _historyLoading = kotlinx.coroutines.flow.MutableStateFlow<Set<String>>(emptySet())
+    private val _historyEnd = kotlinx.coroutines.flow.MutableStateFlow<Set<String>>(emptySet())
+    /** Conversations waiting for older texts from the SIM phone. */
+    val historyLoading: kotlinx.coroutines.flow.StateFlow<Set<String>> = _historyLoading
+    /** Conversations whose whole history is on this phone already. */
+    val historyEnd: kotlinx.coroutines.flow.StateFlow<Set<String>> = _historyEnd
+
+    /** Older texts of [address] than [before], from the SIM phone (it keeps them all). */
+    fun loadOlder(address: String, before: Long): Boolean {
+        _historyLoading.value = _historyLoading.value + MessageStore.keyOf(address)
+        return send(JSONObject().put("op", "history").put("addr", address).put("before", before).put("limit", 40))
+    }
+
+    /** Asks the SIM phone to update now; [beta] lets it take a beta, like this phone. */
+    fun updateGateway(beta: Boolean = false) = send(JSONObject().put("op", "self-update").put("beta", beta))
 
     /** Asks the SIM phone for a test call in [delay] seconds (it echoes your voice back). */
     fun testCall(delay: Int = 10) = send(JSONObject().put("op", "test-call").put("delay", delay))

@@ -134,7 +134,8 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
             "test-call" -> android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(
                 { rt.testCall("+905550000002") }, o.optInt("delay", 10).coerceIn(0, 60) * 1000L)
             // A main phone asks the SIM phone to update SimBridge Gateway now.
-            "self-update" -> GatewayUpdater.check(app, force = true, privileged = { a, x -> rt.shizuku.service?.let { privilegedRaw(a, x) } }) { rt.alerts.post(GatewayAlertKind.UPDATE, it) }
+            "self-update" -> GatewayUpdater.check(app, force = true, privileged = { a, x -> rt.shizuku.service?.let { privilegedRaw(a, x) } },
+                beta = if (o.has("beta")) o.optBoolean("beta") else null) { rt.alerts.post(GatewayAlertKind.UPDATE, it) }
             "contacts-get" -> rt.worker {
                 val all = ContactNames.everyNumber(app)
                 val parts = all.chunked(300).ifEmpty { listOf(emptyList()) }
@@ -142,6 +143,25 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
                     send(JSONObject().put("op", "contacts-list").put("part", i).put("of", parts.size)
                         .put("list", JSONArray(part.map { (name, n) -> JSONObject().put("name", name).put("n", n) })), from)
                 }
+            }
+            // A main phone asks for older texts of one conversation (it keeps only recent ones).
+            "history" -> rt.worker {
+                val limit = o.optInt("limit", 40).coerceIn(1, 100)
+                val items = smsHistory(o.optString("addr"), o.optLong("before", Long.MAX_VALUE), limit)
+                val parts = items.chunked(20).ifEmpty { listOf(emptyList()) }
+                parts.forEachIndexed { i, part ->
+                    send(JSONObject().put("op", "history-part").put("addr", o.optString("addr")).put("part", i).put("of", parts.size)
+                        .put("more", items.size >= limit).put("items", JSONArray(part)), from)
+                }
+            }
+            // A main phone starts a photo / file backup to this phone (Wi-Fi, charging).
+            "backup-start" -> rt.worker {
+                // Writing into shared storage needs "all files access"; Shizuku grants it.
+                if (!android.os.Environment.isExternalStorageManager()) privilegedRaw("all-files", "")
+                val token = java.util.UUID.randomUUID().toString().replace("-", "")
+                val ok = runCatching { BackupServer.start(app, token, o.optString("device")) }.isSuccess
+                send(JSONObject().put("op", "backup-ready").put("ok", ok && android.os.Environment.isExternalStorageManager())
+                    .put("port", BackupServer.PORT).put("token", token).put("roots", BackupServer.roots(app)), from)
             }
             "data-detail" -> send(dataDetail(), from)
             "screen-start" -> screenStart(o.optInt("w", 1080), o.optInt("bitrate", 6_000_000), o.optInt("flags", 1), from)
@@ -153,6 +173,23 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
             else -> AppLog.w("control: unknown op ${o.optString("op").take(20)}")
         }
     }
+
+    /** Texts with [address] older than [before], newest first: what the SIM phone itself keeps. */
+    private fun smsHistory(address: String, before: Long, limit: Int): List<JSONObject> = runCatching {
+        val out = ArrayList<JSONObject>()
+        app.contentResolver.query(android.provider.Telephony.Sms.CONTENT_URI,
+            arrayOf("address", "body", "date", "type"),
+            "date < ? AND PHONE_NUMBERS_EQUAL(address, ?, 0)", arrayOf(before.toString(), address),
+            "date DESC LIMIT $limit")?.use { c ->
+            while (c.moveToNext()) {
+                val type = c.getInt(3)
+                if (type != 1 && type != 2) continue    // received or sent only
+                out += JSONObject().put("a", c.getString(0).orEmpty()).put("b", c.getString(1).orEmpty().take(2000))
+                    .put("t", c.getLong(2)).put("o", type == 2)
+            }
+        }
+        out
+    }.getOrElse { AppLog.w("history: ${it.message}"); emptyList() }
 
     /** A reply (best effort), to the phone that asked when [to] is known. */
     fun send(o: JSONObject, to: java.net.InetSocketAddress? = null): Boolean = rt.sipAgent?.sendControl(o.toString(), to) == true

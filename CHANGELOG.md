@@ -1,5 +1,31 @@
 # Changelog
 
+## SimBridge 2.11.0-beta1
+
+**Photo and file backup to the SIM phone** (Settings > Photo and file backup)
+- Pick any folders: photos, videos, any files. Backups run on Wi-Fi while charging (or Back up now),
+  sending only new or changed files to "SimBridge Backup" on the SIM phone's storage or SD card.
+- Every file is checked: the SIM phone answers with the SHA-256 of what it wrote.
+- After the first backup you're asked once whether to free space; *Free up space* stays in settings
+  and only removes files the SIM phone confirms it has.
+
+**Texts on the SIM phone** (Settings > Texts on this phone)
+- Keep all texts, or only the last year, 3 months or month on this phone. The SIM phone keeps them
+  all; in a chat, *Load older* brings older ones back.
+
+**Ad blocking with your Pi-hole, anywhere** (Settings > Ad blocking)
+- Shows whether this phone is protected right now, today's numbers, pause for 5 minutes, and
+  recently blocked sites with *Allow*. Works with Pi-hole v6 reached through Tailscale.
+
+**Updates like an app store**
+- Stable or beta channel, downloads only on Wi-Fi, skip a version, a notification with what's new
+  and Install / Skip buttons, download progress, and a check that the update is signed with the
+  same key as the installed app.
+
+**SIM phone app in 8 languages**
+- All its texts now follow the phone's language (or the one picked for the app in Android's
+  settings): English, Turkish, Spanish, French, Russian, Arabic, Persian, Chinese.
+
 ## SimBridge 2.10.0
 
 The call translation update, plus operator messages before answer. Details per test build below

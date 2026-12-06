@@ -38,6 +38,11 @@ internal object RemoteActions {
                 "installing"
             }
         }
+        // Lets the gateway write backups into shared storage and the SD card.
+        "all-files" -> {
+            val r = ShellEnv.run("appops", "set", self, "MANAGE_EXTERNAL_STORAGE", "allow")
+            if (r.exit == 0) "ok" else "error: ${r.out.trim()}"
+        }
         "mobile-data" -> {
             val on = arg == "on"
             val r = ShellEnv.run("svc", "data", if (on) "enable" else "disable")
