@@ -150,6 +150,7 @@ object AdblockRouter {
                 |  udp: 'udp'
                 |misc:
                 |  log-level: warn
+                |  tcp-buffer-size: 262144
                 |  connect-timeout: 10000
                 |  tcp-read-write-timeout: 300000
                 |  udp-read-write-timeout: 60000

@@ -365,8 +365,9 @@ fun SettingsScreen(core: LinkCore, section: Int? = null, onSection: (Int?) -> Un
 
                 val openUrl: (String) -> Unit = { u -> runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(u))) } }
                 var ownPihole by remember { mutableStateOf(core.prefs.piholeUrl.isNotBlank()) }
-                AdblockCard(openUrl) { ownPihole = !ownPihole }
+                // Ad blocking on the SIM phone lives in the SIM phone tab; this is for a Pi-hole of your own.
                 if (ownPihole) PiholeCard(core.prefs, openUrl)
+                else TextButton({ ownPihole = true }) { Text(stringResource(R.string.ab_own_pihole)) }
 
                 val upState by io.github.simbridge.Updater.state.collectAsState()
                 var auto by remember { mutableStateOf(core.prefs.autoUpdate) }

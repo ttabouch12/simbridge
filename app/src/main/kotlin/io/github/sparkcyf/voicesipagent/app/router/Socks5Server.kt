@@ -92,6 +92,7 @@ class Socks5Server(private val dns: (ByteArray, Int, String) -> ByteArray?) {
         val up = Socket()
         try {
             up.tcpNoDelay = true
+            up.receiveBufferSize = 1 shl 20; up.sendBufferSize = 1 shl 20
             up.connect(dst, 10_000)
         } catch (e: Exception) {
             runCatching { up.close() }
@@ -102,6 +103,7 @@ class Socks5Server(private val dns: (ByteArray, Int, String) -> ByteArray?) {
         // Idle connections end after 5 minutes, like hev's own tcp-read-write-timeout.
         s.soTimeout = 300_000
         up.soTimeout = 300_000
+        runCatching { s.receiveBufferSize = 1 shl 20; s.sendBufferSize = 1 shl 20 }
         up.use {
             val back = pool.submit { pipe(up.getInputStream(), s.getOutputStream()); runCatching { s.shutdownOutput() } }
             pipe(inp, up.getOutputStream()); runCatching { up.shutdownOutput() }
@@ -111,7 +113,7 @@ class Socks5Server(private val dns: (ByteArray, Int, String) -> ByteArray?) {
     }
 
     private fun pipe(from: InputStream, to: OutputStream) {
-        val buf = ByteArray(32 * 1024)
+        val buf = ByteArray(128 * 1024)
         try {
             while (true) {
                 val n = from.read(buf)

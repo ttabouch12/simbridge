@@ -7,6 +7,7 @@ import androidx.compose.material.icons.automirrored.filled.ScreenShare
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Wifi
+import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Voicemail
 import androidx.compose.material.icons.filled.Notifications
@@ -102,7 +103,7 @@ import kotlinx.coroutines.delay
 enum class Tool(val title: Int) {
     USSD(R.string.dash_ussd), DATA(R.string.dash_data), NETWORK(R.string.tool_network), HOTSPOT(R.string.tool_hotspot),
     LOCATE(R.string.dash_locate), SPEED(R.string.speed_title), BATTERY(R.string.tool_battery), APPS(R.string.notif_title),
-    CALLS(R.string.tool_calls), CHECK(R.string.chk_title),
+    CALLS(R.string.tool_calls), CHECK(R.string.chk_title), ADBLOCK(R.string.ab_title),
 }
 
 /**
@@ -168,6 +169,7 @@ fun SimPhoneScreen(core: LinkCore, tool: Tool? = null, onTool: (Tool?) -> Unit =
             { GroupRow(Icons.Filled.Wifi, stringResource(R.string.tool_hotspot), stringResource(R.string.places_sub), Tint.Teal, { onTool(Tool.HOTSPOT) }) },
             { GroupRow(Icons.Filled.LocationOn, stringResource(R.string.dash_locate), stringResource(R.string.dash_locate_sub), Tint.Red, { onTool(Tool.LOCATE) }, enabled = online) },
             { GroupRow(Icons.Filled.Speed, stringResource(R.string.speed_title), stringResource(R.string.home_speed_sub), Tint.Orange, { onTool(Tool.SPEED) }) },
+            { GroupRow(Icons.Filled.Shield, stringResource(R.string.ab_title), stringResource(R.string.abd_row_sub), Tint.Red, { onTool(Tool.ADBLOCK) }) },
         ))
         Group(stringResource(R.string.home_more), listOf(
             { GroupRow(Icons.Filled.Voicemail, stringResource(R.string.tool_calls),
@@ -176,7 +178,7 @@ fun SimPhoneScreen(core: LinkCore, tool: Tool? = null, onTool: (Tool?) -> Unit =
                 s?.chargeLimit?.let { if (it == "off") null else stringResource(R.string.home_limit, it) } ?: stringResource(R.string.dash_charge_limit_sub), Tint.Green, { onTool(Tool.BATTERY) }) },
             { GroupRow(Icons.Filled.Notifications, stringResource(R.string.notif_title), stringResource(R.string.notif_sub), Tint.Purple, { onTool(Tool.APPS) }) },
         ))
-    } else PageScaffold(stringResource(tool.title), onBack = { onTool(null) }, scroll = tool != Tool.SPEED) {
+    } else PageScaffold(stringResource(tool.title), onBack = { onTool(null) }, scroll = tool != Tool.SPEED && tool != Tool.ADBLOCK) {
         when (tool) {
             Tool.USSD -> {
         Section(Icons.Filled.Dialpad, stringResource(R.string.dash_ussd), Tint.Teal) {
@@ -345,6 +347,7 @@ fun SimPhoneScreen(core: LinkCore, tool: Tool? = null, onTool: (Tool?) -> Unit =
 
             }
             Tool.SPEED -> SpeedTest(core, online)
+            Tool.ADBLOCK -> AdblockScreen(core)
             Tool.CHECK -> DiagnosticsPage(core, s, online, onTool)
             Tool.BATTERY -> {
                 NightModeCard(core, s, online)
