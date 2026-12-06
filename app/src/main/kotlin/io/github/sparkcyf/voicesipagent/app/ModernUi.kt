@@ -66,6 +66,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.Checkbox
@@ -149,7 +150,6 @@ private fun localAddresses(): List<Pair<Int, String>> = runCatching {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ModernScreen(rt: GatewayRuntime, setTakeover: (Boolean) -> Unit, openAdvanced: () -> Unit) {
-    currentUiLang = UiLang.EN
     val h by rt.health.collectAsState()
     val cur by rt.settingsFlow.collectAsState()
     val power by rt.companionPower.collectAsState()
@@ -167,6 +167,8 @@ fun ModernScreen(rt: GatewayRuntime, setTakeover: (Boolean) -> Unit, openAdvance
                 title = { Text(stringResource(R.string.app_name)) },
                 actions = {
                     IconButton(onClick = { rt.runSetup(); rt.restartSip() }) { Icon(Icons.Rounded.Refresh, stringResource(R.string.refresh)) }
+                    val ctx = androidx.compose.ui.platform.LocalContext.current
+                    IconButton(onClick = { openLanguageSettings(ctx) }) { Icon(Icons.Rounded.Language, stringResource(R.string.gw_language)) }
                     IconButton(onClick = openAdvanced) { Icon(Icons.Rounded.Tune, stringResource(R.string.advanced)) }
                 },
                 scrollBehavior = scroll,
@@ -500,8 +502,8 @@ private fun ActivityCard(log: List<String>) {
 @Composable
 fun AdvancedScaffold(onBack: () -> Unit, content: @Composable (Modifier) -> Unit) {
     Scaffold(topBar = {
-        TopAppBar(title = { Text("Advanced") },
-            navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") } })
+        TopAppBar(title = { Text(stringResource(R.string.advanced)) },
+            navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.gw_back)) } })
     }) { pad -> content(Modifier.padding(pad)) }
 }
 
