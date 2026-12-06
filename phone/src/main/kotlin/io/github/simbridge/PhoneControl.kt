@@ -169,7 +169,7 @@ class PhoneControl(private val core: LinkCore) {
                     val addr = m.optString("a").ifBlank { o.optString("addr") }
                     if (!core.store.hasExact(addr, m.optLong("t"), m.optString("b")))
                         core.store.add(addr, m.optString("b"), m.optBoolean("o"),
-                            if (m.optBoolean("o")) MessageStore.SENT else MessageStore.RECEIVED, m.optLong("t"), read = true)
+                            if (m.optBoolean("o")) Msg.SENT else Msg.RECEIVED, m.optLong("t"), read = true)
                 }
                 if (o.optInt("part") >= o.optInt("of", 1) - 1) {
                     val k = MessageStore.keyOf(o.optString("addr"))

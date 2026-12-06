@@ -279,6 +279,7 @@ fun ChatScreen(core: LinkCore, key: String, address: String, initialDraft: Strin
                         onLongClick = { val id = item.msg.id; picked = if (id in picked) picked - id else picked + id },
                         onCopy = { copy(ctx, it) })
                 }
+            }
             // Older texts stay on the SIM phone; bring them back on demand.
             if (!gateway && msgs.isNotEmpty()) item(key = "older") {
                 val loading by core.control.historyLoading.collectAsState()
@@ -291,7 +292,6 @@ fun ChatScreen(core: LinkCore, key: String, address: String, initialDraft: Strin
                         else -> TextButton({ core.control.loadOlder(address, msgs.minOf { it.time }) }) { Text(stringResource(R.string.older_load)) }
                     }
                 }
-            }
             }
         }
     }
