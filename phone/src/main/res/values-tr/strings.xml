@@ -648,4 +648,20 @@
     <string name="bk_ask_text">%1$d dosya (%2$d MB) SIM telefonda güvende. Alan açmak için bu telefondan silinsin mi?</string>
     <string name="bk_free">Alan aç</string>
     <string name="bk_keep">Bırak</string>
+    <string name="ab_title">Hotspot\'ta reklam engelleme</string>
+    <string name="ab_off">Kapalı</string>
+    <string name="ab_active">SIM telefonunun hotspot\'una bağlı tüm cihazlarda reklamlar engelleniyor</string>
+    <string name="ab_waiting">Açık: engellemenin başlaması için SIM telefonunun hotspot\'unu açın</string>
+    <string name="ab_starting">Başlatılıyor…</string>
+    <string name="ab_switch">Hotspot\'ta reklamları engelle</string>
+    <string name="ab_explain">Pi-hole gibi çalışır, SIM telefonu kendisinde: hotspot\'indeki her cihaz, bu telefon da dahil reklam ve izleyiciler engellenir. Kuruluma veya ayarlamaya gerek yok. SIM telefonunda Shizuku gerektirir.</string>
+    <string name="ab_battery_title">Bu daha fazla pil kullanır</string>
+    <string name="ab_battery_body">Hotspot açıkken, tüm trafik SIM telefonundaki SimBridge üzerinden geçerek filtrelenir. SIM telefonunda belirgin olarak yüksek pil kullanımı ve ısı oluşması beklenebilir, biraz daha düşük üst hız da olabilir. Her zaman kapatabilirsiniz.</string>
+    <string name="ab_battery_note">Hotspot açıkken SIM telefonunda ek pil kullanımı.</string>
+    <string name="ab_turn_on">Aç</string>
+    <string name="ab_open">Paneli aç</string>
+    <string name="ab_password">Dashboard şifresi: %1$s</string>
+    <string name="ab_address">Dashboard: %1$s (hotspot üzerindeki http://pi.hole:8080)</string>
+    <string name="ab_own_pihole">Pi-hole sunucumu kullan</string>
+    <string name="ab_error">Sorun: %1$s</string>
 </resources>

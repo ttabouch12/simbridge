@@ -650,4 +650,20 @@
     <string name="bk_ask_text">%1$d 个文件（%2$d MB）已安全保存至 SIM 手机。是否从此手机中删除以释放空间？</string>
     <string name="bk_free">释放空间</string>
     <string name="bk_keep">保留</string>
+    <string name="ab_title">热点上的广告拦截</string>
+    <string name="ab_off">关闭</string>
+    <string name="ab_active">为 SIM 手机热点上的每个设备拦截广告</string>
+    <string name="ab_waiting">开启：打开 SIM 手机热点以开始拦截</string>
+    <string name="ab_starting">启动中…</string>
+    <string name="ab_error">问题: %1$s</string>
+    <string name="ab_switch">热点拦截广告</string>
+    <string name="ab_explain">像 Pi-hole 一样，直接在 SIM 手机上运行：其热点上的每个设备，包括本机，都能无需在它们上安装或配置任何软件即可拦截广告和追踪器。需要 SIM 手机上的 Shizuku。</string>
+    <string name="ab_battery_title">耗电更多</string>
+    <string name="ab_battery_body">热点开启时，所有流量都会经过 SIM 手机上的 SimBridge 进行过滤。请预计明显更高的电量消耗和 SIM 手机的轻微发热，以及略低的最大速度。随时可以关闭它。</string>
+    <string name="ab_battery_note">热点开启时，SIM 手机额外耗电。</string>
+    <string name="ab_turn_on">开启</string>
+    <string name="ab_open">打开仪表盘</string>
+    <string name="ab_password">仪表盘密码: %1$s</string>
+    <string name="ab_address">仪表盘: %1$s (热点上也可 http://pi.hole:8080)</string>
+    <string name="ab_own_pihole">使用我的 own Pi-hole 服务器</string>
 </resources>

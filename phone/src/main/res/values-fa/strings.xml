@@ -649,4 +649,21 @@
     <string name="bk_keep">نگه داشتن آن‌ها</string>
     <string name="eng_cerebras">سیرابراس · GPT-OSS 120B</string>
     <string name="eng_gemini">گوگل جیمینی ۲.۵ فلش-لایت</string>
+    <string name="ab_title">مسدودسازی تبلیغات در هات‌اسپات</string>
+    <string name="ab_off">خاموش</string>
+    <string name="ab_active">مسدودسازی تبلیغات برای تمام دستگاه‌های روی هات‌اسپات سیم‌کارت</string>
+    <string name="ab_waiting"> روشن: روشن کردن هات‌اسپات سیم‌کارت برای شروع حجبه</string>
+    <string name="ab_starting">شروع می‌شود…</string>
+    <string name="ab_error">مشکل: %1$s</string>
+    <string name="ab_switch">مسدود کردن تبلیغات روی هات‌اسپات</string>
+    <string name="ab_explain">مثل Pi-hole کار می‌کند، روی سیم‌کارت اجرا می‌شود: تمام دستگاه‌های روی هات‌اسپات این سیم‌کارت، این گوشی هم، تبلیغات و ردیاب‌ها را بلاک می‌کند و هیچ نصب یا تنظیماتی روی آن‌ها لازم نیست. نیاز به شیزوکو روی سیم‌کارت دارد.</string>
+    <string name="ab_battery_title">بیشتر باتری مصرف می‌کند</string>
+    <string name="ab_battery_body">در حالی که هات‌اسپات روشن است، تمام ترافیک از طریق سیم‌کارت عبور می‌کند تا تبلیغات فیلتر شوند. انتظار مصرف باتری مشخصedly بیشتر و کمی گرم شدن سیم‌کارت و سرعت بالاتر کمی کمتر داشته باشید. هر زمان می‌توانید آن را خاموش کنید.</string>
+    <string name="ab_battery_note">مصرف باتری اضافی روی سیم‌کارت در حالی که هات‌اسپات روشن است.</string>
+    <string name="ab_turn_on"> روشن شود</string>
+    <string name="ab_open">داشبورد را باز کنید</string>
+    <string name="ab_password">رمز داشبورد: %1$s</string>
+    <string name="ab_address">داشبورد: %1$s (روی هات‌اسپات همچنین http://pi.hole:8080)</string>
+    <string name="ab_own_pihole">استفاده از سرور Pi-hole خودم</string>
+    <string name="eng_groq20">گروک · GPT-OSS ۲۰B</string>
 </resources>

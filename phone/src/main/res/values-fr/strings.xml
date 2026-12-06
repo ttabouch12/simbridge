@@ -645,4 +645,20 @@
     <string name="bk_ask_text">%1$d fichiers (%2$d Mo) sont en sécurité sur le téléphone SIM. Les supprimer de ce téléphone pour libérer de l\'espace ?</string>
     <string name="bk_free">Libérer de l\'espace</string>
     <string name="bk_keep">Les conserver</string>
+    <string name="ab_title">Blocage de publicités sur le hotspot</string>
+    <string name="ab_off">Désactivé</string>
+    <string name="ab_active">Blocage des publicités pour chaque appareil sur le hotspot du téléphone SIM</string>
+    <string name="ab_waiting">Activé : allumez le hotspot du téléphone SIM pour commencer</string>
+    <string name="ab_starting">Initialisation…</string>
+    <string name="ab_error">Problème : %1$s</string>
+    <string name="ab_switch">Bloquer les publicités sur le hotspot</string>
+    <string name="ab_explain">Fonctionne comme Pi-hole, s\'exécutant directement sur le téléphone SIM : chaque appareil sur son hotspot, y compris ce téléphone, se voit bloquer les publicités et traceurs sans rien installer ou configurer. Nécessite Shizuku sur le téléphone SIM.</string>
+    <string name="ab_battery_title">Consomme plus de batterie</string>
+    <string name="ab_battery_body">Lorsque le hotspot est activé, tout son trafic passe par SimBridge sur le téléphone SIM pour filtrer les publicités. Comptez une consommation de batterie clairement plus élevée et une légère chaleur sur le téléphone SIM, ainsi qu\'une vitesse maximale légèrement inférieure. Vous pouvez le désactiver à tout moment.</string>
+    <string name="ab_battery_note">Utilise la batterie supplémentaire du téléphone SIM lorsque le hotspot est activé.</string>
+    <string name="ab_turn_on">Activer</string>
+    <string name="ab_open">Ouvrir le tableau de bord</string>
+    <string name="ab_password">Mot de passe du tableau de bord : %1$s</string>
+    <string name="ab_address">Tableau de bord : %1$s (sur le hotspot aussi http://pi.hole:8080)</string>
+    <string name="ab_own_pihole">Utiliser mon propre serveur Pi-hole</string>
 </resources>

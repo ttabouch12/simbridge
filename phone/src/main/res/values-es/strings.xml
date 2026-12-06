@@ -645,4 +645,20 @@
     <string name="bk_ask_text">Hay %1$d archivos (%2$d MB) seguros en el teléfono SIM. ¿Quieres eliminarlos de este teléfono para liberar espacio?</string>
     <string name="bk_free">Liberar espacio</string>
     <string name="bk_keep">Mantenerlos</string>
+    <string name="ab_title">Bloqueo de anuncios en el punto de acceso</string>
+    <string name="ab_off">Desactivado</string>
+    <string name="ab_active">Bloqueando anuncios en todos los dispositivos del punto de acceso del teléfono SIM</string>
+    <string name="ab_waiting">Activado: encienda el punto de acceso del teléfono SIM para iniciar</string>
+    <string name="ab_starting">Iniciando…</string>
+    <string name="ab_error">Problema: %1$s</string>
+    <string name="ab_switch">Bloquear anuncios en el punto de acceso</string>
+    <string name="ab_explain">Funciona como Pi-hole, se ejecuta en el propio teléfono SIM: cada dispositivo en su punto de acceso, incluido este teléfono, se bloquean anuncios y rastreadores sin necesidad de instalarlos o configurarlos en ellos. Requiere Shizuku en el teléfono SIM.</string>
+    <string name="ab_battery_title">Consume más batería</string>
+    <string name="ab_battery_body">Mientras el punto de acceso está encendido, todo su tráfico pasa por SimBridge en el teléfono SIM para filtrar anuncios. Espere un uso de batería claramente mayor y algo de calor en el teléfono SIM, y una velocidad máxima ligeramente menor. Puede desactivarlo en cualquier momento.</string>
+    <string name="ab_battery_note">Usa batería extra en el teléfono SIM mientras el punto de acceso está encendido.</string>
+    <string name="ab_turn_on">Activar</string>
+    <string name="ab_open">Abrir panel de control</string>
+    <string name="ab_password">Contraseña del panel de control: %1$s</string>
+    <string name="ab_address">Panel de control: %1$s (en el punto de acceso también http://pi.hole:8080)</string>
+    <string name="ab_own_pihole">Usar mi propio servidor Pi-hole</string>
 </resources>

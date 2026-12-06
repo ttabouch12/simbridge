@@ -647,4 +647,21 @@
     <string name="bk_keep">الإبقاء عليها</string>
     <string name="eng_cerebras">سيرابرايس · GPT-OSS 120B</string>
     <string name="eng_gemini">جوجل جيميناي 2.5 فلاش-لايت</string>
+    <string name="ab_title">حجب الإعلانات على نقطة الاتصال الساخنة</string>
+    <string name="ab_off">إيقاف</string>
+    <string name="ab_active">حجب الإعلانات لجميع الأجهزة على نقطة اتصال الهاتف</string>
+    <string name="ab_waiting">تشغيل: قم بتشغيل نقطة اتصال الهاتف للبدء</string>
+    <string name="ab_starting">جاري التشغيل…</string>
+    <string name="ab_error">مشكلة: %1$s</string>
+    <string name="ab_switch">حجب الإعلانات على نقطة الاتصال</string>
+    <string name="ab_explain">تعمل مثل Pi-hole، وتعمل على الهاتف نفسه: يتم حظر الإعلانات ومتابعتها على كل جهاز متصل بنقطة الاتصال، بما في ذلك هذا الهاتف، دون الحاجة إلى تثبيت أو إعداد أي شيء عليهم. يتطلب Shizuku على الهاتف.</string>
+    <string name="ab_battery_title">يستهلك بطارية أكثر</string>
+    <string name="ab_battery_body">بسبب مرور كل حركة المرور عبر SimBridge على الهاتف أثناء تشغيل نقطة الاتصال، توقع استهلاك بطارية أعلى بوضوح وبعض الدفء على الهاتف، وسرعة قمة قليلاً أقل. يمكنك إيقافها في أي وقت.</string>
+    <string name="ab_battery_note">يستهلك بطارية إضافية على الهاتف أثناء تشغيل نقطة الاتصال.</string>
+    <string name="ab_turn_on">تشغيل</string>
+    <string name="ab_open">فتح لوحة التحكم</string>
+    <string name="ab_password">كلمة مرور لوحة التحكم: %1$s</string>
+    <string name="ab_address">لوحة التحكم: %1$s (على نقطة الاتصال أيضاً http://pi.hole:8080)</string>
+    <string name="ab_own_pihole">استخدام خادوم Pi-hole الخاص بي</string>
+    <string name="eng_groq20">GPT-OSS 20B · Groq</string>
 </resources>

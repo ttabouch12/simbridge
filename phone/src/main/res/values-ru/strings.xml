@@ -645,4 +645,20 @@
     <string name="bk_ask_text">На SIM-телефоне безопасно хранится %1$d файлов (%2$d МБ). Удалить их с этого телефона, чтобы освободить место?</string>
     <string name="bk_free">Освободить место</string>
     <string name="bk_keep">Оставить</string>
+    <string name="ab_title">Блокировка рекламы на точке доступа</string>
+    <string name="ab_off">Выкл.</string>
+    <string name="ab_active">Блокировка рекламы для всех устройств на точке доступа SIM-teleфона</string>
+    <string name="ab_waiting">Вкл.: включите точку доступа SIM-teleфона, чтобы начать блокировку</string>
+    <string name="ab_starting">Запуск…</string>
+    <string name="ab_error">Ошибка: %1$s</string>
+    <string name="ab_switch">Блокировать рекламу на точке доступа</string>
+    <string name="ab_explain">Работает как Pi-hole, работает прямо на SIM-teleфоне: все устройства на его точке доступа, включая этот телефон, блокируются от рекламы и трекеров, ничего не нужно устанавливать или настраивать. Требует Shizuku на SIM-teleфоне.</string>
+    <string name="ab_battery_title">Больше потребляет батареи</string>
+    <string name="ab_battery_body">Пока точка доступа включена, весь её трафик проходит через SimBridge на SIM-teleфоне для фильтрации рекламы. Ожидайте заметно более высокое потребление батареи и некоторую теплоту на SIM-teleфоне, а также немного меньшую максимальную скорость. Вы можете отключить это в любой момент.</string>
+    <string name="ab_battery_note">Использует дополнительную батарею на SIM-teleфоне, пока включена точка доступа.</string>
+    <string name="ab_turn_on">Включить</string>
+    <string name="ab_open">Открыть дашборд</string>
+    <string name="ab_password">Пароль дашборда: %1$s</string>
+    <string name="ab_address">Дашборд: %1$s (на точке доступа также http://pi.hole:8080)</string>
+    <string name="ab_own_pihole">Использовать свой собственный сервер Pi-hole</string>
 </resources>
