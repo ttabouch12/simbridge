@@ -164,6 +164,12 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
                     .put("port", BackupServer.PORT).put("token", token).put("roots", BackupServer.roots(app)), from)
             }
             "data-detail" -> send(dataDetail(), from)
+            "adblock-state" -> rt.worker { send(adblockState(), from) }
+            "adblock-set" -> rt.worker {
+                io.github.sparkcyf.voicesipagent.app.router.AdblockRouter.setEnabled(o.optBoolean("on"))
+                Thread.sleep(1500)
+                send(adblockState(), from)
+            }
             "screen-start" -> screenStart(o.optInt("w", 1080), o.optInt("bitrate", 6_000_000), o.optInt("flags", 1), from)
             "screen-stop" -> privilegedRaw("screen-stop", "")
             "wifi-saved" -> send(JSONObject().put("op", "wifi-saved").put("list",
@@ -172,6 +178,20 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
             "at-place" -> atPlace(o.optString("ssid"), o.optString("pw"), from)
             else -> AppLog.w("control: unknown op ${o.optString("op").take(20)}")
         }
+    }
+
+    /** Ad blocking on this phone: switch, state, where the dashboard is, and a ready login. */
+    private fun adblockState(): JSONObject {
+        val r = io.github.sparkcyf.voicesipagent.app.router.AdblockRouter
+        val on = runCatching { r.store.enabled }.getOrDefault(false)
+        val o = JSONObject().put("op", "adblock-state").put("on", on).put("state", r.state.name.lowercase())
+            .put("message", r.message)
+        if (on) {
+            val srv = io.github.sparkcyf.voicesipagent.app.router.AdminServer
+            o.put("password", r.store.password()).put("urls", JSONArray(r.adminUrls())).put("sid", srv.newSession())
+                .put("summary", srv.summary()).put("blocking", srv.blocking())
+        }
+        return o
     }
 
     /** Texts with [address] older than [before], newest first: what the SIM phone itself keeps. */

@@ -60,6 +60,9 @@ internal object RemoteActions {
         }
         // Hotspot radio: "band" = 2 (2.4 GHz), 5 (5 GHz) or 0 (both / let the phone pick); answer "band,channel".
         "softap-info" -> softApInfo(ctx)
+        // Ad blocking: tunnel / upstream state, and hotspot devices with host names.
+        "router-state" -> RouterTunnel.state()
+        "router-clients" -> RouterTunnel.clients(ctx, shellTethering(ctx))
         "softap-band" -> setSoftApBand(ctx, arg.toInt())
         // Tethering hardware offload: on some chips it stalls the hotspot until a reboot.
         "tether-offload" -> {

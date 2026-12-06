@@ -22,6 +22,19 @@ android {
             //abiFilters += listOf("arm64-v8a", "x86_64")
             abiFilters += "arm64-v8a"
         }
+        externalNativeBuild {
+            ndkBuild {
+                // Only the library: hev's Android.mk also defines a standalone executable.
+                targets += "hev-socks5-tunnel"
+            }
+        }
+    }
+
+    ndkVersion = "27.2.12479018"
+    externalNativeBuild {
+        ndkBuild {
+            path = file("src/main/jni/Android.mk")
+        }
     }
 
     // Release signing comes from ~/.gradle/gradle.properties (vsa.signing.*) or a git-ignored
@@ -47,7 +60,7 @@ android {
             optimization {
                 enable = true
             }
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
     compileOptions {

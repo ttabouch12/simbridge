@@ -1,6 +1,7 @@
 package io.github.sparkcyf.voicesipagent.privileged;
 
 import android.os.Bundle;
+import android.os.IBinder;
 import android.os.ParcelFileDescriptor;
 
 /**
@@ -67,4 +68,13 @@ interface IPrivilegedService {
 
     /** Remote-control action from the main phone: mobile-data, hotspot, sms-role, role-holder. Returns a short result. */
     String remoteAction(String action, String arg) = 14;
+
+    /**
+     * Ad blocking for hotspot devices: creates a test network SimBridge owns and makes the hotspot
+     * use it as upstream. Returns the TUN the app forwards. Closed when [lifeline] dies.
+     */
+    ParcelFileDescriptor openRouterTunnel(IBinder lifeline) = 15;
+
+    /** Undoes openRouterTunnel: the hotspot goes back to the normal mobile connection. */
+    void closeRouterTunnel() = 16;
 }

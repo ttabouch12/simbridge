@@ -65,6 +65,12 @@ gives explicit permission to link pjproject with OpenSSL.
 The full text of the Apache License 2.0 is available at https://www.apache.org/licenses/LICENSE-2.0 and the
 GNU GPL at https://www.gnu.org/licenses/.
 
+## hev-socks5-tunnel (gateway app, ad blocking)
+
+The SIM phone app bundles [hev-socks5-tunnel](https://github.com/heiher/hev-socks5-tunnel) by hev
+(MIT License) with its submodules hev-task-system (MIT), lwIP (BSD 3-Clause) and libyaml (MIT),
+under `app/src/main/jni/hev-socks5-tunnel`. Their license files are kept alongside the sources.
+
 ## Corresponding source
 
 For each release, the corresponding source is the tagged commit of this repository together with the upstream

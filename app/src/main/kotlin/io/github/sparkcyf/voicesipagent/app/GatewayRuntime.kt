@@ -129,6 +129,9 @@ class GatewayRuntime private constructor(context: Context) {
     val dialerMessage: StateFlow<String> = _dialerMessage
 
     val shizuku = ShizukuConnector(app) { AppLog.i(it) }
+    /** Ad blocking for hotspot devices: idle unless switched on from the main phone. */
+    private val adblock = runCatching { io.github.sparkcyf.voicesipagent.app.router.AdblockRouter.init(app) { shizuku.service } }
+        .onFailure { AppLog.w("adblock init: ${it.message}") }
     // Cellular audio opens at the rate the phone link negotiated: 16 kHz for HD voice (L16), else 8 kHz.
     private fun audioFormat() = when {
         _health.value.loopbackTest -> PcmFormat.WIDEBAND
