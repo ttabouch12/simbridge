@@ -1,5 +1,34 @@
 # Changelog
 
+## SimBridge 2.10.0
+
+The call translation update, plus operator messages before answer. Details per test build below
+(2.10.0-beta1 to 2.10.0-rc1).
+
+**Translation**
+- **Natural voices:** translations can be read by free Gemini voices (your Gemini key) instead of the
+  robotic phone voice, matched to each speaker (male or female). Speech starts with the first
+  finished sentence.
+- **Gemini Live Translate** (experimental, free tier): speech-to-speech in a voice like the speaker's.
+- **Faster:** 250 ms pause by default, nonstop talkers translated in ~3 s chunks, smaller (AAC)
+  uploads, Groq gpt-oss-20b as the default translator, faster speech when translations pile up.
+- **Ignore background voices** (on by default): a speech detector (Silero VAD) instead of loudness,
+  quiet background speech skipped, unsure Whisper pieces dropped, junk lines skipped.
+- **No translation loop:** the translation in your ear no longer leaks back into your mic and gets
+  translated again; it goes quiet when you talk over it.
+- **Translate button** now appears even when call audio arrives a moment after the call connects.
+- **Readable transcripts** with full-contrast colors.
+
+**Calls**
+- **Operator messages before answer** ("the number you called can't be reached") now reach the main
+  phone, with captions when translation is on.
+- **Gateway:** phones whose official call-audio streams are silent (seen on a Galaxy A52) switch to
+  Direct telephony automatically (#21).
+
+**App**
+- APKs about half the size (native libraries stored compressed).
+- Unit tests for the translation logic and early media, no build warnings, CI retries on Maven rate limits.
+
 ## SimBridge 2.10.0-rc1
 
 Release candidate for 2.10.0.
