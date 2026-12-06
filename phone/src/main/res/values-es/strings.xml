@@ -622,4 +622,27 @@
     <string name="older_load">Cargar anteriores del teléfono con SIM</string>
     <string name="older_loading">Cargando…</string>
     <string name="older_none">No hay mensajes anteriores</string>
+    <string name="bk_title">Copia de seguridad de fotos y archivos</string>
+    <string name="bk_text">Copia las carpetas seleccionadas al teléfono SIM, en Wi-Fi mientras se carga. Solo se envían archivos nuevos o modificados y cada copia se verifica.</string>
+    <string name="bk_switch">Copia automática</string>
+    <string name="bk_remove_folder">Eliminar carpeta</string>
+    <string name="bk_add_folder">Agregar carpeta</string>
+    <string name="bk_to_phone">Almacenamiento del teléfono SIM</string>
+    <string name="bk_to_sd">Tarjeta SD del teléfono SIM</string>
+    <string name="bk_free_gb">%1$.1f GB libres</string>
+    <string name="bk_last">Última copia: %1$s</string>
+    <string name="bk_when">Se ejecuta en Wi-Fi mientras se carga. Selecciona carpetas y toca Copiar ahora para la primera ejecución.</string>
+    <string name="bk_now">Copiar ahora</string>
+    <string name="bk_free_space">Liberar espacio: %1$d archivos copiados (%2$d MB)</string>
+    <string name="bk_freed">Se liberaron %1$d MB</string>
+    <string name="bk_scanning">Buscando archivos nuevos…</string>
+    <string name="bk_up_to_date">Todo está copiado.</string>
+    <string name="bk_no_gateway">El teléfono SIM no está accesible.</string>
+    <string name="bk_no_access">El teléfono SIM aún no puede escribir archivos: verifica que Shizuku esté en ejecución.</string>
+    <string name="bk_done">Se copiaron %1$d archivos (%2$d MB).</string>
+    <string name="bk_failed">Copia detenida: %1$s</string>
+    <string name="bk_ask_title">Copia completada</string>
+    <string name="bk_ask_text">Hay %1$d archivos (%2$d MB) seguros en el teléfono SIM. ¿Quieres eliminarlos de este teléfono para liberar espacio?</string>
+    <string name="bk_free">Liberar espacio</string>
+    <string name="bk_keep">Mantenerlos</string>
 </resources>

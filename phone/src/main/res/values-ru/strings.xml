@@ -622,4 +622,27 @@
     <string name="older_load">Загрузить старые с SIM-телефона</string>
     <string name="older_loading">Загрузка…</string>
     <string name="older_none">Более старых сообщений нет</string>
+    <string name="bk_title">Резервное копирование фото и файлов</string>
+    <string name="bk_text">Копирует выбранные папки на SIM-телефон по Wi-Fi во время зарядки. Отправляются только новые или изменённые файлы, каждая копия проверяется.</string>
+    <string name="bk_switch">Автоматическое резервное копирование</string>
+    <string name="bk_remove_folder">Удалить папку</string>
+    <string name="bk_add_folder">Добавить папку</string>
+    <string name="bk_to_phone">Память SIM-телефона</string>
+    <string name="bk_to_sd">SD-карта SIM-телефона</string>
+    <string name="bk_free_gb">Свободно %1$.1f ГБ</string>
+    <string name="bk_last">Последнее копирование: %1$s</string>
+    <string name="bk_when">Запускается по Wi-Fi во время зарядки. Выберите папки и нажмите «Копировать сейчас» для первого запуска.</string>
+    <string name="bk_now">Копировать сейчас</string>
+    <string name="bk_free_space">Освободить место: %1$d скопированных файлов (%2$d МБ)</string>
+    <string name="bk_freed">Освобождено %1$d МБ</string>
+    <string name="bk_scanning">Поиск новых файлов…</string>
+    <string name="bk_up_to_date">Всё скопировано.</string>
+    <string name="bk_no_gateway">SIM-телефон недоступен.</string>
+    <string name="bk_no_access">SIM-телефон пока не может записывать файлы: проверьте, запущен ли Shizuku на нём.</string>
+    <string name="bk_done">Скопировано %1$d файлов (%2$d МБ).</string>
+    <string name="bk_failed">Копирование остановлено: %1$s</string>
+    <string name="bk_ask_title">Копирование завершено</string>
+    <string name="bk_ask_text">На SIM-телефоне безопасно хранится %1$d файлов (%2$d МБ). Удалить их с этого телефона, чтобы освободить место?</string>
+    <string name="bk_free">Освободить место</string>
+    <string name="bk_keep">Оставить</string>
 </resources>

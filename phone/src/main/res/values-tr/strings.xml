@@ -625,4 +625,27 @@
     <string name="older_load">Daha eskileri SIM telefondan yükle</string>
     <string name="older_loading">Yükleniyor…</string>
     <string name="older_none">Daha eski mesaj yok</string>
+    <string name="bk_title">Fotoğraf ve dosya yedekleme</string>
+    <string name="bk_text">Seçtiğiniz klasörleri, şarjdayken Wi-Fi üzerinden SIM telefona kopyalar. Sadece yeni veya değişen dosyalar gönderilir ve her kopya kontrol edilir.</string>
+    <string name="bk_switch">Otomatik yedekle</string>
+    <string name="bk_remove_folder">Klasörü kaldır</string>
+    <string name="bk_add_folder">Klasör ekle</string>
+    <string name="bk_to_phone">SIM telefon depolama</string>
+    <string name="bk_to_sd">SIM telefon SD kartı</string>
+    <string name="bk_free_gb">%1$.1f GB boş</string>
+    <string name="bk_last">Son yedekleme: %1$s</string>
+    <string name="bk_when">Şarjdayken Wi-Fi üzerinden çalışır. Klasörleri seçin ve ilk çalıştırma için Şimdi Yedekle\'ye dokunun.</string>
+    <string name="bk_now">Şimdi yedekle</string>
+    <string name="bk_free_space">Alan aç: %1$d yedeklenmiş dosya (%2$d MB)</string>
+    <string name="bk_freed">%1$d MB boşaltıldı</string>
+    <string name="bk_scanning">Yeni dosyalar aranıyor…</string>
+    <string name="bk_up_to_date">Her şey yedeklendi.</string>
+    <string name="bk_no_gateway">SIM telefona ulaşılamıyor.</string>
+    <string name="bk_no_access">SIM telefon henüz dosya yazamıyor: Shizuku\'nun üzerinde çalıştığından emin olun.</string>
+    <string name="bk_done">%1$d dosya (%2$d MB) yedeklendi.</string>
+    <string name="bk_failed">Yedekleme durduruldu: %1$s</string>
+    <string name="bk_ask_title">Yedekleme tamamlandı</string>
+    <string name="bk_ask_text">%1$d dosya (%2$d MB) SIM telefonda güvende. Alan açmak için bu telefondan silinsin mi?</string>
+    <string name="bk_free">Alan aç</string>
+    <string name="bk_keep">Bırak</string>
 </resources>

@@ -622,4 +622,27 @@
     <string name="older_load">Charger les anciens depuis le téléphone SIM</string>
     <string name="older_loading">Chargement…</string>
     <string name="older_none">Aucun message plus ancien</string>
+    <string name="bk_title">Sauvegarde photos et fichiers</string>
+    <string name="bk_text">Copie les dossiers choisis sur le téléphone SIM, en Wi-Fi pendant la charge. Seuls les nouveaux ou modifiés sont envoyés, et chaque copie est vérifiée.</string>
+    <string name="bk_switch">Sauvegarde automatique</string>
+    <string name="bk_remove_folder">Supprimer le dossier</string>
+    <string name="bk_add_folder">Ajouter un dossier</string>
+    <string name="bk_to_phone">Stockage du téléphone SIM</string>
+    <string name="bk_to_sd">Carte SD du téléphone SIM</string>
+    <string name="bk_free_gb">%1$.1f Go libres</string>
+    <string name="bk_last">Dernière sauvegarde : %1$s</string>
+    <string name="bk_when">S\'exécute en Wi-Fi pendant la charge. Choisissez vos dossiers, puis appuyez sur Sauvegarder maintenant pour la première exécution.</string>
+    <string name="bk_now">Sauvegarder maintenant</string>
+    <string name="bk_free_space">Libérer de l\'espace : %1$d fichiers sauvegardés (%2$d Mo)</string>
+    <string name="bk_freed">%1$d Mo libérés</string>
+    <string name="bk_scanning">Recherche de nouveaux fichiers…</string>
+    <string name="bk_up_to_date">Tout est sauvegardé.</string>
+    <string name="bk_no_gateway">Le téléphone SIM n\'est pas accessible.</string>
+    <string name="bk_no_access">Le téléphone SIM ne peut pas encore écrire des fichiers : vérifiez que Shizuku est en cours d\'exécution dessus.</string>
+    <string name="bk_done">%1$d fichiers sauvegardés (%2$d Mo).</string>
+    <string name="bk_failed">Sauvegarde arrêtée : %1$s</string>
+    <string name="bk_ask_title">Sauvegarde terminée</string>
+    <string name="bk_ask_text">%1$d fichiers (%2$d Mo) sont en sécurité sur le téléphone SIM. Les supprimer de ce téléphone pour libérer de l\'espace ?</string>
+    <string name="bk_free">Libérer de l\'espace</string>
+    <string name="bk_keep">Les conserver</string>
 </resources>
