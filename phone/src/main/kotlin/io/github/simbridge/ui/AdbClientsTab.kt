@@ -48,6 +48,7 @@ import java.util.Date
 /** Clients (hotspot devices) tab, refreshed every 10 seconds. */
 @Composable
 internal fun AdbClientsTab(api: AdblockApi) {
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     var list by remember { mutableStateOf(emptyList<AdblockApi.Client>()) }
     var error by remember { mutableStateOf<String?>(null) }
     var renameClient by remember { mutableStateOf<AdblockApi.Client?>(null) }
@@ -116,7 +117,7 @@ internal fun AdbClientsTab(api: AdblockApi) {
             confirmButton = {
                 FilledTonalButton(onClick = {
                     renameClient = null
-                    kotlinx.coroutines.GlobalScope.launch {
+                    scope.launch {
                         runCatching { api.nameClient(client.mac, text) }
                     }
                 }) {

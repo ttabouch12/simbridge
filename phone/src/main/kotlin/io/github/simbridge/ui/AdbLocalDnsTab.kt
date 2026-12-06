@@ -36,6 +36,7 @@ import kotlinx.coroutines.launch
 /** Local DNS (hosts + CNAME) tab. */
 @Composable
 internal fun AdbLocalDnsTab(api: AdblockApi) {
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     var hosts by remember { mutableStateOf(emptyList<AdblockApi.Host>()) }
     var cnames by remember { mutableStateOf(emptyList<AdblockApi.Cname>()) }
     var hostError by remember { mutableStateOf<String?>(null) }
@@ -68,7 +69,7 @@ internal fun AdbLocalDnsTab(api: AdblockApi) {
                     hostError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
                     FilledTonalButton(onClick = {
                         hostError = null
-                        kotlinx.coroutines.GlobalScope.launch {
+                        scope.launch {
                             runCatching { api.addHost(hostIp.trim(), hostDomain.trim()) }
                                 .onSuccess { hosts = api.hosts() }
                                 .onFailure { e -> hostError = e.message }
@@ -88,7 +89,7 @@ internal fun AdbLocalDnsTab(api: AdblockApi) {
                 Text("→ ${h.ip}", style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                 IconButton(onClick = {
-                    kotlinx.coroutines.GlobalScope.launch {
+                    scope.launch {
                         runCatching { api.deleteHost(h) }
                         hosts = api.hosts()
                     }
@@ -116,7 +117,7 @@ internal fun AdbLocalDnsTab(api: AdblockApi) {
                     cnameError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
                     FilledTonalButton(onClick = {
                         cnameError = null
-                        kotlinx.coroutines.GlobalScope.launch {
+                        scope.launch {
                             runCatching { api.addCname(cnameDomain.trim(), cnameTarget.trim()) }
                                 .onSuccess { cnames = api.cnames() }
                                 .onFailure { e -> cnameError = e.message }
@@ -136,7 +137,7 @@ internal fun AdbLocalDnsTab(api: AdblockApi) {
                 Text("→ ${c.target}", style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                 IconButton(onClick = {
-                    kotlinx.coroutines.GlobalScope.launch {
+                    scope.launch {
                         runCatching { api.deleteCname(c) }
                         cnames = api.cnames()
                     }
