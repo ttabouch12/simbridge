@@ -108,8 +108,18 @@ internal class CallAudioTap(
                     // Some HALs (seen on a Galaxy A52) accept the redirected streams but deliver pure
                     // digital silence: both sides hear nothing. A real call always carries some line
                     // or comfort noise, so 4 s of near-zero samples means the capture is dead.
+                    // Keep checking for a while instead of once: some HALs (A52 again) deliver only ~25
+                    // frames a second with many empty reads, so a fixed frame count at 4 s can miss.
                     SystemClock.sleep(2500)
-                    if (running && downFrames > 100 && downPeak < SILENT_PEAK) swapToDirect("the redirected downlink is silent (peak $downPeak)")
+                    val until = SystemClock.elapsedRealtime() + 8000
+                    while (running && downPeak < SILENT_PEAK) {
+                        if (downFrames > 60) { swapToDirect("the redirected downlink is silent (peak $downPeak, $downFrames frames)"); break }
+                        if (SystemClock.elapsedRealtime() > until) {
+                            // ~12 s and almost nothing captured: the redirected record is dead as well.
+                            swapToDirect("the redirected downlink delivered almost nothing ($downFrames frames in 12 s)"); break
+                        }
+                        SystemClock.sleep(500)
+                    }
                 }, "tap-probe").apply { isDaemon = true; start() }
             }
             return pfd
@@ -356,7 +366,7 @@ internal class CallAudioTap(
                 check(Os.write(local, buf, 0, frameBytes) == frameBytes) { "short downlink packet write" }
                 if (++downFrames % 250 == 0L) {
                     // Every 5 s: levels only, never audio content.
-                    Log.i(TAG, "levels t=${downFrames / 50}s downPeak5s=$windowDown upPeak5s=$windowUp up=$upFrames")
+                    Log.i(TAG, "levels t=${(System.currentTimeMillis() - openedAt) / 1000}s down=$downFrames downPeak5s=$windowDown upPeak5s=$windowUp up=$upFrames")
                     windowDown = 0
                     windowUp = 0
                 }
