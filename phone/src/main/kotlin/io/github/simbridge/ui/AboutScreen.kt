@@ -84,6 +84,7 @@ private val CREDITS = listOf(
     "OkHttp (Square)" to "Apache-2.0",
     "Silero VAD on ONNX Runtime" to "MIT",
     "hev-socks5-tunnel (heiher), lwIP, libyaml" to "MIT, BSD",
+    "libtorrent4j, libtorrent" to "MIT, BSD-3",
     "Pi-hole (API and design inspiration)" to "EUPL-1.2",
     "StevenBlack hosts, HaGeZi, OISD block lists" to "MIT, GPL-3.0",
     "OpenStreetMap map data" to "ODbL",

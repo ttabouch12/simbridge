@@ -64,6 +64,8 @@ gives explicit permission to link pjproject with OpenSSL.
 | Material Icons Extended (`androidx.compose.material:material-icons-extended`) | Apache-2.0 | https://android.googlesource.com/platform/frameworks/support |
 | ONNX Runtime for Android (`com.microsoft.onnxruntime`, SimBridge) | MIT | https://github.com/microsoft/onnxruntime |
 | OkHttp (`com.squareup.okhttp3`, SimBridge) | Apache-2.0 | https://github.com/square/okhttp |
+| libtorrent4j (`org.libtorrent4j`, SimBridge Gateway download manager) | MIT | https://github.com/aldenml/libtorrent4j |
+| libtorrent, bundled inside libtorrent4j's native library | BSD-3-Clause | https://github.com/arvidn/libtorrent |
 
 ## Bundled model
 
@@ -92,6 +94,7 @@ These are fetched at run time or only used as references. They're not part of th
 | OISD block lists (suggested lists) | see site | https://oisd.nl |
 | OpenStreetMap map tiles (location view) | ODbL; © OpenStreetMap contributors | https://www.openstreetmap.org/copyright |
 | fast.com speed test (Netflix) | Netflix terms of use | https://fast.com |
+| SMS forwarding services the user configures (Telegram Bot API, CallMeBot for WhatsApp, Discord, Slack, ntfy, Gotify, Pushbullet, Matrix) | each service's own terms | their websites |
 
 Block lists are downloaded by the user's own phone from their publishers and stay under their
 publishers' licenses.
