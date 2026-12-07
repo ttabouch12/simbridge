@@ -10,6 +10,8 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -176,7 +178,7 @@ private fun Header(
             Switch(on, onSwitch, enabled = enabled)
         }
         AnimatedVisibility(on && blocking != null) {
-            Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.padding(top = 8.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (blocking?.enabled == false) AssistChip({ onResume() }, { Text(stringResource(R.string.ph_resume)) })
                 else {
                     AssistChip({ onPause(60) }, { Text(stringResource(R.string.abd_pause_1m)) })

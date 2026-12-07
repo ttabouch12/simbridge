@@ -10,7 +10,7 @@ import java.net.URLEncoder
 
 /**
  * The SIM phone's ad blocker (Pi-hole style API, docs/adblock-api.md) as typed calls for the
- * native dashboard. [base] is e.g. "http://10.26.24.234:8080"; [sid] is a session the SIM phone
+ * native dashboard. [base] is e.g. "http://10.0.0.1:8080"; [sid] is a session the SIM phone
  * handed over the SimBridge link, so no password is typed here. All calls are suspend + IO.
  */
 class AdblockApi(val base: String, private val sid: String) {

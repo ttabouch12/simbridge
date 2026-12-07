@@ -24,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import io.github.simbridge.LinkCore
 import io.github.simbridge.R
@@ -92,7 +93,15 @@ private fun Result(s: Speed?, running: Boolean) {
 
 @Composable
 private fun Big(label: String, value: String?, m: Modifier) = Column(m) {
-    Text(value ?: "—", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+    // The number large and the unit small, on one line: "544.8 Mb/s" used to wrap as "Mb/ s".
+    val v = value ?: "—"
+    val cut = v.lastIndexOf(' ')
+    val text = androidx.compose.ui.text.buildAnnotatedString {
+        append(if (cut > 0) v.substring(0, cut) else v)
+        if (cut > 0) withStyle(androidx.compose.ui.text.SpanStyle(fontSize = MaterialTheme.typography.labelLarge.fontSize,
+            fontWeight = FontWeight.Medium)) { append(v.substring(cut)) }
+    }
+    Text(text, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
     Muted(label)
 }
 

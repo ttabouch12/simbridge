@@ -774,6 +774,8 @@
     <string name="abd_ld_domain">Domain</string>
     <string name="abd_ld_ip">IP address</string>
     <string name="abd_ld_target">Target</string>
+    <string name="about_title">About</string>
+    <string name="about_sub">Credits, support and a little surprise</string>
     <string name="ph_title">Ad blocking (Pi-hole)</string>
     <string name="ph_protected">This phone is protected: its DNS goes through your Pi-hole.</string>
     <string name="ph_not_protected">This phone is not using a Pi-hole right now.</string>

@@ -69,6 +69,7 @@ import io.github.simbridge.R
 import androidx.compose.ui.graphics.Color
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Call
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -95,6 +96,7 @@ import kotlinx.coroutines.delay
 fun SettingsScreen(core: LinkCore, section: Int? = null, onSection: (Int?) -> Unit = {}, onSimPhone: () -> Unit = {},
                    onBlocked: () -> Unit = {}, onRecordings: () -> Unit = {}) {
     if (section == null) { SettingsHub(core, onSection); return }
+    if (section == ABOUT_SECTION) { AboutScreen { onSection(null) }; return }
     val ctx = LocalContext.current
     val status by core.status.collectAsState()
     var pasting by remember { mutableStateOf(false) }
@@ -649,7 +651,9 @@ internal val SECTIONS = listOf(
     SettingsSection(R.string.set_tab_calls, R.string.sec_calls_sub, Icons.Filled.Call, Tint.Green),
     SettingsSection(R.string.set_tab_messages, R.string.sec_messages_sub, Icons.Filled.Sms, Tint.Purple),
     SettingsSection(R.string.set_tab_app, R.string.sec_app_sub, Icons.Filled.Security, Tint.Orange),
+    SettingsSection(R.string.about_title, R.string.about_sub, Icons.Filled.Info, Tint.Teal),
 )
+internal const val ABOUT_SECTION = 4
 
 /** Settings, top level: the connection state, then one row per section. */
 @Composable

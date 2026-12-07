@@ -13,8 +13,10 @@ fun smsRoleAvailable(context: Context): Boolean = runCatching {
     context.getSystemService(android.app.role.RoleManager::class.java).isRoleAvailable(android.app.role.RoleManager.ROLE_SMS)
 }.getOrDefault(false)
 
+/** Asks the role system first: on recent Android, getDefaultSmsPackage can answer for another user or profile. */
 fun isDefaultSmsApp(context: Context): Boolean =
-    runCatching { Telephony.Sms.getDefaultSmsPackage(context) == context.packageName }.getOrDefault(false)
+    runCatching { context.getSystemService(android.app.role.RoleManager::class.java).isRoleHeld(android.app.role.RoleManager.ROLE_SMS) }.getOrDefault(false) ||
+        runCatching { Telephony.Sms.getDefaultSmsPackage(context) == context.packageName }.getOrDefault(false)
 
 /**
  * SMS that arrive on this phone's *own* SIM (if it has one) while SimBridge is the default SMS app.
