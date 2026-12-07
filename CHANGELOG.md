@@ -1,5 +1,27 @@
 # Changelog
 
+## SimBridge 2.11.0-beta4
+
+**Download manager on the SIM phone** (SIM phone tab > Downloads)
+- Paste a web link or a magnet link (or a link to a .torrent file). The SIM phone downloads it;
+  torrents use libtorrent. Web downloads resume after a dropped connection.
+- Progress, speed, time left and peers, with pause, resume, retry and remove.
+- Save the files to this phone (Downloads/SimBridge) over the hotspot or the same Wi-Fi.
+- Settings: Wi-Fi only (on by default), only while charging, speed limits, how many at once,
+  and whether to keep sharing finished torrents (off by default).
+
+**Forward texts to chat apps** (SIM phone tab > Forward texts)
+- The SIM phone itself sends received texts to Telegram, WhatsApp (free through CallMeBot),
+  Discord, Slack, ntfy, Gotify, Pushbullet, Matrix or any webhook. They arrive even when the main
+  phone is off or away.
+- Filters by sender and by words in the text (for example only one-time codes). Test button for
+  each destination. Failed sends are retried for a day.
+
+**Also**
+- New About page (Settings > About): credits and licenses, source code, Ko-fi, and a hidden surprise.
+- The default texting app check sees SimBridge correctly.
+- Fixed text wrapping on the ad-blocking pause buttons and the speed test results.
+
 ## SimBridge 2.11.0-beta3
 
 **Ad blocking dashboard built into the app** (SIM phone tab > Ad blocking on the hotspot)
