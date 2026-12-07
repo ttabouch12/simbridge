@@ -189,6 +189,10 @@ class PhoneControl(private val core: LinkCore) {
             }
             "data-detail" -> _dataDetail.value = DataDetail.parse(o)
             "adblock-state" -> _adblock.value = o
+            "dl-state" -> _downloads.value = o
+            "dl-files" -> _dlFiles.value = o
+            "fwd-state" -> _forward.value = o.optJSONObject("config")
+            "fwd-test" -> _forwardTest.value = o
             "screen-ready" -> _screen.value = ScreenOffer.parse(o)
             "voicemail-msg" -> Voicemails.onMessage(core.context, core, o)
             "screened" -> Voicemails.onScreened(core.context, core, o)
@@ -319,6 +323,31 @@ class PhoneControl(private val core: LinkCore) {
     val adblock: StateFlow<JSONObject?> = _adblock
     fun loadAdblock() = send(JSONObject().put("op", "adblock-state"))
     fun setAdblock(on: Boolean) = send(JSONObject().put("op", "adblock-set").put("on", on))
+
+    // ---- download manager on the SIM phone
+    private val _downloads = MutableStateFlow<JSONObject?>(null)
+    /** Last "dl-state": items [{id, kind, name, size, done, state, paused, error, down, up, peers, ...}], settings, blocked, free, error. */
+    val downloads: StateFlow<JSONObject?> = _downloads
+    private val _dlFiles = MutableStateFlow<JSONObject?>(null)
+    /** Last "dl-files": id, bases (http://ip:port), files [{i, path, size, url}]. */
+    val dlFiles: StateFlow<JSONObject?> = _dlFiles
+    fun loadDownloads() = send(JSONObject().put("op", "dl-state"))
+    fun addDownload(src: String) = send(JSONObject().put("op", "dl-add").put("src", src))
+    /** [act]: pause, resume, retry, remove (keep files), delete (with files). */
+    fun downloadAction(id: String, act: String) = send(JSONObject().put("op", "dl-act").put("id", id).put("act", act))
+    fun setDownloadSettings(settings: JSONObject) = send(JSONObject().put("op", "dl-set").put("settings", settings))
+    fun loadDownloadFiles(id: String) { _dlFiles.value = null; send(JSONObject().put("op", "dl-files").put("id", id)) }
+
+    // ---- SMS forwarding from the SIM phone
+    private val _forward = MutableStateFlow<JSONObject?>(null)
+    /** Forwarding config: {on, from, contains, sim, targets: [{id, type, name, on, ...fields}]}. */
+    val forward: StateFlow<JSONObject?> = _forward
+    private val _forwardTest = MutableStateFlow<JSONObject?>(null)
+    /** Result of the last test: {id, ok, error}. */
+    val forwardTest: StateFlow<JSONObject?> = _forwardTest
+    fun loadForward() = send(JSONObject().put("op", "fwd-get"))
+    fun setForward(config: JSONObject) = send(JSONObject().put("op", "fwd-set").put("config", config))
+    fun testForward(target: JSONObject) { _forwardTest.value = null; send(JSONObject().put("op", "fwd-test").put("target", target)) }
 
     // ---- remote screen
 

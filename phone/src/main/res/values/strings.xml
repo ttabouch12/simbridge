@@ -787,6 +787,10 @@
     <string name="about_credits_text">SimBridge is built on these open-source projects, models, lists and services. Thank you to everyone behind them.</string>
     <string name="about_licenses">Full licenses and notices</string>
     <string name="about_popcorn">You found the popcorn! 🍿 Tap anywhere to close.</string>
+    <string name="dl_title">Downloads</string>
+    <string name="dl_row_sub">Web files and torrents, downloaded by the SIM phone</string>
+    <string name="fwd_title">Forward texts</string>
+    <string name="fwd_row_sub">Send received SMS to Telegram, WhatsApp, Discord and more</string>
     <string name="ph_title">Ad blocking (Pi-hole)</string>
     <string name="ph_protected">This phone is protected: its DNS goes through your Pi-hole.</string>
     <string name="ph_not_protected">This phone is not using a Pi-hole right now.</string>
