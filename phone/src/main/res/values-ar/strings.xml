@@ -849,7 +849,7 @@
     <string name="dl_remove_only">إزالة من القائمة</string>
     <string name="dl_no_files">لا توجد ملفات بعد.</string>
     <string name="dl_not_finished">لم ينتهِ بعد: الحفظ الآن ينسخ ما هو موجود حتى الآن.</string>
-    <string name="dl_save_all">حفظ جميع الملفات %1$d على هذا الهاتف</string>
+    <string name="dl_save_all">حفظ الملفات الـ %1$d كلها على هذا الهاتف</string>
     <string name="dl_save">حفظ على هذا الهاتف</string>
     <string name="dl_s_done">تم</string>
     <string name="dl_s_seeding">مشاركة</string>
@@ -859,7 +859,7 @@
     <string name="dl_s_waiting">في الانتظار</string>
     <string name="dl_s_error">فشل</string>
     <string name="dl_s_queued">في الطابور</string>
-    <string name="dl_peers">%1$d نظائر</string>
+    <string name="dl_peers">%1$d نظير</string>
     <string name="dl_retry">إعادة المحاولة</string>
     <string name="dl_resume">استئناف</string>
     <string name="dl_pause">إيقاف مؤقت</string>
@@ -869,7 +869,7 @@
     <string name="dl_wifi_only_sub">عدم استخدام بيانات الجوال للتنزيلات</string>
     <string name="dl_charging_only">أثناء الشحن فقط</string>
     <string name="dl_charging_only_sub">توفير بطارية هاتف SIM</string>
-    <string name="dl_seed">المشاركة في تحميل التورنتات المكتملة</string>
+    <string name="dl_seed">مواصلة مشاركة التورنتات المكتملة</string>
     <string name="dl_seed_sub">رفع البيانات للآخرين بعد انتهاء التنزيل. يستهلك البطارية والبيانات.</string>
     <string name="dl_down_limit">حد التنزيل (KB/s)</string>
     <string name="dl_limit_hint">اتركه فارغًا لعدم وجود حد</string>
@@ -924,7 +924,7 @@
     <string name="fwd_h_pushbullet">الإعدادات → رموز الوصول على pushbullet.com.</string>
     <string name="fwd_h_matrix">عنوان الخادم الرئيسي، معرف الغرفة (يبدأ بـ !) ورمز وصول للحساب المرسل.</string>
     <string name="fwd_h_webhook">يستقبل طلب POST يحتوي على JSON: from, text, message, time.</string>
-    <string name="dl_row_sub">ملفات الويب والتورنت التي تقوم بتنزيلها هاتف SIM</string>
+    <string name="dl_row_sub">ملفات الويب والتورنت، يقوم هاتف SIM بتنزيلها</string>
     <string name="fwd_t_gotify">غوتيفاي</string>
     <string name="fwd_t_pushbullet">بوشبولت</string>
     <string name="fwd_t_matrix">مصفوفة</string>

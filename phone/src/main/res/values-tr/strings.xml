@@ -832,14 +832,14 @@
     <string name="about_licenses">Tam lisanslar ve bildirimler</string>
     <string name="about_popcorn">Patlamış mısırı buldun! 🍿 Kapatmak için herhangi bir yere dokun.</string>
     <string name="dl_title">İndirmeler</string>
-    <string name="dl_row_sub">Web dosyaları ve torrentler, SIM telefon tarafından indirildi</string>
+    <string name="dl_row_sub">Web dosyaları ve torrentler, SIM telefon indirir</string>
     <string name="fwd_title">Mesajları yönlendir</string>
     <string name="fwd_row_sub">Alınan SMS\'leri Telegram, WhatsApp, Discord ve daha fazlasına gönder</string>
     <string name="dl_add_hint">Web bağlantısı veya magnet bağlantısı</string>
     <string name="dl_paste">Yapıştır</string>
     <string name="dl_add">SIM telefonda indir</string>
     <string name="dl_settings">İndirme ayarları</string>
-    <string name="dl_wait_wifi">Wi-Fi bekleniyor: İndirmeler yalnızca Wi-Fi üzerinde çalışır (ayarlar\'dan değiştirin).</string>
+    <string name="dl_wait_wifi">Wi-Fi bekleniyor: indirmeler yalnızca Wi-Fi\'da çalışır (ayarlardan değiştirebilirsiniz).</string>
     <string name="dl_wait_charging">SIM telefonun şarj edilmesi bekleniyor (ayarlar\'dan değiştirin).</string>
     <string name="dl_free">SIM telefonda %1$s boş</string>
     <string name="dl_loading">Yükleniyor…</string>

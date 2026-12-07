@@ -836,7 +836,7 @@
     <string name="about_popcorn">پاپ‌کورن را پیدا کردی! 🍿 برای بستن هر جایی را لمس کن.</string>
     <string name="dl_title">دانلودها</string>
     <string name="dl_row_sub">فایل‌های وب و تورنت، دانلود شده توسط گوشی سیم</string>
-    <string name="fwd_title">ارسال پیام‌ها</string>
+    <string name="fwd_title">هدایت پیامک‌ها</string>
     <string name="fwd_row_sub">ارسال پیام‌های دریافتی به تلگرام، واتس‌اپ، دیسکورد و بیشتر</string>
     <string name="dl_add_hint">لینک وب یا لینک مگنت</string>
     <string name="dl_paste">چسباندن</string>
