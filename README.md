@@ -459,6 +459,18 @@ SimBridge stands on the work of others. Thank you to:
   scanning that code on the main phone, without a camera permission (not in the FOSS build).
 - **[Linphone](https://www.linphone.org/)** (Belledonne Communications): its remote-provisioning
   format is used to set up SIP apps from a QR code. Linphone isn't bundled.
+- **[hev-socks5-tunnel](https://github.com/heiher/hev-socks5-tunnel)** by hev (MIT), with lwIP and libyaml:
+  the tunnel that carries hotspot traffic through the on-phone ad blocker.
+- **[Pi-hole](https://pi-hole.net/)**: the ad-blocking dashboard, options and API are modelled on it.
+  No Pi-hole code is included.
+- Block lists: **[StevenBlack hosts](https://github.com/StevenBlack/hosts)**,
+  **[HaGeZi](https://github.com/hagezi/dns-blocklists)** and **[OISD](https://oisd.nl)**. They're downloaded
+  by your phone and stay under their own licenses.
+- **[Silero VAD](https://github.com/snakers4/silero-vad)** (MIT) running on
+  **[ONNX Runtime](https://github.com/microsoft/onnxruntime)** (MIT): voice detection for call translation.
+- **[OkHttp](https://github.com/square/okhttp)** (Apache-2.0).
+- **[OpenStreetMap](https://www.openstreetmap.org/copyright)** map data, © OpenStreetMap contributors.
+- **[fast.com](https://fast.com)** by Netflix, used by the speed test.
 - Android Jetpack (Compose, Material 3, Material Icons) and Kotlin coroutines.
 
 The full upstream commit history is kept in this repository. Upstream READMEs and docs are in

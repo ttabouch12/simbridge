@@ -61,6 +61,15 @@ gives explicit permission to link pjproject with OpenSSL.
 | AndroidX (core, activity, Compose UI, Material 3) | Apache-2.0 | https://android.googlesource.com/platform/frameworks/support |
 | ZXing core (SimBridge Gateway) | Apache-2.0 | https://github.com/zxing/zxing |
 | Google code scanner, `play-services-code-scanner` (SimBridge) | Google APIs ToS / ML Kit terms | https://developers.google.com/ml-kit/vision/barcode-scanning/code-scanner |
+| Material Icons Extended (`androidx.compose.material:material-icons-extended`) | Apache-2.0 | https://android.googlesource.com/platform/frameworks/support |
+| ONNX Runtime for Android (`com.microsoft.onnxruntime`, SimBridge) | MIT | https://github.com/microsoft/onnxruntime |
+| OkHttp (`com.squareup.okhttp3`, SimBridge) | Apache-2.0 | https://github.com/square/okhttp |
+
+## Bundled model
+
+| Component | License | Source |
+|---|---|---|
+| Silero VAD (`phone/src/main/assets/silero_vad.onnx`), voice activity detection | MIT | https://github.com/snakers4/silero-vad |
 
 The full text of the Apache License 2.0 is available at https://www.apache.org/licenses/LICENSE-2.0 and the
 GNU GPL at https://www.gnu.org/licenses/.
@@ -70,6 +79,22 @@ GNU GPL at https://www.gnu.org/licenses/.
 The SIM phone app bundles [hev-socks5-tunnel](https://github.com/heiher/hev-socks5-tunnel) by hev
 (MIT License) with its submodules hev-task-system (MIT), lwIP (BSD 3-Clause) and libyaml (MIT),
 under `app/src/main/jni/hev-socks5-tunnel`. Their license files are kept alongside the sources.
+
+## Data, lists and services (not bundled)
+
+These are fetched at run time or only used as references. They're not part of the APKs.
+
+| Item | Terms | Source |
+|---|---|---|
+| Pi-hole: the ad-blocking dashboard and API were modelled on it. No Pi-hole code is included. | EUPL-1.2 | https://github.com/pi-hole/pi-hole |
+| StevenBlack unified hosts (default block list) | MIT | https://github.com/StevenBlack/hosts |
+| HaGeZi DNS block lists (suggested lists) | GPL-3.0 | https://github.com/hagezi/dns-blocklists |
+| OISD block lists (suggested lists) | see site | https://oisd.nl |
+| OpenStreetMap map tiles (location view) | ODbL; © OpenStreetMap contributors | https://www.openstreetmap.org/copyright |
+| fast.com speed test (Netflix) | Netflix terms of use | https://fast.com |
+
+Block lists are downloaded by the user's own phone from their publishers and stay under their
+publishers' licenses.
 
 ## Corresponding source
 

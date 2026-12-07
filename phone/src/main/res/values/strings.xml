@@ -776,6 +776,17 @@
     <string name="abd_ld_target">Target</string>
     <string name="about_title">About</string>
     <string name="about_sub">Credits, support and a little surprise</string>
+    <string name="about_made_by">Made with care by ttabouch12</string>
+    <string name="about_taps_left">%1$d more taps…</string>
+    <string name="about_support_title">Support the project</string>
+    <string name="about_support_text">SimBridge is free and open source, with no ads and no tracking. If it saves you a second phone plan and you\'d like to say thanks, you can buy me a coffee. Totally optional.</string>
+    <string name="about_kofi">Donate on Ko-fi</string>
+    <string name="about_source_title">Source code</string>
+    <string name="about_source_text">Report bugs, suggest features or read the code on GitHub.</string>
+    <string name="about_credits_title">Credits</string>
+    <string name="about_credits_text">SimBridge is built on these open-source projects, models, lists and services. Thank you to everyone behind them.</string>
+    <string name="about_licenses">Full licenses and notices</string>
+    <string name="about_popcorn">You found the popcorn! 🍿 Tap anywhere to close.</string>
     <string name="ph_title">Ad blocking (Pi-hole)</string>
     <string name="ph_protected">This phone is protected: its DNS goes through your Pi-hole.</string>
     <string name="ph_not_protected">This phone is not using a Pi-hole right now.</string>
