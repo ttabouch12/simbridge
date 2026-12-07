@@ -66,6 +66,7 @@ object Downloads {
     @Volatile var settings = Settings(); private set
     @Volatile var blockedBy: String = ""; private set
     private val httpJobs = ConcurrentHashMap<String, Thread>()
+    private val conns = ConcurrentHashMap<String, HttpURLConnection>()
     private val tick = Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "downloads").apply { isDaemon = true } }
     private var session: SessionManager? = null
     private val handles = ConcurrentHashMap<String, Sha1Hash>()
@@ -143,7 +144,7 @@ object Downloads {
         val dir = dirOf(id)
         if (!dir.isDirectory) return emptyList()
         return dir.walkTopDown().filter { it.isFile && !it.name.endsWith(".part") && it.name != ".meta.torrent" }
-            .sortedBy { it.path }.take(500).toList()
+            .sortedBy { it.path }.take(150).toList()
     }
 
     // ------------------------------------------------------------ the loop
@@ -190,7 +191,9 @@ object Downloads {
     }
 
     private fun stopJob(it: Item) {
-        httpJobs.remove(it.id)?.interrupt()
+        // The thread stays in httpJobs until it ends, so a new one never writes the same file at the same time.
+        httpJobs[it.id]?.interrupt()
+        conns.remove(it.id)?.let { c -> Thread { runCatching { c.disconnect() } }.start() }
         handles.remove(it.id)?.let { h -> session?.find(h)?.let { th -> runCatching { session?.remove(th) } } }
         it.down = 0; it.up = 0; it.peers = 0
     }
@@ -210,6 +213,7 @@ object Downloads {
                     setRequestProperty("User-Agent", "SimBridge/1 (Android)")
                     if (have > 0) setRequestProperty("Range", "bytes=$have-")
                 }
+                conns[it.id] = c
                 val code = c.responseCode
                 if (code in 301..308) {
                     val loc = c.getHeaderField("Location") ?: throw Exception("redirect without a location")
@@ -259,7 +263,7 @@ object Downloads {
             if (Thread.currentThread().isInterrupted) return
             it.state = State.ERROR; it.error = e.message ?: e.javaClass.simpleName
             AppLog.w("download failed: ${it.error}")
-        } finally { it.down = 0; persist() }
+        } finally { it.down = 0; conns.remove(it.id); persist() }
     }
 
     private fun finishHttp(it: Item, part: File, dir: File) {
