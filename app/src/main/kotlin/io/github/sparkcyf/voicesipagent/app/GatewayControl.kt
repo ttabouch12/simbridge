@@ -18,6 +18,8 @@ import android.os.VibratorManager
 import android.telephony.SubscriptionManager
 import android.telephony.TelephonyManager
 import io.github.sparkcyf.voicesipagent.voice.redactNumber
+import io.github.sparkcyf.voicesipagent.app.dl.Downloads
+import io.github.sparkcyf.voicesipagent.app.dl.FileServer
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -29,7 +31,7 @@ import org.json.JSONObject
  */
 /** Control operations that change something on this phone; each is written to the [Audit] log. */
 private val AUDITED = setOf("hotspot-band", "tether-offload", "machine", "control", "ussd", "ussd-reply", "screen-start", "network-mode", "apn-select", "apn-add", "sms-app",
-    "at-place", "charge-limit", "locate", "block-rules", "voicemail")
+    "at-place", "charge-limit", "locate", "block-rules", "voicemail", "dl-add", "fwd-set")
 
 /** Who changed what on this phone, and when (the last 200 entries). */
 object Audit {
@@ -169,6 +171,29 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
                 io.github.sparkcyf.voicesipagent.app.router.AdblockRouter.setEnabled(o.optBoolean("on"))
                 Thread.sleep(1500)
                 send(adblockState(), from)
+            }
+            "dl-state" -> rt.worker { send(Downloads.state(), from) }
+            "dl-add" -> rt.worker {
+                val err = Downloads.add(o.optString("src"))
+                send(Downloads.state().put("error", err ?: ""), from)
+            }
+            "dl-act" -> rt.worker { Downloads.act(o.optString("id"), o.optString("act")); send(Downloads.state(), from) }
+            "dl-set" -> rt.worker { Downloads.setSettings(o.optJSONObject("settings") ?: JSONObject()); send(Downloads.state(), from) }
+            "dl-files" -> rt.worker {
+                val id = o.optString("id")
+                val (token, bases) = FileServer.grant()
+                val files = Downloads.files(id)
+                for (i in 0 until files.length()) files.getJSONObject(i).let { f -> f.put("url", FileServer.path(token, id, f.getInt("i"), f.getString("path").substringAfterLast('/'))) }
+                send(JSONObject().put("op", "dl-files").put("id", id).put("bases", JSONArray(bases)).put("files", files), from)
+            }
+            "fwd-get" -> rt.worker { send(JSONObject().put("op", "fwd-state").put("config", SmsForward.config(app)), from) }
+            "fwd-set" -> rt.worker {
+                SmsForward.setConfig(app, o.optJSONObject("config") ?: JSONObject())
+                send(JSONObject().put("op", "fwd-state").put("config", SmsForward.config(app)), from)
+            }
+            "fwd-test" -> rt.worker {
+                val err = SmsForward.test(app, o.optJSONObject("target") ?: JSONObject())
+                send(JSONObject().put("op", "fwd-test").put("id", o.optJSONObject("target")?.optString("id").orEmpty()).put("ok", err == null).put("error", err ?: ""), from)
             }
             "screen-start" -> screenStart(o.optInt("w", 1080), o.optInt("bitrate", 6_000_000), o.optInt("flags", 1), from)
             "screen-stop" -> privilegedRaw("screen-stop", "")

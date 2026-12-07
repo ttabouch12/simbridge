@@ -95,6 +95,9 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended:1.7.8")
     // QR code for pairing (Apache-2.0)
     implementation("com.google.zxing:core:3.5.3")
+    // Torrent engine for the download manager (MIT); arm64 native library only, like the rest of the app.
+    implementation("org.libtorrent4j:libtorrent4j:2.1.0-39")
+    implementation("org.libtorrent4j:libtorrent4j-android-arm64:2.1.0-39")
     implementation(libs.kotlinx.coroutines.android)
     testImplementation(libs.junit)
     testImplementation(libs.mockito.core)
