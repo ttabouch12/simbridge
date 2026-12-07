@@ -815,4 +815,18 @@
     <string name="abd_ld_domain">Домен</string>
     <string name="abd_ld_ip">IP-адрес</string>
     <string name="abd_ld_target">Цель</string>
+    <string name="abd_q_detail">%1$s\nТип: %2$s\nУстройство: %3$s\nОтвет: %4$s за %5$.1f ms</string>
+    <string name="about_title">О приложении</string>
+    <string name="about_sub">Благодарности, поддержка и небольшой сюрприз</string>
+    <string name="about_made_by">Сделано с любовью ttabouch12</string>
+    <string name="about_taps_left">%1$d оставшихся нажатий…</string>
+    <string name="about_support_title">Поддержать проект</string>
+    <string name="about_support_text">SimBridge — бесплатный и открытый проект без рекламы и отслеживания. Если он сэкономил вам второй тарифный план, и вы хотели бы сказать спасибо, вы можете купить мне кофе. Это совсем опционально.</string>
+    <string name="about_kofi">Пожертвовать на Ko-fi</string>
+    <string name="about_source_title">Исходный код</string>
+    <string name="about_source_text">Сообщите о багах, предложите функции или прочитайте код на GitHub.</string>
+    <string name="about_credits_title">Благодарности</string>
+    <string name="about_credits_text">SimBridge построен на этих открытых проектах, моделях, списках и сервисах. Спасибо всем за их работу.</string>
+    <string name="about_licenses">Полные лицензии и уведомления</string>
+    <string name="about_popcorn">Вы нашли попкорн! 🍿 Нажмите в любом месте, чтобы закрыть.</string>
 </resources>

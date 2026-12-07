@@ -820,4 +820,18 @@
     <string name="abd_ld_domain">域名</string>
     <string name="abd_ld_ip">IP 地址</string>
     <string name="abd_ld_target">目标</string>
+    <string name="abd_q_detail">%1$s\n类型: %2$s\n设备: %3$s\n回复: %4$s 用时 %5$.1f ms</string>
+    <string name="about_title">关于</string>
+    <string name="about_sub">致谢、支持和一点小惊喜</string>
+    <string name="about_made_by">由 ttabouch12 用心制作</string>
+    <string name="about_taps_left">%1$d 更多点击…</string>
+    <string name="about_support_title">支持项目</string>
+    <string name="about_support_text">SimBridge 是免费且开源的，无广告也无追踪。如果它为您省下了第二张电话费，且您想说声谢谢，可以请我喝杯咖啡。完全可选。</string>
+    <string name="about_kofi">在 Ko-fi 上捐赠</string>
+    <string name="about_source_title">源代码</string>
+    <string name="about_source_text">在 GitHub 上报告 Bug、提出功能建议或阅读代码。</string>
+    <string name="about_credits_title">致谢</string>
+    <string name="about_credits_text">SimBridge 建立在这些开源项目、模型、列表和服务之上。感谢所有背后的贡献者。</string>
+    <string name="about_licenses">完整许可证和声明</string>
+    <string name="about_popcorn">您找到了爆米花！🍿 点击任何位置关闭。</string>
 </resources>

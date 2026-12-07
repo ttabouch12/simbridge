@@ -821,4 +821,17 @@
     <string name="abd_ld_domain">دامنه</string>
     <string name="abd_ld_ip">آدرس IP</string>
     <string name="abd_ld_target">هدف</string>
+    <string name="about_title"> درباره</string>
+    <string name="about_sub">اعتبارسنجی، پشتیبانی و یک сюرprise کوچک</string>
+    <string name="about_made_by">با دقت توسط ttabouch12 ساخته شده</string>
+    <string name="about_taps_left">%1$d ضرب‌و‌زا کمتر…</string>
+    <string name="about_support_title">حمایت از پروژه</string>
+    <string name="about_support_text">SimBridge رایگان و کد باز است، هیچ تبلیغ و ردیابی ندارد. اگر یک ثانیه برنامه سیم کارت را برای شما صرف کرده و می‌خواهید تشکر کنید، می‌توانید من یک قهوه بخرید. کاملاً اختیاری است.</string>
+    <string name="about_kofi">تبرع در Ko-fi</string>
+    <string name="about_source_title">کد منبع</string>
+    <string name="about_source_text">باگ‌ها را گزارش، ویژگی‌ها را پیشنهاد یا کد را در GitHub بخوانید.</string>
+    <string name="about_credits_title">اعتبارسنجی‌ها</string>
+    <string name="about_credits_text">SimBridge بر اساس پروژه‌های کد باز، مدل‌ها، لیست‌ها و خدمات زیرساخت ساخته شده است. ممنون از همه کسانی که پشت آن‌ها هستند.</string>
+    <string name="about_licenses">لیسانس‌ها و اخبار کامل</string>
+    <string name="about_popcorn">شما پCorn پیدا کردید! 🍿 هر جایی را لمس کنید تا بسته شود.</string>
 </resources>
