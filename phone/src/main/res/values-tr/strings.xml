@@ -819,16 +819,16 @@
     <string name="abd_ld_ip">IP adresi</string>
     <string name="abd_ld_target">Hedef</string>
     <string name="about_title">Hakkında</string>
-    <string name="about_sub">Krediler, destek ve bir sürpriz</string>
-    <string name="about_made_by">ttabouch12 tarafından dikkatli bir şekilde yapıldı</string>
-    <string name="about_taps_left">%1$d daha dokunuş...</string>
+    <string name="about_sub">Emeği geçenler, destek ve küçük bir sürpriz</string>
+    <string name="about_made_by">ttabouch12 tarafından özenle yapıldı</string>
+    <string name="about_taps_left">%1$d dokunuş daha…</string>
     <string name="about_support_title">Projeyi destekle</string>
-    <string name="about_support_text">SimBridge ücretsiz ve açık kaynaklıdır, reklam ve izleme içermez. Sizin için bir ikinci telefon planı tasarrufu sağlıyorsa ve teşekkür etmek isterseniz, bana kahve alabilirsiniz. Kesinlikle opsiyonel.</string>
-    <string name="about_kofi">Ko-fi üzerüne bağış yap</string>
+    <string name="about_support_text">SimBridge ücretsiz ve açık kaynaklıdır; reklam ve takip yoktur. Size ikinci bir hat masrafından kurtardıysa ve teşekkür etmek isterseniz bana bir kahve ısmarlayabilirsiniz. Tamamen isteğe bağlı.</string>
+    <string name="about_kofi">Ko-fi\'de bağış yap</string>
     <string name="about_source_title">Kaynak kod</string>
-    <string name="about_source_text">Hata raporları, özellik önerileri veya GitHub\'da kodu okuyun.</string>
-    <string name="about_credits_title">Krediler</string>
-    <string name="about_credits_text">SimBridge, bu açık kaynak projeleri, modeller, listeler ve hizmetler üzerine kuruludur. Onların arkasında bulunan herkese teşekkürler.</string>
+    <string name="about_source_text">Hata bildirin, özellik önerin veya kodu GitHub\'da okuyun.</string>
+    <string name="about_credits_title">Emeği geçenler</string>
+    <string name="about_credits_text">SimBridge bu açık kaynak projeler, modeller, listeler ve hizmetler üzerine kuruludur. Emeği geçen herkese teşekkürler.</string>
     <string name="about_licenses">Tam lisanslar ve bildirimler</string>
-    <string name="about_popcorn">Popcorn buldunuz! 🍿 Her yere dokunarak kapatın.</string>
+    <string name="about_popcorn">Patlamış mısırı buldun! 🍿 Kapatmak için herhangi bir yere dokun.</string>
 </resources>

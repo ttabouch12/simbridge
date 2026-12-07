@@ -819,9 +819,9 @@
     <string name="about_title">О приложении</string>
     <string name="about_sub">Благодарности, поддержка и небольшой сюрприз</string>
     <string name="about_made_by">Сделано с любовью ttabouch12</string>
-    <string name="about_taps_left">%1$d оставшихся нажатий…</string>
+    <string name="about_taps_left">Ещё нажатий: %1$d…</string>
     <string name="about_support_title">Поддержать проект</string>
-    <string name="about_support_text">SimBridge — бесплатный и открытый проект без рекламы и отслеживания. Если он сэкономил вам второй тарифный план, и вы хотели бы сказать спасибо, вы можете купить мне кофе. Это совсем опционально.</string>
+    <string name="about_support_text">SimBridge — бесплатный проект с открытым кодом, без рекламы и слежки. Если он избавил вас от второго тарифа и вы хотите сказать спасибо, можете угостить меня кофе. Совершенно по желанию.</string>
     <string name="about_kofi">Пожертвовать на Ko-fi</string>
     <string name="about_source_title">Исходный код</string>
     <string name="about_source_text">Сообщите о багах, предложите функции или прочитайте код на GitHub.</string>

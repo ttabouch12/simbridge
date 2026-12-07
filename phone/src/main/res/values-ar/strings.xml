@@ -820,16 +820,16 @@
     <string name="abd_ld_target">الهدف</string>
     <string name="abd_do_regex">تعبير نمطي</string>
     <string name="about_title">حول</string>
-    <string name="about_sub">الاعتمادات، الدعم، ومفاجأة صغيرة</string>
+    <string name="about_sub">شكر وتقدير، دعم ومفاجأة صغيرة</string>
     <string name="about_made_by">صُنع بعناية من قبل ttabouch12</string>
     <string name="about_taps_left">%1$d نقرات أخرى…</string>
     <string name="about_support_title">دعم المشروع</string>
-    <string name="about_support_text">SimBridge مجاني ومفتوح المصدر، بدون إعلانات وتتبع. إذا وفر عليك خط هاتف ثانٍ وتريد أن تشكرني، يمكنك شراء قهوة لي. الأمر اختياري تماماً.</string>
+    <string name="about_support_text">SimBridge مجاني ومفتوح المصدر، بلا إعلانات ولا تتبع. إذا وفّر عليك اشتراك هاتف ثانٍ وأردت أن تشكرني، يمكنك أن تشتري لي قهوة. الأمر اختياري تماماً.</string>
     <string name="about_kofi">تبرع على Ko-fi</string>
     <string name="about_source_title">كود المصدر</string>
-    <string name="about_source_text">ابلغ عن الأخطاء، اقترح ميزات أو اقرأ الكود على GitHub.</string>
-    <string name="about_credits_title">الاعتمادات</string>
-    <string name="about_credits_text">SimBridge مبني على هذه المشاريع مفتوحة المصدر، النماذج، القوائم والخدمات. شكرًا لكل من خلفها.</string>
+    <string name="about_source_text">أبلغ عن الأخطاء أو اقترح ميزات أو اقرأ الكود على GitHub.</string>
+    <string name="about_credits_title">شكر وتقدير</string>
+    <string name="about_credits_text">بُني SimBridge على هذه المشاريع والنماذج والقوائم والخدمات مفتوحة المصدر. شكراً لكل من يقف وراءها.</string>
     <string name="about_licenses">التراخيص الكاملة والإشعارات</string>
-    <string name="about_popcorn">وجدت الذرة الفشار! 🍿 اضغط في أي مكان لإغلاقه.</string>
+    <string name="about_popcorn">وجدت الفشار! 🍿 اضغط في أي مكان للإغلاق.</string>
 </resources>

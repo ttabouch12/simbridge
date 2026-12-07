@@ -817,16 +817,16 @@
     <string name="abd_ld_target">Destino</string>
     <string name="abd_do_regex">Expresión regular</string>
     <string name="about_title">Acerca de</string>
-    <string name="about_sub">Créditos, soporte y una sorpresa</string>
+    <string name="about_sub">Créditos, apoyo y una pequeña sorpresa</string>
     <string name="about_made_by">Hecho con cariño por ttabouch12</string>
     <string name="about_taps_left">%1$d toques más…</string>
-    <string name="about_support_title">Soporte del proyecto</string>
+    <string name="about_support_title">Apoya el proyecto</string>
     <string name="about_support_text">SimBridge es gratuito y de código abierto, sin anuncios ni seguimiento. Si te ahorra una segunda línea telefónica y te gustaría agradecerme, puedes comprarme un café. Totalmente opcional.</string>
     <string name="about_kofi">Donar en Ko-fi</string>
     <string name="about_source_title">Código fuente</string>
-    <string name="about_source_text">Informe errores, sugiere características o lee el código en GitHub.</string>
+    <string name="about_source_text">Informa de errores, sugiere funciones o lee el código en GitHub.</string>
     <string name="about_credits_title">Créditos</string>
     <string name="about_credits_text">SimBridge se basa en estos proyectos de código abierto, modelos, listas y servicios. Gracias a todos los que hay detrás de ellos.</string>
     <string name="about_licenses">Licencias y avisos completos</string>
-    <string name="about_popcorn">¡Encontraste el palomitas! 🍿 Toca en cualquier lugar para cerrar.</string>
+    <string name="about_popcorn">¡Encontraste las palomitas! 🍿 Toca en cualquier lugar para cerrar.</string>
 </resources>
