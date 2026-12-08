@@ -110,9 +110,9 @@ class EchoCanceller(private val rate: Int) {
             val e = d - y
             // Geigel double-talk detector, scaled by the measured echo gain: the caller talking
             // over the echo freezes adaptation so the filter does not learn their voice.
-            if (abs(d) > 2f * gain * xmax + 300f) lockout = rate / 20
+            if (abs(d) > 1.2f * gain * xmax + 300f) lockout = rate / 10
             if (lockout > 0) lockout-- else if (xmax > 200f) {
-                val mu = 0.3f * e / norm
+                val mu = 0.2f * e / norm
                 for (k in 0 until taps) w[k] += mu * xb[top - k]
             }
             frameIn += d * d; frameOut += e * e
