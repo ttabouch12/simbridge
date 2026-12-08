@@ -124,7 +124,7 @@ class EchoCanceller(private val rate: Int) {
             // means the caller is talking: hold adaptation for a moment.
             if (longErle > 8 && frameOut > 0.25 * frameEcho) lockout = maxOf(lockout, rate / 5)
             // Learn how well the filter does only from frames with the echo alone.
-            else if (lockout == 0 && frameIn > 0 && frameOut > 0) longErle += 0.05 * (10 * kotlin.math.log10(frameIn / frameOut) - longErle)
+            else if (lockout == 0 && frameEcho > n * 1e4 && frameOut > 0) longErle += 0.05 * (10 * kotlin.math.log10(frameIn / frameOut) - longErle)
         }
         inE += frameIn; outE += frameOut
     }
