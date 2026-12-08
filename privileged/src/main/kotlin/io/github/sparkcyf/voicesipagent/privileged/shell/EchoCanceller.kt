@@ -50,6 +50,7 @@ class EchoCanceller(private val rate: Int) {
     @Volatile var active = false; private set
     private var inE = 0.0; private var outE = 0.0
     private var lockout = 0
+    private var longErle = 0.0
 
     /** Echo return loss enhancement over the last stats period, in dB (0 when inactive). */
     fun erle(): Float = if (outE <= 0.0 || inE <= 0.0) 0f else (10 * kotlin.math.log10(inE / outE)).toFloat()
@@ -91,7 +92,7 @@ class EchoCanceller(private val rate: Int) {
         else { jump = 0; offset += 0.0005 * (o - offset) }
         val base = captured - n + offset.toLong()         // reference index playing at this frame's first sample
 
-        var frameIn = 0.0; var frameOut = 0.0
+        var frameIn = 0.0; var frameOut = 0.0; var frameEcho = 0.0
         // Reference window for this frame, contiguous: xb[m] = reference at (first - taps + 1 + m).
         val first = base - delay + lead
         if (active) for (m in 0 until n + taps - 1) xb[m] = at(first - taps + 1 + m)
@@ -115,8 +116,14 @@ class EchoCanceller(private val rate: Int) {
                 val mu = 0.2f * e / norm
                 for (k in 0 until taps) w[k] += mu * xb[top - k]
             }
-            frameIn += d * d; frameOut += e * e
+            frameIn += d * d; frameOut += e * e; frameEcho += y * y
             put(pcm, j * 2, e)
+        }
+        if (active && frameEcho > 0) {
+            // Once the filter has converged, a residual far louder than the echo it predicts
+            // means the caller is talking: hold adaptation for a moment.
+            if (frameIn > 0 && frameOut > 0) longErle += 0.05 * (10 * kotlin.math.log10(frameIn / frameOut) - longErle)
+            if (longErle > 8 && frameOut > 0.25 * frameEcho) lockout = maxOf(lockout, rate / 5)
         }
         inE += frameIn; outE += frameOut
     }
