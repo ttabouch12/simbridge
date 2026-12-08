@@ -42,6 +42,8 @@ class EchoCanceller(private val rate: Int) {
 
     private var offset = Double.NaN                      // smoothed (play position - capture count)
     private var jump = 0
+    private var initFrames = 0
+    private var initSum = 0.0
     private var captured = 0L
     @Volatile var delay = -1; private set                // in samples, -1 = not found yet
     @Volatile var correlation = 0f; private set
@@ -64,7 +66,7 @@ class EchoCanceller(private val rate: Int) {
 
     /** A new AudioTrack (play position restarts at 0): forget the alignment and the filter. */
     fun reset() = synchronized(lock) {
-        written = 0; ref.fill(0f); w.fill(0f); offset = Double.NaN; jump = 0; captured = 0
+        written = 0; ref.fill(0f); w.fill(0f); offset = Double.NaN; jump = 0; captured = 0; initFrames = 0; initSum = 0.0
         delay = -1; active = false; winFill = 0; correlation = 0f
     }
 
@@ -76,12 +78,17 @@ class EchoCanceller(private val rate: Int) {
         val n = len / 2
         if (xb.size < n + taps) xb = FloatArray(n + taps)
         captured += n
-        // Track the offset between play position and capture count; jitter is smoothed, a lasting
-        // jump (an underrun on either side) is taken at once.
+        // Offset between play position and capture count. The play position moves in HAL bursts,
+        // so it is averaged over the first half second, then followed very slowly (clock drift);
+        // a lasting jump (an underrun on either side) is taken at once.
         val o = (playedFrames - captured).toDouble()
-        if (offset.isNaN()) offset = o
-        else if (abs(o - offset) > rate * 0.06) { if (++jump > 5) { offset = o; jump = 0; w.fill(0f) } }
-        else { jump = 0; offset += 0.02 * (o - offset) }
+        if (initFrames < INIT_FRAMES) {
+            initSum += o
+            if (++initFrames == INIT_FRAMES) offset = initSum / INIT_FRAMES
+            return@synchronized
+        }
+        if (abs(o - offset) > rate * 0.08) { if (++jump > 10) { offset = o; jump = 0; w.fill(0f) } }
+        else { jump = 0; offset += 0.0005 * (o - offset) }
         val base = captured - n + offset.toLong()         // reference index playing at this frame's first sample
 
         var frameIn = 0.0; var frameOut = 0.0
@@ -161,5 +168,6 @@ class EchoCanceller(private val rate: Int) {
     companion object {
         /** Correlation between the uplink and the capture that counts as an echo. */
         const val ON_CORRELATION = 0.3
+        private const val INIT_FRAMES = 25
     }
 }
