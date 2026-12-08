@@ -32,7 +32,7 @@ class EchoCancellerTest {
     /** Runs [seconds] of audio; echo = reference delayed by [delay] samples through a short path, times [g]. */
     private fun run(seconds: Int, delay: Int, g: Float, near: FloatArray?, withEcho: Boolean = true): Pair<FloatArray, FloatArray> {
         val n = rate * seconds
-        val ref = voice(1, n, 6000f)
+        val ref = voice(1, n, 1500f)
         val cap = FloatArray(n)
         for (i in 0 until n) {
             var e = 0f
@@ -66,7 +66,7 @@ class EchoCancellerTest {
     }
 
     @Test fun keepsTheCallersVoiceDuringDoubleTalk() {
-        val near = voice(99, rate * 12, 5000f).also { for (i in 0 until rate * 6) it[i] = 0f }   // caller talks from 6 s
+        val near = voice(99, rate * 12, 1200f).also { for (i in 0 until rate * 6) it[i] = 0f }   // caller talks from 6 s
         val (_, out) = run(12, 1200, 0.8f, near)
         // After 6 s the output must still carry the caller: residual = out - near small vs near.
         var err = 0.0; var sig = 0.0
