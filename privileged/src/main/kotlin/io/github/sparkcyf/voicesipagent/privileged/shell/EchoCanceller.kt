@@ -51,6 +51,8 @@ class EchoCanceller(private val rate: Int) {
     private var inE = 0.0; private var outE = 0.0
     private var lockout = 0
     private var longErle = 0.0
+    /** Samples the filter learned from (diagnostics and tests). */
+    var adapted = 0L; private set
 
     /** Echo return loss enhancement over the last stats period, in dB (0 when inactive). */
     fun erle(): Float = if (outE <= 0.0 || inE <= 0.0) 0f else (10 * kotlin.math.log10(inE / outE)).toFloat()
@@ -113,6 +115,7 @@ class EchoCanceller(private val rate: Int) {
             // over the echo freezes adaptation so the filter does not learn their voice.
             if (abs(d) > 1.2f * gain * xmax + 300f) lockout = rate / 10
             if (lockout > 0) lockout-- else if (xmax > 200f) {
+                adapted++
                 val mu = 0.2f * e / norm
                 for (k in 0 until taps) w[k] += mu * xb[top - k]
             }
