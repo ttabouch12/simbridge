@@ -50,6 +50,7 @@ class EchoCancellerTest {
             val played = ((f + 1L) * frame / 480) * 480 + jitter.nextInt(-80, 80)
             aec.process(b, b.size, played)
             floats(b).copyInto(out, f * frame)
+            if (f % 50 == 49) { println("t=${(f + 1) / 50}s active=${aec.active} delay=${aec.delay} corr=${"%.2f".format(aec.correlation)} erle=${"%.1f".format(aec.erle())}"); aec.resetStats() }
             f++
         }
         return cap to out
