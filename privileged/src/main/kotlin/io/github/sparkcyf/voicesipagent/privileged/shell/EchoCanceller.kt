@@ -122,8 +122,9 @@ class EchoCanceller(private val rate: Int) {
         if (active && frameEcho > 0) {
             // Once the filter has converged, a residual far louder than the echo it predicts
             // means the caller is talking: hold adaptation for a moment.
-            if (frameIn > 0 && frameOut > 0) longErle += 0.05 * (10 * kotlin.math.log10(frameIn / frameOut) - longErle)
             if (longErle > 8 && frameOut > 0.25 * frameEcho) lockout = maxOf(lockout, rate / 5)
+            // Learn how well the filter does only from frames with the echo alone.
+            else if (lockout == 0 && frameIn > 0 && frameOut > 0) longErle += 0.05 * (10 * kotlin.math.log10(frameIn / frameOut) - longErle)
         }
         inE += frameIn; outE += frameOut
     }
