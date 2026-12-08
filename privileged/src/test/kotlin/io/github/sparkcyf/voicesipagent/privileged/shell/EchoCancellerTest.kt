@@ -67,13 +67,17 @@ class EchoCancellerTest {
 
     @Test fun keepsTheCallersVoiceDuringDoubleTalk() {
         val near = voice(99, rate * 12, 1200f).also { for (i in 0 until rate * 6) it[i] = 0f }   // caller talks from 6 s
-        val (_, out) = run(12, 1200, 0.8f, near)
-        // After 6 s the output must still carry the caller: residual = out - near small vs near.
-        var err = 0.0; var sig = 0.0
-        for (i in rate * 7 until rate * 12) { val d = out[i] - near[i]; err += d * d; sig += near[i].toDouble() * near[i] }
-        val snr = 10 * log10(sig / err)
-        println("near-end SNR $snr dB")
-        assertTrue("near-end SNR $snr dB", snr > 10)
+        val (cap, out) = run(12, 1200, 0.8f, near)
+        // While both talk, the output must keep the caller and lose most of the echo:
+        // compare the error against the caller's voice with and without the canceller.
+        fun snr(v: FloatArray): Double {
+            var err = 0.0; var sig = 0.0
+            for (i in rate * 7 until rate * 12) { val d = v[i] - near[i]; err += d * d; sig += near[i].toDouble() * near[i] }
+            return 10 * log10(sig / err)
+        }
+        val gain = snr(out) - snr(cap)
+        println("near-end SNR ${snr(cap)} -> ${snr(out)} dB")
+        assertTrue("double-talk improvement $gain dB", gain > 6)
     }
 
     @Test fun leavesAudioUntouchedWithoutEcho() {
