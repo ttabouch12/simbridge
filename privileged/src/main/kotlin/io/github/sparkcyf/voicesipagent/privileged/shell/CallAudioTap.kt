@@ -43,6 +43,8 @@ internal class CallAudioTap(
     @Volatile private lateinit var track: AudioTrack
     /** Guards [track] while the uplink loop writes and a probe may swap it (hybrid). */
     private val trackLock = Any()
+    /** Removes the injected uplink when it comes back in the downlink capture (some HALs). */
+    private val aec = EchoCanceller(rate)
     @Volatile private var openedAt = 0L
     private lateinit var local: FileDescriptor
     @Volatile private var running = false
@@ -307,7 +309,7 @@ internal class CallAudioTap(
         fresh.write(ByteArray(frameBytes * 2), 0, frameBytes * 2, AudioTrack.WRITE_NON_BLOCKING)
         fresh.play()
         val old: AudioTrack
-        synchronized(trackLock) { old = track; track = fresh }
+        synchronized(trackLock) { old = track; track = fresh; aec.reset() }
         runCatching { old.pause(); old.flush(); old.stop() }
         runCatching { old.release() }
         usedMethod = "hybrid"
@@ -321,7 +323,10 @@ internal class CallAudioTap(
      * say the HAL refused to open or write the uplink output stream since [openedAt].
      */
     private fun halRefusals(): Int = runCatching {
-        val p = ProcessBuilder("logcat", "-d", "-v", "epoch", "-t", "2000", "AHAL:E", "PAL:E", "*:S").redirectErrorStream(true).start()
+        // Match the message text at error level, whatever the tag: on some Qualcomm/Samsung builds
+        // the tag carries the module name ("AHAL: AudioStream"), so a filter on "AHAL" saw nothing.
+        val p = ProcessBuilder("logcat", "-d", "-v", "epoch", "-t", "4000", "*:E", "-e", "Pal Stream Open Error|failed to open stream|onWriteError")
+            .redirectErrorStream(true).start()
         val out = p.inputStream.bufferedReader().readText()
         p.waitFor()
         val since = openedAt / 1000.0
@@ -359,6 +364,7 @@ internal class CallAudioTap(
                 offset += n
                 if (offset < frameBytes) continue
                 offset = 0
+                if (!early) runCatching { aec.process(buf, frameBytes, track.playbackHeadPosition.toLong() and 0xFFFFFFFFL) }
                 val p = peak(buf)
                 if (p > downPeak) downPeak = p
                 if (p > VOICE_THRESHOLD) downVoiced++
@@ -366,7 +372,8 @@ internal class CallAudioTap(
                 check(Os.write(local, buf, 0, frameBytes) == frameBytes) { "short downlink packet write" }
                 if (++downFrames % 250 == 0L) {
                     // Every 5 s: levels only, never audio content.
-                    Log.i(TAG, "levels t=${(System.currentTimeMillis() - openedAt) / 1000}s down=$downFrames downPeak5s=$windowDown upPeak5s=$windowUp up=$upFrames")
+                    Log.i(TAG, "levels t=${(System.currentTimeMillis() - openedAt) / 1000}s down=$downFrames downPeak5s=$windowDown upPeak5s=$windowUp up=$upFrames ${aecState()}")
+                    aec.resetStats()
                     windowDown = 0
                     windowUp = 0
                 }
@@ -397,6 +404,7 @@ internal class CallAudioTap(
                     if (w <= 0) { error = "track write $w at $rate Hz"; running = false; break }
                     off += w
                 }
+                aec.reference(buf, n)
                 upFrames++
             }
         } catch (e: ErrnoException) {
@@ -425,6 +433,9 @@ internal class CallAudioTap(
         Log.i(TAG, "tap closed ${stats()}")
         runCatching(onClosed).onFailure { Log.w(TAG, "onClosed failed: $it") }
     }
+
+    private fun aecState() = if (aec.active) "echo=removing delay=${aec.delay * 1000 / rate}ms corr=${"%.2f".format(aec.correlation)} erle=${"%.0f".format(aec.erle())}dB"
+        else "echo=none corr=${"%.2f".format(aec.correlation)}"
 
     fun stats() = "method=$usedMethod rate=$rate frameBytes=$frameBytes down=$downFrames up=$upFrames downPeak=$downPeak upPeak=$upPeak " +
         "downVoiced=$downVoiced upVoiced=$upVoiced" +
