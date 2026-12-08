@@ -1,5 +1,16 @@
 # Changelog
 
+## SimBridge 2.11.0-beta5
+
+**Call audio on Qualcomm/Samsung phones (Galaxy A05s, A52 and similar)**
+- Automatic now notices when the SIM phone's audio system refuses the uplink, also on builds whose
+  log tag carries the module name ("AHAL: AudioStream"), and switches to hybrid in the same call.
+  Before, the check saw nothing there and the other person couldn't hear you.
+- New echo canceller on the SIM phone: when the phone loops your own voice back into the call's
+  downlink (you hear yourself in the main phone), the gateway now removes it. It only kicks in
+  when it measures that echo, so other phones are untouched. The audio levels log shows its state
+  (`echo=removing delay=… erle=…`).
+
 ## SimBridge 2.11.0-beta4
 
 **Download manager on the SIM phone** (SIM phone tab > Downloads)
