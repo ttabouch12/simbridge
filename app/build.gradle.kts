@@ -15,12 +15,25 @@ android {
         applicationId = "io.github.simbridge.gateway"
         minSdk = 30
         targetSdk = 36
-        versionCode = 510
-        versionName = "2.10.0"
+        versionCode = 516
+        versionName = "2.11.0-beta6"
         // Filter all transitive JNI libraries as well as PJSIP's own module outputs.
         ndk {
             //abiFilters += listOf("arm64-v8a", "x86_64")
             abiFilters += "arm64-v8a"
+        }
+        externalNativeBuild {
+            ndkBuild {
+                // Only the library: hev's Android.mk also defines a standalone executable.
+                targets += "hev-socks5-tunnel"
+            }
+        }
+    }
+
+    ndkVersion = "27.2.12479018"
+    externalNativeBuild {
+        ndkBuild {
+            path = file("src/main/jni/Android.mk")
         }
     }
 
@@ -47,7 +60,7 @@ android {
             optimization {
                 enable = true
             }
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
     compileOptions {
@@ -82,6 +95,9 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended:1.7.8")
     // QR code for pairing (Apache-2.0)
     implementation("com.google.zxing:core:3.5.3")
+    // Torrent engine for the download manager (MIT); arm64 native library only, like the rest of the app.
+    implementation("org.libtorrent4j:libtorrent4j:2.1.0-39")
+    implementation("org.libtorrent4j:libtorrent4j-android-arm64:2.1.0-39")
     implementation(libs.kotlinx.coroutines.android)
     testImplementation(libs.junit)
     testImplementation(libs.mockito.core)

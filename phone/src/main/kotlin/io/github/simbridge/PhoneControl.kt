@@ -162,12 +162,37 @@ class PhoneControl(private val core: LinkCore) {
             "missed", "blocked" -> callEvent(o)
             "mms" -> core.onIncomingMms(o)
             "read" -> core.readElsewhere(o.optString("key"))
+            "backup-ready" -> {
+                val roots = o.optJSONArray("roots") ?: JSONArray()
+                val free = (0 until roots.length()).associate { roots.getJSONObject(it).optString("id") to roots.getJSONObject(it).optLong("free") }
+                BackupOffer(o.optBoolean("ok"), o.optInt("port"), o.optString("token"), free).also { _backup.value = it; _backupRoots.value = free }
+            }
+            "history-part" -> {
+                val a = o.optJSONArray("items") ?: JSONArray()
+                for (i in 0 until a.length()) {
+                    val m = a.getJSONObject(i)
+                    val addr = m.optString("a").ifBlank { o.optString("addr") }
+                    if (!core.store.hasExact(addr, m.optLong("t"), m.optString("b")))
+                        core.store.add(addr, m.optString("b"), m.optBoolean("o"),
+                            if (m.optBoolean("o")) Msg.SENT else Msg.RECEIVED, m.optLong("t"), read = true)
+                }
+                if (o.optInt("part") >= o.optInt("of", 1) - 1) {
+                    val k = MessageStore.keyOf(o.optString("addr"))
+                    _historyLoading.value = _historyLoading.value - k
+                    if (!o.optBoolean("more")) _historyEnd.value = _historyEnd.value + k
+                }
+            }
             "contacts-list" -> {
                 if (o.optInt("part") == 0) contactParts = JSONArray()
                 o.optJSONArray("list")?.let { a -> for (i in 0 until a.length()) contactParts.put(a.get(i)) }
                 if (o.optInt("part") >= o.optInt("of", 1) - 1) core.contacts.setSimPhoneContacts(contactParts)
             }
             "data-detail" -> _dataDetail.value = DataDetail.parse(o)
+            "adblock-state" -> _adblock.value = o
+            "dl-state" -> _downloads.value = o
+            "dl-files" -> _dlFiles.value = o
+            "fwd-state" -> _forward.value = o.optJSONObject("config")
+            "fwd-test" -> _forwardTest.value = o
             "screen-ready" -> _screen.value = ScreenOffer.parse(o)
             "voicemail-msg" -> Voicemails.onMessage(core.context, core, o)
             "screened" -> Voicemails.onScreened(core.context, core, o)
@@ -204,7 +229,37 @@ class PhoneControl(private val core: LinkCore) {
     private var contactParts = JSONArray()
 
     /** Asks the SIM phone to download and install the latest SimBridge Gateway now. */
-    fun updateGateway() = send(JSONObject().put("op", "self-update"))
+    data class BackupOffer(val ok: Boolean, val port: Int, val token: String, val free: Map<String, Long>) {
+        val roots: Set<String> get() = free.keys
+    }
+    private val _backup = kotlinx.coroutines.flow.MutableStateFlow<BackupOffer?>(null)
+    private val _backupRoots = kotlinx.coroutines.flow.MutableStateFlow<Map<String, Long>>(emptyMap())
+    /** Where the SIM phone can keep backups ("internal", "sd") and its free bytes, from the last session. */
+    val backupRoots: kotlinx.coroutines.flow.StateFlow<Map<String, Long>> = _backupRoots
+
+    /** Opens a backup session on the SIM phone; null when it doesn't answer in 10 s. Worker thread. */
+    fun startBackup(device: String): BackupOffer? {
+        _backup.value = null
+        if (!send(JSONObject().put("op", "backup-start").put("device", device))) return null
+        repeat(100) { _backup.value?.let { return it }; Thread.sleep(100) }
+        return null
+    }
+
+    private val _historyLoading = kotlinx.coroutines.flow.MutableStateFlow<Set<String>>(emptySet())
+    private val _historyEnd = kotlinx.coroutines.flow.MutableStateFlow<Set<String>>(emptySet())
+    /** Conversations waiting for older texts from the SIM phone. */
+    val historyLoading: kotlinx.coroutines.flow.StateFlow<Set<String>> = _historyLoading
+    /** Conversations whose whole history is on this phone already. */
+    val historyEnd: kotlinx.coroutines.flow.StateFlow<Set<String>> = _historyEnd
+
+    /** Older texts of [address] than [before], from the SIM phone (it keeps them all). */
+    fun loadOlder(address: String, before: Long): Boolean {
+        _historyLoading.value = _historyLoading.value + MessageStore.keyOf(address)
+        return send(JSONObject().put("op", "history").put("addr", address).put("before", before).put("limit", 40))
+    }
+
+    /** Asks the SIM phone to update now; [beta] lets it take a beta, like this phone. */
+    fun updateGateway(beta: Boolean = false) = send(JSONObject().put("op", "self-update").put("beta", beta))
 
     /** Asks the SIM phone for a test call in [delay] seconds (it echoes your voice back). */
     fun testCall(delay: Int = 10) = send(JSONObject().put("op", "test-call").put("delay", delay))
@@ -261,6 +316,38 @@ class PhoneControl(private val core: LinkCore) {
     private val _dataDetail = MutableStateFlow<DataDetail?>(null)
     val dataDetail: StateFlow<DataDetail?> = _dataDetail
     fun loadDataDetail() = send(JSONObject().put("op", "data-detail"))
+
+    // ---- ad blocking on the SIM phone's hotspot
+    private val _adblock = MutableStateFlow<JSONObject?>(null)
+    /** Last "adblock-state" from the SIM phone: on, state, message, password, urls, sid, summary, blocking. */
+    val adblock: StateFlow<JSONObject?> = _adblock
+    fun loadAdblock() = send(JSONObject().put("op", "adblock-state"))
+    fun setAdblock(on: Boolean) = send(JSONObject().put("op", "adblock-set").put("on", on))
+
+    // ---- download manager on the SIM phone
+    private val _downloads = MutableStateFlow<JSONObject?>(null)
+    /** Last "dl-state": items [{id, kind, name, size, done, state, paused, error, down, up, peers, ...}], settings, blocked, free, error. */
+    val downloads: StateFlow<JSONObject?> = _downloads
+    private val _dlFiles = MutableStateFlow<JSONObject?>(null)
+    /** Last "dl-files": id, bases (http://ip:port), files [{i, path, size, url}]. */
+    val dlFiles: StateFlow<JSONObject?> = _dlFiles
+    fun loadDownloads() = send(JSONObject().put("op", "dl-state"))
+    fun addDownload(src: String) = send(JSONObject().put("op", "dl-add").put("src", src))
+    /** [act]: pause, resume, retry, remove (keep files), delete (with files). */
+    fun downloadAction(id: String, act: String) = send(JSONObject().put("op", "dl-act").put("id", id).put("act", act))
+    fun setDownloadSettings(settings: JSONObject) = send(JSONObject().put("op", "dl-set").put("settings", settings))
+    fun loadDownloadFiles(id: String) { _dlFiles.value = null; send(JSONObject().put("op", "dl-files").put("id", id)) }
+
+    // ---- SMS forwarding from the SIM phone
+    private val _forward = MutableStateFlow<JSONObject?>(null)
+    /** Forwarding config: {on, from, contains, sim, targets: [{id, type, name, on, ...fields}]}. */
+    val forward: StateFlow<JSONObject?> = _forward
+    private val _forwardTest = MutableStateFlow<JSONObject?>(null)
+    /** Result of the last test: {id, ok, error}. */
+    val forwardTest: StateFlow<JSONObject?> = _forwardTest
+    fun loadForward() = send(JSONObject().put("op", "fwd-get"))
+    fun setForward(config: JSONObject) = send(JSONObject().put("op", "fwd-set").put("config", config))
+    fun testForward(target: JSONObject) { _forwardTest.value = null; send(JSONObject().put("op", "fwd-test").put("target", target)) }
 
     // ---- remote screen
 

@@ -101,6 +101,8 @@ main phone only ever uses Wi-Fi. See the [disclaimer](DISCLAIMER.md).
 | 🌙 **Quiet SIM phone** | While the main phone is connected, the SIM phone shows no call screen, its screen stays off and its call audio is muted. |
 | 🔋 **Ultimate power saver** | One switch on the SIM phone turns off Bluetooth, location and scanning, and puts every other app to sleep (in seconds). Optional extras: **no sounds**, **no vibration**, **keep the screen off** and an **OLED saver** (dark theme, 60 Hz). Turning it off restores every setting exactly. |
 | 🔁 **Survives reboots** | Starts by itself. Status messages ("SIM phone restarted", "Shizuku stopped", "battery low", "unplugged") arrive as texts from "SimBridge Gateway". |
+| ⬇️ **Download manager on the SIM phone** | Paste a web link or a magnet link on the main phone; the SIM phone downloads it (torrents via libtorrent), then save the files to the main phone over the local network. Wi-Fi only and charging-only options, speed limits, optional seeding. |
+| 📨 **Forward texts to chat apps** | The SIM phone itself sends received texts to Telegram, WhatsApp (via CallMeBot), Discord, Slack, ntfy, Gotify, Pushbullet, Matrix or any webhook, with sender and keyword filters. Works even when the main phone is off. |
 | 🚫 **No root, no server** | Everything runs on the two phones. Nothing goes through the internet unless you set that up yourself. |
 
 ## How it works
@@ -459,6 +461,21 @@ SimBridge stands on the work of others. Thank you to:
   scanning that code on the main phone, without a camera permission (not in the FOSS build).
 - **[Linphone](https://www.linphone.org/)** (Belledonne Communications): its remote-provisioning
   format is used to set up SIP apps from a QR code. Linphone isn't bundled.
+- **[hev-socks5-tunnel](https://github.com/heiher/hev-socks5-tunnel)** by hev (MIT), with lwIP and libyaml:
+  the tunnel that carries hotspot traffic through the on-phone ad blocker.
+- **[Pi-hole](https://pi-hole.net/)**: the ad-blocking dashboard, options and API are modelled on it.
+  No Pi-hole code is included.
+- Block lists: **[StevenBlack hosts](https://github.com/StevenBlack/hosts)**,
+  **[HaGeZi](https://github.com/hagezi/dns-blocklists)** and **[OISD](https://oisd.nl)**. They're downloaded
+  by your phone and stay under their own licenses.
+- **[Silero VAD](https://github.com/snakers4/silero-vad)** (MIT) running on
+  **[ONNX Runtime](https://github.com/microsoft/onnxruntime)** (MIT): voice detection for call translation.
+- **[libtorrent](https://github.com/arvidn/libtorrent)** (BSD-3-Clause) through
+  **[libtorrent4j](https://github.com/aldenml/libtorrent4j)** (MIT): the torrent engine of the download manager.
+- **[CallMeBot](https://www.callmebot.com/)**: free WhatsApp messages for SMS forwarding (personal use).
+- **[OkHttp](https://github.com/square/okhttp)** (Apache-2.0).
+- **[OpenStreetMap](https://www.openstreetmap.org/copyright)** map data, © OpenStreetMap contributors.
+- **[fast.com](https://fast.com)** by Netflix, used by the speed test.
 - Android Jetpack (Compose, Material 3, Material Icons) and Kotlin coroutines.
 
 The full upstream commit history is kept in this repository. Upstream READMEs and docs are in

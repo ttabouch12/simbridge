@@ -129,6 +129,12 @@ class GatewayRuntime private constructor(context: Context) {
     val dialerMessage: StateFlow<String> = _dialerMessage
 
     val shizuku = ShizukuConnector(app) { AppLog.i(it) }
+    /** Ad blocking for hotspot devices: idle unless switched on from the main phone. */
+    private val adblock = runCatching { io.github.sparkcyf.voicesipagent.app.router.AdblockRouter.init(app) { shizuku.service } }
+        .onFailure { AppLog.w("adblock init: ${it.message}") }
+    /** Download manager and SMS forwarding: idle until used from the main phone. */
+    private val extras = runCatching { io.github.sparkcyf.voicesipagent.app.dl.Downloads.init(app); SmsForward.start(app) }
+        .onFailure { AppLog.w("downloads init: ${it.message}") }
     // Cellular audio opens at the rate the phone link negotiated: 16 kHz for HD voice (L16), else 8 kHz.
     private fun audioFormat() = when {
         _health.value.loopbackTest -> PcmFormat.WIDEBAND
@@ -973,6 +979,7 @@ class GatewayRuntime private constructor(context: Context) {
         // One id per received text, kept on every resend: the main phone drops copies it already has
         // (a reply lost on the Wi-Fi made the old gateway resend texts that had arrived).
         val id = "g" + java.util.UUID.randomUUID().toString().replace("-", "").take(20)
+        runCatching { SmsForward.onSms(app, from, text, sim) }
         // Kept and resent on the next registration unless a phone confirms it.
         val sent = s is SipUserAgent && s.sendMessage(from, text, ContactNames.lookup(app, from), TextMeta(ref = id, sim = sim)) { ok ->
             if (!ok) { AppLog.w("SMS not confirmed by any phone: kept for later"); control.keepSms(from, text, sim, id) }

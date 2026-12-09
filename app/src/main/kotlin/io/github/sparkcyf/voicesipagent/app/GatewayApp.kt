@@ -5,6 +5,7 @@ import android.app.Application
 class GatewayApp : Application() {
     override fun onCreate() {
         super.onCreate()
+        instance = this
         installWatchdog()
         // Telecom may start our process just to bind the InCallService, so the runtime (and with
         // it the CellularEndpoint) must exist before any activity or service runs.
@@ -17,6 +18,12 @@ class GatewayApp : Application() {
      * Samsung's battery manager can also kill the process; the foreground service and the boot
      * receiver bring it back, and [GatewayWatchdog] checks every 15 minutes.
      */
+    companion object {
+        /** For texts outside Compose: [tr] reads resources in the app's language through it. */
+        lateinit var instance: GatewayApp
+            private set
+    }
+
     private fun installWatchdog() {
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { t, e ->

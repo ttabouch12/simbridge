@@ -92,6 +92,60 @@ class Prefs(context: Context) {
         get() = p.getBoolean("auto_update", BuildConfig.UPDATE_CHECK_DEFAULT)
         set(v) = p.edit().putBoolean("auto_update", v).apply()
 
+    /** Photo / file backup to the SIM phone. */
+    var backupOn: Boolean
+        get() = p.getBoolean("backup_on", false)
+        set(v) = p.edit().putBoolean("backup_on", v).apply()
+
+    /** Backup: chosen folders (document tree URIs). */
+    var backupFolders: Set<String>
+        get() = p.getStringSet("backup_folders", null)?.toSet() ?: emptySet()
+        set(v) = p.edit().putStringSet("backup_folders", v).apply()
+
+    /** Backup: "internal" (the SIM phone's storage) or "sd" (its SD card). */
+    var backupTarget: String
+        get() = p.getString("backup_target", null) ?: "internal"
+        set(v) = p.edit().putString("backup_target", v).apply()
+
+    /** Backup: the "free up space?" question was answered (never ask again). */
+    var backupAsked: Boolean
+        get() = p.getBoolean("backup_asked", false)
+        set(v) = p.edit().putBoolean("backup_asked", v).apply()
+
+    var lastBackup: Long
+        get() = p.getLong("last_backup", 0)
+        set(v) = p.edit().putLong("last_backup", v).apply()
+
+    /** Texts kept on this phone, in days (0 = all). Older ones stay on the SIM phone. */
+    var keepMessagesDays: Int
+        get() = p.getInt("keep_messages_days", 0)
+        set(v) = p.edit().putInt("keep_messages_days", v).apply()
+
+    /** Ad blocking: the Pi-hole's address, e.g. http://100.64.0.5 (its Tailscale IP) or http://pi.hole. */
+    var piholeUrl: String
+        get() = p.getString("pihole_url", null) ?: ""
+        set(v) = p.edit().putString("pihole_url", v.trim().trimEnd('/')).apply()
+
+    /** Ad blocking: a Pi-hole app password (Settings > Web interface / API > app password). */
+    var piholePassword: String
+        get() = sealed("pihole_sealed")
+        set(v) = sealed("pihole_sealed", v)
+
+    /** Updates: also offer betas and release candidates (testers). */
+    var updateBeta: Boolean
+        get() = p.getBoolean("update_beta", false)
+        set(v) = p.edit().putBoolean("update_beta", v).apply()
+
+    /** Updates: download automatically only on Wi-Fi or another unmetered network. */
+    var updateWifiOnly: Boolean
+        get() = p.getBoolean("update_wifi_only", true)
+        set(v) = p.edit().putBoolean("update_wifi_only", v).apply()
+
+    /** Updates: a version the user chose to skip. */
+    var skippedVersion: String
+        get() = p.getString("skipped_version", null) ?: ""
+        set(v) = p.edit().putString("skipped_version", v).apply()
+
     /** Keep SimBridge out of the Recents screen (icon, notifications and connection stay). */
     var hideFromRecents: Boolean
         get() = p.getBoolean("hide_recents", false)
