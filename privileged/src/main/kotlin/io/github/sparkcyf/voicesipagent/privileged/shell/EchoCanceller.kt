@@ -12,8 +12,10 @@ import kotlin.math.sqrt
  * and subtracts it.
  *
  * Alignment: [reference] gets uplink samples in the order they are written to the AudioTrack.
- * For each captured frame the caller passes the track's play position, which tells which
- * reference sample was playing; a smoothed offset absorbs its jitter. The remaining HAL delay is
+ * For each captured frame the caller passes how many samples have been written so far
+ * ([written]); a smoothed offset absorbs the jitter between the two threads. (Reading the
+ * track's play position instead is a call into the audio service on some HALs, too slow for
+ * the capture loop.) The remaining HAL delay is
  * found by cross-correlation (decimated to keep it cheap) and re-checked every second.
  *
  * Nothing is changed until a clear echo is measured, so phones without this problem pass
@@ -25,12 +27,16 @@ class EchoCanceller(private val rate: Int) {
     private val maxLag = rate / 4                        // HAL delay searched: 0..250 ms
     private val refSize = rate * 2
     private val ref = FloatArray(refSize)
-    @Volatile private var written = 0L                   // reference samples written so far
+    @Volatile var written = 0L; private set             // reference samples written so far
     private val w = FloatArray(taps)
     private var xb = FloatArray(rate / 50 + taps)
     /** Echo amplitude relative to the reference, from the correlation (regression slope). */
     @Volatile private var gain = 1f
-    private val lock = Any()
+    @Volatile private var pendingReset = false
+    /** Set when cancelling got too slow on this phone; audio then passes untouched. */
+    @Volatile var disabled = false; private set
+    private var cost = 0.0
+    private var frames = 0
 
     // Delay estimation over the last second of capture and its aligned reference.
     private val dec = 4
@@ -59,7 +65,7 @@ class EchoCanceller(private val rate: Int) {
     fun resetStats() { inE = 0.0; outE = 0.0 }
 
     /** The uplink frame just handed to the AudioTrack (16-bit little-endian PCM). */
-    fun reference(pcm: ByteArray, len: Int) = synchronized(lock) {
+    fun reference(pcm: ByteArray, len: Int) {
         var i = 0
         while (i + 1 < len) {
             ref[(written % refSize).toInt()] = sample(pcm, i)
@@ -68,8 +74,12 @@ class EchoCanceller(private val rate: Int) {
     }
 
     /** A new AudioTrack (play position restarts at 0): forget the alignment and the filter. */
-    fun reset() = synchronized(lock) {
+    fun reset() { pendingReset = true }
+
+    private fun doReset() {
+        pendingReset = false
         written = 0; ref.fill(0f); w.fill(0f); offset = Double.NaN; jump = 0; captured = 0; initFrames = 0; initSum = 0.0
+        capWin.fill(0f); refWin.fill(0f)
         delay = -1; active = false; winFill = 0; correlation = 0f
     }
 
@@ -77,7 +87,19 @@ class EchoCanceller(private val rate: Int) {
      * Cleans one captured downlink frame in place. [playedFrames] is the AudioTrack's play
      * position (in samples) read right after the capture returned.
      */
-    fun process(pcm: ByteArray, len: Int, playedFrames: Long) = synchronized(lock) {
+    fun process(pcm: ByteArray, len: Int, playedFrames: Long) {
+        if (disabled) return
+        if (pendingReset) doReset()
+        val t0 = System.nanoTime()
+        work(pcm, len, playedFrames)
+        // Safety net: if cancelling ever costs more than a quarter of the frame time on this
+        // phone, stop for the rest of the call rather than slow the audio down.
+        val spent = System.nanoTime() - t0
+        cost += 0.05 * (spent - cost)
+        if (++frames > 50 && cost > len / 2 * 1e9 / rate / 4) { disabled = true; active = false }
+    }
+
+    private fun work(pcm: ByteArray, len: Int, playedFrames: Long) {
         val n = len / 2
         if (xb.size < n + taps) xb = FloatArray(n + taps)
         captured += n
@@ -88,7 +110,7 @@ class EchoCanceller(private val rate: Int) {
         if (initFrames < INIT_FRAMES) {
             initSum += o
             if (++initFrames == INIT_FRAMES) offset = initSum / INIT_FRAMES
-            return@synchronized
+            return
         }
         if (abs(o - offset) > rate * 0.08) { if (++jump > 10) { offset = o; jump = 0; w.fill(0f) } }
         else { jump = 0; offset += 0.0005 * (o - offset) }
@@ -141,23 +163,29 @@ class EchoCanceller(private val rate: Int) {
         val c = decCap / dec; val x = decRef / dec
         decCap = 0f; decRef = 0f; decN = 0
         // refWin holds maxLag/dec extra older samples in front of the capture window.
-        System.arraycopy(refWin, 1, refWin, 0, refWin.size - 1); refWin[refWin.size - 1] = x
-        System.arraycopy(capWin, 1, capWin, 0, winSize - 1); capWin[winSize - 1] = c
-        if (++winFill < winSize + maxLag / dec) return
-        if (winFill % winSize != 0) return
+        refWin[(winFill % refWin.size)] = x
+        capWin[(winFill % winSize)] = c
+        winFill++
+        if (winFill < refWin.size) return
+        // Every 2 s until an echo is found, then every 5 s to follow a changed delay.
+        if (winFill % (winSize * if (active) 5 else 2) != 0) return
         estimate()
     }
 
     private fun estimate() {
         val extra = refWin.size - winSize
+        // Unroll the rings into time order: cap[i] and ref[extra + i] are the same moment.
+        val cap = FloatArray(winSize) { i -> capWin[((winFill - winSize + i) % winSize)] }
+        val rw = FloatArray(refWin.size) { i -> refWin[((winFill - refWin.size + i) % refWin.size)] }
         var capE = 0.0
-        for (v in capWin) capE += v * v
+        for (v in cap) capE += v * v
         var best = 0.0; var bestLag = -1; var bestSlope = 1.0
+        if (capE < winSize * 400.0) return                       // nothing captured: no echo to look for
         for (lag in 0 until extra) {
             var s = 0.0; var re = 0.0
             val o = extra - lag
-            for (i in 0 until winSize) { val x = refWin[o + i]; s += capWin[i] * x; re += x * x }
-            if (re < winSize * 400.0 || capE <= 0.0) continue  // reference silent at this lag
+            for (i in 0 until winSize) { val x = rw[o + i]; s += cap[i] * x; re += x * x }
+            if (re < winSize * 400.0) continue  // reference silent at this lag
             val c = abs(s) / sqrt(re * capE)
             if (c > best) { best = c; bestLag = lag; bestSlope = abs(s) / re }
         }

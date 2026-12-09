@@ -364,7 +364,7 @@ internal class CallAudioTap(
                 offset += n
                 if (offset < frameBytes) continue
                 offset = 0
-                if (!early) runCatching { aec.process(buf, frameBytes, track.playbackHeadPosition.toLong() and 0xFFFFFFFFL) }
+                if (!early) runCatching { aec.process(buf, frameBytes, aec.written) }
                 val p = peak(buf)
                 if (p > downPeak) downPeak = p
                 if (p > VOICE_THRESHOLD) downVoiced++
@@ -434,7 +434,7 @@ internal class CallAudioTap(
         runCatching(onClosed).onFailure { Log.w(TAG, "onClosed failed: $it") }
     }
 
-    private fun aecState() = if (aec.active) "echo=removing delay=${aec.delay * 1000 / rate}ms corr=${"%.2f".format(aec.correlation)} erle=${"%.0f".format(aec.erle())}dB"
+    private fun aecState() = if (aec.disabled) "echo=off(slow)" else if (aec.active) "echo=removing delay=${aec.delay * 1000 / rate}ms corr=${"%.2f".format(aec.correlation)} erle=${"%.0f".format(aec.erle())}dB"
         else "echo=none corr=${"%.2f".format(aec.correlation)}"
 
     fun stats() = "method=$usedMethod rate=$rate frameBytes=$frameBytes down=$downFrames up=$upFrames downPeak=$downPeak upPeak=$upPeak " +

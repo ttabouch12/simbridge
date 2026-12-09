@@ -1,5 +1,12 @@
 # Changelog
 
+## SimBridge 2.11.0-beta6
+
+- Fixed: on some phones (Galaxy A52) beta5 made call audio silent in both directions and the call
+  dropped after a few seconds. The new echo canceller could hold up the audio threads. It now
+  never blocks them, does its heavy checks far less often, and switches itself off for the call
+  if it would slow the audio down (`echo=off(slow)` in the levels log).
+
 ## SimBridge 2.11.0-beta5
 
 **Call audio on Qualcomm/Samsung phones (Galaxy A05s, A52 and similar)**
