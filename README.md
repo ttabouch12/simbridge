@@ -42,6 +42,13 @@ languages, free cloud engines or fully on-device.
   <img src="docs/images/simbridge-settings-hub.png" width="200" alt="Settings: connection, calls, messages and app">
 </p>
 <p align="center">
+  <img src="docs/images/simbridge-tools.png" width="200" alt="SIM phone tools: data use, networks, speed, ad blocking, downloads, forward texts">
+  <img src="docs/images/simbridge-adblock.png" width="200" alt="Ad blocking on the hotspot: switch, pause, overview, query log, lists, domains">
+  <img src="docs/images/simbridge-downloads.png" width="200" alt="Downloads: web and magnet links downloaded by the SIM phone">
+  <img src="docs/images/simbridge-forward-texts.png" width="200" alt="Forward texts: send received SMS to Telegram, WhatsApp, Discord and more">
+</p>
+<p align="center">
+  <img src="docs/images/simbridge-about.png" width="200" alt="About: credits, licenses, source code and Ko-fi">
   <img src="docs/images/simbridge-gateway.png" width="200" alt="SimBridge Gateway on the SIM phone">
 </p>
 
