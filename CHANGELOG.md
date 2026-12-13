@@ -1,5 +1,45 @@
 # Changelog
 
+## SimBridge 2.11.0
+
+**Ad blocking for every device on the SIM phone's hotspot**
+- Runs on the SIM phone using Shizuku (no root required) and covers every device on its hotspot, SimBridge or not.
+- Native dashboard in the SIM phone tab: switch, live status, pause for 1, 5 or 30 minutes, overview with a 24-hour chart, top sites, devices and DNS servers, live query log with search; tap a site to allow or block it.
+- Block lists (StevenBlack by default, suggested HaGeZi and OISD lists, your own lists), allow/deny rules (exact, wildcard, regex), deep CNAME inspection, local DNS and CNAME records, upstream DNS choice and blocking modes.
+- Pi-hole compatible API and a browser dashboard at `http://pi.hole:8080`.
+- Falls back to the normal hotspot if anything goes wrong. Uses more battery while on.
+- Or use your own Pi-hole server (v6, e.g. over Tailscale): status, daily numbers, pause, and recently blocked sites with an allow button.
+
+**Download manager on the SIM phone**
+- Web links, magnet links and .torrent files (libtorrent). Web downloads resume after a dropped connection.
+- Progress, speed, time left and peers; pause, resume, retry and remove.
+- Save the files to Downloads/SimBridge on the main phone over the hotspot or the same Wi-Fi.
+- Settings: Wi-Fi only (default), only while charging, speed limits, how many at once, keep sharing finished torrents (off by default).
+
+**Forward texts to chat apps**
+- The SIM phone sends received texts to Telegram, WhatsApp (free through CallMeBot), Discord, Slack, ntfy, Gotify, Pushbullet, Matrix or any webhook, even when the main phone is off or away.
+- Filters by sender and words in the text, a test button per destination, and retries for a day.
+
+**Photo and file backup to the SIM phone**
+- Backs up chosen folders to "SimBridge Backup" on the SIM phone's storage or SD card, on Wi-Fi while charging or by hand, sending only new or changed files.
+- Every file is checked with SHA-256 by the SIM phone; optionally free space on the main phone after the first backup, removing only confirmed files.
+
+**Call audio on Qualcomm/Samsung phones (Galaxy A05s, A52 and similar)**
+- Automatic notices when the SIM phone's audio system refuses the uplink or delivers a silent downlink, and switches method in the same call.
+- Echo canceller on the SIM phone removes your own voice when the phone loops it back into the call. It only turns on when it measures that echo and switches itself off if it would slow the audio down.
+
+**Texts on the SIM phone**
+- Keep all texts on the main phone or only the last year, 3 months or month; the SIM phone keeps everything and *Load older* in a chat fetches history.
+
+**Updates like an app store**
+- Stable or beta channel, downloads only on Wi-Fi, skip a version, changelog in the notification with install/skip buttons. The update's signature must match the installed app.
+
+**Also**
+- SIM phone app in 8 languages (English, Turkish, Spanish, French, Russian, Arabic, Persian, Chinese), following the phone or the per-app language.
+- About page (Settings > About): credits and licenses, source code, Ko-fi, and a hidden surprise.
+- The default texting app check sees SimBridge correctly.
+- Fixed text wrapping on the ad-blocking pause buttons and the speed test results.
+
 ## SimBridge 2.11.0-beta6
 
 - Fixed: on some phones (Galaxy A52) beta5 made call audio silent in both directions and the call
