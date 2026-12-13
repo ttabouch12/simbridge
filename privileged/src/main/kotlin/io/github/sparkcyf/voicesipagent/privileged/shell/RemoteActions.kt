@@ -38,6 +38,11 @@ internal object RemoteActions {
                 "installing"
             }
         }
+        // Lets the gateway write backups into shared storage and the SD card.
+        "all-files" -> {
+            val r = ShellEnv.run("appops", "set", self, "MANAGE_EXTERNAL_STORAGE", "allow")
+            if (r.exit == 0) "ok" else "error: ${r.out.trim()}"
+        }
         "mobile-data" -> {
             val on = arg == "on"
             val r = ShellEnv.run("svc", "data", if (on) "enable" else "disable")
@@ -55,6 +60,9 @@ internal object RemoteActions {
         }
         // Hotspot radio: "band" = 2 (2.4 GHz), 5 (5 GHz) or 0 (both / let the phone pick); answer "band,channel".
         "softap-info" -> softApInfo(ctx)
+        // Ad blocking: tunnel / upstream state, and hotspot devices with host names.
+        "router-state" -> RouterTunnel.state()
+        "router-clients" -> RouterTunnel.clients(ctx, shellTethering(ctx))
         "softap-band" -> setSoftApBand(ctx, arg.toInt())
         // Tethering hardware offload: on some chips it stalls the hotspot until a reboot.
         "tether-offload" -> {

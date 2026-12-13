@@ -120,7 +120,7 @@ fun OsmMap(lat: Double, lon: Double, accuracy: Double) {
         drawCircle(Color.White, 11f, c)
         drawCircle(Tint.Red, 8f, c)
     }
-    Text("© OpenStreetMap", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline)
+    Text("© OpenStreetMap contributors", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline)
 }
 
 /**

@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SimBridge ad blocking</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <!-- Login screen -->
+    <div class="login-screen" id="loginScreen">
+      <div class="login-container">
+        <h2>SimBridge ad blocking</h2>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" placeholder="Enter admin password" required>
+        </div>
+        <button class="btn-primary" id="loginBtn">Login</button>
+      </div>
+    </div>
+
+    <!-- Main layout (hidden until login) -->
+    <div class="main-layout" id="mainLayout" style="display:none;">
+      <div class="top-bar">
+        <span class="status-line" id="statusLine">Loading...</span>
+      </div>
+
+      <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+          <nav>
+            <a href="#dashboard" class="active" data-route="dashboard">Dashboard</a>
+            <a href="#queries" data-route="queries">Query Log</a>
+            <a href="#lists" data-route="lists">Lists</a>
+            <a href="#domains" data-route="domains">Domains</a>
+            <a href="#clients" data-route="clients">Clients</a>
+            <a href="#localdns" data-route="localdns">Local DNS</a>
+            <a href="#settings" data-route="settings">Settings</a>
+            <a href="#tools" data-route="tools">Tools</a>
+          </nav>
+        </aside>
+
+        <main class="content" id="content">
+          <!-- Dashboard -->
+          <section class="dashboard" id="dashboardSection">
+            <div class="stats-grid" id="statsGrid">
+              <!-- Stats boxes will be inserted here -->
+            </div>
+            <div class="charts-grid" id="chartsGrid">
+              <!-- Charts will be inserted here -->
+            </div>
+          </section>
+
+          <!-- Query Log -->
+          <section class="query-log" id="queryLogSection" style="display:none;">
+            <div class="filter-bar">
+              <input type="text" id="queryDomainFilter" placeholder="Domain filter...">
+              <select id="queryStatusFilter">
+                <option value="">All statuses</option>
+                <option value="GRAVITY">Blocked</option>
+                <option value="FORWARDED">Forwarded</option>
+                <option value="CACHE">From cache</option>
+                <option value="ALLOWLIST">Allowed</option>
+              </select>
+              <select id="queryTypeFilter">
+                <option value="">All types</option>
+                <option value="A">A</option>
+                <option value="AAAA">AAAA</option>
+              </select>
+              <label>
+                <input type="checkbox" id="autoRefresh"> Auto refresh (5s)
+              </label>
+            </div>
+            <div class="table-wrapper" id="queriesTableWrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>Type</th>
+                    <th>Domain</th>
+                    <th>Client</th>
+                    <th>Status</th>
+                    <th>Reply</th>
+                    <th>Duration ms</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="queriesTableBody">
+                  <tr><td colspan="8" style="color:#888">Loading queries...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Lists -->
+          <section class="lists" id="listsSection" style="display:none;">
+            <div class="lists-table-wrapper" id="listsTableWrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Enabled</th>
+                    <th>Address</th>
+                    <th>Comment</th>
+                    <th>Domains</th>
+                    <th>Status</th>
+                    <th>Last Updated</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="listsTableBody">
+                  <tr><td colspan="7" style="color:#888">Loading lists...</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="suggested-lists" id="suggestedLists">
+              <h3>Suggested lists</h3>
+              <div id="suggestedListItems"></div>
+            </div>
+
+            <div class="add-list-form" id="addListForm">
+              <h3>Add new list</h3>
+              <div class="form-group">
+                <input type="text" id="newListAddress" placeholder="Address (URL)">
+              </div>
+              <div class="form-group">
+                <input type="text" id="newListComment" placeholder="Comment">
+              </div>
+              <button class="btn-primary" id="addListBtn">Add list</button>
+            </div>
+          </section>
+
+          <!-- Domains -->
+          <section class="domains" id="domainsSection" style="display:none;">
+            <div class="filter-tabs" id="domainFilterTabs">
+              <button class="tab-active" data-filter="all">All</button>
+              <button data-filter="allow">Allow</button>
+              <button data-filter="deny">Deny</button>
+            </div>
+            <div class="domains-table-wrapper" id="domainsTableWrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Domain</th>
+                    <th>Type</th>
+                    <th>Kind</th>
+                    <th>Comment</th>
+                    <th>Enabled</th>
+                    <th>Date Added</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="domainsTableBody">
+                  <tr><td colspan="7" style="color:#888">Loading domains...</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="add-domain-form" id="addDomainForm">
+              <h3>Add domain rule</h3>
+              <div class="form-group">
+                <input type="text" id="newDomain" placeholder="Domain or regex">
+              </div>
+              <div class="form-group">
+                <select id="newDomainType">
+                  <option value="allow">Allow</option>
+                  <option value="deny">Deny</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <select id="newDomainKind">
+                  <option value="exact">Exact</option>
+                  <option value="regex">Regex</option>
+                </select>
+              </div>
+              <label>
+                <input type="checkbox" id="newDomainWildcard"> Add as wildcard
+              </label>
+              <div class="form-group">
+                <input type="text" id="newDomainComment" placeholder="Comment">
+              </div>
+              <button class="btn-primary" id="addDomainBtn">Add rule</button>
+            </div>
+          </section>
+
+          <!-- Clients -->
+          <section class="clients" id="clientsSection" style="display:none;">
+            <div class="clients-table-wrapper" id="clientsTableWrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Online</th>
+                    <th>Name</th>
+                    <th>IP</th>
+                    <th>MAC</th>
+                    <th>First Seen</th>
+                    <th>Last Seen</th>
+                    <th>Queries</th>
+                  </tr>
+                </thead>
+                <tbody id="clientsTableBody">
+                  <tr><td colspan="7" style="color:#888">Loading clients...</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="hotspot-note" id="hotspotNote"></div>
+          </section>
+
+          <!-- Local DNS -->
+          <section class="local-dns" id="localDnsSection" style="display:none;">
+            <div class="dns-sections">
+              <div class="dns-section" id="hostsSection">
+                <h3>DNS records</h3>
+                <div class="add-form" id="addHostForm">
+                  <input type="text" id="newHostIp" placeholder="IP">
+                  <input type="text" id="newHostDomain" placeholder="Domain">
+                  <button class="btn-primary" id="addHostBtn">Add</button>
+                </div>
+                <div class="table-wrapper" id="hostsTableWrapper">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>IP</th>
+                        <th>Domain</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="hostsTableBody">
+                      <tr><td colspan="3" style="color:#888">Loading hosts...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="dns-section" id="cnameSection">
+                <h3>CNAME records</h3>
+                <div class="add-form" id="addCnameForm">
+                  <input type="text" id="newCnameDomain" placeholder="Domain">
+                  <input type="text" id="newCnameTarget" placeholder="Target">
+                  <button class="btn-primary" id="addCnameBtn">Add</button>
+                </div>
+                <div class="table-wrapper" id="cnameTableWrapper">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Domain</th>
+                        <th>Target</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="cnameTableBody">
+                      <tr><td colspan="3" style="color:#888">Loading CNAME records...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Settings -->
+          <section class="settings" id="settingsSection" style="display:none;">
+            <div class="config-grid" id="configGrid">
+              <!-- Config fields will be inserted here -->
+            </div>
+
+            <div class="change-password" id="changePassword">
+              <h3>Change password</h3>
+              <div class="form-group">
+                <label>New password</label>
+                <input type="password" id="newPassword1" placeholder="Enter new password">
+              </div>
+              <div class="form-group">
+                <label>Confirm password</label>
+                <input type="password" id="newPassword2" placeholder="Confirm new password">
+              </div>
+              <button class="btn-primary" id="savePasswordBtn">Save password</button>
+              <p id="passwordError" style="color:red;display:none;">Passwords do not match</p>
+            </div>
+          </section>
+
+          <!-- Tools -->
+          <section class="tools" id="toolsSection" style="display:none;">
+            <div class="tools-grid" id="toolsGrid">
+              <!-- Tools will be inserted here -->
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+  </div>
+<script src="core.js" defer></script><script src="dashboard.js" defer></script><script src="queries.js" defer></script><script src="pages.js" defer></script><script src="settings.js" defer></script></body>
+</html>

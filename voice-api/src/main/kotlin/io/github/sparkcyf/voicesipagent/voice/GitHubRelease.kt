@@ -13,7 +13,8 @@ import java.security.MessageDigest
 object GitHubRelease {
     const val REPO = "ttabouch12/simbridge"
 
-    data class Release(val version: String, val assets: Map<String, String>)
+    /** [notes]: the release's changelog text (markdown as written on GitHub). */
+    data class Release(val version: String, val assets: Map<String, String>, val notes: String = "", val prerelease: Boolean = false)
 
     private fun open(url: String) = (URL(url).openConnection() as HttpURLConnection).apply {
         connectTimeout = 15_000; readTimeout = 30_000
@@ -21,17 +22,61 @@ object GitHubRelease {
         setRequestProperty("User-Agent", "SimBridge")
     }
 
-    /** The latest release: version without the "v" and asset name -> download URL. */
-    fun latest(repo: String = REPO): Release {
-        val c = open("https://api.github.com/repos/$repo/releases/latest").apply { setRequestProperty("Accept", "application/vnd.github+json") }
-        val json = c.inputStream.use { it.readBytes().toString(Charsets.UTF_8) }
+    private fun api(path: String): String =
+        open("https://api.github.com/repos/$path").apply { setRequestProperty("Accept", "application/vnd.github+json") }
+            .inputStream.use { it.readBytes().toString(Charsets.UTF_8) }
+
+    /** The latest stable release: version without the "v" and asset name -> download URL. */
+    fun latest(repo: String = REPO): Release = parse(api("$repo/releases/latest"))
+
+    /** One release by version ("2.10.0"). */
+    fun byVersion(version: String, repo: String = REPO): Release = parse(api("$repo/releases/tags/v$version"))
+
+    /**
+     * The newest release on a channel: stable only, or ([beta]) also betas and release
+     * candidates, whichever version is highest.
+     */
+    fun newest(beta: Boolean, repo: String = REPO): Release {
+        if (!beta) return latest(repo)
+        val tags = Regex(""""tag_name"\s*:\s*"v([0-9][^"]*)"""").findAll(api("$repo/releases?per_page=20"))
+            .map { it.groupValues[1] }.toList()
+        val best = tags.fold(null as String?) { b, t -> if (b == null || newer(t, b)) t else b } ?: return latest(repo)
+        return byVersion(best, repo)
+    }
+
+    private fun parse(json: String): Release {
         val tag = Regex(""""tag_name"\s*:\s*"v?([^"]+)"""").find(json)?.groupValues?.get(1) ?: error("no release tag")
         // Each asset's download URL ends with its file name.
         val assets = Regex(""""browser_download_url"\s*:\s*"([^"]+)"""").findAll(json)
             .map { it.groupValues[1] }
             .associateBy { java.net.URLDecoder.decode(it.substringAfterLast('/'), "UTF-8") }
-        return Release(tag, assets)
+        val body = Regex(""""body"\s*:\s*"((?:[^"\\]|\\.)*)"""").find(json)?.groupValues?.get(1)?.let(::unescape).orEmpty()
+        val pre = Regex(""""prerelease"\s*:\s*true""").containsMatchIn(json)
+        return Release(tag, assets, body, pre)
     }
+
+    /** JSON string escapes to text. */
+    internal fun unescape(s: String): String {
+        val sb = StringBuilder(s.length)
+        var i = 0
+        while (i < s.length) {
+            val c = s[i]
+            if (c != '\\' || i + 1 >= s.length) { sb.append(c); i++; continue }
+            when (val e = s[i + 1]) {
+                'n' -> sb.append('\n'); 'r' -> {}; 't' -> sb.append('\t'); 'b' -> {}; 'f' -> {}
+                'u' -> if (i + 5 < s.length) { sb.append(s.substring(i + 2, i + 6).toInt(16).toChar()); i += 4 }
+                else -> sb.append(e)
+            }
+            i += 2
+        }
+        return sb.toString()
+    }
+
+    /** Changelog markdown as plain lines for a notification: no headings, bold or link syntax. */
+    fun plainNotes(md: String, maxLines: Int = 12): String = md.lines()
+        .map { it.trim().removePrefix("#").removePrefix("#").removePrefix("#").trim().replace("**", "").replace(Regex("""\[([^\]]+)]\([^)]*\)"""), "$1") }
+        .filter { it.isNotBlank() }
+        .take(maxLines).joinToString("\n")
 
     /** Downloads [url] to [to], reporting progress 0..100. */
     fun download(url: String, to: File, onProgress: (Int) -> Unit = {}) {
@@ -54,6 +99,8 @@ object GitHubRelease {
         }
         if (total > 0 && done != total) error("download incomplete")
     }
+
+    fun sha256Hex(b: ByteArray): String = MessageDigest.getInstance("SHA-256").digest(b).joinToString("") { "%02x".format(it) }
 
     fun sha256(f: File): String {
         val md = MessageDigest.getInstance("SHA-256")

@@ -63,11 +63,13 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.material.icons.filled.Computer
 import androidx.compose.material.icons.filled.Contacts
+import androidx.compose.material.icons.filled.Inbox
 import androidx.compose.material.icons.filled.Refresh
 import io.github.simbridge.R
 import androidx.compose.ui.graphics.Color
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Call
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -94,6 +96,7 @@ import kotlinx.coroutines.delay
 fun SettingsScreen(core: LinkCore, section: Int? = null, onSection: (Int?) -> Unit = {}, onSimPhone: () -> Unit = {},
                    onBlocked: () -> Unit = {}, onRecordings: () -> Unit = {}) {
     if (section == null) { SettingsHub(core, onSection); return }
+    if (section == ABOUT_SECTION) { AboutScreen { onSection(null) }; return }
     val ctx = LocalContext.current
     val status by core.status.collectAsState()
     var pasting by remember { mutableStateOf(false) }
@@ -348,6 +351,26 @@ fun SettingsScreen(core: LinkCore, section: Int? = null, onSection: (Int?) -> Un
                     }
                 }
 
+                // Texts on this phone: the SIM phone keeps them all, so older ones can live there.
+                var keep by remember { mutableStateOf(core.prefs.keepMessagesDays) }
+                Card(Icons.Filled.Inbox, stringResource(R.string.msg_keep_title), stringResource(R.string.msg_keep_text), ok = true) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(0 to R.string.keep_all, 365 to R.string.keep_1y, 90 to R.string.keep_3m, 30 to R.string.keep_1m).forEach { (d, label) ->
+                            androidx.compose.material3.FilterChip(keep == d, {
+                                keep = d; core.prefs.keepMessagesDays = d; core.store.applyRetention(d)
+                            }, { Text(stringResource(label)) })
+                        }
+                    }
+                }
+
+                BackupCard()
+
+                val openUrl: (String) -> Unit = { u -> runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(u))) } }
+                var ownPihole by remember { mutableStateOf(core.prefs.piholeUrl.isNotBlank()) }
+                // Ad blocking on the SIM phone lives in the SIM phone tab; this is for a Pi-hole of your own.
+                if (ownPihole) PiholeCard(core.prefs, openUrl)
+                else TextButton({ ownPihole = true }) { Text(stringResource(R.string.ab_own_pihole)) }
+
                 val upState by io.github.simbridge.Updater.state.collectAsState()
                 var auto by remember { mutableStateOf(core.prefs.autoUpdate) }
                 val gw = core.control.status.collectAsState().value
@@ -365,6 +388,25 @@ fun SettingsScreen(core: LinkCore, section: Int? = null, onSection: (Int?) -> Un
                         Text(stringResource(R.string.upd_auto), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
                         Switch(auto, { auto = it; core.prefs.autoUpdate = it })
                     }
+                    var wifiOnly by remember { mutableStateOf(core.prefs.updateWifiOnly) }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.upd_wifi), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                        Switch(wifiOnly, { wifiOnly = it; core.prefs.updateWifiOnly = it })
+                    }
+                    var beta by remember { mutableStateOf(core.prefs.updateBeta) }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(R.string.upd_beta), style = MaterialTheme.typography.bodyLarge)
+                            Text(stringResource(R.string.upd_beta_n), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Switch(beta, { beta = it; core.prefs.updateBeta = it; io.github.simbridge.UpdateCheck.maybeCheck(ctx, force = true) })
+                    }
+                    // What's new in the offered version, from its release notes.
+                    val notes = io.github.simbridge.UpdateCheck.notes(ctx)
+                    if (latest != null && notes.isNotBlank()) {
+                        Text(stringResource(R.string.upd_whats_new), style = MaterialTheme.typography.labelLarge)
+                        Text(notes, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                     when (upState.phase) {
                         io.github.simbridge.Updater.Phase.DOWNLOADING -> {
                             Text(stringResource(R.string.upd_downloading, upState.progress), style = MaterialTheme.typography.bodyMedium)
@@ -381,13 +423,14 @@ fun SettingsScreen(core: LinkCore, section: Int? = null, onSection: (Int?) -> Un
                         if (latest != null) FilledTonalButton({ io.github.simbridge.Updater.install(ctx, latest!!) },
                             enabled = upState.phase != io.github.simbridge.Updater.Phase.DOWNLOADING && upState.phase != io.github.simbridge.Updater.Phase.INSTALLING
                         ) { Text(stringResource(R.string.upd_install)) }
+                        if (latest != null) TextButton({ io.github.simbridge.UpdateCheck.skip(ctx, latest!!) }) { Text(stringResource(R.string.upd_skip)) }
                     }
                     // The SIM phone updates itself too; this asks it to do it now.
                     if (gw != null && gw.version.isNotBlank()) {
                         Text(stringResource(if (gwOld) R.string.upd_gw_old else R.string.upd_gw_ok, gw.version, release ?: gw.version),
                             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         var asked by remember { mutableStateOf(false) }
-                        if (gwOld) FilledTonalButton({ asked = core.control.updateGateway() }, enabled = !asked) {
+                        if (gwOld) FilledTonalButton({ asked = core.control.updateGateway(core.prefs.updateBeta) }, enabled = !asked) {
                             Text(stringResource(if (asked) R.string.upd_gw_asked else R.string.upd_gw_now))
                         }
                     }
@@ -608,7 +651,9 @@ internal val SECTIONS = listOf(
     SettingsSection(R.string.set_tab_calls, R.string.sec_calls_sub, Icons.Filled.Call, Tint.Green),
     SettingsSection(R.string.set_tab_messages, R.string.sec_messages_sub, Icons.Filled.Sms, Tint.Purple),
     SettingsSection(R.string.set_tab_app, R.string.sec_app_sub, Icons.Filled.Security, Tint.Orange),
+    SettingsSection(R.string.about_title, R.string.about_sub, Icons.Filled.Info, Tint.Teal),
 )
+internal const val ABOUT_SECTION = 4
 
 /** Settings, top level: the connection state, then one row per section. */
 @Composable

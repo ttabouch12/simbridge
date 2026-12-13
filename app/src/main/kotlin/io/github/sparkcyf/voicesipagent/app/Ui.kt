@@ -37,6 +37,21 @@ enum class UiLang { RU, EN, ZH;
 @Volatile
 var currentUiLang: UiLang = UiLang.RU
 
+/**
+ * A text from string resources, in the app's language (the phone's language, or the one picked for
+ * SimBridge Gateway in Android's per-app language settings). Safe to call anywhere.
+ */
+fun tr(@androidx.annotation.StringRes id: Int, vararg args: Any?): String =
+    GatewayApp.instance.resources.let { if (args.isEmpty()) it.getString(id) else it.getString(id, *args) }
+
+/** Opens Android's language setting for this app (per-app language on Android 13+). */
+fun openLanguageSettings(ctx: android.content.Context) {
+    val i = if (android.os.Build.VERSION.SDK_INT >= 33)
+        android.content.Intent(android.provider.Settings.ACTION_APP_LOCALE_SETTINGS, android.net.Uri.fromParts("package", ctx.packageName, null))
+    else android.content.Intent(android.provider.Settings.ACTION_LOCALE_SETTINGS)
+    runCatching { ctx.startActivity(i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+}
+
 /** Pick the string for the current UI language. Safe to call anywhere. */
 fun t(ru: String, en: String, zh: String): String = when (currentUiLang) {
     UiLang.RU -> ru
@@ -63,7 +78,7 @@ fun InfoButton(key: String) {
     if (open) {
         AlertDialog(
             onDismissRequest = { open = false },
-            confirmButton = { TextButton(onClick = { open = false }) { Text(t("Понятно", "Got it", "知道了")) } },
+            confirmButton = { TextButton(onClick = { open = false }) { Text(tr(R.string.gw_got_it)) } },
             title = { Text(entry.first, fontWeight = FontWeight.SemiBold) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -88,120 +103,25 @@ fun LabelWithInfo(label: String, infoKey: String?, style: androidx.compose.ui.te
  * Keep bodies self-contained and practical: what it is, why, and where to get anything it needs.
  */
 fun helpText(key: String, lang: UiLang): Pair<String, String>? {
-    fun p(titleRu: String, titleEn: String, bodyRu: String, bodyEn: String, titleZh: String, bodyZh: String) =
-        when (lang) {
-            UiLang.RU -> titleRu to bodyRu
-            UiLang.EN -> titleEn to bodyEn
-            UiLang.ZH -> titleZh to bodyZh
-        }
-    return when (key) {
-        "takeover" -> p(
-            "Перехват звонков", "Take over calls",
-            "Главный выключатель. Включён — входящие сотовые звонки на SIM этого телефона перехватываются и переводятся на твой софтфон по интернету. Выключен — звонки звонят как обычно на этом телефоне.",
-            "Master switch. On: incoming cellular calls on this phone's SIM are intercepted and bridged to your softphone over the internet. Off: calls ring normally on this phone.",
-            "接管来电",
-            "总开关。开启时，本机 SIM 卡的蜂窝来电会通过网络转接到软电话。关闭时，本机按平常方式响铃。",
-        )
-        "server_mode" -> p(
-            "Режим «устройство в себе»", "Device-in-itself mode",
-            "Включён (рекомендуется): этот телефон сам работает SIP-сервером. Твой софтфон (например baresip) регистрируется прямо на него — внешний сервер/АТС не нужны.\n\nВыключен: шлюз сам подключается к внешней SIP-АТС — тогда заполни поля PBX host / user / password ниже.",
-            "On (recommended): this phone is its own SIP server. Your softphone (e.g. baresip) registers straight to it — no external server/PBX needed.\n\nOff: the gateway registers to an external SIP PBX — then fill in PBX host / user / password below.",
-            "内置 SIP 服务器模式",
-            "开启（推荐）时，本机充当 SIP 服务器，软电话（如 baresip）直接注册到本机，无需外部服务器或 PBX。\n\n关闭时，网关会注册到外部 SIP PBX。请填写下方的 PBX 主机地址、用户名和密码。",
-        )
-        "local_port" -> p(
-            "Порт регистратора", "Local SIP port",
-            "UDP-порт, на котором этот телефон ждёт регистрацию софтфона. Именно его указываешь в софтфоне как адрес: «<IP телефона>:<порт>», транспорт UDP. По умолчанию 5062.",
-            "The UDP port this phone listens on for the softphone's registration. Enter it in the softphone as «<phone IP>:<port>», transport UDP. Default 5062.",
-            "本地 SIP 端口",
-            "本机通过此 UDP 端口接收软电话注册请求。在软电话中输入「<手机 IP>:<端口>」，传输协议选 UDP。默认端口为 5062。",
-        )
-        "lease" -> p(
-            "Аренда регистрации", "Registration lease",
-            "Сколько секунд держать регистрацию софтфона. Софтфон обновляет её примерно раз в половину этого времени. Больше значение — реже обновления, устойчивее к «засыпанию» софтфона в фоне. Адрес удерживается ещё примерно вдвое дольше, прежде чем шлюз решит, что телефон пропал. По умолчанию 600 с.\n\nЕсли регистрация у тебя «протухает» — увеличь это значение (например, 1200) и убери ограничения батареи у софтфона.",
-            "How many seconds to keep the softphone's registration. The softphone refreshes it about every half of this. Larger = fewer refreshes, more tolerant of the softphone sleeping in the background. The contact is held for about twice this before the gateway gives up. Default 600 s.\n\nIf your registration keeps expiring, raise this (e.g. 1200) and lift battery limits on the softphone.",
-            "注册有效期",
-            "软电话注册的有效期，单位为秒。软电话通常每隔半个有效期重新注册。数值越大，注册刷新越少，也更能容忍软电话在后台休眠。网关会将最后一次登记的联系地址保留约两个有效期。默认 600 秒。\n\n如果注册频繁过期，请增大此值（例如 1200）并为软电话解除电池限制。",
-        )
-        "pbx" -> p(
-            "Внешняя АТС (PBX)", "External PBX",
-            "Нужны только если «Режим устройство в себе» выключен. PBX host — адрес сервера; user/password — логин на нём; SIP domain — домен, если отличается от адреса.",
-            "Only needed when Device-in-itself mode is off. PBX host — the server address; user/password — your login there; SIP domain — the domain if different from the address.",
-            "外部 PBX",
-            "仅在关闭内置 SIP 服务器模式时需要填写。PBX 主机地址是服务器地址，用户名和密码用于登录。如果 SIP 域名与地址不同，请另行填写。",
-        )
-        "inbound_target" -> p(
-            "Куда переводить входящие", "Inbound → SIP target",
-            "SIP-адресат, которому отдаётся входящий сотовый звонок. Пусто — на твой зарегистрированный софтфон (в режиме «устройство в себе») или на имя пользователя (в режиме АТС).",
-            "The SIP destination an incoming cellular call is handed to. Empty — your registered softphone (device-in-itself mode) or the username (PBX mode).",
-            "来电转接的 SIP 目标",
-            "蜂窝来电转接到的 SIP 地址。留空时，内置服务器模式下转到已注册的软电话，PBX 模式下使用账户名。",
-        )
-        "prefixes" -> p(
-            "Префиксы для исходящих", "Dial-out prefixes",
-            "Ограничение на номера, которые можно набирать через SIM (для будущих исходящих звонков). Через запятую. Пусто — любой номер.",
-            "Restricts which numbers may be dialed out through the SIM (for future outbound calls). Comma-separated. Empty — any number.",
-            "外拨号码前缀",
-            "限制可通过 SIM 卡外拨的号码（适用于未来的外拨功能）。使用逗号分隔，留空则允许任意号码。",
-        )
-        "busy" -> p(
-            "Второй звонок при занятости", "Second call while busy",
-            "Reject — отклонять второй входящий во время разговора. Leave to phone — оставить его обычной звонилке телефона (а SIP-стороне вернуть «занято»).",
-            "Reject — refuse a second incoming call during a conversation. Leave to phone — let the phone's native dialer handle it (SIP side gets busy).",
-            "通话中的第二个来电",
-            "选择「拒接」会拒绝通话中的第二个来电。选择「交给系统电话应用」会由系统电话应用处理，SIP 端收到忙线响应。",
-        )
-        "call_access" -> p(
-            "Доступ к звонкам", "Call access",
-            "Как приложение получает доступ к звонкам. Automatic — само. Alongside dialer — рядом со штатной звонилкой (роль «телефон по умолчанию» не забирается, обычно лучший вариант). Default dialer — стать телефоном по умолчанию (нужно на части прошивок и на Android 11, если «рядом» не работает).",
-            "How the app gets access to calls. Automatic — chooses for you. Alongside dialer — works next to the native dialer without taking the default-dialer role (usually best). Default dialer — become the default phone app (needed on some firmwares and Android 11 if the alongside mode fails).",
-            "通话访问",
-            "应用访问通话的方式。「自动」会自动选择。「与原电话应用并行」无需成为默认电话应用，通常优先选择。「默认电话应用」会接管该角色。某些系统需要这种方式，Android 11 的并行方式失效时也可使用。",
-        )
-        "keep_dialer" -> p(
-            "Сохранять роль звонилки", "Keep default-dialer role",
-            "Если шлюз был «телефоном по умолчанию» — при выключении оставить роль за ним, а не возвращать прежнюю звонилку. Применяется при следующем выключении.",
-            "If the gateway was the default phone app, keep that role when switching off instead of restoring the previous dialer. Applies at the next switch-off.",
-            "保留默认电话应用角色",
-            "如果网关是默认电话应用，关闭网关时会保留该角色，下次关闭时生效。",
-        )
-        "audio_method" -> p(
-            "Способ захвата звука", "Cellular audio method",
-            "САМЫЙ ВАЖНЫЙ параметр при проблемах со звуком — зависит от модели телефона.\n\n• Direct telephony — прямой захват тракта телефонии (рабочий на многих Qualcomm, в т.ч. Nubia).\n• Call redirection — официальная переадресация звука (Android 13+), на части устройств не работает.\n• Automatic — выбор сам, но иногда ошибается.\n\nКак проверить: включи «pjsip debug log», позвони, в журнале найди строку «tap closed … method=… backendFailures=…». Правильный метод: backendFailures ПУСТО и собеседники слышат друг друга. Если тишина или есть «record read 0» — переключи метод и позвони снова.",
-            "THE most important setting for audio problems — it depends on the phone model.\n\n• Direct telephony — direct capture of the telephony path (works on many Qualcomm phones, incl. Nubia).\n• Call redirection — the official call-audio redirection (Android 13+); fails on some devices.\n• Automatic — chooses for you, but sometimes wrongly.\n\nHow to check: turn on «pjsip debug log», make a call, find the log line «tap closed … method=… backendFailures=…». The right method shows backendFailures EMPTY and both sides hear each other. If there's silence or «record read 0», switch the method and call again.",
-            "蜂窝通话音频方式",
-            "这是排查音频问题时最重要的设置，具体取决于手机型号。\n\n• 直接访问通话音频：直接从电话音频通路采集声音，支持许多采用高通芯片的手机，包括努比亚。\n• 重定向通话音频：使用 Android 13 及以上版本提供的通话音频重定向，部分设备不支持。\n• 自动：由应用自动选择，有时可能选错。\n\n验证方法：开启「pjsip debug log」后拨打电话，查看日志中的「tap closed … method=… backendFailures=…」。正常时 backendFailures 为空，双方都能听见对方。如果没有声音，或看到「record read 0」，请切换方式后重试。",
-        )
-        "mute_earpiece" -> p(
-            "Глушить динамик шлюза", "Mute local call output",
-            "Глушить звук вызова из динамика самого телефона-шлюза, пока идёт мост (чтобы он не «фонил» рядом). Применяется со следующего звонка.",
-            "Mute the call audio from the gateway phone's own speaker while bridging. Applies from the next call.",
-            "将本机通话声音静音",
-            "转接通话时让网关手机的扬声器保持静音。下次通话时生效。",
-        )
-        "loopback" -> p(
-            "Эхо-тест", "Loopback test",
-            "Диагностика: входящие звонки не соединяются с софтфоном, а возвращаются эхом звонящему. Удобно проверить сам звуковой тракт. В обычной работе — выкл.",
-            "Diagnostic: incoming calls are echoed back to the caller instead of bridging to the softphone. Handy to test the audio path. Keep off in normal use.",
-            "回环测试",
-            "此诊断会将来电音频回放给来电者，用于测试音频通路。测试时不转接到软电话，平时请关闭。",
-        )
-        "debug_log" -> p(
-            "Подробный журнал", "Debug log",
-            "Включает подробный журнал (номера маскируются). Нужен для диагностики звука и регистрации. В обычной работе можно выключить.",
-            "Enables verbose logging (phone numbers masked). Useful for diagnosing audio and registration. Can be off in normal use.",
-            "调试日志",
-            "开启详细日志，电话号码会被遮蔽。适合排查音频和注册问题，平时可以关闭。",
-        )
-        "language" -> p(
-            "Язык интерфейса", "Interface language",
-            "Язык этого приложения. Меняется сразу, перезапуск не нужен.",
-            "The language of this app. Applies immediately, no restart needed.",
-            "界面语言",
-            "切换应用语言后立即生效，无需重启。",
-        )
-        else -> null
+    val (title, body) = when (key) {
+        "takeover" -> R.string.help_takeover_title to R.string.help_takeover_body
+        "server_mode" -> R.string.help_server_mode_title to R.string.help_server_mode_body
+        "local_port" -> R.string.help_local_port_title to R.string.help_local_port_body
+        "lease" -> R.string.help_lease_title to R.string.help_lease_body
+        "pbx" -> R.string.help_pbx_title to R.string.help_pbx_body
+        "inbound_target" -> R.string.help_inbound_target_title to R.string.help_inbound_target_body
+        "prefixes" -> R.string.help_prefixes_title to R.string.help_prefixes_body
+        "busy" -> R.string.help_busy_title to R.string.help_busy_body
+        "call_access" -> R.string.help_call_access_title to R.string.help_call_access_body
+        "keep_dialer" -> R.string.help_keep_dialer_title to R.string.help_keep_dialer_body
+        "audio_method" -> R.string.help_audio_method_title to R.string.help_audio_method_body
+        "mute_earpiece" -> R.string.help_mute_earpiece_title to R.string.help_mute_earpiece_body
+        "loopback" -> R.string.help_loopback_title to R.string.help_loopback_body
+        "debug_log" -> R.string.help_debug_log_title to R.string.help_debug_log_body
+        "language" -> R.string.help_language_title to R.string.help_language_body
+        else -> return null
     }
+    return tr(title) to tr(body)
 }
 
 /** FAQ / help content, as a list of (question, answer) pairs in the current language. */

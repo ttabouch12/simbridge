@@ -108,6 +108,27 @@ class MessageStore(context: Context) : SQLiteOpenHelper(context, "messages.db", 
         return id
     }
 
+    /** True when this exact text is stored already (loading older texts twice adds nothing). */
+    fun hasExact(address: String, time: Long, body: String): Boolean = readableDatabase.rawQuery(
+        "SELECT 1 FROM m WHERE k=? AND ts=? AND body=? LIMIT 1", arrayOf(keyOf(address), time.toString(), body)).use { it.moveToFirst() }
+
+    /**
+     * Frees this phone of plain texts older than [cutoff]: they stay on the SIM phone and come back
+     * on demand. Starred texts, attachments, voicemails and SimBridge alerts are kept.
+     */
+    fun pruneBefore(cutoff: Long): Int {
+        val n = writableDatabase.delete("m", "ts < ? AND att = '' AND star = 0 AND gateway_alert IS NULL",
+            arrayOf(cutoff.toString()))
+        if (n > 0) changed()
+        return n
+    }
+
+    /** Keeps [days] of texts on this phone (0 = all), in the background. */
+    fun applyRetention(days: Int) {
+        if (days <= 0) return
+        Thread({ runCatching { pruneBefore(System.currentTimeMillis() - days * 86_400_000L) } }, "retention").start()
+    }
+
     /** Every message, oldest first (backup). */
     fun all(): List<Msg> = readableDatabase.rawQuery("SELECT * FROM m ORDER BY ts, id", null).use { c ->
         ArrayList<Msg>().apply { while (c.moveToNext()) add(c.msg()) }

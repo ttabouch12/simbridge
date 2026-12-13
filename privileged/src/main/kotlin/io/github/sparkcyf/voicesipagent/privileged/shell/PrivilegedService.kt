@@ -73,6 +73,7 @@ class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
     override fun destroy() {
         enforceCaller()
         Log.i(TAG, "destroy")
+        RouterTunnel.close()
         closeCallAudio()
         exitProcess(0)
     }
@@ -269,6 +270,16 @@ class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
     override fun setCompanionPowerMode(on: Boolean, packageName: String, savedState: String): String {
         enforceCaller(packageName)
         return PowerProfile.apply(on, packageName, savedState)
+    }
+
+    override fun openRouterTunnel(lifeline: android.os.IBinder): ParcelFileDescriptor {
+        enforceCaller()
+        return RouterTunnel.open(shellCtx, lifeline)
+    }
+
+    override fun closeRouterTunnel() {
+        enforceCaller()
+        RouterTunnel.close()
     }
 
     override fun remoteAction(action: String, arg: String): String {

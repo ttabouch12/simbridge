@@ -18,6 +18,8 @@ import android.os.VibratorManager
 import android.telephony.SubscriptionManager
 import android.telephony.TelephonyManager
 import io.github.sparkcyf.voicesipagent.voice.redactNumber
+import io.github.sparkcyf.voicesipagent.app.dl.Downloads
+import io.github.sparkcyf.voicesipagent.app.dl.FileServer
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -29,7 +31,7 @@ import org.json.JSONObject
  */
 /** Control operations that change something on this phone; each is written to the [Audit] log. */
 private val AUDITED = setOf("hotspot-band", "tether-offload", "machine", "control", "ussd", "ussd-reply", "screen-start", "network-mode", "apn-select", "apn-add", "sms-app",
-    "at-place", "charge-limit", "locate", "block-rules", "voicemail")
+    "at-place", "charge-limit", "locate", "block-rules", "voicemail", "dl-add", "fwd-set")
 
 /** Who changed what on this phone, and when (the last 200 entries). */
 object Audit {
@@ -134,7 +136,8 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
             "test-call" -> android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(
                 { rt.testCall("+905550000002") }, o.optInt("delay", 10).coerceIn(0, 60) * 1000L)
             // A main phone asks the SIM phone to update SimBridge Gateway now.
-            "self-update" -> GatewayUpdater.check(app, force = true, privileged = { a, x -> rt.shizuku.service?.let { privilegedRaw(a, x) } }) { rt.alerts.post(GatewayAlertKind.UPDATE, it) }
+            "self-update" -> GatewayUpdater.check(app, force = true, privileged = { a, x -> rt.shizuku.service?.let { privilegedRaw(a, x) } },
+                beta = if (o.has("beta")) o.optBoolean("beta") else null) { rt.alerts.post(GatewayAlertKind.UPDATE, it) }
             "contacts-get" -> rt.worker {
                 val all = ContactNames.everyNumber(app)
                 val parts = all.chunked(300).ifEmpty { listOf(emptyList()) }
@@ -143,7 +146,55 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
                         .put("list", JSONArray(part.map { (name, n) -> JSONObject().put("name", name).put("n", n) })), from)
                 }
             }
+            // A main phone asks for older texts of one conversation (it keeps only recent ones).
+            "history" -> rt.worker {
+                val limit = o.optInt("limit", 40).coerceIn(1, 100)
+                val items = smsHistory(o.optString("addr"), o.optLong("before", Long.MAX_VALUE), limit)
+                val parts = items.chunked(20).ifEmpty { listOf(emptyList()) }
+                parts.forEachIndexed { i, part ->
+                    send(JSONObject().put("op", "history-part").put("addr", o.optString("addr")).put("part", i).put("of", parts.size)
+                        .put("more", items.size >= limit).put("items", JSONArray(part)), from)
+                }
+            }
+            // A main phone starts a photo / file backup to this phone (Wi-Fi, charging).
+            "backup-start" -> rt.worker {
+                // Writing into shared storage needs "all files access"; Shizuku grants it.
+                if (!android.os.Environment.isExternalStorageManager()) privilegedRaw("all-files", "")
+                val token = java.util.UUID.randomUUID().toString().replace("-", "")
+                val ok = runCatching { BackupServer.start(app, token, o.optString("device")) }.isSuccess
+                send(JSONObject().put("op", "backup-ready").put("ok", ok && android.os.Environment.isExternalStorageManager())
+                    .put("port", BackupServer.PORT).put("token", token).put("roots", BackupServer.roots(app)), from)
+            }
             "data-detail" -> send(dataDetail(), from)
+            "adblock-state" -> rt.worker { send(adblockState(), from) }
+            "adblock-set" -> rt.worker {
+                io.github.sparkcyf.voicesipagent.app.router.AdblockRouter.setEnabled(o.optBoolean("on"))
+                Thread.sleep(1500)
+                send(adblockState(), from)
+            }
+            "dl-state" -> rt.worker { send(Downloads.state(), from) }
+            "dl-add" -> rt.worker {
+                val err = Downloads.add(o.optString("src"))
+                send(Downloads.state().put("error", err ?: ""), from)
+            }
+            "dl-act" -> rt.worker { Downloads.act(o.optString("id"), o.optString("act")); send(Downloads.state(), from) }
+            "dl-set" -> rt.worker { Downloads.setSettings(o.optJSONObject("settings") ?: JSONObject()); send(Downloads.state(), from) }
+            "dl-files" -> rt.worker {
+                val id = o.optString("id")
+                val (token, bases) = FileServer.grant()
+                val files = Downloads.files(id)
+                for (i in 0 until files.length()) files.getJSONObject(i).let { f -> f.put("url", FileServer.path(token, id, f.getInt("i"), f.getString("path").substringAfterLast('/'))) }
+                send(JSONObject().put("op", "dl-files").put("id", id).put("bases", JSONArray(bases)).put("files", files), from)
+            }
+            "fwd-get" -> rt.worker { send(JSONObject().put("op", "fwd-state").put("config", SmsForward.config(app)), from) }
+            "fwd-set" -> rt.worker {
+                SmsForward.setConfig(app, o.optJSONObject("config") ?: JSONObject())
+                send(JSONObject().put("op", "fwd-state").put("config", SmsForward.config(app)), from)
+            }
+            "fwd-test" -> rt.worker {
+                val err = SmsForward.test(app, o.optJSONObject("target") ?: JSONObject())
+                send(JSONObject().put("op", "fwd-test").put("id", o.optJSONObject("target")?.optString("id").orEmpty()).put("ok", err == null).put("error", err ?: ""), from)
+            }
             "screen-start" -> screenStart(o.optInt("w", 1080), o.optInt("bitrate", 6_000_000), o.optInt("flags", 1), from)
             "screen-stop" -> privilegedRaw("screen-stop", "")
             "wifi-saved" -> send(JSONObject().put("op", "wifi-saved").put("list",
@@ -153,6 +204,37 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
             else -> AppLog.w("control: unknown op ${o.optString("op").take(20)}")
         }
     }
+
+    /** Ad blocking on this phone: switch, state, where the dashboard is, and a ready login. */
+    private fun adblockState(): JSONObject {
+        val r = io.github.sparkcyf.voicesipagent.app.router.AdblockRouter
+        val on = runCatching { r.store.enabled }.getOrDefault(false)
+        val o = JSONObject().put("op", "adblock-state").put("on", on).put("state", r.state.name.lowercase())
+            .put("message", r.message)
+        if (on) {
+            val srv = io.github.sparkcyf.voicesipagent.app.router.AdminServer
+            o.put("password", r.store.password()).put("urls", JSONArray(r.adminUrls())).put("sid", srv.newSession())
+                .put("summary", srv.summary()).put("blocking", srv.blocking())
+        }
+        return o
+    }
+
+    /** Texts with [address] older than [before], newest first: what the SIM phone itself keeps. */
+    private fun smsHistory(address: String, before: Long, limit: Int): List<JSONObject> = runCatching {
+        val out = ArrayList<JSONObject>()
+        app.contentResolver.query(android.provider.Telephony.Sms.CONTENT_URI,
+            arrayOf("address", "body", "date", "type"),
+            "date < ? AND PHONE_NUMBERS_EQUAL(address, ?, 0)", arrayOf(before.toString(), address),
+            "date DESC LIMIT $limit")?.use { c ->
+            while (c.moveToNext()) {
+                val type = c.getInt(3)
+                if (type != 1 && type != 2) continue    // received or sent only
+                out += JSONObject().put("a", c.getString(0).orEmpty()).put("b", c.getString(1).orEmpty().take(2000))
+                    .put("t", c.getLong(2)).put("o", type == 2)
+            }
+        }
+        out
+    }.getOrElse { AppLog.w("history: ${it.message}"); emptyList() }
 
     /** A reply (best effort), to the phone that asked when [to] is known. */
     fun send(o: JSONObject, to: java.net.InetSocketAddress? = null): Boolean = rt.sipAgent?.sendControl(o.toString(), to) == true
