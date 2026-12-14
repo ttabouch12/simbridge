@@ -280,6 +280,24 @@ class SipUserAgent(
 
     // ---------------------------------------------------------------- registration
 
+    @Volatile private var registeredAtWall = 0L
+    @Volatile private var grantedSec = 0
+
+    /**
+     * Called when the phone wakes up (an alarm, the screen, a network change). Scheduled timers
+     * use a clock that stops while the CPU sleeps, so after a long sleep the keep-alive and the
+     * registration refresh are late: catch up now, by the wall clock.
+     */
+    fun wake() = executor.execute {
+        (transport as? TlsClientTransport)?.keepAlive(20_000)
+        val age = System.currentTimeMillis() - registeredAtWall
+        if (registeredAtWall > 0 && grantedSec > 0 && age > grantedSec * 1000L / 2) {
+            log.info("woke up ${age / 1000}s after registering: refreshing now")
+            registeredAtWall = System.currentTimeMillis()   // one refresh per wake-up, not a loop
+            register()
+        }
+    }
+
     private fun register() {
         regRefresh?.cancel(false)
         regAuthAttempts = 0
@@ -320,6 +338,7 @@ class SipUserAgent(
                     regAuthAttempts = 0
                     if (expires == 0) return@sendClient
                     val granted = grantedExpires(r) ?: expires
+                    registeredAtWall = System.currentTimeMillis(); grantedSec = granted
                     setStatus(true, "registered ($granted s)")
                     log.info("registered as ${account.username}, expires=$granted")
                     val refreshIn = maxOf(granted.toLong() * 1000 * 85 / 100, minOf(granted.toLong() * 1000 - 5000, 30_000))
@@ -684,9 +703,25 @@ class SipUserAgent(
         routeTo(from.address)?.hostAddress?.let { if (it != localIp) { log.info("local address now $it"); localIp = it } }
         b.expiry?.cancel(false)
         val holdMs = granted.toLong() * 2 * 1000 + 30_000
-        b.expiry = schedule(holdMs) { dropBinding(ip, "registration expired (no refresh for ${holdMs / 1000}s)") }
+        b.expiry = schedule(holdMs) { expireBinding(ip, holdMs) }
         setStatus(true, if (bindings.size > 1) "${bindings.size} phones registered" else "phone registered: ${redactNumber(aorUser)}")
         log.info("phone registered: $contactUser @ ${from.address.hostAddress}:${from.port} lease=${granted}s hold=${holdMs / 1000}s (${bindings.size} total)")
+    }
+
+    /**
+     * A phone whose refresh is late may just be asleep (its timers stop while the CPU sleeps).
+     * Keep it registered while its connection is still open and spoke within 15 minutes, so a
+     * call can still reach it; drop it otherwise.
+     */
+    private fun expireBinding(ip: String, holdMs: Long) {
+        val b = bindings[ip] ?: return
+        val rx = (transport as? ServerTransport)?.lastRx(b.addr)
+        if (rx != null && System.currentTimeMillis() - rx < 15 * 60_000L) {
+            log.info("phone $ip refresh is late but its connection is alive: keeping it")
+            b.expiry = schedule(60_000) { expireBinding(ip, holdMs) }
+            return
+        }
+        dropBinding(ip, "registration expired (no refresh for ${holdMs / 1000}s)")
     }
 
     private fun dropBinding(ip: String, why: String) {

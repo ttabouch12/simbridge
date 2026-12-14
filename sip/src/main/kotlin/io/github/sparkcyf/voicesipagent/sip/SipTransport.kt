@@ -286,6 +286,8 @@ internal class TlsServerTransport(
     }
 
     fun has(to: InetSocketAddress) = conns[to]?.isClosed == false
+    /** When the open connection from [to] last sent anything, or null if there is none. */
+    fun lastRx(to: InetSocketAddress): Long? = conns[to]?.takeIf { !it.isClosed }?.lastRxMs
 
     /** Called after a request from [from] passed auth: lifts the pre-auth limits. */
     fun trust(from: InetSocketAddress) { conns[from]?.trust() }
@@ -336,6 +338,7 @@ internal class ServerTransport(
     }
 
     fun reapIdle(idleMs: Long) { tls?.reapIdle(idleMs) }
+    fun lastRx(to: InetSocketAddress): Long? = tls?.lastRx(to)
     fun trust(from: InetSocketAddress) { tls?.trust(from) }
 
     override fun close() { udp?.close(); tls?.close() }

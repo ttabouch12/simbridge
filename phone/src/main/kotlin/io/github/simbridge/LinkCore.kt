@@ -80,10 +80,11 @@ class LinkCore(val context: Context) {
         Telecom.register(context)
         discovery.start()
         watchNetwork()
+        WakeKeeper.start(context)
         scope.launch { connectLoop() }
     }
 
-    fun kick() { kicks.trySend(Unit) }
+    fun kick() { kicks.trySend(Unit); ua?.wake() }
 
     /** Stores a pairing scanned from the SIM phone's QR code and connects to it. */
     fun pair(g: PairedGateway) {

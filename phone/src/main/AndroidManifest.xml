@@ -110,6 +110,7 @@
 
         <receiver android:name=".RecordReceiver" android:exported="false" />
         <receiver android:name=".UpdateReceiver" android:exported="false" />
+        <receiver android:name=".WakeReceiver" android:exported="false" />
         <receiver android:name=".BackupReceiver" android:exported="false" />
         <service android:name=".PhotoBackupJob" android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
