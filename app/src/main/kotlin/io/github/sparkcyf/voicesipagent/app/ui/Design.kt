@@ -276,3 +276,7 @@ object Tint {
     val Blue = Color(0xFF1A73E8); val Green = Color(0xFF1E8E3E); val Orange = Color(0xFFE8710A)
     val Purple = Color(0xFF9334E6); val Teal = Color(0xFF12B5CB); val Red = Color(0xFFD93025)
 }
+
+@Composable
+internal fun Spinner(color: Color = MaterialTheme.colorScheme.primary) =
+    androidx.compose.material3.CircularProgressIndicator(Modifier.size(16.dp), color = color, strokeWidth = 2.dp)
