@@ -51,7 +51,7 @@ class DirectClient(private val ctx: Context) {
 
     /** Joins the group (if the SIM phone has it up) and returns the SIM phone's address. */
     suspend fun join(pg: PairedGateway, timeoutMs: Long = 20_000): String? {
-        if (!usable) return null
+        if (!usable) { Log.i("direct link: not available here (Wi-Fi off or no permission)"); return null }
         ownerAddress(pg)?.let { return it }
         val c = channel() ?: return null
         val cfg = WifiP2pConfig.Builder()
@@ -78,6 +78,7 @@ class DirectClient(private val ctx: Context) {
             ownerAddress(pg)?.let { return it }
         }
         // Not found: cancel, so the radio stops looking for it.
+        Log.i("direct link: the SIM phone's Wi-Fi Direct group is not in range")
         runCatching { p2p!!.cancelConnect(c, null) }
         return null
     }

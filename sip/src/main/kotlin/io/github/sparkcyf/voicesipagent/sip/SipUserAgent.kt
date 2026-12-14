@@ -112,6 +112,8 @@ class SipUserAgent(
     val registeredPhones: Int get() = bindings.size
     /** Addresses of the phones registered now (server mode). */
     val phoneAddresses: List<String> get() = bindings.values.mapNotNull { it.addr.address?.hostAddress }.distinct()
+    /** User names of the phones registered now (e.g. "phone-1a2b3c"). */
+    val phoneNames: List<String> get() = bindings.values.map { it.contactUri.substringAfter(':').substringBefore('@').substringBefore(';') }.distinct()
     private fun bindingFor(from: InetSocketAddress) =
         bindings.values.firstOrNull { it.addr == from } ?: bindings.values.firstOrNull { it.addr.address == from.address }
     private fun bindingKey(contactUser: String, from: InetSocketAddress) =

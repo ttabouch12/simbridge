@@ -886,9 +886,17 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
             if (directFromHotspot) { directFromHotspot = false; privileged("hotspot", "on") }
             directSince = 0; return
         }
-        if (phones.isNotEmpty() || rt.health.value.session != null) {
+        // Phones that registered in the last 3 days count as expected: one missing is enough
+        // to offer the link (a tablet on the LAN must not hide a main phone that is elsewhere).
+        val names = rt.sipAgent?.phoneNames.orEmpty()
+        val known = runCatching { JSONObject(prefs.getString("known_phones", "{}")!!) }.getOrDefault(JSONObject())
+        names.forEach { known.put(it, now) }
+        known.keys().asSequence().toList().forEach { if (now - known.optLong(it) > 3 * 86_400_000L) known.remove(it) }
+        if (names.isNotEmpty()) prefs.edit().putString("known_phones", known.toString()).apply()
+        val missing = known.keys().asSequence().any { it !in names }
+        if (viaDirect) { directAloneSince = 0; directNextTry = 0; directBackoff = 3 * 60_000L; directFromHotspot = false; directSince = 0; return }
+        if ((phones.isNotEmpty() && !missing) || rt.health.value.session != null) {
             directAloneSince = 0; directNextTry = 0; directBackoff = 3 * 60_000L
-            if (viaDirect) { directFromHotspot = false; directSince = 0; return }
             // Reached another way: no need for the group after a minute.
             if (ours && now - directUsedAt > 60_000) { direct.stop("main phone reachable another way"); directSince = 0 }
             return
