@@ -1,5 +1,33 @@
 # Changelog
 
+## SimBridge 2.12.0-beta3
+
+**iPhone**
+- Calls on an iPhone with the free Linphone app: the SIM phone also signs in to a free
+  sip.linphone.org account and rings your iPhone, which Linphone wakes with a push even when it
+  is closed, at home or away. Calls from the iPhone go out through the SIM. Texts can arrive as
+  Linphone chats. Set it up on the SIM phone: home screen, iPhone.
+- First version of a SimBridge iPhone app (texts and SIM phone controls), built unsigned for
+  AltStore / SideStore. Calls stay in Linphone for now: ringing a closed app on iPhone needs
+  Apple's paid push service.
+
+**Reliability**
+- The SIM phone now tells you when it restarted and is waiting for its PIN (Samsung's and
+  Google's 72-hour inactivity restart does this to a phone left alone): one alert through your
+  Forward texts destinations, before anything else can run.
+- Check everything shows locked restarts, whether Shizuku starts by itself after a restart,
+  battery restrictions and Wi-Fi calling on the SIM phone, each with a button that opens the
+  right page on the SIM phone.
+
+**Battery**
+- Battery-saving 4G/5G (Hotspot page): 4G while idle, 5G only while hotspot devices or
+  downloads use the data. 5G costs about 6-11 % more battery.
+
+**Calls and texts**
+- Reply with message: decline an incoming call from the Phone app with a text, sent through the
+  SIM phone.
+- Settings: how to use WhatsApp with the SIM number on the main phone (companion device).
+
 ## SimBridge 2.12.0-beta2
 
 **Wi-Fi Direct backup link (new, on by default)**
