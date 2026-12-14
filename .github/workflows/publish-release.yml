@@ -30,7 +30,7 @@ jobs:
             "$BT/aapt2" dump badging "$f" | grep -q "versionName='$V'" || { echo "$f is not version $V"; exit 1; }
             echo "$f ok"
           done
-          sha256sum SimBridge-*.apk > SHA256SUMS.txt
+          sha256sum SimBridge-*.apk $(ls SimBridge-iOS-*.ipa 2>/dev/null) > SHA256SUMS.txt
           cat SHA256SUMS.txt
       - name: Release notes from CHANGELOG
         run: |
@@ -49,6 +49,7 @@ jobs:
             *-*) FLAGS="--prerelease --target $GITHUB_SHA" ;;
             *)   FLAGS="--latest --target main" ;;
           esac
-          gh release create "v$V" "SimBridge-Gateway-$V.apk" "SimBridge-$V.apk" "SimBridge-FOSS-$V.apk" SHA256SUMS.txt \
+          # Optional: the unsigned iPhone app (AltStore / SideStore sign it on the phone).
+          gh release create "v$V" "SimBridge-Gateway-$V.apk" "SimBridge-$V.apk" "SimBridge-FOSS-$V.apk" $(ls SimBridge-iOS-*.ipa 2>/dev/null) SHA256SUMS.txt \
             $FLAGS --title "SimBridge $V" --notes-file ../notes.md
           gh release delete "unsigned-$V" --yes --cleanup-tag 2>/dev/null || true
