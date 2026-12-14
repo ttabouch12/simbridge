@@ -64,6 +64,25 @@ internal object RemoteActions {
             if (on) { ShellEnv.run("svc", "bluetooth", "enable"); Thread.sleep(1500) }
             tether(ctx, on, TETHERING_BLUETOOTH, "bluetooth tethering")
         }
+        // One settings value: "<global|secure|system> <key>" (read only, keys checked).
+        "setting-get" -> {
+            val (ns, key) = arg.split(' ', limit = 2).let { it[0] to it.getOrElse(1) { "" } }
+            require(ns in setOf("global", "secure", "system") && Regex("[A-Za-z0-9_.]+").matches(key)) { "bad setting" }
+            ShellEnv.run("settings", "get", ns, key).out.trim()
+        }
+        // Brings a settings page to the front on this phone (someone is next to it to tap).
+        "open-page" -> {
+            val r = when (arg) {
+                "security" -> ShellEnv.run("am", "start", "-a", "android.settings.SECURITY_SETTINGS")
+                "never-sleep" -> ShellEnv.run("am", "start", "-a", "com.samsung.android.sm.ACTION_OPEN_CHECKABLE_LISTACTIVITY",
+                    "-p", "com.samsung.android.lool", "--ei", "activity_type", "2").let { if (it.exit == 0) it else ShellEnv.run("am", "start", "-a", "android.settings.IGNORE_BATTERY_OPTIMIZATION_SETTINGS") }
+                "wifi-calling" -> ShellEnv.run("am", "start", "-a", "android.telephony.action.CONFIGURE_PHONE_ACCOUNT").let {
+                    if (it.exit == 0) it else ShellEnv.run("am", "start", "-a", "android.settings.WIRELESS_SETTINGS") }
+                else -> return "error: unknown page"
+            }
+            ShellEnv.run("input", "keyevent", "KEYCODE_WAKEUP")
+            if (r.exit == 0) "opened on the SIM phone" else "error: ${r.out.trim().take(120)}"
+        }
         // Wi-Fi radio on (not joining anything): Wi-Fi Direct needs it.
         "wifi-enable" -> if (ShellEnv.run("svc", "wifi", "enable").exit == 0) "ok" else "error: could not turn Wi-Fi on"
         // Hotspot radio: "band" = 2 (2.4 GHz), 5 (5 GHz) or 0 (both / let the phone pick); answer "band,channel".

@@ -161,6 +161,27 @@ fun DiagnosticsPage(core: LinkCore, s: GatewayStatus?, online: Boolean, onTool: 
                     if (st.apBand == 2) ctx.getString(R.string.chk_band_fix) else ctx.getString(R.string.chk_band_ok), { onTool(Tool.HOTSPOT) }, ctx.getString(R.string.chk_open))
             },
             s?.let { st -> Check(st.dataOn, ctx.getString(R.string.dash_mobile_data), if (st.dataOn) ctx.getString(R.string.on) else ctx.getString(R.string.chk_data_fix)) },
+            // Restarts: Samsung's / Google's 72-hour inactivity restart leaves the SIM phone locked.
+            s?.risks?.let { r ->
+                if (r.lockedRestartAt > 0) Check(false, ctx.getString(R.string.chk_restart),
+                    ctx.getString(R.string.chk_restart_fix, java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT, java.text.DateFormat.SHORT).format(java.util.Date(r.lockedRestartAt)),
+                        r.lockedWaitMin / 60, r.lockedWaitMin % 60),
+                    { core.control.control("open-security", true) }, ctx.getString(R.string.chk_open_there))
+                else Check(true, ctx.getString(R.string.chk_restart), ctx.getString(R.string.chk_restart_ok), fixText = true)
+            },
+            s?.risks?.takeIf { it.shizukuVersion.isNotEmpty() }?.let { r ->
+                Check(if (r.shizukuAutostart) true else null, ctx.getString(R.string.chk_shizuku),
+                    if (r.shizukuAutostart) ctx.getString(R.string.chk_shizuku_ok) else ctx.getString(R.string.chk_shizuku_fix),
+                    open(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/thedjchi/Shizuku/releases"))), ctx.getString(R.string.chk_open))
+            },
+            s?.risks?.unrestricted?.let { ok ->
+                Check(ok, ctx.getString(R.string.chk_sim_sleep), ctx.getString(R.string.chk_sim_sleep_fix),
+                    { core.control.control("open-never-sleep", true) }, ctx.getString(R.string.chk_open_there))
+            },
+            s?.risks?.wifiCalling?.takeIf { it }?.let {
+                Check(null, ctx.getString(R.string.chk_wfc), ctx.getString(R.string.chk_wfc_fix),
+                    { core.control.control("open-wifi-calling", true) }, ctx.getString(R.string.chk_open_there))
+            },
         )
     }
     val bad = checks.count { it.ok == false }
@@ -229,6 +250,8 @@ fun HotspotSmartCard(core: LinkCore, s: GatewayStatus?, online: Boolean) {
     val rows = mutableListOf<@Composable () -> Unit>()
     rows += { GroupRow(null, stringResource(R.string.smart_on), stringResource(R.string.smart_sub), opens = false, enabled = online,
             trailing = { Switch(s?.smartHotspot == true, { core.control.setSmartHotspot(it) }, enabled = online) }) }
+    rows += { GroupRow(null, stringResource(R.string.smart_net), stringResource(R.string.smart_net_sub), opens = false, enabled = online,
+            trailing = { Switch(s?.smartNet == true, { core.control.setSmartNet(it) }, enabled = online) }) }
     rows += { GroupRow(null, stringResource(R.string.proxy_on), stringResource(R.string.proxy_sub), opens = false, enabled = online,
             trailing = { Switch(s?.proxy == true, { core.control.setProxy(it) }, enabled = online) }) }
     if (s?.proxy == true) rows += {

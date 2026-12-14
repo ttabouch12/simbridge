@@ -19,6 +19,9 @@ data class HotspotClient(val ip: String, val mac: String, val simbridge: Boolean
 data class Apn(val id: Long, val name: String, val apn: String, val type: String, val preferred: Boolean)
 data class GatewayLocation(val ok: Boolean, val lat: Double, val lon: Double, val accuracy: Double, val at: Long)
 
+data class Risks(val lockedRestartAt: Long, val lockedWaitMin: Long, val unrestricted: Boolean?, val wifiCalling: Boolean?,
+                 val shizukuVersion: String, val shizukuAutostart: Boolean)
+
 data class GatewayStatus(
     val at: Long,
     val battery: Int?,
@@ -36,6 +39,7 @@ data class GatewayStatus(
     /** Hotspot band: 2 (2.4 GHz), 5 (5 GHz), 0 both; null when unknown. Offload: tethering hardware acceleration. */
     val apBand: Int? = null,
     val smartHotspot: Boolean = false,
+    val smartNet: Boolean = false,
     /** Night mode on the SIM phone: on, start/end (minutes of the day), data off, battery saver on. */
     val night: NightMode = NightMode(),
     val dataLimitGb: Double = 0.0,
@@ -68,6 +72,8 @@ data class GatewayStatus(
     val wifiDirect: Boolean = true,
     val directUp: Boolean = false,
     val directError: String = "",
+    /** What can stop calls reaching this phone (SIM phone's view): see the gateway's checkRisks. */
+    val risks: Risks? = null,
     val voicemail: String = "",
 ) {
     companion object {
@@ -83,6 +89,7 @@ data class GatewayStatus(
             vmOn = o.optBoolean("vmOn"),
             apBand = if (o.has("apBand")) o.optInt("apBand") else null,
             smartHotspot = o.optBoolean("smartHotspot"),
+            smartNet = o.optBoolean("smartNet"),
             night = o.optJSONObject("night")?.let { n -> NightMode(n.optBoolean("on"), n.optInt("start", 60), n.optInt("end", 420), n.optBoolean("data", true), n.optBoolean("saver", true)) } ?: NightMode(),
             dataLimitGb = o.optDouble("dataLimitGb", 0.0),
             proxy = o.optBoolean("proxy"),
@@ -120,6 +127,10 @@ data class GatewayStatus(
             wifiDirect = o.optBoolean("wifiDirect", true),
             directUp = o.optBoolean("directUp"),
             directError = o.optString("directError"),
+            risks = o.optJSONObject("risks")?.let { r ->
+                Risks(r.optLong("lockedRestartAt"), r.optLong("lockedWaitMin"), if (r.has("unrestricted")) r.optBoolean("unrestricted") else null,
+                    if (r.has("wifiCalling")) r.optBoolean("wifiCalling") else null, r.optString("shizukuVersion"), r.optBoolean("shizukuAutostart"))
+            },
             voicemail = o.optString("voicemail"),
         )
     }
@@ -416,6 +427,7 @@ class PhoneControl(private val core: LinkCore) {
             greeting?.let { put("greeting", it) }; screenPrompt?.let { put("screenPrompt", it) }
         })
     fun setSmartHotspot(on: Boolean) = send(JSONObject().put("op", "smart-hotspot").put("on", on))
+    fun setSmartNet(on: Boolean) = send(JSONObject().put("op", "smart-net").put("on", on))
     fun setNight(n: NightMode) = send(JSONObject().put("op", "night").put("on", n.on).put("start", n.start).put("end", n.end).put("data", n.data).put("saver", n.saver))
     fun setDataLimit(gb: Double) = send(JSONObject().put("op", "data-limit").put("gb", gb))
     fun setProxy(on: Boolean) = send(JSONObject().put("op", "proxy").put("on", on))

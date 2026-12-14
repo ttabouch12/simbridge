@@ -177,6 +177,9 @@ object Downloads {
         if (++ticks % 15 == 0L) persist()
     }
 
+    /** Something is downloading over the SIM phone's connection right now. */
+    fun busy(): Boolean = synchronized(this) { items.values.any { isRunning(it) } }
+
     private fun isRunning(it: Item) = when (it.kind) {
         Kind.HTTP -> httpJobs[it.id]?.isAlive == true
         Kind.TORRENT -> handles.containsKey(it.id) || it.id in starting

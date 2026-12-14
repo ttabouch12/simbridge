@@ -50,6 +50,22 @@ object SmsForward {
         }
         clean.put("targets", t)
         prefs(ctx).edit().putString("config", clean.toString()).apply()
+        syncLocked(ctx)
+    }
+
+    /** A copy readable before the first unlock after a restart (for [lockedAlert]). */
+    fun syncLocked(ctx: Context) = runCatching {
+        ctx.createDeviceProtectedStorageContext().getSharedPreferences("sms_forward_de", Context.MODE_PRIVATE)
+            .edit().putString("config", config(ctx).toString()).apply()
+    }
+
+    /** Sent from [LockedBootReceiver]: the phone restarted and waits for its PIN. [de] = device-protected context. */
+    fun lockedAlert(de: Context) {
+        val c = runCatching { JSONObject(de.getSharedPreferences("sms_forward_de", Context.MODE_PRIVATE).getString("config", null) ?: return) }.getOrNull() ?: return
+        val a = c.optJSONArray("targets") ?: return
+        if (!c.optBoolean("on") || a.length() == 0) return
+        val text = de.getString(R.string.locked_alert)
+        for (i in 0 until a.length()) runCatching { send(a.getJSONObject(i), text, "SimBridge", text) }
     }
 
     /** Called for every received text. */
@@ -141,7 +157,10 @@ object SmsForward {
     }
 
     /** Resends anything left from before a restart. */
-    fun start(ctx: Context) { pool.schedule({ flush(ctx.applicationContext) }, 20, TimeUnit.SECONDS) }
+    fun start(ctx: Context) {
+        syncLocked(ctx)
+        pool.schedule({ flush(ctx.applicationContext) }, 20, TimeUnit.SECONDS)
+    }
 
     // ------------------------------------------------------------ the services
 

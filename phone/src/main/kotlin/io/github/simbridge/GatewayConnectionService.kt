@@ -153,7 +153,8 @@ class GatewayConnection(private val core: LinkCore, private val leg: CallLeg, pr
     private val ownScreen = Telecom.selfManaged(core.context)
 
     init {
-        connectionCapabilities = CAPABILITY_MUTE
+        // Incoming: the Phone app's "Reply with message" sends the text through the SIM phone.
+        connectionCapabilities = CAPABILITY_MUTE or (if (incoming) CAPABILITY_CAN_SEND_RESPONSE_VIA_CONNECTION else 0)
         setAudioModeIsVoip(true)
         if (ownScreen) {
             connectionProperties = PROPERTY_SELF_MANAGED
@@ -246,6 +247,12 @@ class GatewayConnection(private val core: LinkCore, private val leg: CallLeg, pr
     override fun onAnswer() { leg.answer() }
 
     override fun onReject() = localEnd(HangupCause.REJECTED, DisconnectCause(DisconnectCause.REJECTED))
+    override fun onReject(replyMessage: String?) {
+        onReject()
+        val to = leg.remote.number?.takeIf { it.isNotBlank() } ?: return
+        if (!replyMessage.isNullOrBlank()) runCatching { core.sendText(to, replyMessage) }
+            .onFailure { Log.w("telecom: reply text not sent", it) }
+    }
     override fun onDisconnect() = localEnd(HangupCause.NORMAL, DisconnectCause(DisconnectCause.LOCAL))
     override fun onAbort() = localEnd(HangupCause.NORMAL, DisconnectCause(DisconnectCause.LOCAL))
 

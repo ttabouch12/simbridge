@@ -87,6 +87,7 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
             "tether-offload" -> rt.worker { privileged("tether-offload", if (o.optBoolean("on")) "on" else "off"); send(status(), from) }
             // This phone's own internet speed (for comparing with the main phone's, through the hotspot).
             "speed-net" -> rt.worker { send(JSONObject().put("op", "speed-net").put("mbps", ownDownloadMbps()), from) }
+            "smart-net" -> { prefs.edit().putBoolean("smart_net", o.optBoolean("on")).apply(); smartNetApplied = null; smartNet(); send(status(), from) }
             "smart-hotspot" -> { prefs.edit().putBoolean("smart_hotspot", o.optBoolean("on")).apply(); send(status(), from) }
             "night" -> {
                 prefs.edit().putBoolean("night_on", o.optBoolean("on")).putInt("night_start", o.optInt("start", 60))
@@ -120,6 +121,8 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
             "sms-app" -> smsApp(o.optBoolean("on", true))
             "network-mode" -> {
                 val slot = o.optInt("sim", 1)
+                // A choice made by hand wins over the automatic 4G/5G switching.
+                if (prefs.getBoolean("smart_net", false)) { prefs.edit().putBoolean("smart_net", false).apply(); AppLog.i("smart network: off (set by hand)") }
                 privileged("network-mode", "${slot - 1}:${o.optString("mode")}")
                 main.postDelayed({ send(status(), from) }, 3000)
             }
@@ -402,6 +405,8 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
         o.put("noAnswerSec", noAnswerSec)
         o.put("btBackup", prefs.getBoolean("bt_backup", false))
         o.put("wifiDirect", directEnabled()).put("directUp", directOurs())
+        o.put("risks", risks)
+        o.put("smartNet", prefs.getBoolean("smart_net", false))
         direct.lastError?.let { o.put("directError", it) }
         if (hasPhoneState()) runCatching { app.getSystemService(TelephonyManager::class.java).voiceMailNumber }.getOrNull()?.let { o.put("voicemail", it) }
         o.put("model", "${android.os.Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${android.os.Build.MODEL}")
@@ -564,11 +569,15 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
             "mobile-data", "hotspot" -> privileged(action, if (on) "on" else "off")
             "bt-backup" -> { prefs.edit().putBoolean("bt_backup", on).apply(); privileged("bt-tether", if (on) "on" else "off") }
             "wifi-direct" -> { prefs.edit().putBoolean("wifi_direct", on).apply(); directTick() }
+            // Opens a settings page on the SIM phone for the person standing next to it.
+            "open-security" -> privileged("open-page", "security")
+            "open-never-sleep" -> privileged("open-page", "never-sleep")
+            "open-wifi-calling" -> privileged("open-page", "wifi-calling")
             "find" -> if (on) FindPhone.start(app) else FindPhone.stop()
             "restart" -> rt.restartSip()
             else -> return
         }
-        if (action !in setOf("mobile-data", "hotspot", "bt-backup"))
+        if (action !in setOf("mobile-data", "hotspot", "bt-backup", "open-security", "open-never-sleep", "open-wifi-calling"))
             send(JSONObject().put("op", "control-result").put("action", action).put("ok", true), from)
         // Report the new state now, and again once things settle.
         send(status(), from)
@@ -796,6 +805,8 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
 
     private fun housekeeping() {
         directTick()
+        runCatching { checkRisks() }
+        runCatching { smartNet() }
         runCatching { rejoinPlace() }.onFailure { AppLog.w("rejoin place: ${it.message}") }
         // Bluetooth backup link: turned back on after a restart of the gateway.
         if (!btApplied && prefs.getBoolean("bt_backup", false) && rt.shizuku.service != null) {
@@ -841,6 +852,65 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
             if (pct >= 100 && warned < 100) { prefs.edit().putInt("data_warned", 100).apply(); rt.alerts.post(GatewayAlertKind.DATA_LIMIT, "📶 Mobile data limit reached: ${"%.1f".format(month / 1e9)} GB of $limit GB this month.") }
             else if (pct >= 80 && warned < 80) { prefs.edit().putInt("data_warned", 80).apply(); rt.alerts.post(GatewayAlertKind.DATA_LIMIT, "📶 80 % of your mobile data limit used: ${"%.1f".format(month / 1e9)} GB of $limit GB.") }
         }
+    }
+
+    // ------------------------------------------------------------ 4G when idle, 5G when it pays off
+
+    @Volatile private var smartNetApplied: String? = null
+    private var smartNetBusyAt = 0L
+
+    /**
+     * 5G costs 6-11 % more battery than 4G (Ookla), more on a weak 5G signal, and a SIM phone in a
+     * bag mostly idles. So: 4G while idle, 5G while hotspot devices or downloads use the data,
+     * back to 4G 3 minutes after they stop. Only the data SIM; a mode set by hand turns this off.
+     */
+    private fun smartNet() {
+        if (!prefs.getBoolean("smart_net", false) || rt.shizuku.service == null) return
+        val busy = (hotspotOn() && hotspotClients().length() > 0) || io.github.sparkcyf.voicesipagent.app.dl.Downloads.busy()
+        val now = System.currentTimeMillis()
+        if (busy) smartNetBusyAt = now
+        val want = if (busy || now - smartNetBusyAt < 3 * 60_000) "5g" else "4g"
+        if (want == smartNetApplied) return
+        val sub = android.telephony.SubscriptionManager.getDefaultDataSubscriptionId()
+        val slot = runCatching { app.getSystemService(android.telephony.SubscriptionManager::class.java).getActiveSubscriptionInfo(sub)?.simSlotIndex }.getOrNull() ?: 0
+        val r = privilegedRaw("network-mode", "$slot:$want")
+        AppLog.i("smart network: $want (${if (busy) "in use" else "idle"}) -> $r")
+        if (!r.startsWith("error")) smartNetApplied = want
+    }
+
+    // ------------------------------------------------------------ things that stop calls reaching the main phone
+
+    /** Read by the main phone's "Check everything". Refreshed every 10 minutes. */
+    @Volatile private var risks = JSONObject()
+    private var risksAt = 0L
+
+    private fun checkRisks() {
+        val now = System.currentTimeMillis()
+        // A restart that waited locked (LockedBootReceiver wrote the time before the first unlock).
+        val de = app.createDeviceProtectedStorageContext().getSharedPreferences("boot", android.content.Context.MODE_PRIVATE)
+        val lockedAt = de.getLong("locked_at", 0)
+        if (lockedAt > 0) {
+            val waited = ((now - lockedAt) / 60_000).coerceAtLeast(0)
+            de.edit().remove("locked_at").apply()
+            // Under 3 minutes = someone restarted it and unlocked it right away: not worth a warning.
+            if (waited >= 3) prefs.edit().putLong("locked_restart_at", lockedAt).putLong("locked_wait_min", waited).apply()
+        }
+        if (now - risksAt < 10 * 60_000 && risks.length() > 0) return
+        risksAt = now
+        val o = JSONObject()
+        prefs.getLong("locked_restart_at", 0).takeIf { now - it < 30 * 86_400_000L && it > 0 }?.let {
+            o.put("lockedRestartAt", it).put("lockedWaitMin", prefs.getLong("locked_wait_min", 0))
+        }
+        o.put("unrestricted", app.getSystemService(android.os.PowerManager::class.java).isIgnoringBatteryOptimizations(app.packageName))
+        rt.shizuku.service?.let {
+            // Samsung keeps Wi-Fi calling per SIM in system settings; on it can drop bridged calls.
+            val wfc = (1..2).any { s -> privilegedRaw("setting-get", "system wifi_call_enable$s").trim() == "1" }
+            o.put("wifiCalling", wfc)
+        }
+        val shizuku = runCatching { app.packageManager.getPackageInfo("moe.shizuku.privileged.api", 0).versionName }.getOrNull().orEmpty()
+        // Forks that start by themselves after a restart (watchdog + start on boot).
+        o.put("shizukuVersion", shizuku).put("shizukuAutostart", Regex("thedjchi|next|plus|\\+", RegexOption.IGNORE_CASE).containsMatchIn(shizuku))
+        risks = o
     }
 
     // ------------------------------------------------------------ Wi-Fi Direct backup link

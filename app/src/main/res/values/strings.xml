@@ -153,6 +153,7 @@
     <string name="runtime_prepare_failed">"Could not prepare the dialer change: %1$s. Use system default-app settings."</string>
     <string name="runtime_change_failed">"Dialer change failed: %1$s. Use system default-app settings."</string>
     <string name="runtime_change_while_off">"Gateway off. Choose your phone app in system Settings after current calls end."</string>
+    <string name="locked_alert">🔒 SimBridge: the SIM phone restarted and stays locked until you unlock it once. Until then calls and texts arrive only on the SIM phone, not on your main phone. Tip: turn off Inactivity restart in its Security settings.</string>
     <string name="update_channel">App updates</string>
     <string name="update_tap_title">Tap to update SimBridge Gateway</string>
     <string name="update_tap_text">Android asks once to allow updates from SimBridge. After that they install by themselves.</string>

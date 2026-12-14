@@ -97,6 +97,16 @@
         </service>
 
         <receiver android:name=".GatewayWakeReceiver" android:exported="false" />
+        <!-- Before the first unlock after a restart: tells the user the SIM phone needs its PIN. -->
+        <receiver
+            android:name=".LockedBootReceiver"
+            android:directBootAware="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
         <receiver
             android:name=".BootReceiver"
             android:exported="true">

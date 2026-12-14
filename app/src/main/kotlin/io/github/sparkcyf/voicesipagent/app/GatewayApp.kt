@@ -6,6 +6,21 @@ class GatewayApp : Application() {
     override fun onCreate() {
         super.onCreate()
         instance = this
+        // Started for the locked-boot alert (after a restart, before the first unlock): only the
+        // device-protected storage exists, so wait for the unlock before starting anything else.
+        if (getSystemService(android.os.UserManager::class.java)?.isUserUnlocked == false) {
+            registerReceiver(object : android.content.BroadcastReceiver() {
+                override fun onReceive(c: android.content.Context, i: android.content.Intent) {
+                    runCatching { unregisterReceiver(this) }
+                    startAll()
+                }
+            }, android.content.IntentFilter(android.content.Intent.ACTION_USER_UNLOCKED))
+            return
+        }
+        startAll()
+    }
+
+    private fun startAll() {
         AppLog.init(this)
         installWatchdog()
         // Telecom may start our process just to bind the InCallService, so the runtime (and with
@@ -38,6 +53,33 @@ class GatewayApp : Application() {
             previous?.uncaughtException(t, e)
         }
         GatewayWatchdog.schedule(this)
+    }
+}
+
+/**
+ * Runs before the first unlock after a restart (Samsung's and Google's 72-hour inactivity restart
+ * does this to a phone left in a drawer). SimBridge can't work until someone unlocks the phone, so
+ * tell the user through their forwarding destinations (Telegram, ntfy...) while we still can.
+ */
+class LockedBootReceiver : android.content.BroadcastReceiver() {
+    override fun onReceive(c: android.content.Context, i: android.content.Intent) {
+        if (i.action != android.content.Intent.ACTION_LOCKED_BOOT_COMPLETED) return
+        val de = c.createDeviceProtectedStorageContext()
+        de.getSharedPreferences("boot", android.content.Context.MODE_PRIVATE).edit().putLong("locked_at", System.currentTimeMillis()).commit()
+        val pending = goAsync()
+        Thread {
+            try {
+                val cm = c.getSystemService(android.net.ConnectivityManager::class.java)
+                val until = System.currentTimeMillis() + 180_000
+                while (System.currentTimeMillis() < until) {
+                    val caps = cm.activeNetwork?.let { cm.getNetworkCapabilities(it) }
+                    if (caps?.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true) break
+                    Thread.sleep(5000)
+                }
+                SmsForward.lockedAlert(de)
+            } catch (_: Throwable) {
+            } finally { pending.finish() }
+        }.start()
     }
 }
 
