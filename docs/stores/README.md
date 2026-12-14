@@ -33,3 +33,10 @@ gateway does) and ship an APK in releases. Add the GitHub topic **`shizuku`** to
 Open Orion Store → Submit app (or the repository submission form linked from
 https://github.com/RookieEnough/Orion-Store) and enter `https://github.com/ttabouch12/simbridge`.
 Once approved, Developer Mode (tap the title 7 times) gives a badge for the README.
+
+## iPhone: AltStore / SideStore (free, no Apple developer account)
+Each release has `SimBridge-iOS-<v>-unsigned.ipa`, built on GitHub's macOS runners. Users add this
+source in AltStore or SideStore, which sign the app with their own Apple ID (refresh every 7 days):
+`https://raw.githubusercontent.com/ttabouch12/simbridge/main/docs/stores/altstore/source.json`
+Calls on the iPhone ring through Linphone (SIM phone home screen → iPhone); the app itself does
+texts and controls, because ringing a closed app needs Apple's paid push service.

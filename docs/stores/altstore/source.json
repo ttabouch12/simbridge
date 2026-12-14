@@ -1,0 +1,30 @@
+{
+  "name": "SimBridge",
+  "identifier": "io.github.simbridge.source",
+  "subtitle": "Use your SIM phone from your iPhone",
+  "website": "https://github.com/ttabouch12/simbridge",
+  "apps": [
+    {
+      "name": "SimBridge",
+      "bundleIdentifier": "io.github.simbridge.ios",
+      "developerName": "ttabouch12",
+      "subtitle": "Texts and controls of your Android SIM phone",
+      "localizedDescription": "Texts through the SIM in your Android SIM phone and its controls (mobile data, hotspot, battery saver, find it), over your Wi-Fi with a pinned, encrypted link. Calls ring through the free Linphone app (set up on the SIM phone). Pair with the SIM phone's QR code.",
+      "iconURL": "https://raw.githubusercontent.com/ttabouch12/simbridge/main/phone/fastlane/metadata/android/en-US/images/icon.png",
+      "tintColor": "#3B6FE0",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "buildVersion": "1",
+          "date": "2026-12-14",
+          "localizedDescription": "First version: pairing, texts, SIM phone controls.",
+          "downloadURL": "https://github.com/ttabouch12/simbridge/releases/download/v2.12.0-beta3/SimBridge-iOS-2.12.0-beta3-unsigned.ipa",
+          "size": 102188,
+          "minOSVersion": "16.0"
+        }
+      ],
+      "appPermissions": { "entitlements": [], "privacy": { "NSLocalNetworkUsageDescription": "SimBridge finds your SIM phone on the local network." } }
+    }
+  ],
+  "news": []
+}
