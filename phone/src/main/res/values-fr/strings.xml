@@ -919,4 +919,12 @@
     <string name="bt_backup">Sauvegarde Bluetooth</string>
     <string name="bt_backup_on">Activé · appui long pour appairer</string>
     <string name="bt_backup_help">Sauvegarde Bluetooth activée. Une seule fois : appairez les deux téléphones dans les paramètres Bluetooth (appui long sur cette tuile) et activez \"Accès Internet\" pour le téléphone SIM. En cas de coupure Wi-Fi, appels, messages et contrôles continuent de fonctionner via Bluetooth, mais plus lentement.</string>
+    <string name="bt_backup_calls">Appels &amp; SMS · appui long pour appairer</string>
+    <string name="links_title">Liens de sauvegarde</string>
+    <string name="links_now">Connecté via %1$s. Ces liens prennent le relais quand les téléphones ne se rencontrent pas sur le Wi-Fi habituel.</string>
+    <string name="links_offline">Non connecté au téléphone SIM. Ces liens prennent le relais quand les téléphones ne se rencontrent pas sur le Wi-Fi habituel.</string>
+    <string name="direct_sub">Lien rapide vers le téléphone SIM quand ce téléphone est sur un autre réseau Wi-Fi. Ce téléphone conserve son propre Wi-Fi pour Internet.</string>
+    <string name="direct_error">Téléphone SIM : %1$s</string>
+    <string name="bt_sub">Dernier recours en l\'absence totale de Wi-Fi. Appels et SMS uniquement : le Bluetooth est lent (environ 1–2 Mbit/s).</string>
+    <string name="bt_pair_how">Associez les téléphones et activez « Accès Internet » pour le téléphone SIM</string>
 </resources>

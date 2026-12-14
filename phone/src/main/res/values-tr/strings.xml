@@ -928,4 +928,12 @@
     <string name="bt_backup">Bluetooth yedekleme</string>
     <string name="bt_backup_on">Açık · eşleşmek için uzun bas</string>
     <string name="bt_backup_help">Bluetooth yedekleme açık. Bir kez: Bluetooth ayarlarında iki telefonu eşleştirin (bu karo üzerinde uzun basın) ve SIM telefon için \"İnternet erişimi\"ni açın. Wi-Fi kapalıyken aramalar, mesajlar ve kontroller Bluetooth üzerinden çalışmaya devam eder, ancak daha yavaş.</string>
+    <string name="bt_backup_calls">Aramalar ve mesajlar · eşlemek için uzun basın</string>
+    <string name="links_title">Yedek bağlantılar</string>
+    <string name="links_now">%1$s üzerinden bağlı. Bu bağlantılar, telefonlar normal Wi-Fi\'da buluşamadığında devreye girer.</string>
+    <string name="links_offline">SIM telefonuna bağlı değil. Bu bağlantılar, telefonlar normal Wi-Fi\'da buluşamadığında devreye girer.</string>
+    <string name="direct_sub">Bu telefon başka bir Wi-Fi ağındayken SIM telefona doğrudan hızlı bağlantı. Bu telefon internet için kendi Wi-Fi\'sını kullanmaya devam eder.</string>
+    <string name="direct_error">SIM telefon: %1$s</string>
+    <string name="bt_sub">Hiç Wi-Fi yoksa son çare. Sadece arama ve mesaj: Bluetooth yavaştır (yaklaşık 1–2 Mbit/s).</string>
+    <string name="bt_pair_how">Telefonları eşleştirin ve SIM telefon için \"İnternet erişimi\"ni açın</string>
 </resources>

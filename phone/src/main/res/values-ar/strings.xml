@@ -936,4 +936,13 @@
     <string name="bt_backup">نسخ احتياطي عبر البلوتوث</string>
     <string name="bt_backup_on">مفعّل · اضغط مطولاً للإقران</string>
     <string name="bt_backup_help">النسخ الاحتياطي عبر البلوتوث مفعّل. مرة واحدة: أقرن الهاتفين في إعدادات البلوتوث (اضغط مطولاً على هذه البطاقة) وفعل \"تصفح الإنترنت\" لهاتف SIM. عند انقطاع Wi-Fi، تستمر المكالمات والرسائل والتحكم عبر البلوتوث، لكن أبطأ.</string>
+    <string name="bt_backup_calls">المكالمات والرسائل · اضغط مطولاً للاقتران</string>
+    <string name="links_title">روابط النسخ الاحتياطي</string>
+    <string name="links_now">متصل الآن عبر %1$s. تتولى هذه الروابط العمل عندما لا يمكن للهواتف الاتصال عبر Wi-Fi العادي.</string>
+    <string name="links_offline">غير متصل بهاتف SIM. تتولى هذه الروابط العمل عندما لا يمكن للهواتف الاتصال عبر Wi-Fi العادي.</string>
+    <string name="direct_sub">رابط سريع مباشر لهاتف SIM عندما يكون هذا الهاتف على شبكة Wi-Fi أخرى. يحتفظ هذا الهاتف بشبكة Wi-Fi الخاصة به للإنترنت.</string>
+    <string name="direct_error">هاتف SIM: %1$s</string>
+    <string name="bt_sub">الحل الأخير عند عدم وجود Wi-Fi إطلاقاً. المكالمات والرسائل فقط: البلوتوث بطيء (حوالي 1–2 ميجابت/ثانية).</string>
+    <string name="bt_pair_how">اقتران الهواتف وتفعيل \"الوصول إلى الإنترنت\" لهاتف SIM</string>
+    <string name="direct_title">Wi-Fi مباشر</string>
 </resources>

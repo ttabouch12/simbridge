@@ -931,4 +931,13 @@
     <string name="bt_backup">蓝牙备份</string>
     <string name="bt_backup_on">已开启 · 长按配对</string>
     <string name="bt_backup_help">蓝牙备份已开启。首次使用时，请在蓝牙设置中配对两部手机（长按此磁贴），并为 SIM 手机开启“互联网访问”。当 Wi-Fi 断开时，通话、短信和控制功能仍可通过蓝牙工作，但速度较慢。</string>
+    <string name="bt_backup_calls">通话与短信 · 长按配对</string>
+    <string name="links_title">备份链路</string>
+    <string name="links_now">当前通过 %1$s 连接。当两部手机无法在普通 Wi-Fi 下连接时，将启用这些链路。</string>
+    <string name="links_offline">未连接到 SIM 手机。当两部手机无法在普通 Wi-Fi 下连接时，将启用这些链路。</string>
+    <string name="direct_sub">当本机连接其他 Wi-Fi 网络时，直连 SIM 手机的高速链路。本机仍保留自己的 Wi-Fi 用于上网。</string>
+    <string name="direct_error">SIM 手机：%1$s</string>
+    <string name="bt_sub">完全没有 Wi-Fi 时的最后手段。仅支持通话和短信：蓝牙速度较慢（约 1–2 Mbit/s）。</string>
+    <string name="bt_pair_how">配对两部手机，并为 SIM 手机开启“互联网访问”</string>
+    <string name="direct_title">Wi-Fi 直连</string>
 </resources>

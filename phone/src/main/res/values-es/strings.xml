@@ -926,4 +926,12 @@
     <string name="bt_backup">Copia de seguridad Bluetooth</string>
     <string name="bt_backup_on">Activado · mantén presionado para emparejar</string>
     <string name="bt_backup_help">Copia de seguridad Bluetooth activada. Una vez: empareja los dos teléfonos en la configuración de Bluetooth (mantén presionado este tile) y activa \"Acceso a Internet\" para el teléfono SIM. Cuando no hay Wi-Fi, las llamadas, mensajes y controles seguirán funcionando por Bluetooth, aunque más lento.</string>
+    <string name="bt_backup_calls">Llamadas y mensajes · mantén presionado para emparejar</string>
+    <string name="links_title">Enlaces de copia de seguridad</string>
+    <string name="links_now">Conectado ahora a través de %1$s. Estos enlaces se activan cuando los teléfonos no pueden conectarse por Wi-Fi normal.</string>
+    <string name="links_offline">No conectado al teléfono SIM. Estos enlaces se activan cuando los teléfonos no pueden conectarse por Wi-Fi normal.</string>
+    <string name="direct_sub">Enlace rápido directo al teléfono SIM cuando este teléfono está en otra red Wi-Fi. Este teléfono mantiene su propio Wi-Fi para internet.</string>
+    <string name="direct_error">Teléfono SIM: %1$s</string>
+    <string name="bt_sub">Último recurso cuando no hay Wi-Fi en absoluto. Solo llamadas y mensajes: Bluetooth es lento (aprox. 1–2 Mbit/s).</string>
+    <string name="bt_pair_how">Empareja los teléfonos y activa \"Acceso a Internet\" para el teléfono SIM</string>
 </resources>
