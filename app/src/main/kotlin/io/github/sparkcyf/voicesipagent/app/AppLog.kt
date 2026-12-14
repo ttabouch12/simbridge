@@ -20,8 +20,31 @@ object AppLog {
 
     fun w(msg: String, t: Throwable? = null) = add(if (t == null) msg else "$msg: $t") { Log.w(TAG, it, t) }
 
+    /**
+     * Also kept in a file that survives restarts (Android/data/<app>/files/logs/gateway.log,
+     * readable with adb), so a missed call can still be traced the next day. Rotates at 1 MB.
+     */
+    @Volatile private var file: java.io.File? = null
+    private val writer = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "applog").apply { isDaemon = true } }
+    private val day = SimpleDateFormat("MM-dd HH:mm:ss", Locale.US)
+
+    fun init(context: android.content.Context) {
+        file = runCatching { java.io.File(context.getExternalFilesDir("logs") ?: java.io.File(context.filesDir, "logs"), "gateway.log").also { it.parentFile?.mkdirs() } }.getOrNull()
+    }
+
+    private fun persist(line: String) {
+        val f = file ?: return
+        writer.execute {
+            runCatching {
+                if (f.length() > 1_000_000) f.renameTo(java.io.File(f.parentFile, "gateway.1.log"))
+                f.appendText(line + "\n")
+            }
+        }
+    }
+
     private fun add(msg: String, sink: (String) -> Unit) {
         sink(msg)
+        persist("${day.format(Date())} $msg")
         synchronized(lines) {
             lines.addLast("${fmt.format(Date())} $msg")
             while (lines.size > KEEP) lines.removeFirst()

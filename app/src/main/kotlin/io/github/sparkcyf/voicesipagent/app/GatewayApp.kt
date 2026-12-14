@@ -6,6 +6,7 @@ class GatewayApp : Application() {
     override fun onCreate() {
         super.onCreate()
         instance = this
+        AppLog.init(this)
         installWatchdog()
         // Telecom may start our process just to bind the InCallService, so the runtime (and with
         // it the CellularEndpoint) must exist before any activity or service runs.

@@ -270,7 +270,9 @@ class LinkCore(val context: Context) {
             leg.hangup(HangupCause.BUSY)
             return
         }
-        leg.ring()
+        // Not ringing yet: the SIM phone is told "ringing" only once Android shows the call
+        // (GatewayConnection.ringOnce). Telling it earlier made the SIM phone's answering
+        // machine pick up calls that never appeared on this phone.
         Log.i("incoming call relayed by the SIM phone")
         val tm = context.getSystemService(TelecomManager::class.java)
         val inner = Bundle().apply { putString(Telecom.EXTRA_LEG, leg.id) }
