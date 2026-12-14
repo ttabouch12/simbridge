@@ -269,4 +269,9 @@
     <string name="gw_got_it">Got it</string>
     <string name="gw_language">Language</string>
     <string name="gw_back">Back</string>
+    <string name="update_progress_channel">Update progress</string>
+    <string name="update_downloading">Downloading SimBridge Gateway %1$s</string>
+    <string name="update_installing">Installing SimBridge Gateway %1$s…</string>
+    <string name="update_failed">SimBridge Gateway update failed</string>
+    <string name="update_done">SimBridge Gateway updated to %1$s</string>
 </resources>

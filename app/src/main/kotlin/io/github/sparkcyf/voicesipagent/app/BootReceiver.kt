@@ -8,5 +8,6 @@ class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         AppLog.i("boot/upgrade: ${intent.action}")
         GatewayService.start(context)
+        if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) runCatching { GatewayUpdater.afterReplace(context) }
     }
 }

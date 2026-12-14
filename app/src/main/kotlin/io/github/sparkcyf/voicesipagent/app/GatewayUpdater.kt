@@ -46,11 +46,17 @@ object GatewayUpdater {
                 val mine = current(ctx)
                 if (!GitHubRelease.newer(rel.version, mine)) { if (force) say("✅ SIM phone already has SimBridge Gateway $mine."); return@Thread }
                 say("⬇️ SIM phone: updating SimBridge Gateway $mine → ${rel.version}…")
+                show(ctx, ctx.getString(R.string.update_downloading, rel.version), 0)
                 // The external files folder: the shell user (Shizuku) can read it, other apps can't.
                 val dir = ctx.getExternalFilesDir("update") ?: File(ctx.cacheDir, "update")
-                val apk = GitHubRelease.fetchVerified(rel, "SimBridge-Gateway-${rel.version}.apk", File(dir, "gateway.apk"))
+                var last = -1
+                val apk = GitHubRelease.fetchVerified(rel, "SimBridge-Gateway-${rel.version}.apk", File(dir, "gateway.apk")) { pct ->
+                    if (pct != last && (pct - last >= 2 || pct == 100)) { last = pct; show(ctx, ctx.getString(R.string.update_downloading, rel.version), pct) }
+                }
                 checkSignature(ctx, apk)
                 AppLog.i("update: installing gateway ${rel.version}")
+                show(ctx, ctx.getString(R.string.update_installing, rel.version), null)
+                ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("installing", rel.version).apply()
                 val r = privileged("self-update", apk.absolutePath)
                 if (r == null || r.startsWith("error")) {
                     AppLog.w("update: Shizuku install unavailable ($r), using the package installer")
@@ -59,9 +65,41 @@ object GatewayUpdater {
                 // On success the app is replaced and restarts (MY_PACKAGE_REPLACED).
             } catch (e: Exception) {
                 AppLog.w("update: gateway update failed: ${e.message}")
+                done(ctx, ctx.getString(R.string.update_failed), e.message ?: "")
                 say("⚠️ SIM phone update failed: ${e.message}")
             } finally { running = false }
         }, "gateway-update").start()
+    }
+
+    private const val NOTE = 78
+
+    private fun channel(ctx: Context): NotificationManager {
+        val nm = ctx.getSystemService(NotificationManager::class.java)
+        nm.createNotificationChannel(NotificationChannel("update-progress", ctx.getString(R.string.update_progress_channel), NotificationManager.IMPORTANCE_LOW))
+        nm.createNotificationChannel(NotificationChannel("update", ctx.getString(R.string.update_channel), NotificationManager.IMPORTANCE_HIGH))
+        return nm
+    }
+
+    /** Download / install progress on the SIM phone. [pct] null = installing (no percentage). */
+    private fun show(ctx: Context, title: String, pct: Int?) = runCatching {
+        channel(ctx).notify(NOTE, Notification.Builder(ctx, "update-progress").setSmallIcon(R.drawable.ic_gateway)
+            .setContentTitle(title).setOngoing(true).setOnlyAlertOnce(true)
+            .setProgress(100, pct ?: 0, pct == null)
+            .apply { if (pct != null) setContentText("$pct %") }.build())
+    }
+
+    private fun done(ctx: Context, title: String, text: String) = runCatching {
+        channel(ctx).notify(NOTE, Notification.Builder(ctx, "update").setSmallIcon(R.drawable.ic_gateway)
+            .setContentTitle(title).setContentText(text).setAutoCancel(true).build())
+    }
+
+    /** After the app was replaced: say which version is now installed. */
+    fun afterReplace(ctx: Context) {
+        val p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val v = p.getString("installing", null) ?: return
+        p.edit().remove("installing").apply()
+        done(ctx, ctx.getString(R.string.update_done, current(ctx)), "")
+        AppLog.i("update: now on ${current(ctx)} (asked for $v)")
     }
 
     /** Refuses an APK that isn't this app signed with this app's key (on top of the checksum). */
@@ -112,7 +150,11 @@ object GatewayUpdater {
                     .setAutoCancel(true).build())
             }
             PackageInstaller.STATUS_SUCCESS -> AppLog.i("update: gateway installed")
-            else -> AppLog.w("update: gateway install failed: ${i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: st}")
+            else -> {
+                val why = i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: st.toString()
+                AppLog.w("update: gateway install failed: $why")
+                done(ctx, ctx.getString(R.string.update_failed), why)
+            }
         }
     }
 }

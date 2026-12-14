@@ -148,6 +148,7 @@ class PhoneControl(private val core: LinkCore) {
                 settle(it)
                 if (!contactsAsked) { contactsAsked = true; send(JSONObject().put("op", "contacts-get")) }
                 Telecom.syncSims(ctx, it.sims)
+                followUpdate(it.version)
                 Log.i("SIM phone: battery ${it.battery}% data=${it.dataOn} hotspot=${it.hotspot} saver=${it.powerSaver} " +
                     it.sims.joinToString { s -> "SIM${s.slot} ${s.network} level ${s.level}" })
             }
@@ -260,6 +261,22 @@ class PhoneControl(private val core: LinkCore) {
 
     /** Asks the SIM phone to update now; [beta] lets it take a beta, like this phone. */
     fun updateGateway(beta: Boolean = false) = send(JSONObject().put("op", "self-update").put("beta", beta))
+
+    private var followAskedAt = 0L
+
+    /**
+     * The SIM phone follows this phone: when its SimBridge Gateway is older than this app, ask it
+     * to update now (same channel), at most once an hour. It shows its own progress notification.
+     */
+    private fun followUpdate(gatewayVersion: String) {
+        val mine = BuildConfig.VERSION_NAME
+        if (gatewayVersion.isBlank() || !io.github.sparkcyf.voicesipagent.voice.GitHubRelease.newer(mine, gatewayVersion)) return
+        val now = System.currentTimeMillis()
+        if (now - followAskedAt < 3_600_000L) return
+        followAskedAt = now
+        Log.i("SIM phone has $gatewayVersion, this phone $mine: asking it to update")
+        updateGateway(core.prefs.updateBeta || mine.contains('-'))
+    }
 
     /** Asks the SIM phone for a test call in [delay] seconds (it echoes your voice back). */
     fun testCall(delay: Int = 10) = send(JSONObject().put("op", "test-call").put("delay", delay))
