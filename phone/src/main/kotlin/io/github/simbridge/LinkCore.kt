@@ -176,7 +176,9 @@ class LinkCore(val context: Context) {
                 if (awaitReady(u, 7_000)) {
                     ua = u
                     curHost = c.host
-                    if (!DirectLinkKeys.isDirectAddress(c.host)) { prefs.lastHost = c.host; direct.leave(pg) }
+                    // lastHost is where everything else (speed test, screen, backups) reaches the SIM phone.
+                    prefs.lastHost = c.host
+                    if (!DirectLinkKeys.isDirectAddress(c.host)) direct.leave(pg)
                     directPause = 30_000L
                     control.onConnected()
                     Log.i("connected to SIM phone at ${c.host}:${c.port} (${c.via})")

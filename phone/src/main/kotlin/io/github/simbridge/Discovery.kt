@@ -136,7 +136,8 @@ class Discovery(private val context: Context, private val onChange: () -> Unit) 
             .forEach { out.putIfAbsent(it.key, Candidate(it.key, it.value.tlsPort, "mdns")) }
         val others = found.filterValues { it.id != null && it.id != id }.keys
         // Where it answered last time beats the Wi-Fi router (which is only right on the hotspot).
-        lastHost?.takeIf { it !in others }?.let { out.putIfAbsent(it, Candidate(it, tlsPort, "last")) }
+        // A Wi-Fi Direct address only works while in the group; LinkCore adds it then.
+        lastHost?.takeIf { it !in others && !io.github.sparkcyf.voicesipagent.sip.DirectLinkKeys.isDirectAddress(it) }?.let { out.putIfAbsent(it, Candidate(it, tlsPort, "last")) }
         wifiGateway()?.takeIf { it !in others }?.let { out.putIfAbsent(it, Candidate(it, tlsPort, "gateway")) }
         // Away from home: the SIM phone's VPN address (Tailscale / WireGuard), set by the user.
         remoteHost?.takeIf { it.isNotBlank() }?.let { out.putIfAbsent(it, Candidate(it, tlsPort, "remote")) }
