@@ -74,7 +74,7 @@ class MainActivity : DialerRoleActivity() {
                             ::chooseDialerInSettings, ::cancelDialerChange, ::setTakeoverFromUi, message)
                     }
                 } else {
-                    ModernScreen(runtime, ::setTakeoverFromUi) { advanced = true }
+                    HomeScreen(runtime, ::setTakeoverFromUi) { advanced = true }
                 }
             }
         }
@@ -94,13 +94,10 @@ private fun Screen(rt: GatewayRuntime, modifier: Modifier, requestDialer: () -> 
         modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text("GSMtoSIP", style = MaterialTheme.typography.headlineSmall)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                val ctx = androidx.compose.ui.platform.LocalContext.current
-                TextButton(onClick = { openLanguageSettings(ctx) }) { Text("🌐 " + tr(R.string.gw_language)) }
-            }
-        }
+        // Gateway details for other SIP apps (Linphone…): only here, not on the home screen.
+        val addresses = remember { localAddresses() }
+        NetworkCard(addresses, cur.localSipPort)
+        SipAppsCard(rt, cur.registrarPassword)
         Section(tr(R.string.gw_takeover), info = "takeover") {
             Toggle(tr(R.string.gw_take_over_calls), cur.takeover, setTakeover) {
                 when {
@@ -213,8 +210,6 @@ private fun Screen(rt: GatewayRuntime, modifier: Modifier, requestDialer: () -> 
                 Text(tr(R.string.gw_audio_access_and_frame_counters))
             }
         }
-        FaqSection()
-        DonateFooter()
     }
 }
 
@@ -222,45 +217,6 @@ private fun Screen(rt: GatewayRuntime, modifier: Modifier, requestDialer: () -> 
  * Optional, voluntary donation link (DonationAlerts). The app stays free (GPL-2.0-or-later);
  * this changes nothing.
  */
-private const val DONATE_DA_URL = "https://www.donationalerts.com/r/hinducoder"
-
-@Composable
-private fun DonateFooter() {
-    val uri = LocalUriHandler.current
-    Column(
-        modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(
-            tr(R.string.gw_support_development_optional),
-            modifier = Modifier.clickable { runCatching { uri.openUri(DONATE_DA_URL) } },
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.primary,
-            textDecoration = TextDecoration.Underline,
-        )
-    }
-}
-
-@Composable
-private fun FaqSection() {
-    var open by remember { mutableStateOf(false) }
-    Section(tr(R.string.gw_help_faq)) {
-        OutlinedButton(onClick = { open = !open }) {
-            Text(if (open) tr(R.string.gw_hide) else tr(R.string.gw_show_help_recommended_clients))
-        }
-        if (open) {
-            val lang = currentUiLang
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                faqEntries(lang).forEach { (q, a) ->
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(q, style = MaterialTheme.typography.bodyMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
-                        Text(a, style = MaterialTheme.typography.bodySmall)
-                    }
-                }
-            }
-        }
-    }
-}
 
 @Composable
 private fun SettingsSection(rt: GatewayRuntime) {

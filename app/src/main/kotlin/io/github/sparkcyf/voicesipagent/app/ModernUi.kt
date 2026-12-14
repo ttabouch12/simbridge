@@ -132,7 +132,7 @@ fun GatewayTheme(content: @Composable () -> Unit) {
 }
 
 /** IPv4 addresses the main phone can register to, labelled by interface type. */
-private fun localAddresses(): List<Pair<Int, String>> = runCatching {
+internal fun localAddresses(): List<Pair<Int, String>> = runCatching {
     NetworkInterface.getNetworkInterfaces().toList().filter { it.isUp && !it.isLoopback }.flatMap { nif ->
         nif.inetAddresses.toList().filterIsInstance<Inet4Address>().map { addr ->
             val n = nif.name
@@ -149,97 +149,7 @@ private fun localAddresses(): List<Pair<Int, String>> = runCatching {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ModernScreen(rt: GatewayRuntime, setTakeover: (Boolean) -> Unit, openAdvanced: () -> Unit) {
-    val h by rt.health.collectAsState()
-    val cur by rt.settingsFlow.collectAsState()
-    val power by rt.companionPower.collectAsState()
-    val quiet by rt.quietFlags.collectAsState()
-    val battery by rt.battery.collectAsState()
-    val log by AppLog.tail.collectAsState()
-    var addresses by remember { mutableStateOf(localAddresses()) }
-    LaunchedEffect(Unit) { while (true) { addresses = localAddresses(); delay(5000) } }
-    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
-
-    Scaffold(
-        modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
-        topBar = {
-            LargeTopAppBar(
-                title = { Text(stringResource(R.string.app_name)) },
-                actions = {
-                    IconButton(onClick = { rt.runSetup(); rt.restartSip() }) { Icon(Icons.Rounded.Refresh, stringResource(R.string.refresh)) }
-                    val ctx = androidx.compose.ui.platform.LocalContext.current
-                    IconButton(onClick = { openLanguageSettings(ctx) }) { Icon(Icons.Rounded.Language, stringResource(R.string.gw_language)) }
-                    IconButton(onClick = openAdvanced) { Icon(Icons.Rounded.Tune, stringResource(R.string.advanced)) }
-                },
-                scrollBehavior = scroll,
-            )
-        },
-    ) { pad ->
-        LazyColumn(
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = pad.calculateTopPadding() + 4.dp, bottom = 32.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.fillMaxSize(),
-        ) {
-            item { HeroCard(h, cur.takeover) }
-            item {
-                GroupCard(stringResource(R.string.status)) {
-                    val shz = h.shizuku == ShizukuConnector.State.CONNECTED
-                    StatusRow(Icons.Rounded.Shield, stringResource(R.string.shizuku_helper),
-                        if (shz) stringResource(R.string.running) else stringResource(R.string.not_running, h.shizukuDetail.ifBlank { h.shizuku.name }), shz)
-                    if (h.shizuku == ShizukuConnector.State.PERMISSION_REQUIRED || h.shizuku == ShizukuConnector.State.PERMISSION_DENIED) {
-                        FilledTonalButton(onClick = { rt.shizuku.requestPermission() }, modifier = Modifier.padding(start = 56.dp, bottom = 8.dp)) {
-                            Text(stringResource(R.string.allow_shizuku))
-                        }
-                    }
-                    StatusRow(Icons.Rounded.Smartphone, stringResource(R.string.main_phone),
-                        if (h.sip.ready) stringResource(R.string.connected) else h.sip.detail.replaceFirstChar { it.uppercase() }, h.sip.ready)
-                    StatusRow(Icons.Rounded.GraphicEq, stringResource(R.string.call_audio),
-                        if (h.audioReady) stringResource(R.string.ready) else stringResource(R.string.not_ready), h.audioReady)
-                    val b = battery
-                    StatusRow(
-                        when { b == null -> Icons.Rounded.BatteryFull; b.charging -> Icons.Rounded.BatteryChargingFull; b.percent <= 20 -> Icons.Rounded.BatteryAlert; else -> Icons.Rounded.BatteryFull },
-                        stringResource(R.string.battery), b?.let { "${it.percent}%" + if (it.charging) stringResource(R.string.battery_charging) else stringResource(R.string.battery_unplugged) } ?: stringResource(R.string.unknown),
-                        b == null || b.charging || b.percent > 20, neutralWhenOk = true,
-                    )
-                }
-            }
-            item {
-                GroupCard(stringResource(R.string.controls)) {
-                    SwitchRow(Icons.AutoMirrored.Rounded.PhoneForwarded, stringResource(R.string.forward_calls),
-                        when { h.takeoverOffPending -> stringResource(R.string.turning_off); h.takeoverOnPending -> stringResource(R.string.turning_on)
-                            cur.takeover -> stringResource(R.string.calls_to_main); else -> stringResource(R.string.calls_stay_here) },
-                        cur.takeover, setTakeover)
-                    SwitchRow(Icons.Rounded.BatterySaver, stringResource(R.string.companion_saver),
-                        if (power) stringResource(R.string.companion_saver_on) else stringResource(R.string.companion_saver_off),
-                        power, { rt.setCompanionPower(it) }, enabled = h.shizuku == ShizukuConnector.State.CONNECTED)
-                    // Ultimate saver options, applied while the power saver is on.
-                    QuietRow(Icons.Rounded.NotificationsOff, stringResource(R.string.no_sounds), stringResource(R.string.no_sounds_details),
-                        quiet, 1, rt::setQuietFlags)
-                    QuietRow(Icons.Rounded.Vibration, stringResource(R.string.no_vibration), stringResource(R.string.no_vibration_details),
-                        quiet, 2, rt::setQuietFlags)
-                    QuietRow(Icons.Rounded.MobileOff, stringResource(R.string.screen_off), stringResource(R.string.screen_off_details),
-                        quiet, 4, rt::setQuietFlags)
-                    QuietRow(Icons.Rounded.MobileOff, stringResource(R.string.oled_saver), stringResource(R.string.oled_saver_details),
-                        quiet, 8, rt::setQuietFlags)
-                    SwitchRow(Icons.AutoMirrored.Rounded.VolumeOff, stringResource(R.string.silent_in_call),
-                        stringResource(R.string.silent_in_call_details), cur.muteEarpiece, { rt.setMuteEarpiece(it) })
-                }
-            }
-            item { NetworkCard(addresses, cur.localSipPort) }
-            item { SecurityCard(rt, cur.registrarPassword) }
-            item { MmsCard(rt) }
-            item { ActivityCard(log) }
-            item {
-                TextButton(onClick = openAdvanced, modifier = Modifier.fillMaxWidth()) {
-                    Icon(Icons.Rounded.Tune, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.advanced_settings))
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun HeroCard(h: HealthState, takeover: Boolean) {
+internal fun HeroCard(h: HealthState, takeover: Boolean) {
     val ok = takeover && h.cellularReady && h.sip.ready
     val (title, sub) = when {
         !takeover -> stringResource(R.string.forwarding_off) to stringResource(R.string.calls_stay)
@@ -270,7 +180,7 @@ private fun HeroCard(h: HealthState, takeover: Boolean) {
 }
 
 @Composable
-private fun GroupCard(title: String, content: @Composable () -> Unit) {
+internal fun GroupCard(title: String, content: @Composable () -> Unit) {
     Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
         Column(Modifier.padding(vertical = 8.dp)) {
@@ -320,7 +230,7 @@ private fun SwitchRow(icon: ImageVector, title: String, detail: String, checked:
 }
 
 @Composable
-private fun NetworkCard(addresses: List<Pair<Int, String>>, port: Int) {
+internal fun NetworkCard(addresses: List<Pair<Int, String>>, port: Int) {
     val ctx = LocalContext.current
     GroupCard(stringResource(R.string.connect_to)) {
         if (addresses.isEmpty()) {
@@ -344,31 +254,12 @@ private fun NetworkCard(addresses: List<Pair<Int, String>>, port: Int) {
     }
 }
 
+/** Advanced: let other SIP apps (Linphone…) register, with the details and a setup code. */
 @Composable
-private fun SecurityCard(rt: GatewayRuntime, current: String) {
-    val ctx = LocalContext.current
-    var showQr by remember { mutableStateOf(false) }
-    var qrPassword by remember { mutableStateOf("") }
-    var confirmReset by remember { mutableStateOf(false) }
+internal fun SipAppsCard(rt: GatewayRuntime, current: String) {
     var legacy by remember { mutableStateOf(rt.pairing.legacyUdp) }
     var sipApp by remember { mutableStateOf<SipAppProvisioning.Account?>(null) }
-    val fp = remember(current) { runCatching { rt.pairing.fingerprint() }.getOrDefault("") }
-    GroupCard(stringResource(R.string.security)) {
-        val ok = current.isNotEmpty()
-        ListItem(
-            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-            leadingContent = { Icon(if (ok) Icons.Rounded.Lock else Icons.Rounded.LockOpen, null, tint = if (ok) Good else Warn) },
-            headlineContent = { Text(if (ok) stringResource(R.string.encrypted_link) else stringResource(R.string.not_paired)) },
-            supportingContent = { Text(if (ok) stringResource(R.string.encrypted_details, fp.take(8))
-                else stringResource(R.string.pair_to_start)) },
-        )
-        Row(Modifier.padding(horizontal = 20.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = {
-                qrPassword = if (current.isEmpty()) rt.resetPairing() else current
-                showQr = true
-            }) { Icon(Icons.Rounded.QrCode2, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.pair_phone)) }
-            TextButton(onClick = { confirmReset = true }) { Text(stringResource(R.string.new_key)) }
-        }
+    GroupCard(stringResource(R.string.other_sip_app)) {
         TextButton(onClick = { sipApp = SipAppProvisioning.start(rt, lanAddress() ?: UnknownLanAddress) },
             enabled = current.isNotEmpty(), modifier = Modifier.padding(horizontal = 12.dp)) {
             Text(stringResource(R.string.use_sip_app))
@@ -380,25 +271,6 @@ private fun SecurityCard(rt: GatewayRuntime, current: String) {
             headlineContent = { Text(stringResource(R.string.allow_sip_apps)) },
             supportingContent = { Text(stringResource(R.string.allow_sip_apps_details)) },
             trailingContent = { Switch(legacy, { legacy = it; rt.setLegacyUdp(it) }) },
-        )
-    }
-    if (showQr) {
-        val uri = remember(qrPassword) { rt.pairing.pairingUri(qrPassword) }
-        val bmp = remember(uri) { qrBitmap(uri, 720) }
-        AlertDialog(
-            onDismissRequest = { showQr = false },
-            icon = { Icon(Icons.Rounded.QrCode2, null) },
-            title = { Text(stringResource(R.string.scan_with_simbridge)) },
-            text = {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Image(bmp.asImageBitmap(), stringResource(R.string.pairing_code), Modifier.size(260.dp).clip(RoundedCornerShape(12.dp)))
-                    Spacer(Modifier.height(12.dp))
-                    Text(stringResource(R.string.pairing_steps) +
-                        stringResource(R.string.pairing_password), style = MaterialTheme.typography.bodySmall)
-                }
-            },
-            confirmButton = { TextButton({ showQr = false }) { Text(stringResource(R.string.done)) } },
-            dismissButton = { TextButton({ copy(ctx, uri); Toast.makeText(ctx, ctx.getString(R.string.pair_link_copied), Toast.LENGTH_SHORT).show() }) { Text(stringResource(R.string.copy_link)) } },
         )
     }
     sipApp?.let { a ->
@@ -425,19 +297,11 @@ private fun SecurityCard(rt: GatewayRuntime, current: String) {
             confirmButton = { TextButton({ sipApp = null }) { Text(stringResource(R.string.done)) } },
         )
     }
-    if (confirmReset) AlertDialog(
-        onDismissRequest = { confirmReset = false },
-        icon = { Icon(Icons.Rounded.Warning, null) },
-        title = { Text(stringResource(R.string.new_key_confirm)) },
-        text = { Text(stringResource(R.string.new_key_details)) },
-        confirmButton = { TextButton({ qrPassword = rt.resetPairing(); confirmReset = false; showQr = true }) { Text(stringResource(R.string.new_key)) } },
-        dismissButton = { TextButton({ confirmReset = false }) { Text(stringResource(R.string.cancel)) } },
-    )
 }
 
 /** Picture and group messages need this app to be the SIM phone's SMS app. */
 @Composable
-private fun MmsCard(rt: GatewayRuntime) {
+internal fun MmsCard(rt: GatewayRuntime) {
     val ctx = LocalContext.current
     var tick by remember { mutableStateOf(0) }
     val isDefault = remember(tick) { MmsGateway.isDefaultSmsApp(ctx) }
@@ -472,7 +336,7 @@ private fun lanAddress(): String? = runCatching {
         .firstOrNull { it is java.net.Inet4Address && it.isSiteLocalAddress }?.hostAddress
 }.getOrNull()
 
-private fun qrBitmap(text: String, size: Int): Bitmap {
+internal fun qrBitmap(text: String, size: Int): Bitmap {
     val m = com.google.zxing.qrcode.QRCodeWriter().encode(text, com.google.zxing.BarcodeFormat.QR_CODE, size, size,
         mapOf(com.google.zxing.EncodeHintType.MARGIN to 1))
     val px = IntArray(size * size) { i -> if (m.get(i % size, i / size)) 0xFF000000.toInt() else 0xFFFFFFFF.toInt() }
@@ -480,7 +344,7 @@ private fun qrBitmap(text: String, size: Int): Bitmap {
 }
 
 @Composable
-private fun ActivityCard(log: List<String>) {
+internal fun ActivityCard(log: List<String>) {
     var open by remember { mutableStateOf(false) }
     GroupCard(stringResource(R.string.recent_activity)) {
         ListItem(
@@ -507,5 +371,5 @@ fun AdvancedScaffold(onBack: () -> Unit, content: @Composable (Modifier) -> Unit
     }) { pad -> content(Modifier.padding(pad)) }
 }
 
-private fun copy(ctx: Context, text: String) =
+internal fun copy(ctx: Context, text: String) =
     ctx.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("gateway", text))

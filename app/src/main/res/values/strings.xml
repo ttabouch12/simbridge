@@ -274,4 +274,13 @@
     <string name="update_installing">Installing SimBridge Gateway %1$s…</string>
     <string name="update_failed">SimBridge Gateway update failed</string>
     <string name="update_done">SimBridge Gateway updated to %1$s</string>
+    <string name="back">Back</string>
+    <string name="more">More</string>
+    <string name="sleep_between_calls">Sleep between calls</string>
+    <string name="sleep_between_calls_on">This phone may now sleep when there is no call. Turn it off if calls are missed.</string>
+    <string name="sleep_between_calls_off">This phone now stays awake all the time (uses more battery).</string>
+    <string name="updates_row">Updates</string>
+    <string name="updates_row_sub">Version %1$s · tap to check now</string>
+    <string name="update_checking">Checking for updates…</string>
+    <string name="advanced_sub">Gateway details, other SIP apps, logs</string>
 </resources>

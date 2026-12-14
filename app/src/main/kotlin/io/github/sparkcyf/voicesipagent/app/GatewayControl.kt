@@ -627,6 +627,9 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
         return lines.joinToString("\n")
     }
 
+    /** "Check for updates" on the SIM phone itself. */
+    fun updateNow() = GatewayUpdater.check(app, force = true, privileged = { a, x -> rt.shizuku.service?.let { privilegedRaw(a, x) } }) { rt.alerts.post(GatewayAlertKind.UPDATE, it) }
+
     /** The same switches the main phone has (hotspot, mobile-data, find, restart), for text commands. */
     fun remoteSwitch(action: String, on: Boolean) = rt.worker { control(action, on) }
 
