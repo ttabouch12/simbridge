@@ -399,6 +399,7 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
         o.put("vmOn", voicemailOn).put("screenMode", screenMode).put("greeting", greeting).put("screenPrompt", screenPrompt)
         o.put("smsApp", MmsGateway.isDefaultSmsApp(app))
         o.put("noAnswerSec", noAnswerSec)
+        o.put("btBackup", prefs.getBoolean("bt_backup", false))
         if (hasPhoneState()) runCatching { app.getSystemService(TelephonyManager::class.java).voiceMailNumber }.getOrNull()?.let { o.put("voicemail", it) }
         o.put("model", "${android.os.Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${android.os.Build.MODEL}")
         // Marketing name ("Galaxy A56 5G") for the phone picture on the dashboard.
@@ -558,11 +559,12 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
         when (action) {
             "power-saver" -> rt.setCompanionPower(on)
             "mobile-data", "hotspot" -> privileged(action, if (on) "on" else "off")
+            "bt-backup" -> { prefs.edit().putBoolean("bt_backup", on).apply(); privileged("bt-tether", if (on) "on" else "off") }
             "find" -> if (on) FindPhone.start(app) else FindPhone.stop()
             "restart" -> rt.restartSip()
             else -> return
         }
-        if (action !in setOf("mobile-data", "hotspot"))
+        if (action !in setOf("mobile-data", "hotspot", "bt-backup"))
             send(JSONObject().put("op", "control-result").put("action", action).put("ok", true), from)
         // Report the new state now, and again once things settle.
         send(status(), from)
@@ -754,7 +756,14 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
     }
 
     /** Every minute: hotspot only when needed, night mode, the monthly data limit. */
+    private var btApplied = false
+
     private fun housekeeping() {
+        // Bluetooth backup link: turned back on after a restart of the gateway.
+        if (!btApplied && prefs.getBoolean("bt_backup", false) && rt.shizuku.service != null) {
+            btApplied = true
+            privileged("bt-tether", "on")
+        }
         // Once a day: install a newer SimBridge Gateway from GitHub by itself.
         GatewayUpdater.check(app, force = false, privileged = { a, x -> rt.shizuku.service?.let { privilegedRaw(a, x) } }) { rt.alerts.post(GatewayAlertKind.UPDATE, it) }
         BatteryInfo.read(app)?.let { BatteryMeter.sample(app, it.charging) }

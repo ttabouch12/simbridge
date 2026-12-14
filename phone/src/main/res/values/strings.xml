@@ -936,4 +936,7 @@
     <string name="fwd_cmd_help">Control the SIM phone by SMS when Wi-Fi is down: send it "SB PIN command" from any phone. Commands: status, hotspot on/off, data on/off, ring, ring off, where, restart, help. Five wrong PINs lock it for an hour.</string>
     <string name="fwd_cmd_pin">PIN (4 to 8 digits)</string>
     <string name="fwd_cmd_numbers">Only from these numbers (optional)</string>
+    <string name="bt_backup">Bluetooth backup</string>
+    <string name="bt_backup_on">On · long-press to pair</string>
+    <string name="bt_backup_help">Bluetooth backup on. Once: pair the two phones in Bluetooth settings (long-press this tile) and turn on "Internet access" for the SIM phone. When Wi-Fi is down, calls, texts and controls then keep working over Bluetooth, just slower.</string>
 </resources>

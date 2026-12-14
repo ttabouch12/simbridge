@@ -64,6 +64,7 @@ data class GatewayStatus(
     val clients: List<HotspotClient> = emptyList(),
     val smsApp: Boolean = false,
     val noAnswerSec: Int = 0,
+    val btBackup: Boolean = false,
     val voicemail: String = "",
 ) {
     companion object {
@@ -112,6 +113,7 @@ data class GatewayStatus(
             },
             smsApp = o.optBoolean("smsApp"),
             noAnswerSec = o.optInt("noAnswerSec"),
+            btBackup = o.optBoolean("btBackup"),
             voicemail = o.optString("voicemail"),
         )
     }

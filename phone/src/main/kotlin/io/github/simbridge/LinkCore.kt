@@ -150,7 +150,7 @@ class LinkCore(val context: Context) {
             } else if (discovery.canReachOverVpn(remoteHost)) {
                 listOf(Candidate(remoteHost, pg.tlsPort, "remote"))
             } else {
-                _status.value = LinkStatus(LinkState.NO_WIFI, detail = "Connect to home Wi-Fi or the SIM phone's hotspot")
+                _status.value = LinkStatus(LinkState.NO_WIFI, detail = "Connect to home Wi-Fi, the SIM phone's hotspot or its Bluetooth backup link")
                 waitKick(30_000); continue
             }
             _status.value = LinkStatus(LinkState.SEARCHING, detail = "Looking for your SIM phone…")
@@ -182,6 +182,7 @@ class LinkCore(val context: Context) {
         val onHotspot = hotspot ?: (host != null && host == discovery.wifiGateway())
         val network = when {
             discovery.isVpnAddress(u.tlsClientLocalAddress) -> "VPN"
+            discovery.onBluetooth() -> "Bluetooth"
             onHotspot -> "hotspot"
             else -> "Wi-Fi"
         }

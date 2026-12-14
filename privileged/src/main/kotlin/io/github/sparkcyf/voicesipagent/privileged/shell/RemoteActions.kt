@@ -58,6 +58,12 @@ internal object RemoteActions {
             }
             r
         }
+        // Bluetooth tethering: a backup link to the main phone when Wi-Fi is down (slower, same features).
+        "bt-tether" -> {
+            val on = arg == "on"
+            if (on) { ShellEnv.run("svc", "bluetooth", "enable"); Thread.sleep(1500) }
+            tether(ctx, on, TETHERING_BLUETOOTH, "bluetooth tethering")
+        }
         // Hotspot radio: "band" = 2 (2.4 GHz), 5 (5 GHz) or 0 (both / let the phone pick); answer "band,channel".
         "softap-info" -> softApInfo(ctx)
         // Ad blocking: tunnel / upstream state, and hotspot devices with host names.
@@ -173,16 +179,21 @@ internal object RemoteActions {
      * Wi-Fi hotspot through TetheringManager (a system API the shell user may call). Experimental:
      * some vendors block it. Uses the hotspot settings already saved on the phone.
      */
-    private fun hotspot(ctx: Context, on: Boolean): String {
+    private fun hotspot(ctx: Context, on: Boolean): String = tether(ctx, on, TETHERING_WIFI, "hotspot")
+
+    private const val TETHERING_WIFI = 0
+    private const val TETHERING_BLUETOOTH = 2
+
+    private fun tether(ctx: Context, on: Boolean, type: Int, what: String): String {
         val tm = runCatching { shellTethering(ctx) }.onFailure { Log.w(TAG, "own TetheringManager failed", it) }.getOrNull()
             ?: ctx.getSystemService("tethering") ?: return "error: no tethering service"
         val cls = tm.javaClass
         if (!on) {
-            cls.getMethod("stopTethering", Int::class.javaPrimitiveType).invoke(tm, 0)
-            return "hotspot off"
+            cls.getMethod("stopTethering", Int::class.javaPrimitiveType).invoke(tm, type)
+            return "$what off"
         }
         val builder = Class.forName("android.net.TetheringManager\$TetheringRequest\$Builder")
-            .getConstructor(Int::class.javaPrimitiveType).newInstance(0)
+            .getConstructor(Int::class.javaPrimitiveType).newInstance(type)
         // Skip the carrier "may you tether?" check: on many phones it fails or waits for a dialog
         // nobody sees, so the hotspot never starts. The shell user holds TETHER_PRIVILEGED.
         runCatching { builder.javaClass.getMethod("setExemptFromEntitlementCheck", Boolean::class.javaPrimitiveType).invoke(builder, true) }
@@ -193,12 +204,12 @@ internal object RemoteActions {
         val done = CountDownLatch(1)
         val cb = Proxy.newProxyInstance(cbType.classLoader, arrayOf(cbType)) { _, m, args ->
             when (m.name) {
-                "onTetheringStarted" -> { result.set("hotspot on"); done.countDown() }
+                "onTetheringStarted" -> { result.set("$what on"); done.countDown() }
                 "onTetheringFailed" -> {
                     val code = args?.firstOrNull()
                     // 5 = the Wi-Fi chip refused; most phones cannot host a hotspot while joined to Wi-Fi.
                     val wifi = Regex("connected to \"([^\"]*)\"").find(ShellEnv.run("cmd", "wifi", "status").out)?.groupValues?.get(1)
-                    result.set(if (code == 5 && !wifi.isNullOrEmpty()) "error: the SIM phone is on Wi-Fi ($wifi); turn its Wi-Fi off first"
+                    result.set(if (type == TETHERING_WIFI && code == 5 && !wifi.isNullOrEmpty()) "error: the SIM phone is on Wi-Fi ($wifi); turn its Wi-Fi off first"
                         else "error: tethering failed ($code)")
                     done.countDown()
                 }
@@ -208,7 +219,7 @@ internal object RemoteActions {
         val exec = Executor { it.run() }
         cls.getMethod("startTethering", request.javaClass, Executor::class.java, cbType).invoke(tm, request, exec, cb)
         done.await(8, TimeUnit.SECONDS)
-        Log.i(TAG, "hotspot: ${result.get()}")
+        Log.i(TAG, "$what: ${result.get()}")
         return result.get()
     }
 

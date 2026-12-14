@@ -91,15 +91,19 @@ class Discovery(private val context: Context, private val onChange: () -> Unit) 
     fun wifiGateway(): String? {
         val net = cm.activeNetwork ?: return null
         val caps = cm.getNetworkCapabilities(net) ?: return null
-        if (!caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) return null
+        if (!caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) && !caps.hasTransport(NetworkCapabilities.TRANSPORT_BLUETOOTH)) return null
         val lp = cm.getLinkProperties(net) ?: return null
         return lp.routes.firstOrNull { it.isDefaultRoute && it.gateway is Inet4Address }?.gateway?.hostAddress
     }
 
+    /** On a local link to the SIM phone: Wi-Fi, or its Bluetooth tethering (the backup link). */
     fun onWifi(): Boolean {
         val caps = cm.activeNetwork?.let { cm.getNetworkCapabilities(it) } ?: return false
-        return caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
+        return caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) || caps.hasTransport(NetworkCapabilities.TRANSPORT_BLUETOOTH)
     }
+
+    fun onBluetooth(): Boolean =
+        cm.activeNetwork?.let { cm.getNetworkCapabilities(it) }?.hasTransport(NetworkCapabilities.TRANSPORT_BLUETOOTH) == true
 
     /** With Wi-Fi off, only try an explicitly configured private address routed by this app's VPN. */
     fun canReachOverVpn(host: String): Boolean {

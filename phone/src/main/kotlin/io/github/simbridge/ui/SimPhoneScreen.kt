@@ -38,6 +38,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material.icons.automirrored.filled.Forward
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -152,6 +153,14 @@ fun SimPhoneScreen(core: LinkCore, tool: Tool? = null, onTool: (Tool?) -> Unit =
                 if (s?.hotspot == true) stringResource(R.string.home_clients, s.clients.size) else onOff(false),
                 pending["hotspot"] as Boolean? ?: s?.hotspot == true, m, busy = pending.containsKey("hotspot"), enabled = online,
                 onLongClick = { onTool(Tool.HOTSPOT) }) { confirm = "hotspot" to (s?.hotspot != true) } },
+            { m -> val ctx = androidx.compose.ui.platform.LocalContext.current
+                Tile(Icons.Filled.Bluetooth, stringResource(R.string.bt_backup),
+                if (pending["bt-backup"] as Boolean? ?: s?.btBackup == true) stringResource(R.string.bt_backup_on) else onOff(false),
+                pending["bt-backup"] as Boolean? ?: s?.btBackup == true, m, busy = pending.containsKey("bt-backup"), enabled = online,
+                onLongClick = { runCatching { ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS)) } }) {
+                    val on = s?.btBackup != true
+                    if (on) android.widget.Toast.makeText(ctx, R.string.bt_backup_help, android.widget.Toast.LENGTH_LONG).show()
+                    guard { core.control.control("bt-backup", on) } } },
             { m -> Tile(Icons.Filled.BatterySaver, stringResource(R.string.home_saver), onOff(pending["power-saver"] as Boolean? ?: s?.powerSaver),
                 pending["power-saver"] as Boolean? ?: s?.powerSaver == true, m, busy = pending.containsKey("power-saver"), enabled = online,
                 onLongClick = { onTool(Tool.BATTERY) }) { val on = s?.powerSaver != true; guard { core.control.control("power-saver", on) } } },
