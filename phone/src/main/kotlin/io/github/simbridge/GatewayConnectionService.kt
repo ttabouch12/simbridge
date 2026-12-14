@@ -3,7 +3,7 @@ package io.github.simbridge
 import android.media.AudioManager
 import android.media.ToneGenerator
 import android.net.Uri
-import android.telecom.CallFilteringCompletionInfo
+import android.telecom.Connection.CallFilteringCompletionInfo
 import android.telecom.Connection
 import android.telecom.ConnectionRequest
 import android.telecom.ConnectionService
