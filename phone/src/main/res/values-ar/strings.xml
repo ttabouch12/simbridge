@@ -945,4 +945,20 @@
     <string name="bt_sub">الحل الأخير عند عدم وجود Wi-Fi إطلاقاً. المكالمات والرسائل فقط: البلوتوث بطيء (حوالي 1–2 ميجابت/ثانية).</string>
     <string name="bt_pair_how">اقتران الهواتف وتفعيل \"الوصول إلى الإنترنت\" لهاتف SIM</string>
     <string name="direct_title">Wi-Fi مباشر</string>
+    <string name="smart_net">حفظ البطارية 4G/5G</string>
+    <string name="smart_net_sub">4G أثناء الخمول، 5G فقط أثناء استخدام أجهزة الحصة أو التحميل. تستهلك 5G طاقة بنسبة 6–11 % أكثر.</string>
+    <string name="chk_restart">إعادة التشغيل تلقائياً</string>
+    <string name="chk_restart_ok">لا إعادة تشغيل مقفلة في آخر 30 يوماً.</string>
+    <string name="chk_restart_fix">تمت إعادة التشغيل في %1$s وبقي مقفولاً لـ %2$d ساعة %3$d دقيقة، لذا رنّت المكالمات فقط عليه. إيقاف إعادة التشغيل عند الخمول: الإعدادات، الأمان والخصوصية، إعدادات الأمان الإضافية.</string>
+    <string name="chk_open_there">فتح على هاتف الشريحة</string>
+    <string name="chk_shizuku">شيزوكو بعد إعادة التشغيل</string>
+    <string name="chk_shizuku_ok">يبدأ تلقائياً. احتفظ ببدء التشغيل ومشاهدة الواجبات في إعدادات شيزوكو.</string>
+    <string name="chk_shizuku_fix">يتطلب بدءاً يدوياً بعد كل إعادة تشغيل. قم بتثبيت نسخة thedjchi من شيزوكو وشغّل بدء التشغيل ومشاهدة الواجبات.</string>
+    <string name="chk_sim_sleep">لا ينام تطبيق هاتف الشريحة</string>
+    <string name="chk_sim_sleep_fix">محدود طاقة SimBridge على هاتف الشريحة. اجعلها غير مقيدة وأضفها إلى التطبيقات التي لا تنام.</string>
+    <string name="chk_wfc">الاتصال الصوتي عبر Wi-Fi على هاتف الشريحة</string>
+    <string name="chk_wfc_fix">مفعل. إذا انقطعت المكالمات المقروبة بعد ثوانٍ، ألغِ تفعيل الاتصال الصوتي عبر Wi-Fi على هاتف الشريحة.</string>
+    <string name="wa_title">واتساب برقم الشريحة</string>
+    <string name="wa_text">احتفظ بتسجيل دخول واتساب على هاتف الشريحة. قم بتثبيت واتساب على هذا الهاتف، اختر كجهاز رفيق ومسح الرمز المعروض على هاتف الشريحة تحت الإعدادات، الأجهزة المقترنة. ستعمل المحادثات هنا أيضاً؛ افتح واتساب على هاتف الشريحة من وقت لآخر للحفاظ على الاتصال نشطاً.</string>
+    <string name="fwd_t_ntfy">الإشعارات</string>
 </resources>

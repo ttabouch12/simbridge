@@ -283,4 +283,20 @@
     <string name="updates_row_sub">نسخه %1$s · برای بررسی فوری ضربه بزنید</string>
     <string name="update_checking">در حال بررسی به‌روزرسانی‌ها…</string>
     <string name="advanced_sub">جزئیات گیت‌وی، سایر برنامه‌های SIP، گزارش‌ها</string>
+    <string name="locked_alert">🔒 SimBridge: سیم‌کشی restarted و قفل شده است تا زمانی که آن را باز کنید. تا زمانی که باز نشده، تماس‌ها و پیام‌ها فقط روی سیم‌کشی می‌رسند، نه روی گوشی اصلی. نکته: در تنظیمات امنیتی سیم‌کشی غیرفعال کردن ریستارت بی‌حرکت را فعال کنید.</string>
+    <string name="save">ذخیره</string>
+    <string name="iphone_title">آیفون</string>
+    <string name="iphone_row_on">تماس‌های شما را از طریق Linphone به آیفون هدایت می‌کند</string>
+    <string name="iphone_row_off">تماس با آیفون را تنظیم کنید (اپلیکیشن Linphone رایگان)</string>
+    <string name="iphone_how">1. دو حساب رایگان در subscribe.linphone.org بسازید: یکی برای سیم‌کشی و یکی برای آیفون خود.
+2. روی آیفون Linphone را نصب کنید، با حساب خود وارد شوید و مجوز اعلان را بدهید.
+3. هر دو را اینجا وارد کنید. حالا تماس‌هایی که به سیم‌کشی می‌زنند، روی آیفون شما هم ringing می‌کنند، حتی اگر در خانه نباشید؛ پیام‌ها هم به عنوان چت Linphone ارسال می‌شوند.</string>
+    <string name="iphone_status">وضعیت: %1$s</string>
+    <string name="iphone_on">آیفون من را ringing کن</string>
+    <string name="iphone_user">نام حساب سیم‌کشی</string>
+    <string name="iphone_password">رمز عبور سیم‌کشی</string>
+    <string name="iphone_account">نام حساب آیفون</string>
+    <string name="iphone_server">سرور</string>
+    <string name="iphone_texts">پیام‌ها را هم به آیفون ارسال کنید</string>
+    <string name="iphone_dial_how">برای تماس از آیفون با این سیم‌کارت، در Linphone این را شماره‌گیری کنید: sip:%1$s@%2$s?X-VSA-Dial=05XXXXXXXXX (فقط تماس‌های حساب آیفون خودتان پذیرفته می‌شود).</string>
 </resources>

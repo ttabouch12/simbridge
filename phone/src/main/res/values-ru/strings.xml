@@ -936,4 +936,20 @@
     <string name="direct_error">SIM-телефон: %1$s</string>
     <string name="bt_sub">Последний вариант при полном отсутствии Wi-Fi. Только звонки и сообщения: Bluetooth медленный (около 1–2 Мбит/с).</string>
     <string name="bt_pair_how">Сопрягите телефоны и включите «Доступ в интернет» для SIM-телефона</string>
+    <string name="smart_net">Экономия заряда батареи 4G/5G</string>
+    <string name="smart_net_sub">4G в режиме простоя, 5G только при использовании точки доступа или загрузок. 5G расходует примерно на 6–11 % больше энергии.</string>
+    <string name="chk_restart">Перезагрузка происходит сама</string>
+    <string name="chk_restart_ok">За последние 30 дней не было принудительной перезагрузки.</string>
+    <string name="chk_restart_fix">Перезагрузилось %1$s и удерживалось %2$d ч %3$d мин, поэтому звонки шли только на него. Отключить перезагрузку при бездействии: Настройки, Безопасность и конфиденциальность, Дополнительные настройки безопасности.</string>
+    <string name="chk_open_there">Открыть на SIM-telefone</string>
+    <string name="chk_shizuku">Shizuku после перезагрузки</string>
+    <string name="chk_shizuku_ok">Запускается само. Оставь включен \'Start on boot\' и \'Watchdog\' в настройках Shizuku.</string>
+    <string name="chk_shizuku_fix">Требует ручного запуска после каждой перезагрузки. Установи форк thedjchi Shizuku и включи Start on boot и Watchdog.</string>
+    <string name="chk_sim_sleep">SIM-phone никогда не усыплет приложение</string>
+    <string name="chk_sim_sleep_fix">Батарея ограничена для SimBridge на SIM-phone. Установи в \'Без ограничений\' и добавь в \'Никогда не усыпать\'.</string>
+    <string name="chk_wfc">Wi-Fi звонки на SIM-phone</string>
+    <string name="chk_wfc_fix">Включено. Если разрываются bridged вызовы через несколько секунд, отключи Wi-Fi звонки на SIM-phone.</string>
+    <string name="wa_title">WhatsApp с номером SIM</string>
+    <string name="wa_text">Оставьте WhatsApp зарегистрированным на SIM-teleфоне. На этом телефоне установите WhatsApp, выберите «Сопровождающее устройство» и отсканируйте код, отображаемый на SIM-teleфоне в Настройках, Связанные устройства. Чаты будут работать и здесь; откройте WhatsApp на SIM-teleфоне из времени в время, чтобы ссылка оставалась активной.</string>
+    <string name="fwd_t_ntfy">уведомление</string>
 </resources>

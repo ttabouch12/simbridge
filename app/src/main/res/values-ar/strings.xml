@@ -283,4 +283,20 @@
     <string name="updates_row_sub">الإصدار %1$s · اضغط للتحقق الآن</string>
     <string name="update_checking">جارٍ التحقق من التحديثات…</string>
     <string name="advanced_sub">تفاصيل البوابة، تطبيقات SIP الأخرى، السجلات</string>
+    <string name="locked_alert">🔒 SimBridge: أعاد الهاتف SIM التشغيل وظل مقفلا حتى تقوم بفتحه مرة واحدة. حتى ذلك الحين، تصل المكالمات والرسائل فقط على هاتف SIM، وليس على هاتفك الرئيسي. نصيحة: قم بإيقاف إعادة التشغيل بسبب الخمول في إعدادات الأمان.</string>
+    <string name="save">حفظ</string>
+    <string name="iphone_row_on">رن هاتف iPhone عبر Linphone</string>
+    <string name="iphone_row_off">ضبط المكالمات على iPhone (تطبيق Linphone المجاني)</string>
+    <string name="iphone_how">1. أنشئ حسابين مجانيين في subscribe.linphone.org: أحدهما لهاتف SIM، والآخر لهاتف iPhone.
+2. قم بتثبيت Linphone على iPhone، وسجل الدخول بحسابه، واسمح بالإشعارات.
+3. أدخلهما هنا. ست ringing المكالمات إلى هذا SIM على iPhone أيضاً، سواء في المنزل أو خارجه؛ وتصل الرسائل كدردشات Linphone.</string>
+    <string name="iphone_status">الحالة: %1$s</string>
+    <string name="iphone_on">رن هاتفي iPhone</string>
+    <string name="iphone_user">اسم حساب هاتف SIM</string>
+    <string name="iphone_password">كلمة مرور حساب هاتف SIM</string>
+    <string name="iphone_account">اسم حساب iPhone</string>
+    <string name="iphone_server">خادم</string>
+    <string name="iphone_texts">إرسال الرسائل إلى iPhone أيضاً</string>
+    <string name="iphone_dial_how">للاتصال من iPhone عبر هذا SIM، ادخل في Linphone: sip:%1$s@%2$s?X-VSA-Dial=05XXXXXXXXX (يتم قبول المكالمات فقط من حساب iPhone الخاص بك).</string>
+    <string name="iphone_title">آيفون</string>
 </resources>

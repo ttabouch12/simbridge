@@ -936,4 +936,20 @@
     <string name="direct_error">SIM telefon: %1$s</string>
     <string name="bt_sub">Hiç Wi-Fi yoksa son çare. Sadece arama ve mesaj: Bluetooth yavaştır (yaklaşık 1–2 Mbit/s).</string>
     <string name="bt_pair_how">Telefonları eşleştirin ve SIM telefon için \"İnternet erişimi\"ni açın</string>
+    <string name="smart_net">Bateri tasarrufu 4G/5G</string>
+    <string name="smart_net_sub">4G uyku modunda, 5G sadece hotspot cihazları veya dosya indirmeleri veri kullandığında. 5G, yaklaşık %6-11 daha fazla batarya tüketir.</string>
+    <string name="chk_restart">Kendiliğinden yeniden başlat</string>
+    <string name="chk_restart_ok">Son 30 günde kilitli yeniden başlatma yok.</string>
+    <string name="chk_restart_fix">%1$s tarihinde yeniden başladı ve %2$d sa %3$d dk kilitli kaldı; bu sürede aramalar yalnızca SIM telefonda çaldı. Hareketsizlikte yeniden başlatmayı kapatın: Ayarlar, Güvenlik ve gizlilik, Diğer güvenlik ayarları.</string>
+    <string name="chk_open_there">SIM telefonunda aç</string>
+    <string name="chk_shizuku">Yeniden başlatma sonrası Shizuku</string>
+    <string name="chk_shizuku_ok">Kendiliğinden başlar. Shizuku ayarlarında Başlatma başlatma ve izlemeyi açık tut.</string>
+    <string name="chk_shizuku_fix">Her yeniden başlatmada manuel başlatma gerekir. thedjchi Shizuku forkunu kur ve Başlatma başlatma ve izlemeyi aç.</string>
+    <string name="chk_sim_sleep">SIM telefonunda uygulama asla uyumaz</string>
+    <string name="chk_sim_sleep_fix">SimBridge SIM telefonunda batarya kısıtlaması yapılmış. Bunu Kısıtlı olmayanlara ayarla ve Asla uyumayan uygulamalara ekle.</string>
+    <string name="chk_wfc">SIM telefonunda Wi-Fi araması</string>
+    <string name="chk_wfc_fix">Açık. Eğer köprüleme aramaları birkaç saniye sonra düşerse, SIM telefonunda Wi-Fi aramasını kapat.</string>
+    <string name="wa_title">SIM numarasıyla WhatsApp</string>
+    <string name="wa_text">SIM telefonunda WhatsApp\'ı kayıtlı tutun. Bu telefonu WhatsApp kurun, Bağlantı olarak takip cihazı seçin ve Ayarlar, Bağlantılı cihazlar altında gösterilen kodu SIM telefonunda tarayın. Sohbetler burada da çalışır; SIM telefonunda WhatsApp\'i şimdi ve ardından açın ki bağlantı aktif kalı.</string>
+    <string name="direct_title">Wi-Fi Doğrudan</string>
 </resources>

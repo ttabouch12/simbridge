@@ -283,4 +283,19 @@
     <string name="updates_row_sub">Version %1$s · appeler pour vérifier maintenant</string>
     <string name="update_checking">Vérification des mises à jour…</string>
     <string name="advanced_sub">Détails de la passerelle, autres apps SIP, journaux</string>
+    <string name="locked_alert">🔒 SimBridge : le téléphone SIM s\'est redémarré et reste verrouillé jusqu\'à ce que vous le déverrouilliez une fois. Jusqu\'à ce moment-là, les appels et les SMS arrivent uniquement sur le téléphone SIM, pas sur votre téléphone principal. Astuce : désactivez le redémarrage par inactivité dans les paramètres de sécurité.</string>
+    <string name="save">Enregistrer</string>
+    <string name="iphone_row_on">Faites sonner votre iPhone via Linphone</string>
+    <string name="iphone_row_off">Configurer les appels sur un iPhone (application Linphone gratuite)</string>
+    <string name="iphone_how">1. Créez deux comptes gratuits sur subscribe.linphone.org : un pour ce téléphone SIM, un pour votre iPhone.
+2. Sur l\'iPhone, installez Linphone, connectez-vous avec son compte et autorisez les notifications.
+3. Entrez les deux ici. Les appels vers ce SIM sonneront également sur l\'iPhone, à la maison ou à l\'extérieur ; les SMS arriveront comme des chats Linphone.</string>
+    <string name="iphone_status">Statut : %1$s</string>
+    <string name="iphone_on">Sonner mon iPhone</string>
+    <string name="iphone_user">Nom de compte de ce téléphone SIM</string>
+    <string name="iphone_password">Mot de passe de ce téléphone SIM</string>
+    <string name="iphone_account">Nom de votre compte iPhone</string>
+    <string name="iphone_server">Serveur</string>
+    <string name="iphone_texts">Envoyer des SMS vers l\'iPhone aussi</string>
+    <string name="iphone_dial_how">Pour appeler depuis l\'iPhone via ce SIM, composez dans Linphone : sip:%1$s@%2$s?X-VSA-Dial=05XXXXXXXXX (seules les appels depuis le compte de votre iPhone sont acceptés).</string>
 </resources>

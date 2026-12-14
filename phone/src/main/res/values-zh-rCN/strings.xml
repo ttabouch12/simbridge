@@ -940,4 +940,21 @@
     <string name="bt_sub">完全没有 Wi-Fi 时的最后手段。仅支持通话和短信：蓝牙速度较慢（约 1–2 Mbit/s）。</string>
     <string name="bt_pair_how">配对两部手机，并为 SIM 手机开启“互联网访问”</string>
     <string name="direct_title">Wi-Fi 直连</string>
+    <string name="smart_net">省电4G/5G</string>
+    <string name="smart_net_sub">空闲时用4G，仅在热点设备或下载使用数据时才用5G。5G大约比4G耗电6-11%。</string>
+    <string name="chk_restart">自动重启</string>
+    <string name="chk_restart_ok">最近30天内未锁定重启。</string>
+    <string name="chk_restart_fix">已于%1$s重启并锁定%2$d小时%3$d分钟，因此仅在该设备响铃。关闭休眠重启：设置、安全和隐私、更多安全设置。</string>
+    <string name="chk_open_there">在SIM手机上打开</string>
+    <string name="chk_shizuku">Shizuku重启后</string>
+    <string name="chk_shizuku_ok">自行启动。在Shizuku设置中保持“开机启动”和“看门狗”开启。</string>
+    <string name="chk_shizuku_fix">每次重启后都需要手动启动。安装thetjchi Shizuku分支并开启“开机启动”和“看门狗”。</string>
+    <string name="chk_sim_sleep">SIM手机永不休眠应用</string>
+    <string name="chk_sim_sleep_fix">SIMBridge在SIM手机上受到电池限制。将其设置为“无限制”并添加到“永不休眠应用”。</string>
+    <string name="chk_wfc">SIM手机的Wi-Fi通话</string>
+    <string name="chk_wfc_fix">开启。如果桥接通话几秒后掉线，请在SIM手机上关闭Wi-Fi通话。</string>
+    <string name="wa_title">带SIM号码的WhatsApp</string>
+    <string name="wa_text">保持SIM手机上的WhatsApp注册状态。在该手机上安装WhatsApp，选择作为伴侣设备并扫描SIM手机“设置、已关联设备”下显示的二维码。聊天也将在此处工作；现在打开SIM手机上的WhatsApp以保持链接活跃。</string>
+    <string name="fwd_t_whatsapp">微信</string>
+    <string name="fwd_t_ntfy">推送通知</string>
 </resources>

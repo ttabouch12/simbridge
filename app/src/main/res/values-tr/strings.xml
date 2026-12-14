@@ -283,4 +283,20 @@
     <string name="updates_row_sub">Sürüm %1$s · şimdi kontrol etmek için dokunun</string>
     <string name="update_checking">Güncellemeler denetleniyor…</string>
     <string name="advanced_sub">Gateway detayları, diğer SIP uygulamaları, günlükler</string>
+    <string name="locked_alert">🔒 SimBridge: SIM telefon yeniden başladı ve bir kez kilidi açılana kadar kilitli kalacak. O zamana kadar aramalar ve mesajlar ana telefonunuza değil, yalnızca SIM telefona gelir. İpucu: Güvenlik ayarlarından Hareketsizlikte yeniden başlatmayı kapatın.</string>
+    <string name="save">Kaydet</string>
+    <string name="iphone_row_on">iPhone\'u Linphone ile çalar</string>
+    <string name="iphone_row_off">iPhone için arama kur (ücretsiz Linphone uygulaması)</string>
+    <string name="iphone_how">1. subscribe.linphone.org\'ten iki ücretsiz hesap oluşturun: biri bu SIM telefon için, biri iPhone için.
+2. iPhone\'a Linphone uygulamasını kurun, hesabınızla oturum açın ve bildirimlere izin verin.
+3. Buraya girin. Bu SIM\'a yapılan aramalar iPhone\'da da çalar, evde olmaktan ya da dışarıda olmaktan.
+Metinler Linphone sohbetleri olarak gelir.</string>
+    <string name="iphone_status">Durum: %1$s</string>
+    <string name="iphone_on">iPhone\'imı çalar</string>
+    <string name="iphone_user">Bu SIM telefonunun hesabı adı</string>
+    <string name="iphone_password">Bu SIM telefonunun hesabı şifresi</string>
+    <string name="iphone_account">iPhone hesabı adı</string>
+    <string name="iphone_server">Sunucu</string>
+    <string name="iphone_texts">iPhone\'a da metin gönder</string>
+    <string name="iphone_dial_how">iPhone\'dan bu SIM üzerinden aramak için Linphone\'da: sip:%1$s@%2$s?X-VSA-Dial=05XXXXXXXXX (sadece iPhone hesabından yapılan aralar kabul edilir).</string>
 </resources>

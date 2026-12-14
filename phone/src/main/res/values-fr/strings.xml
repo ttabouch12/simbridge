@@ -927,4 +927,21 @@
     <string name="direct_error">Téléphone SIM : %1$s</string>
     <string name="bt_sub">Dernier recours en l\'absence totale de Wi-Fi. Appels et SMS uniquement : le Bluetooth est lent (environ 1–2 Mbit/s).</string>
     <string name="bt_pair_how">Associez les téléphones et activez « Accès Internet » pour le téléphone SIM</string>
+    <string name="smart_net">Économie de batterie 4G/5G</string>
+    <string name="smart_net_sub">4G en veille, 5G uniquement lors des appareils hotspot ou des téléchargements. Le 5G coûte environ 6–11 % de batterie en plus.</string>
+    <string name="chk_restart">Redémarre automatiquement</string>
+    <string name="chk_restart_ok">Pas de redémarrage verrouillé depuis 30 jours.</string>
+    <string name="chk_restart_fix">Redémarré le %1$s et resté verrouillé %2$d h %3$d min, donc les appels sonnaient uniquement dessus. Désactivez Redémarrage inactivité : Paramètres, Sécurité et confidentialité, Paramètres de sécurité supplémentaires.</string>
+    <string name="chk_open_there">Ouvrir sur le téléphone SIM</string>
+    <string name="chk_shizuku">Shizuku après redémarrage</string>
+    <string name="chk_shizuku_ok">Démarre tout seul. Gardez \'Démarrer au démarrage\' et \'Watchdog\' activés dans les paramètres de Shizuku.</string>
+    <string name="chk_shizuku_fix">Nécessite un démarrage manuel après chaque redémarrage. Installez la fourche thedjchi de Shizuku et activez \'Démarrer au démarrage\' et \'Watchdog\'.</string>
+    <string name="chk_sim_sleep">Le téléphone SIM ne met jamais l\'application en veille</string>
+    <string name="chk_sim_sleep_fix">La batterie est restreinte pour SimBridge sur le téléphone SIM. Définissez-la sur Non restreint et ajoutez-la aux applications ne dormant jamais.</string>
+    <string name="chk_wfc">Appel Wi-Fi sur le téléphone SIM</string>
+    <string name="chk_wfc_fix">Activé. Si les appels bridgés coupent après quelques secondes, désactivez l\'appel Wi-Fi sur le téléphone SIM.</string>
+    <string name="wa_title">WhatsApp avec le numéro SIM</string>
+    <string name="wa_text">Gardez WhatsApp enregistré sur le téléphone SIM. Sur ce téléphone, installez WhatsApp, choisissez Appareil compagnon et scannez le code affiché sur le téléphone SIM sous Paramètres, Appareils liés. Les conversations fonctionnent également ici ; ouvrez WhatsApp sur le téléphone SIM maintenant et de temps en temps pour que le lien reste actif.</string>
+    <string name="dl_pause">Mise en pause</string>
+    <string name="fwd_t_telegram">Télégramme</string>
 </resources>

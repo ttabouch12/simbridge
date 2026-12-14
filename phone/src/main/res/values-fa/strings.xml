@@ -947,4 +947,20 @@
     <string name="bt_sub">راه آخر وقتی هیچ Wi-Fi‌ای در دسترس نیست. فقط تماس و پیام: بلوتوث کند است (حدود ۱ تا ۲ مگابیت بر ثانیه).</string>
     <string name="bt_pair_how">گوشی‌ها را جفت کنید و \"دسترسی به اینترنت\" را برای گوشی سیم فعال کنید</string>
     <string name="direct_title">Wi-Fi مستقیم</string>
+    <string name="smart_net"> tiết kiệm pin 4G/5G</string>
+    <string name="smart_net_sub">4G khi yên tĩnh, 5G chỉ khi thiết bị hotspot hoặc tải dữ liệu sử dụng. 5G tốn khoảng 6–11 % pin hơn.</string>
+    <string name="chk_restart">Khởi động lại tự động</string>
+    <string name="chk_restart_ok">Không có khởi động khóa trong 30 ngày qua.</string>
+    <string name="chk_restart_fix">Khởi động lại vào %1$s và giữ khóa %2$d h %3$d min, nên cuộc gọi chỉ chuông ở máy SIM. Tắt khởi động không hoạt động: Cài đặt, Bảo mật và quyền riêng tư, Cài đặt bảo mật thêm.</string>
+    <string name="chk_open_there">Mở trên máy SIM</string>
+    <string name="chk_shizuku">Shizuku sau khi khởi động lại</string>
+    <string name="chk_shizuku_ok">Khởi động tự mình. Giữ \'Bắt đầu khi khởi động\' và \'Watchdog\' trong cài đặt Shizuku.</string>
+    <string name="chk_shizuku_fix">Cần khởi động thủ công sau mỗi lần khởi động lại. Cài đặt bản fork thedjchi Shizuku và bật \'Bắt đầu khi khởi động\' và \'Watchdog\'.</string>
+    <string name="chk_sim_sleep">Máy SIM không bao giờ tắt ứng dụng</string>
+    <string name="chk_sim_sleep_fix">Pin bị giới hạn cho SimBridge trên máy SIM. Đặt thành \'Không giới hạn\' và thêm vào \'Các ứng dụng không bao giờ ngủ\'.</string>
+    <string name="chk_wfc">Gọi qua Wi-Fi trên máy SIM</string>
+    <string name="chk_wfc_fix">Bật. Nếu cuộc gọi bị ngắt sau vài giây, hãy tắt Gọi qua Wi-Fi trên máy SIM.</string>
+    <string name="wa_title">WhatsApp với số SIM</string>
+    <string name="wa_text">Giữ WhatsApp đăng ký trên máy SIM. Trên máy này cài WhatsApp, chọn \'Liên kết như thiết bị đồng hành\' và quét mã hiển thị trên máy SIM dưới \'Cài đặt, Thiết bị liên kết\'. Các cuộc trò chuyện sau đó cũng hoạt động ở đây; hãy mở WhatsApp trên máy SIM từ thời gian này để liên kết vẫn hoạt động.</string>
+    <string name="fwd_t_ntfy">اعلان</string>
 </resources>

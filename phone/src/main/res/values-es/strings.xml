@@ -934,4 +934,21 @@
     <string name="direct_error">Teléfono SIM: %1$s</string>
     <string name="bt_sub">Último recurso cuando no hay Wi-Fi en absoluto. Solo llamadas y mensajes: Bluetooth es lento (aprox. 1–2 Mbit/s).</string>
     <string name="bt_pair_how">Empareja los teléfonos y activa \"Acceso a Internet\" para el teléfono SIM</string>
+    <string name="smart_net">Ahorro de batería 4G/5G</string>
+    <string name="smart_net_sub">4G en reposo, 5G solo mientras dispositivos de hotspot o descargas usen datos. El 5G cuesta un 6–11 % más de batería.</string>
+    <string name="chk_restart">Reinicia solo</string>
+    <string name="chk_restart_ok">No reinicio bloqueado en los últimos 30 días.</string>
+    <string name="chk_restart_fix">Reinició el %1$s y se mantuvo bloqueado %2$d h %3$d min, por lo que las llamadas sonaron solo en él. Desactivar reinicio por inactividad: Ajustes, Seguridad y privacidad, Configuración de seguridad adicional.</string>
+    <string name="chk_open_there">Abrir en el teléfono SIM</string>
+    <string name="chk_shizuku">Shizuku después de un reinicio</string>
+    <string name="chk_shizuku_ok">Se inicia solo. Mantener Inicio al encender y Watchdog activados en la configuración de Shizuku.</string>
+    <string name="chk_shizuku_fix">Requiere inicio manual después de cada reinicio. Instalar el fork thedjchi de Shizuku y activar Inicio al encender y Watchdog.</string>
+    <string name="chk_sim_sleep">El teléfono SIM nunca duerme la app</string>
+    <string name="chk_sim_sleep_fix">La batería está restringida para SimBridge en el teléfono SIM. Configúrala como Sin restricciones y añádela a las apps que nunca duermen.</string>
+    <string name="chk_wfc">Llamadas por Wi-Fi en el teléfono SIM</string>
+    <string name="chk_wfc_fix">Activado. Si las llamadas puenteadas se cortan después de unos segundos, desactiva la llamada por Wi-Fi en el teléfono SIM.</string>
+    <string name="wa_title">WhatsApp con el número de SIM</string>
+    <string name="wa_text">Mantenga WhatsApp registrado en el teléfono SIM. En este teléfono instale WhatsApp, elija Enlace como dispositivo companion y escanee el código que aparece en el teléfono SIM bajo Configuración, Dispositivos vinculados. Las conversaciones funcionan aquí también; abra WhatsApp en el teléfono SIM ahora y luego para que el enlace permanezca activo.</string>
+    <string name="fwd_t_ntfy">notificar</string>
+    <string name="direct_title">Wi-Fi Directo</string>
 </resources>

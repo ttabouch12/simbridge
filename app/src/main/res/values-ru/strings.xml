@@ -283,4 +283,19 @@
     <string name="updates_row_sub">Версия %1$s · нажмите для проверки</string>
     <string name="update_checking">Проверка обновлений…</string>
     <string name="advanced_sub">Детали шлюза, другие SIP-приложения, логи</string>
+    <string name="locked_alert">🔒 SimBridge: SIM-фон перезагрузился и остался заблокирован до первой разблокировки. До этого звонки и смс приходят только на SIM-фон, а не на ваш основной телефон. Совет: отключите перезагрузку бездействия в настройках безопасности.</string>
+    <string name="save">Сохранить</string>
+    <string name="iphone_row_on">Звоните на iPhone через Linphone</string>
+    <string name="iphone_row_off">Настройте звонки на iPhone (бесплатное приложение Linphone)</string>
+    <string name="iphone_how">1. Создайте два бесплатных аккаунта на subscribe.linphone.org: один для SIM-фона, другой для iPhone.
+2. На iPhone установите Linphone, войдите в аккаунт и разрешите уведомления.
+3. Введите оба аккаунта. Звонки на SIM-фон будут звонить и на iPhone, дома и в пути; смс придут как чаты Linphone.</string>
+    <string name="iphone_status">Статус: %1$s</string>
+    <string name="iphone_on">Звонить на iPhone</string>
+    <string name="iphone_user">Имя аккаунта SIM-фона</string>
+    <string name="iphone_password">Пароль SIM-фона</string>
+    <string name="iphone_account">Имя вашего iPhone</string>
+    <string name="iphone_server">Сервер</string>
+    <string name="iphone_texts">Отправлять смс на iPhone тоже</string>
+    <string name="iphone_dial_how">Чтобы звонить с iPhone через SIM-фон, в Linphone наберите: sip:%1$s@%2$s?X-VSA-Dial=05XXXXXXXXX (принимаются только звонки от аккаунта iPhone).</string>
 </resources>
