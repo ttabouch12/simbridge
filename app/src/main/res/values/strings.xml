@@ -154,6 +154,21 @@
     <string name="runtime_change_failed">"Dialer change failed: %1$s. Use system default-app settings."</string>
     <string name="runtime_change_while_off">"Gateway off. Choose your phone app in system Settings after current calls end."</string>
     <string name="locked_alert">🔒 SimBridge: the SIM phone restarted and stays locked until you unlock it once. Until then calls and texts arrive only on the SIM phone, not on your main phone. Tip: turn off Inactivity restart in its Security settings.</string>
+    <string name="save">Save</string>
+    <string name="iphone_title">iPhone</string>
+    <string name="iphone_row_on">Rings your iPhone through Linphone</string>
+    <string name="iphone_row_off">Set up calls on an iPhone (free Linphone app)</string>
+    <string name="iphone_how">1. Make two free accounts at subscribe.linphone.org: one for this SIM phone, one for your iPhone.
+2. On the iPhone install Linphone, sign in with its account and allow notifications.
+3. Enter both here. Calls to this SIM then ring on the iPhone too, at home or away; texts arrive as Linphone chats.</string>
+    <string name="iphone_status">Status: %1$s</string>
+    <string name="iphone_on">Ring my iPhone</string>
+    <string name="iphone_user">This SIM phone\'s account name</string>
+    <string name="iphone_password">This SIM phone\'s account password</string>
+    <string name="iphone_account">Your iPhone\'s account name</string>
+    <string name="iphone_server">Server</string>
+    <string name="iphone_texts">Send texts to the iPhone too</string>
+    <string name="iphone_dial_how">To call out from the iPhone through this SIM, dial in Linphone: sip:%1$s@%2$s?X-VSA-Dial=05XXXXXXXXX (only calls from your iPhone\'s account are accepted).</string>
     <string name="update_channel">App updates</string>
     <string name="update_tap_title">Tap to update SimBridge Gateway</string>
     <string name="update_tap_text">Android asks once to allow updates from SimBridge. After that they install by themselves.</string>

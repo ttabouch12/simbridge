@@ -14,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.PhoneForwarded
 import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.rounded.BatteryChargingFull
+import androidx.compose.material.icons.rounded.PhoneIphone
 import androidx.compose.material.icons.rounded.BatteryFull
 import androidx.compose.material.icons.rounded.BatterySaver
 import androidx.compose.material.icons.rounded.Bedtime
@@ -80,6 +81,7 @@ fun HomeScreen(rt: GatewayRuntime, setTakeover: (Boolean) -> Unit, openAdvanced:
     val log by AppLog.tail.collectAsState()
     var sleep by remember { mutableStateOf(BatteryMode.sleepBetweenCalls(ctx)) }
     var showLog by remember { mutableStateOf(false) }
+    var showIphone by remember { mutableStateOf(false) }
     val shz = h.shizuku == ShizukuConnector.State.CONNECTED
     var tick by remember { mutableIntStateOf(0) }
     LaunchedEffect(Unit) { while (true) { delay(5000); tick++ } }
@@ -143,11 +145,15 @@ fun HomeScreen(rt: GatewayRuntime, setTakeover: (Boolean) -> Unit, openAdvanced:
             { GroupRow(Icons.Rounded.SystemUpdate, stringResource(R.string.updates_row),
                 stringResource(R.string.updates_row_sub, currentVersion(ctx)), Tint.Blue,
                 onClick = { rt.control.updateNow(); Toast.makeText(ctx, R.string.update_checking, Toast.LENGTH_SHORT).show() }) },
+            { GroupRow(Icons.Rounded.PhoneIphone, stringResource(R.string.iphone_title),
+                if (IPhoneLink.config(ctx).ready) stringResource(R.string.iphone_row_on) else stringResource(R.string.iphone_row_off), Tint.Blue,
+                onClick = { showIphone = true }) },
             { GroupRow(Icons.Rounded.History, stringResource(R.string.recent_activity), log.lastOrNull(), Tint.Purple, onClick = { showLog = true }) },
             { GroupRow(Icons.Rounded.Tune, stringResource(R.string.advanced_settings), stringResource(R.string.advanced_sub), Tint.Teal, onClick = openAdvanced) },
         ))
     }
 
+    if (showIphone) IPhoneDialog(rt) { showIphone = false }
     if (showLog) AlertDialog(onDismissRequest = { showLog = false },
         title = { Text(stringResource(R.string.recent_activity)) },
         text = { Column(Modifier.size(width = 320.dp, height = 420.dp).verticalScroll(rememberScrollState())) {

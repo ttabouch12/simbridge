@@ -280,6 +280,13 @@ class SipUserAgent(
         return true
     }
 
+    /** Client mode: a chat text to [user] on our server (e.g. the user's iPhone in Linphone). */
+    fun sendTextTo(user: String, fromNumber: String?, text: String, onResult: (Int?) -> Unit = {}) {
+        check(!config.serverMode) { "client mode only" }
+        val body = if (fromNumber.isNullOrBlank()) text else "$fromNumber: $text"
+        sendOutOfDialog(user, body, "text/plain;charset=UTF-8", TextMeta(), onResult)
+    }
+
     // ---------------------------------------------------------------- registration
 
     @Volatile private var registeredAtWall = 0L
@@ -530,7 +537,7 @@ class SipUserAgent(
 
     private fun sendOutOfDialog(target: String, text: String, contentType: String, meta: TextMeta, onResult: (Int?) -> Unit) = post {
         if (!started || !::serverAddr.isInitialized) { onResult(null); return@post }
-        val user = target.filter { it.isLetterOrDigit() || it == '+' || it == '*' || it == '#' }
+        val user = target.filter { it.isLetterOrDigit() || it in "+*#._-" }
         val uri = "sip:$user@${account.domain}"
         val req = newRequest("MESSAGE", uri, NameAddr(account.displayName, aor).withTag(newTag()),
             NameAddr(null, uri), newCallId(), 1)

@@ -93,7 +93,7 @@ data class HealthState(
  * unless the user chose to retain the role. Role-qualified recovery components stay enabled.
  */
 class GatewayRuntime private constructor(context: Context) {
-    private val app = context.applicationContext
+    internal val app: Context = context.applicationContext
     private val worker = newWorker()
     @Volatile private var boostedSession: Any? = null
     /** Runs [block] on the gateway worker thread (control, SIP, privileged calls). */
@@ -148,6 +148,10 @@ class GatewayRuntime private constructor(context: Context) {
     )
     /** Built-in SIP user agent. */
     private var sip: CallEndpoint? = null
+    /** iPhone through a free sip.linphone.org account (IPhoneLink); null when not set up. */
+    private var iphoneUa: SipUserAgent? = null
+    private var iphoneFork: ForkEndpoint? = null
+    val iphoneStatus: EndpointStatus? get() = iphoneUa?.status
     internal val sipAgent: SipUserAgent? get() = sip as? SipUserAgent
     val control by lazy { GatewayControl(app, this) }
 
@@ -643,6 +647,7 @@ class GatewayRuntime private constructor(context: Context) {
             }
             if (s.serverMode) (ep as SipUserAgent).let { ua ->
                 advertiser.start(ua.tlsPort ?: pairing.tlsPort, ua.udpPort, pairing.gatewayId)
+                startIphone(ua)
             }
             sip = ep
             _health.update { it.copy(sip = ep.status) }
@@ -653,7 +658,45 @@ class GatewayRuntime private constructor(context: Context) {
         }
     }
 
+    private fun startIphone(local: SipUserAgent) {
+        val c = IPhoneLink.config(app)
+        if (!c.ready) return
+        runCatching {
+            val ua = SipUserAgent(
+                SipConfig(
+                    account = SipAccount(server = c.server, port = c.port, username = c.user, password = c.password,
+                        domain = c.server, displayName = "SimBridge"),
+                    registerExpiresSec = 600,
+                    tls = TlsSettings(javax.net.ssl.SSLContext.getDefault(), 0),
+                    udpEnabled = false,
+                    srtp = SrtpMode.REQUIRED,
+                    codecs = listOf(AudioCodec.PCMU, AudioCodec.PCMA),
+                    acceptOnlyFromServer = true,
+                    keepAliveSec = 90,
+                    userAgent = "SimBridge-Gateway",
+                ),
+                sipLog,
+            )
+            ua.addStatusListener { _, st -> AppLog.i("iPhone link: ${st.detail}") }
+            ua.outgoingMessageHandler = { to, text, meta -> sendSmsFromPhone(to, text, meta) }
+            ua.start()
+            iphoneUa = ua
+            iphoneFork = ForkEndpoint(local, ua, c.iphone, { local.registeredPhones > 0 },
+                { leg -> leg.remote.number.equals(c.iphone, ignoreCase = true) })
+            AppLog.i("iPhone link: starting (${c.server})")
+        }.onFailure { AppLog.w("iPhone link failed", it) }
+    }
+
+    /** Sends a forwarded text to the iPhone's Linphone as a chat message. */
+    fun textToIphone(from: String, body: String) {
+        val ua = iphoneUa ?: return
+        val c = IPhoneLink.config(app)
+        if (!c.ready || !c.texts) return
+        runCatching { ua.sendTextTo(c.iphone, from, body) }.onFailure { AppLog.w("iPhone link: text not sent", it) }
+    }
+
     private fun stopSip(releaseLibrary: Boolean = false) {
+        iphoneUa?.stop(); iphoneUa = null; iphoneFork = null
         advertiser.stop()
         val previous = sip
         sip = null
@@ -708,7 +751,7 @@ class GatewayRuntime private constructor(context: Context) {
             return
         }
         val loopback = _health.value.loopbackTest
-        val sideB: CallEndpoint? = if (loopback) EchoEndpoint(format = audioFormat()).also { echo = it } else sip
+        val sideB: CallEndpoint? = if (loopback) EchoEndpoint(format = audioFormat()).also { echo = it } else iphoneFork ?: sip
         if (sideB == null) {
             bridge = null
             AppLog.i("bridge idle: SIP not configured")
@@ -987,6 +1030,7 @@ class GatewayRuntime private constructor(context: Context) {
         // (a reply lost on the Wi-Fi made the old gateway resend texts that had arrived).
         val id = "g" + java.util.UUID.randomUUID().toString().replace("-", "").take(20)
         runCatching { SmsForward.onSms(app, from, text, sim) }
+        runCatching { textToIphone(from ?: "", text) }
         // Kept and resent on the next registration unless a phone confirms it.
         val sent = s is SipUserAgent && s.sendMessage(from, text, ContactNames.lookup(app, from), TextMeta(ref = id, sim = sim)) { ok ->
             if (!ok) { AppLog.w("SMS not confirmed by any phone: kept for later"); control.keepSms(from, text, sim, id) }
