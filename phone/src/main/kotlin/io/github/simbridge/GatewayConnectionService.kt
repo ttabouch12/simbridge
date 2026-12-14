@@ -3,7 +3,6 @@ package io.github.simbridge
 import android.media.AudioManager
 import android.media.ToneGenerator
 import android.net.Uri
-import android.telecom.Connection.CallFilteringCompletionInfo
 import android.telecom.Connection
 import android.telecom.ConnectionRequest
 import android.telecom.ConnectionService
@@ -87,24 +86,16 @@ class GatewayConnection(private val core: LinkCore, private val leg: CallLeg, pr
     }
 
     /**
-     * Android checks an incoming call (spam filter, call screening, blocked numbers) before it
-     * rings. Report "ringing" to the SIM phone only when that check lets the call through, so the
-     * SIM phone never starts its no-answer timer for a call the user can't see. If the check result
-     * never arrives (older Android, or a phone that skips it), ring after 3 s anyway.
+     * Android checks an incoming call (spam filter, call screening, blocked numbers) right after
+     * creating it, usually within ~0.3 s, and rejects it if it is blocked. Report "ringing" to the
+     * SIM phone only after that check had time to run and only if the call is still ringing here,
+     * so the SIM phone never starts its no-answer timer for a call the user can't see.
      */
     fun ringAfterFiltering() {
-        if (android.os.Build.VERSION.SDK_INT < 34) { ringOnce(); return }
-        main.postDelayed({ if (!rang) { Log.w("telecom: no call filtering result after 3 s, ringing anyway"); ringOnce() } }, 3000)
-    }
-
-    override fun onCallFilteringCompleted(info: CallFilteringCompletionInfo) {
-        if (!incoming) return
-        if (info.isBlocked) {
-            Log.w("telecom: Android blocked this call (blocked number, spam filter or call screening)")
-            rang = true
-            return
-        }
-        ringOnce()
+        main.postDelayed({
+            if (state == STATE_RINGING) ringOnce()
+            else if (!rang) Log.w("telecom: call no longer ringing after Android's checks (state $state), not ringing the SIM phone")
+        }, 1500)
     }
     private val audio = CallAudio(core.prefs) { core.notifier.micSilent() }
     private var boosted = false
