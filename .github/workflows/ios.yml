@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Generate the Xcode project
         run: brew install xcodegen && cd ios && xcodegen generate
-      - name: Build (no signing: AltStore / SideStore sign it on the iPhone)
+      - name: "Build without signing (AltStore or SideStore signs it on the iPhone)"
         run: |
           cd ios
           xcodebuild -project SimBridge.xcodeproj -scheme SimBridge -sdk iphoneos -configuration Release \
