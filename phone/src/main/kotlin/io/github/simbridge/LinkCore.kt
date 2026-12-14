@@ -1,5 +1,6 @@
 package io.github.simbridge
 
+import io.github.sparkcyf.voicesipagent.sip.DirectLinkKeys
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.LinkProperties
@@ -64,6 +65,10 @@ class LinkCore(val context: Context) {
     private val kicks = Channel<Unit>(Channel.CONFLATED)
     @Volatile private var networkChanged = false
     private val discovery = Discovery(context) { kick() }
+    private val direct = DirectClient(context)
+    @Volatile private var curHost: String? = null
+    private var directNext = 0L
+    private var directPause = 30_000L
     private var started = false
 
     private val sipLog = object : SipLog {
@@ -104,6 +109,15 @@ class LinkCore(val context: Context) {
     }
 
     @Volatile private var keyMismatch = false
+
+    /** Wi-Fi Direct backup link on/off, on this phone and the SIM phone. */
+    fun setDirectLink(on: Boolean) {
+        prefs.directLink = on
+        directNext = 0; directPause = 30_000L
+        if (status.value.state == LinkState.CONNECTED) control.control("wifi-direct", on)
+        if (!on) scope.launch { prefs.paired?.let { direct.leave(it) } }
+        kick()
+    }
 
     fun reconnect() {
         networkChanged = true
@@ -155,11 +169,15 @@ class LinkCore(val context: Context) {
             }
             _status.value = LinkStatus(LinkState.SEARCHING, detail = "Looking for your SIM phone…")
             val gw = discovery.wifiGateway()
-            for (c in candidates) {
+            // Already in the SIM phone's Wi-Fi Direct group: try it first.
+            val inGroup = if (prefs.directLink) direct.ownerAddress(pg) else null
+            for (c in (listOfNotNull(inGroup?.let { Candidate(it, pg.tlsPort, "direct") }) + candidates).distinctBy { it.host }) {
                 val u = newUa(c.host, c.port, pg)
                 if (awaitReady(u, 7_000)) {
                     ua = u
-                    prefs.lastHost = c.host
+                    curHost = c.host
+                    if (!DirectLinkKeys.isDirectAddress(c.host)) { prefs.lastHost = c.host; direct.leave(pg) }
+                    directPause = 30_000L
                     control.onConnected()
                     Log.i("connected to SIM phone at ${c.host}:${c.port} (${c.via})")
                     publishConnected(u, c.host == gw)
@@ -173,14 +191,30 @@ class LinkCore(val context: Context) {
                 }
                 Thread { u.stop(500) }.start()
             }
+            // Different networks (this phone on another Wi-Fi): join the SIM phone's Wi-Fi Direct
+            // group. Only with a working Wi-Fi of our own, so this phone keeps its internet; with
+            // no Wi-Fi at all the SIM phone's hotspot is the better link.
+            if (ua == null && prefs.directLink && inGroup == null && discovery.onWifi() && !discovery.onBluetooth()
+                && System.currentTimeMillis() >= directNext) {
+                _status.value = LinkStatus(LinkState.SEARCHING, detail = "Trying the Wi-Fi Direct link…")
+                val host = direct.join(pg)
+                if (host != null) {
+                    Log.i("direct link: joined, SIM phone at $host")
+                    directPause = 30_000L
+                    continue   // next round tries it first
+                }
+                directNext = System.currentTimeMillis() + directPause
+                directPause = minOf(directPause * 2, 5 * 60_000L)
+            }
             if (ua == null) waitKick(15_000)
         }
     }
 
     private fun publishConnected(u: SipUserAgent, hotspot: Boolean? = null) {
-        val host = prefs.lastHost
+        val host = curHost ?: prefs.lastHost
         val onHotspot = hotspot ?: (host != null && host == discovery.wifiGateway())
         val network = when {
+            DirectLinkKeys.isDirectAddress(host) -> "Wi-Fi Direct"
             discovery.isVpnAddress(u.tlsClientLocalAddress) -> "VPN"
             discovery.onBluetooth() -> "Bluetooth"
             onHotspot -> "hotspot"

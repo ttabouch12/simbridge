@@ -11,6 +11,7 @@ import android.media.RingtoneManager
 import android.net.wifi.WifiManager
 import android.os.Handler
 import io.github.sparkcyf.voicesipagent.sip.GatewayAlertKind
+import io.github.sparkcyf.voicesipagent.sip.DirectLinkKeys
 import android.os.Looper
 import android.os.SystemClock
 import android.os.VibrationEffect
@@ -400,6 +401,8 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
         o.put("smsApp", MmsGateway.isDefaultSmsApp(app))
         o.put("noAnswerSec", noAnswerSec)
         o.put("btBackup", prefs.getBoolean("bt_backup", false))
+        o.put("wifiDirect", directEnabled()).put("directUp", directOurs())
+        direct.lastError?.let { o.put("directError", it) }
         if (hasPhoneState()) runCatching { app.getSystemService(TelephonyManager::class.java).voiceMailNumber }.getOrNull()?.let { o.put("voicemail", it) }
         o.put("model", "${android.os.Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${android.os.Build.MODEL}")
         // Marketing name ("Galaxy A56 5G") for the phone picture on the dashboard.
@@ -560,6 +563,7 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
             "power-saver" -> rt.setCompanionPower(on)
             "mobile-data", "hotspot" -> privileged(action, if (on) "on" else "off")
             "bt-backup" -> { prefs.edit().putBoolean("bt_backup", on).apply(); privileged("bt-tether", if (on) "on" else "off") }
+            "wifi-direct" -> { prefs.edit().putBoolean("wifi_direct", on).apply(); directTick() }
             "find" -> if (on) FindPhone.start(app) else FindPhone.stop()
             "restart" -> rt.restartSip()
             else -> return
@@ -791,6 +795,7 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
     fun housekeepingNow() = rt.worker { runCatching { housekeeping() }.onFailure { AppLog.w("housekeeping: ${it.message}") } }
 
     private fun housekeeping() {
+        directTick()
         runCatching { rejoinPlace() }.onFailure { AppLog.w("rejoin place: ${it.message}") }
         // Bluetooth backup link: turned back on after a restart of the gateway.
         if (!btApplied && prefs.getBoolean("bt_backup", false) && rt.shizuku.service != null) {
@@ -838,6 +843,93 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
         }
     }
 
+    // ------------------------------------------------------------ Wi-Fi Direct backup link
+
+    private val direct by lazy { DirectHost(app) }
+    private var directSince = 0L      // our group came up in this alone period
+    private var directUsedAt = 0L     // a main phone last reached us over it
+    private var directNextTry = 0L
+    private var directBackoff = 3 * 60_000L
+    private var directFromHotspot = false
+    private var directAloneSince = 0L
+    @Volatile private var directStarting = 0L
+
+    private fun directEnabled() = prefs.getBoolean("wifi_direct", true)
+    private fun directName() = DirectLinkKeys.networkName(rt.pairing.gatewayId)
+    private fun directOurs() = direct.groupName == directName()
+    /** Our group is up or coming up: the hotspot automation must not take the Wi-Fi away. */
+    private fun directActive() = directOurs() || System.currentTimeMillis() - directStarting < 20_000
+
+    /** Every 20 s (and from housekeeping): reads the group state, then decides on the worker. */
+    fun directTick() = main.post { direct.refresh { rt.worker { runCatching { directDecide() }.onFailure { AppLog.w("direct link: ${it.message}") } } } }
+
+    private fun directLoop() {
+        main.postDelayed({ directTick(); directLoop() }, 20_000)
+    }
+
+    /**
+     * Brings the Wi-Fi Direct group up when no main phone has reached us for 30 s, keeps it while
+     * one uses it, and takes it down when they reach us another way. While nobody comes it runs
+     * in windows (2 min, then a growing pause) so an absent phone doesn't cost battery all day.
+     * The hotspot and Wi-Fi Direct can't run together here: the hotspot is only paused for a try
+     * when nobody is on it and SimBridge runs it (Places), and comes back if nobody joins.
+     */
+    private fun directDecide() {
+        val now = System.currentTimeMillis()
+        val ours = directOurs()
+        val phones = rt.sipAgent?.phoneAddresses.orEmpty()
+        val viaDirect = phones.any { DirectLinkKeys.isDirectAddress(it) }
+        if (viaDirect || (ours && direct.clients > 0)) directUsedAt = now
+        val pw = rt.settings.registrarPassword
+        if (!directEnabled() || pw.isEmpty() || !direct.supported) {
+            if (ours) direct.stop("turned off")
+            if (directFromHotspot) { directFromHotspot = false; privileged("hotspot", "on") }
+            directSince = 0; return
+        }
+        if (phones.isNotEmpty() || rt.health.value.session != null) {
+            directAloneSince = 0; directNextTry = 0; directBackoff = 3 * 60_000L
+            if (viaDirect) { directFromHotspot = false; directSince = 0; return }
+            // Reached another way: no need for the group after a minute.
+            if (ours && now - directUsedAt > 60_000) { direct.stop("main phone reachable another way"); directSince = 0 }
+            return
+        }
+        if (directAloneSince == 0L) directAloneSince = now
+        if (now - directAloneSince < 30_000) return
+        if (ours) {
+            if (directSince == 0L) directSince = now
+            if (now - directSince < 120_000 || direct.clients > 0) return
+            // Nobody came: pause, and give the hotspot back if we took it.
+            direct.stop("no main phone joined")
+            directSince = 0
+            directNextTry = now + directBackoff
+            directBackoff = minOf(directBackoff * 2, 30 * 60_000L)
+            if (directFromHotspot) { directFromHotspot = false; AppLog.i("direct link: hotspot back on"); privileged("hotspot", "on") }
+            else hotspotIfNoWifi("no main phone over Wi-Fi Direct")
+            return
+        }
+        if (directFromHotspot && now - directSince > 60_000) {
+            // The group never came up: give the hotspot back.
+            directFromHotspot = false; directSince = 0
+            directNextTry = now + directBackoff; directBackoff = minOf(directBackoff * 2, 30 * 60_000L)
+            AppLog.i("direct link: did not start (${direct.lastError}), hotspot back on"); privileged("hotspot", "on")
+            return
+        }
+        if (now < directNextTry || directActive()) return
+        if (hotspotOn()) {
+            if (!autoHotspot() || hotspotClients().length() > 0) return
+            AppLog.i("direct link: nobody on the hotspot: pausing it to try Wi-Fi Direct")
+            directFromHotspot = true
+            privilegedRaw("hotspot", "off")
+            Thread.sleep(2000)
+        }
+        if (!direct.permitted()) privilegedRaw("grant-extras", "")
+        if (!app.getSystemService(WifiManager::class.java).isWifiEnabled) { privilegedRaw("wifi-enable", ""); Thread.sleep(3000) }
+        directStarting = now
+        directSince = now
+        directNextTry = now + 40_000   // a failed start is retried, not every tick
+        direct.start(directName(), DirectLinkKeys.passphrase(pw, rt.pairing.gatewayId))
+    }
+
     private fun loop() {
         main.postDelayed({ rt.worker { runCatching { housekeeping() }.onFailure { AppLog.w("housekeeping: ${it.message}") }; loop() } }, 60_000)
     }
@@ -846,6 +938,7 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
     fun start() {
         applyProxy()
         loop()
+        directLoop()
         GatewayWake.schedule(app)
         prompts.prepare(greeting); prompts.prepare(screenPrompt)
         scheduleReport()
@@ -865,7 +958,7 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
     }.getOrDefault(false)
 
     private fun hotspotIfNoWifi(why: String) {
-        if (!autoHotspot() || hotspotOn()) return
+        if (!autoHotspot() || hotspotOn() || directActive()) return
         val ssid = privilegedRaw("wifi-ssid", "")
         if (ssid.startsWith("error") || ssid.isNotEmpty()) return
         prefs.edit().remove("at_place").apply()

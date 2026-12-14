@@ -155,7 +155,7 @@ fun SimPhoneScreen(core: LinkCore, tool: Tool? = null, onTool: (Tool?) -> Unit =
                 onLongClick = { onTool(Tool.HOTSPOT) }) { confirm = "hotspot" to (s?.hotspot != true) } },
             { m -> val ctx = androidx.compose.ui.platform.LocalContext.current
                 Tile(Icons.Filled.Bluetooth, stringResource(R.string.bt_backup),
-                if (pending["bt-backup"] as Boolean? ?: s?.btBackup == true) stringResource(R.string.bt_backup_on) else onOff(false),
+                if (pending["bt-backup"] as Boolean? ?: s?.btBackup == true) stringResource(R.string.bt_backup_calls) else onOff(false),
                 pending["bt-backup"] as Boolean? ?: s?.btBackup == true, m, busy = pending.containsKey("bt-backup"), enabled = online,
                 onLongClick = { runCatching { ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS)) } }) {
                     val on = s?.btBackup != true

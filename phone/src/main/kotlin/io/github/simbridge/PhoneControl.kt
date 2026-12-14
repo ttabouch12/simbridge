@@ -65,6 +65,9 @@ data class GatewayStatus(
     val smsApp: Boolean = false,
     val noAnswerSec: Int = 0,
     val btBackup: Boolean = false,
+    val wifiDirect: Boolean = true,
+    val directUp: Boolean = false,
+    val directError: String = "",
     val voicemail: String = "",
 ) {
     companion object {
@@ -114,6 +117,9 @@ data class GatewayStatus(
             smsApp = o.optBoolean("smsApp"),
             noAnswerSec = o.optInt("noAnswerSec"),
             btBackup = o.optBoolean("btBackup"),
+            wifiDirect = o.optBoolean("wifiDirect", true),
+            directUp = o.optBoolean("directUp"),
+            directError = o.optString("directError"),
             voicemail = o.optString("voicemail"),
         )
     }
@@ -324,6 +330,8 @@ class PhoneControl(private val core: LinkCore) {
                 "power-saver" -> s.powerSaver == v
                 "mobile-data" -> s.dataOn == v
                 "hotspot" -> s.hotspot == v
+                "bt-backup" -> s.btBackup == v
+                "wifi-direct" -> s.wifiDirect == v
                 else -> k.startsWith("net:") && s.sims.firstOrNull { "net:${it.slot}" == k }?.mode == v
             }
         }.keys

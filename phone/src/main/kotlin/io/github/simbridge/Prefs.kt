@@ -255,6 +255,11 @@ class Prefs(context: Context) {
         set(v) = p.edit().putBoolean("remote_sound", v).apply()
 
     /** The SIM phone's VPN address for use away from home (Tailscale/WireGuard), or blank. */
+    /** Wi-Fi Direct backup link to the SIM phone (when the two phones are on different networks). */
+    var directLink: Boolean
+        get() = p.getBoolean("direct_link", true)
+        set(v) = p.edit().putBoolean("direct_link", v).apply()
+
     var remoteHost: String
         get() = p.getString("remote_host", "") ?: ""
         set(v) = p.edit().putString("remote_host", v.trim()).apply()

@@ -160,6 +160,7 @@ fun SettingsScreen(core: LinkCore, section: Int? = null, onSection: (Int?) -> Un
                     ok = connected) {
                     FilledTonalButton({ core.reconnect() }) { Text(stringResource(R.string.reconnect)) }
                 }
+                BackupLinksCard(core)
                 Card(Icons.Filled.QrCodeScanner, stringResource(R.string.set_pair),
                     if (paired != null) stringResource(R.string.set_paired, paired.fingerprint.take(8))
                     else stringResource(R.string.set_pair_how),

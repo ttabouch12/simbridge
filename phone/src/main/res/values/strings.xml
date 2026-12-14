@@ -938,5 +938,14 @@
     <string name="fwd_cmd_numbers">Only from these numbers (optional)</string>
     <string name="bt_backup">Bluetooth backup</string>
     <string name="bt_backup_on">On · long-press to pair</string>
+    <string name="bt_backup_calls">Calls &amp; texts · long-press to pair</string>
+    <string name="links_title">Backup links</string>
+    <string name="links_now">Now connected over %1$s. These links take over when the phones can\'t meet on normal Wi-Fi.</string>
+    <string name="links_offline">Not connected to the SIM phone. These links take over when the phones can\'t meet on normal Wi-Fi.</string>
+    <string name="direct_title">Wi-Fi Direct</string>
+    <string name="direct_sub">Fast link straight to the SIM phone when this phone is on another Wi-Fi network. This phone keeps its own Wi-Fi for internet.</string>
+    <string name="direct_error">SIM phone: %1$s</string>
+    <string name="bt_sub">Last resort when there is no Wi-Fi at all. Calls and texts only: Bluetooth is slow (about 1–2 Mbit/s).</string>
+    <string name="bt_pair_how">Pair the phones and turn on \"Internet access\" for the SIM phone</string>
     <string name="bt_backup_help">Bluetooth backup on. Once: pair the two phones in Bluetooth settings (long-press this tile) and turn on "Internet access" for the SIM phone. When Wi-Fi is down, calls, texts and controls then keep working over Bluetooth, just slower.</string>
 </resources>

@@ -64,6 +64,8 @@ internal object RemoteActions {
             if (on) { ShellEnv.run("svc", "bluetooth", "enable"); Thread.sleep(1500) }
             tether(ctx, on, TETHERING_BLUETOOTH, "bluetooth tethering")
         }
+        // Wi-Fi radio on (not joining anything): Wi-Fi Direct needs it.
+        "wifi-enable" -> if (ShellEnv.run("svc", "wifi", "enable").exit == 0) "ok" else "error: could not turn Wi-Fi on"
         // Hotspot radio: "band" = 2 (2.4 GHz), 5 (5 GHz) or 0 (both / let the phone pick); answer "band,channel".
         "softap-info" -> softApInfo(ctx)
         // Ad blocking: tunnel / upstream state, and hotspot devices with host names.
@@ -178,7 +180,7 @@ internal object RemoteActions {
         "grant-extras" -> {
             ShellEnv.run("appops", "set", self, "GET_USAGE_STATS", "allow")
             for (p in listOf("android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION",
-                "android.permission.ACCESS_BACKGROUND_LOCATION")) ShellEnv.run("pm", "grant", self, p)
+                "android.permission.ACCESS_BACKGROUND_LOCATION", "android.permission.NEARBY_WIFI_DEVICES")) ShellEnv.run("pm", "grant", self, p)
             "granted"
         }
         else -> "error: unknown action"
