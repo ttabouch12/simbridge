@@ -114,6 +114,15 @@ internal object RemoteActions {
             val r = ShellEnv.run("cmd", "wifi", "connect-network", ssid, "wpa2", pw)
             if (r.exit == 0) "connecting" else "error: ${r.out.trim()}"
         }
+        // Wi-Fi names in range, one per line. Works with Wi-Fi off when "scanning always available"
+        // is on (Android's default), so the hotspot keeps running.
+        "wifi-scan" -> {
+            ShellEnv.run("cmd", "wifi", "start-scan")
+            Thread.sleep(4000)
+            ShellEnv.run("cmd", "wifi", "list-scan-results").out.lineSequence().drop(1)
+                .mapNotNull { l -> l.trim().split(Regex("\\s+"), limit = 5).getOrNull(4)?.substringBeforeLast(" [")?.trim()?.takeIf { it.isNotBlank() } }
+                .distinct().joinToString("\n")
+        }
         "wifi-ssid" -> Regex("connected to \"([^\"]*)\"").find(ShellEnv.run("cmd", "wifi", "status").out)?.groupValues?.get(1).orEmpty()
         // Make [arg] (this app, or the previous holder when restoring) the default SMS app.
         "sms-role" -> {

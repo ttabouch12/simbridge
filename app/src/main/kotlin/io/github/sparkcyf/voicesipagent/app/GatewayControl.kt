@@ -760,8 +760,38 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
 
     /** Every minute: hotspot only when needed, night mode, the monthly data limit. */
     private var btApplied = false
+    private var aloneSince = 0L
+    private var lastPlaceScan = 0L
+
+    /**
+     * Back home, the main phone often joins the home Wi-Fi by itself and drops off the hotspot
+     * before it can ask us to follow (at-place). Then nobody can reach anybody. So: hotspot on and
+     * no main phone for 2 minutes -> look for a saved place's Wi-Fi and join it.
+     */
+    private fun rejoinPlace() {
+        if (!hotspotOn() || rt.sipRegisteredPhones() > 0 || rt.health.value.session != null) { aloneSince = 0; return }
+        val now = System.currentTimeMillis()
+        if (aloneSince == 0L) { aloneSince = now; return }
+        if (now - aloneSince < 120_000 || now - lastPlaceScan < 5 * 60_000) return
+        lastPlaceScan = now
+        val places = runCatching { JSONObject(prefs.getString("places", "{}")!!).optJSONArray("list") }.getOrNull() ?: return
+        if (places.length() == 0) return
+        val seen = privilegedRaw("wifi-scan", "").lines().toSet()
+        for (i in 0 until places.length()) {
+            val pl = places.getJSONObject(i)
+            if (pl.optString("ssid") in seen) {
+                AppLog.i("control: no main phone on the hotspot and a saved place is in range: joining it")
+                atPlace(pl.optString("ssid"), pl.optString("pw"), null)
+                return
+            }
+        }
+    }
+
+    /** Also run from the wake-up alarm (GatewayWake), as the CPU may sleep between calls. */
+    fun housekeepingNow() = rt.worker { runCatching { housekeeping() }.onFailure { AppLog.w("housekeeping: ${it.message}") } }
 
     private fun housekeeping() {
+        runCatching { rejoinPlace() }.onFailure { AppLog.w("rejoin place: ${it.message}") }
         // Bluetooth backup link: turned back on after a restart of the gateway.
         if (!btApplied && prefs.getBoolean("bt_backup", false) && rt.shizuku.service != null) {
             btApplied = true
@@ -816,6 +846,7 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
     fun start() {
         applyProxy()
         loop()
+        GatewayWake.schedule(app)
         prompts.prepare(greeting); prompts.prepare(screenPrompt)
         scheduleReport()
         if (prefs.getBoolean("crashed", false)) {

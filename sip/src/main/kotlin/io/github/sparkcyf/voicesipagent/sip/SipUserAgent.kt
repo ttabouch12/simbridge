@@ -288,7 +288,7 @@ class SipUserAgent(
      * use a clock that stops while the CPU sleeps, so after a long sleep the keep-alive and the
      * registration refresh are late: catch up now, by the wall clock.
      */
-    fun wake() = executor.execute {
+    fun wake() = runCatching { executor.execute {
         (transport as? TlsClientTransport)?.keepAlive(20_000)
         val age = System.currentTimeMillis() - registeredAtWall
         if (registeredAtWall > 0 && grantedSec > 0 && age > grantedSec * 1000L / 2) {
@@ -296,7 +296,7 @@ class SipUserAgent(
             registeredAtWall = System.currentTimeMillis()   // one refresh per wake-up, not a loop
             register()
         }
-    }
+    } }   // a stopped agent (being replaced) rejects the task: nothing to do
 
     private fun register() {
         regRefresh?.cancel(false)
