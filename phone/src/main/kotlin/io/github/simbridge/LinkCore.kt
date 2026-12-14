@@ -169,9 +169,10 @@ class LinkCore(val context: Context) {
             }
             _status.value = LinkStatus(LinkState.SEARCHING, detail = "Looking for your SIM phone…")
             val gw = discovery.wifiGateway()
-            // Already in the SIM phone's Wi-Fi Direct group: try it first.
+            // Already in the SIM phone's Wi-Fi Direct group: try it after the normal network, so the
+            // phones move back to plain Wi-Fi (and the group can go) when they meet there again.
             val inGroup = if (prefs.directLink) direct.ownerAddress(pg) else null
-            for (c in (listOfNotNull(inGroup?.let { Candidate(it, pg.tlsPort, "direct") }) + candidates).distinctBy { it.host }) {
+            for (c in (candidates + listOfNotNull(inGroup?.let { Candidate(it, pg.tlsPort, "direct") })).distinctBy { it.host }) {
                 val u = newUa(c.host, c.port, pg)
                 if (awaitReady(u, 7_000)) {
                     ua = u
