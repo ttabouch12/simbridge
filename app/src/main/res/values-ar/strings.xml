@@ -269,4 +269,18 @@
     <string name="gw_got_it">Got it</string>
     <string name="gw_language">Language</string>
     <string name="gw_back">Back</string>
+    <string name="update_progress_channel">تقدم التحديث</string>
+    <string name="update_downloading">جارٍ تنزيل SimBridge Gateway %1$s</string>
+    <string name="update_installing">جارٍ تثبيت SimBridge Gateway %1$s…</string>
+    <string name="update_failed">فشل تحديث SimBridge Gateway</string>
+    <string name="update_done">تم تحديث SimBridge Gateway إلى %1$s</string>
+    <string name="back">رجوع</string>
+    <string name="more">المزيد</string>
+    <string name="sleep_between_calls">وضع السكون بين المكالمات</string>
+    <string name="sleep_between_calls_on">يمكن لهذا الهاتف الدخول في السكون عند عدم وجود مكالمات. قم بإيقافه إذا فاتتك مكالمات.</string>
+    <string name="sleep_between_calls_off">يبقى هذا الهاتف مستيقظًا طوال الوقت (يستهلك المزيد من البطارية).</string>
+    <string name="updates_row">التحديثات</string>
+    <string name="updates_row_sub">الإصدار %1$s · اضغط للتحقق الآن</string>
+    <string name="update_checking">جارٍ التحقق من التحديثات…</string>
+    <string name="advanced_sub">تفاصيل البوابة، تطبيقات SIP الأخرى، السجلات</string>
 </resources>

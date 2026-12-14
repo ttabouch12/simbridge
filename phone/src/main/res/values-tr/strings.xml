@@ -920,4 +920,12 @@
     <string name="fwd_h_webhook">JSON ile bir POST alır: from, text, message, time.</string>
     <string name="fwd_t_matrix">Matris</string>
     <string name="fwd_t_webhook">Web Kancası</string>
+    <string name="fwd_missed_calls">Cevaps?z aramalar? da y?nlendir</string>
+    <string name="fwd_cmd_title">Metinle komutlar</string>
+    <string name="fwd_cmd_help">Wi-Fi kapalıyken SMS ile SIM telefonu kontrol edin: herhangi bir telefondan \"SB PIN komut\" gönderin. Komutlar: durum, hotspot aç/kapa, veri aç/kapa, çal, çalmayı durdur, konum, yeniden başlat, yardım. Beş yanlış PIN bir saatliğine kilitleme yapar.</string>
+    <string name="fwd_cmd_pin">PIN (4 ila 8 hane)</string>
+    <string name="fwd_cmd_numbers">Sadece bu numaralardan (isteğe bağlı)</string>
+    <string name="bt_backup">Bluetooth yedekleme</string>
+    <string name="bt_backup_on">Açık · eşleşmek için uzun bas</string>
+    <string name="bt_backup_help">Bluetooth yedekleme açık. Bir kez: Bluetooth ayarlarında iki telefonu eşleştirin (bu karo üzerinde uzun basın) ve SIM telefon için \"İnternet erişimi\"ni açın. Wi-Fi kapalıyken aramalar, mesajlar ve kontroller Bluetooth üzerinden çalışmaya devam eder, ancak daha yavaş.</string>
 </resources>

@@ -269,4 +269,18 @@
     <string name="gw_back">Retour</string>
     <string name="help_server_mode_body">Actif (recommandé) : ce téléphone est son propre serveur SIP. Votre softphone (ex. baresip) s\'enregistre directement dessus — aucun serveur/PBX externe n\'est nécessaire.\n\nDésactivé : la passerelle s\'enregistre sur un PBX SIP externe — entrez alors l\'hôte PBX / l\'utilisateur / le mot de passe ci-dessous.</string>
     <string name="help_lease_body">Combien de secondes conserver l\'enregistrement du softphone. Le softphone le rafraîchit environ toutes les moitié de ce temps. Plus grand = moins de rafraîchissements, plus tolérant au softphone dormant en arrière-plan. Le contact est conservé environ deux fois ce temps avant que la passerelle n\'abandonne. Par défaut 600 s.\n\nSi votre enregistrement expire régulièrement, augmentez-le (par ex. 1200) et soulevez les limites de batterie du softphone.</string>
+    <string name="update_progress_channel">Progression de la mise à jour</string>
+    <string name="update_downloading">Téléchargement de SimBridge Gateway %1$s</string>
+    <string name="update_installing">Installation de SimBridge Gateway %1$s…</string>
+    <string name="update_failed">Échec de la mise à jour de SimBridge Gateway</string>
+    <string name="update_done">SimBridge Gateway mis à jour vers %1$s</string>
+    <string name="back">Retour</string>
+    <string name="more">Plus</string>
+    <string name="sleep_between_calls">Veille entre les appels</string>
+    <string name="sleep_between_calls_on">Ce téléphone peut maintenant se mettre en veille en l\'absence d\'appel. Désactivez si des appels sont manqués.</string>
+    <string name="sleep_between_calls_off">Ce téléphone reste éveillé en permanence (consomme plus de batterie).</string>
+    <string name="updates_row">Mises à jour</string>
+    <string name="updates_row_sub">Version %1$s · appeler pour vérifier maintenant</string>
+    <string name="update_checking">Vérification des mises à jour…</string>
+    <string name="advanced_sub">Détails de la passerelle, autres apps SIP, journaux</string>
 </resources>

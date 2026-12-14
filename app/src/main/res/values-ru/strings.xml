@@ -269,4 +269,18 @@
     <string name="update_channel">Обновления приложения</string>
     <string name="update_tap_title">Нажмите для обновления шлюза SimBridge</string>
     <string name="update_tap_text">Android спрашивает один раз, разрешить ли обновления от SimBridge. После этого они устанавливаются сами.</string>
+    <string name="update_progress_channel">Прогресс обновления</string>
+    <string name="update_downloading">Загрузка SimBridge Gateway %1$s</string>
+    <string name="update_installing">Установка SimBridge Gateway %1$s…</string>
+    <string name="update_failed">Не удалось обновить SimBridge Gateway</string>
+    <string name="update_done">SimBridge Gateway обновлен до версии %1$s</string>
+    <string name="back">Назад</string>
+    <string name="more">Ещё</string>
+    <string name="sleep_between_calls">Сон между вызовами</string>
+    <string name="sleep_between_calls_on">Телефон может переходить в спящий режим, если нет вызовов. Отключите, если пропускаете звонки.</string>
+    <string name="sleep_between_calls_off">Телефон всегда остается активным (расходует больше заряда).</string>
+    <string name="updates_row">Обновления</string>
+    <string name="updates_row_sub">Версия %1$s · нажмите для проверки</string>
+    <string name="update_checking">Проверка обновлений…</string>
+    <string name="advanced_sub">Детали шлюза, другие SIP-приложения, логи</string>
 </resources>

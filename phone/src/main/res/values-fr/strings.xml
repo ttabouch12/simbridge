@@ -911,4 +911,12 @@
     <string name="fwd_h_matrix">Adresse du homeserver, ID de la chambre (commence par !) et un jeton d\'accès du compte émetteur.</string>
     <string name="fwd_h_webhook">Reçoit un POST avec JSON : from, text, message, time.</string>
     <string name="fwd_t_matrix">Matrice</string>
+    <string name="fwd_missed_calls">Transférer aussi les appels manqués</string>
+    <string name="fwd_cmd_title">Commandes par SMS</string>
+    <string name="fwd_cmd_help">Contrôlez le téléphone SIM par SMS quand le Wi-Fi est coupé : envoyez « SB PIN commande » depuis n\'importe quel téléphone. Commandes : status, hotspot on/off, data on/off, ring, ring off, where, restart, help. Cinq mauvais PINs bloquent l\'accès pendant une heure.</string>
+    <string name="fwd_cmd_pin">PIN (4 à 8 chiffres)</string>
+    <string name="fwd_cmd_numbers">Uniquement depuis ces numéros (optionnel)</string>
+    <string name="bt_backup">Sauvegarde Bluetooth</string>
+    <string name="bt_backup_on">Activé · appui long pour appairer</string>
+    <string name="bt_backup_help">Sauvegarde Bluetooth activée. Une seule fois : appairez les deux téléphones dans les paramètres Bluetooth (appui long sur cette tuile) et activez \"Accès Internet\" pour le téléphone SIM. En cas de coupure Wi-Fi, appels, messages et contrôles continuent de fonctionner via Bluetooth, mais plus lentement.</string>
 </resources>

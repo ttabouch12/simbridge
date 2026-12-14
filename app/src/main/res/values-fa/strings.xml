@@ -269,4 +269,18 @@
     <string name="gw_got_it">فهمیدم</string>
     <string name="gw_language">زبان</string>
     <string name="gw_back">بازگشت</string>
+    <string name="update_progress_channel">پیشرفت به‌روزرسانی</string>
+    <string name="update_downloading">در حال دانلود SimBridge Gateway %1$s</string>
+    <string name="update_installing">در حال نصب SimBridge Gateway %1$s…</string>
+    <string name="update_failed">به‌روزرسانی SimBridge Gateway ناموفق بود</string>
+    <string name="update_done">SimBridge Gateway به %1$s به‌روز شد</string>
+    <string name="back">بازگشت</string>
+    <string name="more">بیشتر</string>
+    <string name="sleep_between_calls">خواب بین تماس‌ها</string>
+    <string name="sleep_between_calls_on">این گوشی اکنون می‌تواند در زمان عدم تماس به حالت خواب برود. در صورت از دست رفتن تماس، این گزینه را خاموش کنید.</string>
+    <string name="sleep_between_calls_off">این گوشی همواره بیدار می‌ماند (مصرف باتری بیشتر).</string>
+    <string name="updates_row">به‌روزرسانی‌ها</string>
+    <string name="updates_row_sub">نسخه %1$s · برای بررسی فوری ضربه بزنید</string>
+    <string name="update_checking">در حال بررسی به‌روزرسانی‌ها…</string>
+    <string name="advanced_sub">جزئیات گیت‌وی، سایر برنامه‌های SIP، گزارش‌ها</string>
 </resources>

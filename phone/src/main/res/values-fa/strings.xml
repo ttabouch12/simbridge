@@ -930,4 +930,12 @@
     <string name="fwd_t_pushbullet">پوش‌بولت</string>
     <string name="fwd_t_matrix">ماتریس</string>
     <string name="fwd_t_webhook">وب‌هوک</string>
+    <string name="fwd_missed_calls">همچنین تماس‌های بی‌پاسخ را منتقل کن</string>
+    <string name="fwd_cmd_title">دستورات متنی</string>
+    <string name="fwd_cmd_help">کنترل گوشی سیم‌کارت‌دار از طریق پیامک وقتی وای‌فای قطع است: از هر گوشی، «SB PIN command» را بفرستید. دستورات: status، hotspot on/off، data on/off، ring، ring off، where، restart، help. پنج بار رمز اشتباه، یک ساعت قفل می‌کند.</string>
+    <string name="fwd_cmd_pin">رمز (۴ تا ۸ رقم)</string>
+    <string name="fwd_cmd_numbers">فقط از این شماره‌ها (اختیاری)</string>
+    <string name="bt_backup">پشتیبان‌گیری بلوتوث</string>
+    <string name="bt_backup_on">روشن · برای جفت‌سازی، نگه‌دارید</string>
+    <string name="bt_backup_help">پشتیبان‌گیری بلوتوث روشن است. یک‌بار: دو گوشی را در تنظیمات بلوتوث جفت کنید (این کاشی را نگه‌دارید) و «دسترسی اینترنت» را برای گوشی سیم‌کارت‌دار فعال کنید. وقتی وای‌فای قطع است، تماس‌ها، پیام‌ها و کنترل‌ها از طریق بلوتوث کار می‌کنند، فقط کمی کندتر.</string>
 </resources>

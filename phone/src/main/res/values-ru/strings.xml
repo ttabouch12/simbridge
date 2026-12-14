@@ -920,4 +920,12 @@
     <string name="fwd_t_telegram">Телеграм</string>
     <string name="fwd_t_matrix">Матрица</string>
     <string name="fwd_t_webhook">Вебхук</string>
+    <string name="fwd_missed_calls">Пересылать пропущенные вызовы</string>
+    <string name="fwd_cmd_title">Команды по SMS</string>
+    <string name="fwd_cmd_help">Управляйте SIM-телефоном по SMS при отсутствии Wi-Fi: отправьте \"SB PIN команда\" с любого телефона. Команды: status, hotspot on/off, data on/off, ring, ring off, where, restart, help. Пять неверных PIN-кодов блокируют доступ на час.</string>
+    <string name="fwd_cmd_pin">PIN (от 4 до 8 цифр)</string>
+    <string name="fwd_cmd_numbers">Только от этих номеров (необязательно)</string>
+    <string name="bt_backup">Резервное копирование через Bluetooth</string>
+    <string name="bt_backup_on">Вкл · долгое нажатие для сопряжения</string>
+    <string name="bt_backup_help">Резервное копирование через Bluetooth включено. Один раз: сопрягите два телефона в настройках Bluetooth (долгое нажатие на этот элемент) и включите \"Доступ в интернет\" для SIM-телефона. При отсутствии Wi-Fi звонки, сообщения и управление будут работать через Bluetooth, но медленнее.</string>
 </resources>

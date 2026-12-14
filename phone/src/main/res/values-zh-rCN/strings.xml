@@ -923,4 +923,12 @@
     <string name="fwd_h_webhook">接收带有 JSON 的 POST 请求：from, text, message, time。</string>
     <string name="fwd_t_matrix">矩阵</string>
     <string name="fwd_f_webhook_url">Webhook 网址</string>
+    <string name="fwd_missed_calls">同时转发未接来电</string>
+    <string name="fwd_cmd_title">文本命令</string>
+    <string name="fwd_cmd_help">Wi-Fi 断开时，通过短信控制 SIM 手机：从任意手机发送“SB PIN 命令”。命令包括：status、hotspot on/off、data on/off、ring、ring off、where、restart、help。连续五次输错 PIN 将锁定一小时。</string>
+    <string name="fwd_cmd_pin">PIN（4 到 8 位数字）</string>
+    <string name="fwd_cmd_numbers">仅允许以下号码（可选）</string>
+    <string name="bt_backup">蓝牙备份</string>
+    <string name="bt_backup_on">已开启 · 长按配对</string>
+    <string name="bt_backup_help">蓝牙备份已开启。首次使用时，请在蓝牙设置中配对两部手机（长按此磁贴），并为 SIM 手机开启“互联网访问”。当 Wi-Fi 断开时，通话、短信和控制功能仍可通过蓝牙工作，但速度较慢。</string>
 </resources>

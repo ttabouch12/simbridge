@@ -269,4 +269,18 @@
     <string name="gw_language">Idioma</string>
     <string name="gw_back">Atrás</string>
     <string name="help_audio_method_body">LA configuración más importante para problemas de audio — depende del modelo del teléfono.\n\n• Telepatía directa — captura directa del camino de telefonía (funciona en muchos teléfonos Qualcomm, incl. Nubia).\n• Redirección de llamada — la redirección oficial de audio de llamada (Android 13+); falla en algunos dispositivos.\n• Automático — elige por ti, a veces equivocadamente.\n\nCómo comprobar: activa el «registro de depuración pjsip», realiza una llamada, busca la línea del log «tap closed … method=… backendFailures=…». El método correcto muestra backendFailures VACÍO y los dos lados se escuchan. Si hay silencio o «record read 0», cambia el método y llama de nuevo.</string>
+    <string name="update_progress_channel">Progreso de actualización</string>
+    <string name="update_downloading">Descargando SimBridge Gateway %1$s</string>
+    <string name="update_installing">Instalando SimBridge Gateway %1$s…</string>
+    <string name="update_failed">Error al actualizar SimBridge Gateway</string>
+    <string name="update_done">SimBridge Gateway actualizado a %1$s</string>
+    <string name="back">Atrás</string>
+    <string name="more">Más</string>
+    <string name="sleep_between_calls">Modo reposo entre llamadas</string>
+    <string name="sleep_between_calls_on">Este teléfono puede entrar en reposo cuando no hay llamadas. Desactívalo si se pierden llamadas.</string>
+    <string name="sleep_between_calls_off">Este teléfono permanece siempre activo (consume más batería).</string>
+    <string name="updates_row">Actualizaciones</string>
+    <string name="updates_row_sub">Versión %1$s · toca para comprobar ahora</string>
+    <string name="update_checking">Comprobando actualizaciones…</string>
+    <string name="advanced_sub">Detalles del gateway, otras apps SIP, registros</string>
 </resources>

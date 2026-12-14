@@ -928,4 +928,12 @@
     <string name="fwd_t_gotify">غوتيفاي</string>
     <string name="fwd_t_pushbullet">بوشبولت</string>
     <string name="fwd_t_matrix">مصفوفة</string>
+    <string name="fwd_missed_calls">تحويل المكالمات الضائعة أيضاً</string>
+    <string name="fwd_cmd_title">أوامر عبر الرسائل</string>
+    <string name="fwd_cmd_help">تحكم في هاتف SIM عبر SMS عند انقطاع Wi-Fi: أرسل \"SB PIN أمر\" من أي هاتف. الأوامر: status, hotspot on/off, data on/off, ring, ring off, where, restart, help. خمسة أخطاء في PIN تعطله لمدة ساعة.</string>
+    <string name="fwd_cmd_pin">PIN (4 إلى 8 أرقام)</string>
+    <string name="fwd_cmd_numbers">فقط من هذه الأرقام (اختياري)</string>
+    <string name="bt_backup">نسخ احتياطي عبر البلوتوث</string>
+    <string name="bt_backup_on">مفعّل · اضغط مطولاً للإقران</string>
+    <string name="bt_backup_help">النسخ الاحتياطي عبر البلوتوث مفعّل. مرة واحدة: أقرن الهاتفين في إعدادات البلوتوث (اضغط مطولاً على هذه البطاقة) وفعل \"تصفح الإنترنت\" لهاتف SIM. عند انقطاع Wi-Fi، تستمر المكالمات والرسائل والتحكم عبر البلوتوث، لكن أبطأ.</string>
 </resources>

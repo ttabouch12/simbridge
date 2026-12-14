@@ -918,4 +918,12 @@
     <string name="fwd_h_matrix">Dirección del servidor, ID de sala (empieza con !) y token de acceso de la cuenta que envía.</string>
     <string name="fwd_h_webhook">Recibe un POST con JSON: from, text, message, time.</string>
     <string name="fwd_t_matrix">Matriz</string>
+    <string name="fwd_missed_calls">Reenviar también llamadas perdidas</string>
+    <string name="fwd_cmd_title">Comandos por texto</string>
+    <string name="fwd_cmd_help">Controla el teléfono SIM por SMS cuando no hay Wi-Fi: envía \"SB PIN comando\" desde cualquier teléfono. Comandos: status, hotspot on/off, data on/off, ring, ring off, where, restart, help. Cinco PINs incorrectos lo bloquean por una hora.</string>
+    <string name="fwd_cmd_pin">PIN (4 a 8 dígitos)</string>
+    <string name="fwd_cmd_numbers">Solo desde estos números (opcional)</string>
+    <string name="bt_backup">Copia de seguridad Bluetooth</string>
+    <string name="bt_backup_on">Activado · mantén presionado para emparejar</string>
+    <string name="bt_backup_help">Copia de seguridad Bluetooth activada. Una vez: empareja los dos teléfonos en la configuración de Bluetooth (mantén presionado este tile) y activa \"Acceso a Internet\" para el teléfono SIM. Cuando no hay Wi-Fi, las llamadas, mensajes y controles seguirán funcionando por Bluetooth, aunque más lento.</string>
 </resources>

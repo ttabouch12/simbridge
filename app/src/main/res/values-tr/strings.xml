@@ -269,4 +269,18 @@
     <string name="gw_language">Dil</string>
     <string name="gw_back">Geri</string>
     <string name="gw_hide">Gizle</string>
+    <string name="update_progress_channel">Güncelleme ilerlemesi</string>
+    <string name="update_downloading">SimBridge Gateway %1$s indiriliyor</string>
+    <string name="update_installing">SimBridge Gateway %1$s yükleniyor…</string>
+    <string name="update_failed">SimBridge Gateway güncellemesi başarısız</string>
+    <string name="update_done">SimBridge Gateway %1$s sürümüne güncellendi</string>
+    <string name="back">Geri</string>
+    <string name="more">Di?er</string>
+    <string name="sleep_between_calls">Aramalar arası uyku modu</string>
+    <string name="sleep_between_calls_on">Arama yokken bu telefon uyku moduna geçebilir. Arama kaçırıyorsanız kapatın.</string>
+    <string name="sleep_between_calls_off">Bu telefon sürekli uyanık kalır (daha fazla pil tüketir).</string>
+    <string name="updates_row">Güncellemeler</string>
+    <string name="updates_row_sub">Sürüm %1$s · şimdi kontrol etmek için dokunun</string>
+    <string name="update_checking">Güncellemeler denetleniyor…</string>
+    <string name="advanced_sub">Gateway detayları, diğer SIP uygulamaları, günlükler</string>
 </resources>
