@@ -931,4 +931,9 @@
     <string name="bk_ask_text">%1$d files (%2$d MB) are safe on the SIM phone. Remove them from this phone to free space?</string>
     <string name="bk_free">Free up space</string>
     <string name="bk_keep">Keep them</string>
+    <string name="fwd_missed_calls">Also forward missed calls</string>
+    <string name="fwd_cmd_title">Commands by text</string>
+    <string name="fwd_cmd_help">Control the SIM phone by SMS when Wi-Fi is down: send it "SB PIN command" from any phone. Commands: status, hotspot on/off, data on/off, ring, ring off, where, restart, help. Five wrong PINs lock it for an hour.</string>
+    <string name="fwd_cmd_pin">PIN (4 to 8 digits)</string>
+    <string name="fwd_cmd_numbers">Only from these numbers (optional)</string>
 </resources>

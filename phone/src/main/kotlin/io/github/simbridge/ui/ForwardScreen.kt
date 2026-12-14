@@ -122,6 +122,10 @@ internal fun ForwardScreen(core: LinkCore) {
                 Text(stringResource(R.string.fwd_show_sim), Modifier.weight(1f))
                 Switch(c.optBoolean("sim", true), { save(JSONObject(c.toString()).put("sim", it)) })
             }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.fwd_missed_calls), Modifier.weight(1f))
+                Switch(c.optBoolean("calls"), { save(JSONObject(c.toString()).put("calls", it)) })
+            }
             AnimatedVisibility(changed) {
                 Button({ save(JSONObject(c.toString()).put("from", from.trim()).put("contains", contains.trim())) }) { Text(stringResource(R.string.fwd_save)) }
             }
@@ -169,6 +173,8 @@ internal fun ForwardScreen(core: LinkCore) {
         Text(stringResource(R.string.fwd_add))
     }
 
+    CommandsCard(c, save)
+
     editing?.let { t ->
         EditDestination(t, onDismiss = { editing = null }) { saved ->
             val id = saved.optString("id")
@@ -213,4 +219,31 @@ private fun EditDestination(t: JSONObject, onDismiss: () -> Unit, onSave: (JSONO
         },
         dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
+}
+
+/** "SB <PIN> <command>" texts to the SIM phone: on/off, PIN and allowed numbers. */
+@Composable
+private fun CommandsCard(c: JSONObject, save: (JSONObject) -> Unit) {
+    val cmd = c.optJSONObject("commands") ?: JSONObject()
+    var pin by remember(c) { mutableStateOf(cmd.optString("pin")) }
+    var numbers by remember(c) { mutableStateOf(cmd.optString("numbers")) }
+    fun store(on: Boolean = cmd.optBoolean("on")) =
+        save(JSONObject(c.toString()).put("commands", JSONObject().put("on", on).put("pin", pin).put("numbers", numbers.trim())))
+    ElevatedCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.fwd_cmd_title), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                Switch(cmd.optBoolean("on"), { store(it) }, enabled = pin.length >= 4)
+            }
+            Text(stringResource(R.string.fwd_cmd_help), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            OutlinedTextField(pin, { pin = it.filter(Char::isDigit).take(8) }, Modifier.fillMaxWidth(), singleLine = true,
+                label = { Text(stringResource(R.string.fwd_cmd_pin)) }, visualTransformation = PasswordVisualTransformation(),
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.NumberPassword))
+            OutlinedTextField(numbers, { numbers = it }, Modifier.fillMaxWidth(), singleLine = true,
+                label = { Text(stringResource(R.string.fwd_cmd_numbers)) }, supportingText = { Text(stringResource(R.string.fwd_filter_hint)) })
+            AnimatedVisibility(pin != cmd.optString("pin") || numbers != cmd.optString("numbers")) {
+                Button({ store() }, enabled = pin.length >= 4) { Text(stringResource(R.string.fwd_save)) }
+            }
+        }
+    }
 }

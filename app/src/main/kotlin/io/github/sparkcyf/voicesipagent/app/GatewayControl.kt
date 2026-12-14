@@ -469,7 +469,14 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
 
     /** "Find my SIM phone": one location fix, turning location on just for it. */
     @SuppressLint("MissingPermission")
-    private fun locate(from: java.net.InetSocketAddress?) {
+    private fun locate(from: java.net.InetSocketAddress?) = findLocation { l ->
+        send(if (l == null) JSONObject().put("op", "location").put("ok", false)
+            else JSONObject().put("op", "location").put("ok", true).put("lat", l.latitude).put("lon", l.longitude)
+                .put("acc", l.accuracy.toDouble()).put("at", l.time), from)
+        AppLog.i("control: location ${if (l == null) "not found" else "sent"}")
+    }
+
+    private fun findLocation(onFix: (android.location.Location?) -> Unit) {
         val svc = rt.shizuku.service
         runCatching { svc?.remoteAction("grant-extras", "") }
         val wasOn = runCatching { svc?.remoteAction("location-state", "") }.getOrNull()?.contains("true") != false
@@ -477,10 +484,7 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
         val lm = app.getSystemService(android.location.LocationManager::class.java)
         fun reply(l: android.location.Location?) {
             if (!wasOn) runCatching { svc?.remoteAction("location", "off") }
-            send(if (l == null) JSONObject().put("op", "location").put("ok", false)
-                else JSONObject().put("op", "location").put("ok", true).put("lat", l.latitude).put("lon", l.longitude)
-                    .put("acc", l.accuracy.toDouble()).put("at", l.time), from)
-            AppLog.i("control: location ${if (l == null) "not found" else "sent"}")
+            onFix(l)
         }
         val provider = listOf("fused", android.location.LocationManager.GPS_PROVIDER, android.location.LocationManager.NETWORK_PROVIDER)
             .firstOrNull { runCatching { lm.isProviderEnabled(it) || it == "fused" }.getOrDefault(false) && lm.allProviders.contains(it) }
@@ -601,8 +605,13 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
 
     private fun sendReport() {
         if (!prefs.getBoolean("daily_report", true)) return
+        rt.alerts.post(GatewayAlertKind.DAILY_REPORT, "📋 SIM phone daily report\n" + statusLine())
+    }
+
+    /** Battery, SIMs, data use and waiting items in a few short lines (daily report, text commands). */
+    fun statusLine(): String {
         val s = status()
-        val lines = mutableListOf("📋 SIM phone daily report")
+        val lines = mutableListOf<String>()
         if (s.has("battery")) lines += "Battery ${s.optInt("battery")} %" + (if (s.optBoolean("charging")) ", charging" else "") +
             (s.optString("chargeLimit").takeIf { it.isNotEmpty() && it != "off" }?.let { ", stops at $it %" } ?: "")
         s.optJSONArray("sims")?.let { a -> for (i in 0 until a.length()) a.getJSONObject(i).let { sim ->
@@ -612,7 +621,17 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
         if (s.has("dataToday")) lines += "Mobile data today: ${android.text.format.Formatter.formatShortFileSize(app, s.optLong("dataToday"))}, this month ${android.text.format.Formatter.formatShortFileSize(app, s.optLong("dataMonth"))}"
         val kept = runCatching { JSONArray(prefs.getString("queue", "[]")).length() }.getOrDefault(0)
         if (kept > 0) lines += "$kept items waiting for the main phone"
-        rt.alerts.post(GatewayAlertKind.DAILY_REPORT, lines.joinToString("\n"))
+        lines += if (rt.sipRegisteredPhones() > 0) "Main phone connected" else "Main phone not connected"
+        return lines.joinToString("\n")
+    }
+
+    /** The same switches the main phone has (hotspot, mobile-data, find, restart), for text commands. */
+    fun remoteSwitch(action: String, on: Boolean) = rt.worker { control(action, on) }
+
+    /** One location fix, as a map link, for a text command. */
+    fun locateForText(reply: (String) -> Unit) = rt.worker {
+        findLocation { l -> reply(if (l == null) "Location not found" else
+            "https://maps.google.com/?q=${"%.5f".format(java.util.Locale.US, l.latitude)},${"%.5f".format(java.util.Locale.US, l.longitude)} (±${l.accuracy.toInt()} m)") }
     }
 
     // ------------------------------------------------------------ remote screen

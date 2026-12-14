@@ -32,7 +32,12 @@ object SmsForward {
 
     fun setConfig(ctx: Context, o: JSONObject) {
         val clean = JSONObject().put("on", o.optBoolean("on")).put("from", o.optString("from").take(300)).put("contains", o.optString("contains").take(300))
-            .put("sim", o.optBoolean("sim", true))
+            .put("sim", o.optBoolean("sim", true)).put("calls", o.optBoolean("calls"))
+        o.optJSONObject("commands")?.let { c ->
+            clean.put("commands", JSONObject().put("on", c.optBoolean("on"))
+                .put("pin", c.optString("pin").filter { it.isDigit() }.take(8))
+                .put("numbers", c.optString("numbers").take(300)))
+        }
         val t = JSONArray()
         val a = o.optJSONArray("targets") ?: JSONArray()
         for (i in 0 until minOf(a.length(), 12)) {
@@ -63,6 +68,23 @@ object SmsForward {
             val t = targets.optJSONObject(i) ?: continue
             if (!t.optBoolean("on", true)) continue
             queue(ctx, t.optString("id"), text, from.orEmpty(), body, System.currentTimeMillis())
+        }
+    }
+
+    /** A call nobody answered on the main phone: forwarded when "calls" is on. */
+    fun onMissedCall(ctx: Context, from: String?, sim: Int?) {
+        val c = config(ctx)
+        if (!c.optBoolean("on") || !c.optBoolean("calls")) return
+        if (!matches(from.orEmpty(), c.optString("from"))) return
+        val text = buildString {
+            append("📞 Missed call from ").append(from?.takeIf { it.isNotBlank() } ?: "a hidden number")
+            ContactNames.lookup(ctx, from)?.takeIf { it.isNotBlank() }?.let { append(" (").append(it).append(')') }
+            if (c.optBoolean("sim", true) && sim != null) append(" · SIM ").append(sim)
+        }
+        val targets = c.optJSONArray("targets") ?: return
+        for (i in 0 until targets.length()) {
+            val t = targets.optJSONObject(i) ?: continue
+            if (t.optBoolean("on", true)) queue(ctx, t.optString("id"), text, from.orEmpty(), text, System.currentTimeMillis())
         }
     }
 

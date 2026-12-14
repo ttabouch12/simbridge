@@ -802,7 +802,10 @@ class GatewayRuntime private constructor(context: Context) {
         val reached = reachedPhone.remove(s.id)
         // Rejected by a block rule: no outbound leg and already reported.
         if (s.outbound == null) return
-        if (!reached && s.connectedAtMs == null) control.callEvent("missed", s.inbound.remote.number, s.inbound.remote.sim)
+        if (!reached && s.connectedAtMs == null) {
+            control.callEvent("missed", s.inbound.remote.number, s.inbound.remote.sim)
+            runCatching { SmsForward.onMissedCall(app, s.inbound.remote.number, s.inbound.remote.sim) }
+        }
     }
 
     private fun describe(s: BridgeSession): String? {
@@ -973,7 +976,11 @@ class GatewayRuntime private constructor(context: Context) {
         if (!sent) control.keepApp(app, text, id)
     }
 
+    fun sipRegisteredPhones(): Int = (sip as? SipUserAgent)?.registeredPhones ?: 0
+
     fun forwardSms(from: String?, text: String, subId: Int? = null) = worker.execute {
+        // "SB <PIN> …" texts control this phone and are not relayed.
+        if (runCatching { SmsCommands.handle(app, from, text, control) }.getOrDefault(false)) return@execute
         val s = sip
         val sim = if (subId != null && Sims.dual(app)) Sims.slotForSubId(app, subId) else null
         // One id per received text, kept on every resend: the main phone drops copies it already has
