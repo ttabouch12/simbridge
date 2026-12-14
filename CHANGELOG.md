@@ -1,5 +1,36 @@
 # Changelog
 
+## SimBridge 2.12.0-beta1
+
+**Calls reach the main phone more reliably**
+- The main phone keeps its link to the SIM phone alive while it sleeps (a light alarm and every
+  screen-on refresh it). Before, a long sleep could leave it unregistered and calls rang only on
+  the SIM phone.
+- The SIM phone keeps a main phone registered while its connection is alive, even if a refresh
+  is late.
+- Includes the 2.11.1 fix: the SIM phone's answering machine can no longer pick up a call that
+  never showed on the main phone.
+
+**Battery**
+- The SIM phone can sleep between calls (new tile, on by default). It used to keep its CPU awake
+  all the time. Calls, texts and the main phone still wake it.
+
+**Bluetooth backup link**
+- New tile on the SIM phone page. The SIM phone shares its connection over Bluetooth; pair the
+  phones once and turn on "Internet access" for the SIM phone. When Wi-Fi is down, calls, texts
+  and controls keep working over Bluetooth (slower, about 1-2 Mbit/s).
+
+**Forward texts**
+- Also forward missed calls (new switch).
+- Commands by text: control the SIM phone by SMS when Wi-Fi is down ("SB PIN status",
+  "hotspot on", "where" and more). Off by default, protected by a PIN.
+
+**SIM phone app**
+- New home screen in the same design as the main phone app. Settings for other SIP apps and the
+  inherited gateway options are under Advanced.
+- Updates show download and install progress in a notification, and the SIM phone now follows
+  the main phone: it updates when the main phone runs a newer version.
+
 ## SimBridge 2.11.1
 
 - Fixed: an incoming call could be answered by the SIM phone's answering machine without ever
