@@ -4,8 +4,8 @@
 
 - Fixed: an incoming call could be answered by the SIM phone's answering machine without ever
   ringing on the main phone. The main phone told the SIM phone it was ringing as soon as the call
-  arrived, before Android had shown it. Now it does so only once Android has checked the call
-  (spam filter, call screening, blocked numbers) and is really ringing.
+  arrived, before Android had shown it. Now it does so only once Android has had time to check the call
+  (spam filter, blocked numbers) and the call is really ringing on the main phone.
 - The SIM phone keeps its log in a file (up to 2 MB) so missed calls can be traced afterwards.
 
 ## SimBridge 2.11.0
