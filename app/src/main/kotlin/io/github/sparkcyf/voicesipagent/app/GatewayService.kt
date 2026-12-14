@@ -80,6 +80,17 @@ class GatewayService : Service() {
                     if (needed) nm.notify(NOTIFICATION_ID, build(text)) else stopGateway()
                 }
             }
+            // Battery: keep the CPU awake only while something needs it. Incoming calls, texts and
+            // network packets (the main phone, the hotspot) wake the phone by themselves.
+            scope.launch {
+                while (true) {
+                    val h = runtime.health.value
+                    val busy = !BatteryMode.sleepBetweenCalls(this@GatewayService) || h.session != null ||
+                        io.github.sparkcyf.voicesipagent.app.router.AdblockRouter.state != io.github.sparkcyf.voicesipagent.app.router.AdblockRouter.State.OFF
+                    if (busy && foreground) acquireWakeLock() else if (!busy) releaseWakeLock()
+                    kotlinx.coroutines.delay(if (busy) 5_000 else 2_000)
+                }
+            }
         }
         return START_STICKY
     }
@@ -93,7 +104,7 @@ class GatewayService : Service() {
             startForeground(NOTIFICATION_ID, build(summary(health)))
         }
         foreground = true
-        acquireWakeLock()
+        if (!BatteryMode.sleepBetweenCalls(this)) acquireWakeLock()
     }
 
     private fun stopGateway(startId: Int? = null) {
@@ -123,10 +134,11 @@ class GatewayService : Service() {
             setReferenceCounted(false)
             acquire()
         }
-        AppLog.i("gateway wakelock acquired")
+        AppLog.i("gateway: keeping the CPU awake")
     }
 
     private fun releaseWakeLock() {
+        if (wakeLock?.isHeld == true) AppLog.i("gateway: CPU may sleep until the next call")
         wakeLock?.let { if (it.isHeld) it.release() }
         wakeLock = null
     }
