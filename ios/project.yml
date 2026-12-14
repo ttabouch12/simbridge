@@ -1,0 +1,29 @@
+name: SimBridge
+options:
+  bundleIdPrefix: io.github.simbridge
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  SimBridge:
+    type: application
+    platform: iOS
+    sources: [SimBridge]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.simbridge.ios
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.9"
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGNING_ALLOWED: NO
+        INFOPLIST_KEY_CFBundleDisplayName: SimBridge
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: "SimBridge finds your SIM phone on the local network."
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+    info:
+      path: SimBridge/Info.plist
+      properties:
+        NSBonjourServices: ["_simbridge._udp"]
+        CFBundleURLTypes:
+          - CFBundleURLName: io.github.simbridge.pair
+            CFBundleURLSchemes: [simbridge]

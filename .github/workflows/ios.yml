@@ -1,0 +1,26 @@
+name: iOS (unsigned IPA)
+
+on:
+  push:
+    paths: ["ios/**", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate the Xcode project
+        run: brew install xcodegen && cd ios && xcodegen generate
+      - name: Build (no signing: AltStore / SideStore sign it on the iPhone)
+        run: |
+          cd ios
+          xcodebuild -project SimBridge.xcodeproj -scheme SimBridge -sdk iphoneos -configuration Release \
+            -archivePath build/SimBridge.xcarchive CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO archive | tail -40
+          mkdir -p Payload
+          cp -R build/SimBridge.xcarchive/Products/Applications/SimBridge.app Payload/
+          zip -qr SimBridge-iOS-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SimBridge-iOS-unsigned
+          path: ios/SimBridge-iOS-unsigned.ipa
