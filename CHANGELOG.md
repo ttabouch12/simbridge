@@ -1,5 +1,24 @@
 # Changelog
 
+## SimBridge 2.12.0-beta2
+
+**Wi-Fi Direct backup link (new, on by default)**
+- When the two phones end up on different Wi-Fi networks (the main phone joined another Wi-Fi,
+  the SIM phone is elsewhere), they now connect to each other directly over Wi-Fi Direct. The
+  main phone keeps its own Wi-Fi for internet. Tested at over 400 Mbit/s between the phones.
+- No pairing or popups: both phones derive the link's name and password from the pairing.
+- The SIM phone only runs it while a main phone is missing, in short windows with a growing
+  pause, and stops it a minute after the phones meet on normal Wi-Fi again. The main phone moves
+  back to normal Wi-Fi by itself.
+- Most phones can't run Wi-Fi Direct and the hotspot at the same time. When SimBridge runs the
+  hotspot (Places) and nobody is on it, it pauses it for a short try and turns it back on if no
+  main phone joins.
+
+**Settings → Connection → Backup links**
+- Switches for Wi-Fi Direct and Bluetooth backup, with what each one is for.
+- Bluetooth backup is now labelled for calls and texts only: Bluetooth tops out around
+  1-2 Mbit/s.
+
 ## SimBridge 2.12.0-beta1
 
 **Calls reach the main phone more reliably**
