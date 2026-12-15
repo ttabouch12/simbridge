@@ -337,6 +337,22 @@ class CellularEndpoint(
         private var preferDialerService = false
 
         val isInCallServiceBound: Boolean get() = service != null
+
+        /** Current Telecom audio route of the cellular call (CallAudioState.ROUTE_*), or null. */
+        @Suppress("DEPRECATION")
+        val callRoute: Int? get() = service?.callAudioState?.route
+
+        /**
+         * Asks Telecom to move the cellular call to [route] (CallAudioState.ROUTE_*). Returns false
+         * when no InCallService is bound or the route is not available right now.
+         */
+        fun setCallRoute(route: Int): Boolean {
+            val s = service ?: return false
+            @Suppress("DEPRECATION")
+            val mask = s.callAudioState?.supportedRouteMask
+            if (mask != null && mask and route == 0) return false
+            return runCatching { s.setAudioRoute(route) }.isSuccess
+        }
         val boundServiceDescription: String? get() = service?.serviceDescription
 
         internal fun attachManagedService(s: GatewayInCallService, dialer: Boolean) {
