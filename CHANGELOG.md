@@ -1,5 +1,16 @@
 # Changelog
 
+## SimBridge 2.12.0-beta5
+
+**No call audio on Snapdragon Galaxy SIM phones (A52, M52, #21)**
+- Some Snapdragon Galaxies sometimes fail to build the call's own audio route when a call is
+  answered. Both sides then hear nothing and some networks hang up after about 16 seconds.
+  If the caller's side is still silent 3 seconds after the call starts, the SIM phone now moves
+  the call to the speaker and back, which rebuilds the route. If that doesn't help, the call
+  stays on the speaker (the SIM phone's own output stays muted).
+- The SIM phone no longer plays the caller out loud on Qualcomm phones where One UI ignores the
+  normal mute: the earpiece is silenced in the audio hardware itself while a call is bridged.
+
 ## SimBridge 2.12.0-beta4
 
 **Setup without a computer**
