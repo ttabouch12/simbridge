@@ -307,7 +307,7 @@ Metinler Linphone sohbetleri olarak gelir.</string>
     <string name="szs_wifi_sub">Kablosuz hata ayıklama sadece Wi-Fi üzerinde çalışır (herhangi bir ağ, internet olmadan bile).</string>
     <string name="szs_open_wifi">Wi-Fi ayarları</string>
     <string name="szs_dev">Geliştirici seçeneklerini aç</string>
-    <string name="szs_dev_sub">Yazılım bilgisine gidin ve Build numarasını 7 kez dokun.</string>
+    <string name="szs_dev_sub">Yazılım bilgileri\'ni açın ve Yapım numarası\'na 7 kez dokunun.</string>
     <string name="szs_open_about">Hakkında telefon</string>
     <string name="szs_install">Shizuku yükle</string>
     <string name="szs_install_sub">Başlangıçtan sonra her yeniden başlatmada kendiliğinden başlayan thedjchi sürümünü alın.</string>
@@ -322,6 +322,6 @@ Metinler Linphone sohbetleri olarak gelir.</string>
     <string name="szs_allow_sub">Shizuku izin istediğinde Izni\'ye dokun.</string>
     <string name="szs_allow_btn">Şimdi izin iste</string>
     <string name="szs_boot">Yeniden başlatmada kendiliğinden başla</string>
-    <string name="szs_boot_sub">Shizuku ayarlarında Start on boot ve Watchdog (thedjchi sürümü)\'ı açın.</string>
+    <string name="szs_boot_sub">Shizuku ayarlarında Start on boot ve Watchdog seçeneklerini açın (thedjchi sürümü).</string>
     <string name="szs_done">Tamam</string>
 </resources>

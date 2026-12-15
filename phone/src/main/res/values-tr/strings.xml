@@ -959,6 +959,6 @@
     <string name="bt_pair_toast">Her iki telefonda da Pair\'a dokunun</string>
     <string name="bt_step_internet">%1$s üzerinden internet erişimi</string>
     <string name="bt_open_settings">Ayarlar</string>
-    <string name="bt_internet_toast">%1$s yanındaki tekerleği dokunup Internet erişimini açın</string>
-    <string name="bt_ready">Hazır: Wi-Fi kalktığında, aramalar ve metinler Bluetooth üzerinden devam eder.</string>
+    <string name="bt_internet_toast">%1$s yanındaki dişli simgesine dokunun ve İnternet erişimi\'ni açın</string>
+    <string name="bt_ready">Hazır: Wi-Fi giderse aramalar ve mesajlar Bluetooth üzerinden devam eder.</string>
 </resources>
