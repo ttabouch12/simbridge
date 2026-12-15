@@ -1,5 +1,20 @@
 # Changelog
 
+## SimBridge 2.12.0-beta4
+
+**Setup without a computer**
+- SIM phone: when Shizuku isn't running, *Start Shizuku without a computer* walks through Wi-Fi,
+  Developer options, the thedjchi Shizuku (starts by itself after a restart), pairing with the
+  phone's own wireless debugging, Start, Allow and Start on boot. Each step ticks itself.
+
+**Bluetooth backup, guided**
+- Settings > Backup links shows the three Bluetooth steps (SIM phone sharing, paired, Internet
+  access) with live ticks, one-tap pairing with the SIM phone, and a shortcut to the setting
+  Android only lets you turn on yourself.
+
+**Also**
+- iPhone testers wanted: see the pinned issue. The iPhone app is the same as in beta3.
+
 ## SimBridge 2.12.0-beta3
 
 **iPhone**
