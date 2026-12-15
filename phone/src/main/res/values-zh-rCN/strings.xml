@@ -957,4 +957,14 @@
     <string name="wa_text">保持SIM手机上的WhatsApp注册状态。在该手机上安装WhatsApp，选择作为伴侣设备并扫描SIM手机“设置、已关联设备”下显示的二维码。聊天也将在此处工作；现在打开SIM手机上的WhatsApp以保持链接活跃。</string>
     <string name="fwd_t_whatsapp">微信</string>
     <string name="fwd_t_ntfy">推送通知</string>
+    <string name="bt_sim_phone">SIM手机</string>
+    <string name="bt_step_share">SIM手机通过蓝牙分享连接</string>
+    <string name="bt_step_pair">与 %1$s 配对</string>
+    <string name="bt_pair_now">配对</string>
+    <string name="bt_pair_toast">双击两部手机上的配对提示</string>
+    <string name="bt_step_internet">通过 %1$s 访问互联网</string>
+    <string name="bt_open_settings">设置</string>
+    <string name="bt_internet_toast">点击 %1$s 右侧的齿轮图标并打开互联网访问权限</string>
+    <string name="bt_ready">就绪：若 Wi-Fi 断开，通话和短信将通过蓝牙继续。</string>
+    <string name="fwd_t_gotify">Gotee</string>
 </resources>

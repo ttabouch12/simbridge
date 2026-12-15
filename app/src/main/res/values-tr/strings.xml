@@ -299,4 +299,29 @@ Metinler Linphone sohbetleri olarak gelir.</string>
     <string name="iphone_server">Sunucu</string>
     <string name="iphone_texts">iPhone\'a da metin gönder</string>
     <string name="iphone_dial_how">iPhone\'dan bu SIM üzerinden aramak için Linphone\'da: sip:%1$s@%2$s?X-VSA-Dial=05XXXXXXXXX (sadece iPhone hesabından yapılan aralar kabul edilir).</string>
+    <string name="close">Kapat</string>
+    <string name="szs_button">Bilgisayar olmadan Shizuku başlat</string>
+    <string name="szs_title">Bu telefonda Shizuku başlat</string>
+    <string name="szs_intro">Bilgisayar gerekmiyor. Shizuku bu telefonun kablosuz hata ayıklamasını çift yönlü olarak eşleştirir. Her adım tamamlandığında kendiliğinden işaretlenir.</string>
+    <string name="szs_wifi">Wi-Fi\'ye bağlan</string>
+    <string name="szs_wifi_sub">Kablosuz hata ayıklama sadece Wi-Fi üzerinde çalışır (herhangi bir ağ, internet olmadan bile).</string>
+    <string name="szs_open_wifi">Wi-Fi ayarları</string>
+    <string name="szs_dev">Geliştirici seçeneklerini aç</string>
+    <string name="szs_dev_sub">Yazılım bilgisine gidin ve Build numarasını 7 kez dokun.</string>
+    <string name="szs_open_about">Hakkında telefon</string>
+    <string name="szs_install">Shizuku yükle</string>
+    <string name="szs_install_sub">Başlangıçtan sonra her yeniden başlatmada kendiliğinden başlayan thedjchi sürümünü alın.</string>
+    <string name="szs_download">İndir</string>
+    <string name="szs_pair">Shizuku eşleştir</string>
+    <string name="szs_pair_sub">Shizuku\'da Eşleştir (kablosuz hata ayıklama) seçeneğine tıklayın. Kablosuz hata ayıklama\'yı açın, cihazı kodla eşleştir\'e tıklayın ve Shizuku bildirimine 6 haneli kodu girin.</string>
+    <string name="szs_open_shizuku">Shizuku\'yu aç</string>
+    <string name="szs_open_wd">Kablosuz hata ayıklama</string>
+    <string name="szs_start">Shizuku\'yu başlat</string>
+    <string name="szs_start_sub">Shizuku\'da Başla\'ya tıklayın.</string>
+    <string name="szs_allow">SimBridge\'i izin ver</string>
+    <string name="szs_allow_sub">Shizuku izin istediğinde Izni\'ye dokun.</string>
+    <string name="szs_allow_btn">Şimdi izin iste</string>
+    <string name="szs_boot">Yeniden başlatmada kendiliğinden başla</string>
+    <string name="szs_boot_sub">Shizuku ayarlarında Start on boot ve Watchdog (thedjchi sürümü)\'ı açın.</string>
+    <string name="szs_done">Tamam</string>
 </resources>

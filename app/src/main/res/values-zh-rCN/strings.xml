@@ -298,4 +298,29 @@
     <string name="iphone_server">服务器</string>
     <string name="iphone_texts">也向iPhone发送短信</string>
     <string name="iphone_dial_how">从iPhone通过此SIM拨出时，在Linphone中拨号：sip:%1$s@%2$s?X-VSA-Dial=05XXXXXXXXX（仅接受来自您iPhone账户的来电）。</string>
+    <string name="close">关闭</string>
+    <string name="szs_button">无需电脑启动Shizuku</string>
+    <string name="szs_title">在本机启动Shizuku</string>
+    <string name="szs_intro">无需电脑。Shizuku通过本机无线调试配对。每一步完成后会自动标记。</string>
+    <string name="szs_wifi">连接Wi-Fi</string>
+    <string name="szs_wifi_sub">无线调试仅在Wi-Fi下工作（任何网络，即使无互联网）。</string>
+    <string name="szs_open_wifi">Wi-Fi设置</string>
+    <string name="szs_dev">打开开发者选项</string>
+    <string name="szs_dev_sub">进入软件信息，连续点击版本号7次。</string>
+    <string name="szs_open_about">关于手机</string>
+    <string name="szs_install">安装Shizuku</string>
+    <string name="szs_install_sub">获取thetjchi版本：重启后自行启动。</string>
+    <string name="szs_download">下载</string>
+    <string name="szs_pair">配对Shizuku</string>
+    <string name="szs_pair_sub">在Shizuku中点击配对（无线调试）。然后打开无线调试，点击配对设备并输入配对码，将6位码码输入Shizuku的通知中。</string>
+    <string name="szs_open_shizuku">打开Shizuku</string>
+    <string name="szs_open_wd">无线调试</string>
+    <string name="szs_start">启动Shizuku</string>
+    <string name="szs_start_sub">在Shizuku中点击启动。</string>
+    <string name="szs_allow">允许SimBridge</string>
+    <string name="szs_allow_sub">Shizuku询问时点击允许。</string>
+    <string name="szs_allow_btn">现在询问</string>
+    <string name="szs_boot">重启后自行启动</string>
+    <string name="szs_boot_sub">在Shizuku设置中开启启动时启动和Watchdog（thetjchi版本）。</string>
+    <string name="szs_done">完成</string>
 </resources>

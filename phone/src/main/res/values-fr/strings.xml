@@ -944,4 +944,13 @@
     <string name="wa_text">Gardez WhatsApp enregistré sur le téléphone SIM. Sur ce téléphone, installez WhatsApp, choisissez Appareil compagnon et scannez le code affiché sur le téléphone SIM sous Paramètres, Appareils liés. Les conversations fonctionnent également ici ; ouvrez WhatsApp sur le téléphone SIM maintenant et de temps en temps pour que le lien reste actif.</string>
     <string name="dl_pause">Mise en pause</string>
     <string name="fwd_t_telegram">Télégramme</string>
+    <string name="bt_sim_phone">le téléphone SIM</string>
+    <string name="bt_step_share">Le téléphone SIM partage sa connexion via Bluetooth</string>
+    <string name="bt_step_pair">Appairé avec %1$s</string>
+    <string name="bt_pair_now">Appairer</string>
+    <string name="bt_pair_toast">Appuyez sur Appairer sur les deux téléphones lorsqu\'ils le demandent</string>
+    <string name="bt_step_internet">Accès Internet via %1$s</string>
+    <string name="bt_open_settings">Paramètres</string>
+    <string name="bt_internet_toast">Appuyez sur la roue à côté de %1$s et activez l\'accès Internet</string>
+    <string name="bt_ready">Prêt : si le Wi-Fi disparaît, les appels et les SMS continuent via Bluetooth.</string>
 </resources>

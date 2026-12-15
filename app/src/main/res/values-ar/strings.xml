@@ -299,4 +299,29 @@
     <string name="iphone_texts">إرسال الرسائل إلى iPhone أيضاً</string>
     <string name="iphone_dial_how">للاتصال من iPhone عبر هذا SIM، ادخل في Linphone: sip:%1$s@%2$s?X-VSA-Dial=05XXXXXXXXX (يتم قبول المكالمات فقط من حساب iPhone الخاص بك).</string>
     <string name="iphone_title">آيفون</string>
+    <string name="close">إغلاق</string>
+    <string name="szs_button">بدء Shizuku بدون كمبيوتر</string>
+    <string name="szs_title">بدء Shizuku على هذا الهاتف</string>
+    <string name="szs_intro">لا حاجة لجهاز كمبيوتر. يقوم Shizuku بالربط مع debugging اللاسلكي الخاص بالهاتف. يتم تحديد كل خطوة عند الانتهاء منها.</string>
+    <string name="szs_wifi">الاتصال بشبكة Wi-Fi</string>
+    <string name="szs_wifi_sub">يعمل debugging اللاسلكي فقط على Wi-Fi (أي شبكة، حتى بدون إنترنت).</string>
+    <string name="szs_open_wifi">إعدادات Wi-Fi</string>
+    <string name="szs_dev">تفعيل خيارات المطور</string>
+    <string name="szs_dev_sub">اذهب إلى معلومات البرنامج واضغط على رقم الإصدار 7 مرات.</string>
+    <string name="szs_open_about">حول الهاتف</string>
+    <string name="szs_install">تثبيت Shizuku</string>
+    <string name="szs_install_sub">احصل على نسخة thedjchi: تبدأ تلقائياً بعد كل إعادة تشغيل.</string>
+    <string name="szs_download">تحميل</string>
+    <string name="szs_pair">ربط Shizuku</string>
+    <string name="szs_pair_sub">في Shizuku اضغط على Pairing (debugging اللاسلكي). ثم افتح Wireless debugging، اضغط Pair device with pairing code، وأدخل الكود المكون من 6 أرقام في إشعار Shizuku.</string>
+    <string name="szs_open_shizuku">فتح Shizuku</string>
+    <string name="szs_open_wd">debugging اللاسلكي</string>
+    <string name="szs_start">بدء Shizuku</string>
+    <string name="szs_start_sub">في Shizuku اضغط Start.</string>
+    <string name="szs_allow">سماح لـ SimBridge</string>
+    <string name="szs_allow_sub">اضغط Allow عندما يسأل Shizuku.</string>
+    <string name="szs_allow_btn">اطلب الآن</string>
+    <string name="szs_boot">البدء تلقائياً بعد إعادة التشغيل</string>
+    <string name="szs_boot_sub">في إعدادات Shizuku قم بتفعيل Start on boot و Watchdog (نسخة thedjchi).</string>
+    <string name="szs_done">تم</string>
 </resources>

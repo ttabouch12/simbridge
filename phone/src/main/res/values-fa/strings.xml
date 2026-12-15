@@ -963,4 +963,13 @@
     <string name="wa_title">WhatsApp với số SIM</string>
     <string name="wa_text">Giữ WhatsApp đăng ký trên máy SIM. Trên máy này cài WhatsApp, chọn \'Liên kết như thiết bị đồng hành\' và quét mã hiển thị trên máy SIM dưới \'Cài đặt, Thiết bị liên kết\'. Các cuộc trò chuyện sau đó cũng hoạt động ở đây; hãy mở WhatsApp trên máy SIM từ thời gian này để liên kết vẫn hoạt động.</string>
     <string name="fwd_t_ntfy">اعلان</string>
+    <string name="bt_sim_phone">سیم گوشی</string>
+    <string name="bt_step_share">سیم گوشی اتصال خود را از طریق بلوتوث به اشتراک می‌گذارد</string>
+    <string name="bt_step_pair">همراه با %1$s</string>
+    <string name="bt_pair_now">همراه‌سازی</string>
+    <string name="bt_pair_toast">روی هر دو گوشی روی همراه‌سازی بزنید وقتی آن‌ها درخواست می‌دهند</string>
+    <string name="bt_step_internet">دسترسی اینترنت از طریق %1$s</string>
+    <string name="bt_open_settings">تنظیمات</string>
+    <string name="bt_internet_toast">روی آیکون گره کنار %1$s بزنید و دسترسی اینترنت را روشن کنید</string>
+    <string name="bt_ready">آماده: اگر وای فای قطع شود، تماس‌ها و پیام‌ها از طریق بلوتوث ادامه می‌یابد.</string>
 </resources>

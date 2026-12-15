@@ -961,4 +961,13 @@
     <string name="wa_title">واتساب برقم الشريحة</string>
     <string name="wa_text">احتفظ بتسجيل دخول واتساب على هاتف الشريحة. قم بتثبيت واتساب على هذا الهاتف، اختر كجهاز رفيق ومسح الرمز المعروض على هاتف الشريحة تحت الإعدادات، الأجهزة المقترنة. ستعمل المحادثات هنا أيضاً؛ افتح واتساب على هاتف الشريحة من وقت لآخر للحفاظ على الاتصال نشطاً.</string>
     <string name="fwd_t_ntfy">الإشعارات</string>
+    <string name="bt_sim_phone">الهاتف الذكي</string>
+    <string name="bt_step_share">يشارك الهاتف الذكي اتصاله عبر البلوتوث</string>
+    <string name="bt_step_pair">متصل بـ %1$s</string>
+    <string name="bt_pair_now">ربط</string>
+    <string name="bt_pair_toast">اضغط على ربط في كلا الهاتفين عند الطلب</string>
+    <string name="bt_step_internet">وصول إنترنت عبر %1$s</string>
+    <string name="bt_open_settings">إعدادات</string>
+    <string name="bt_internet_toast">اضغط على الترس بجانب %1$s وقم بتفعيل الوصول للإنترنت</string>
+    <string name="bt_ready">جاهز: إذا انقطعت الواي فاي، ستستمر المكالمات والرسائل عبر البلوتوث.</string>
 </resources>

@@ -298,4 +298,29 @@
     <string name="iphone_server">Serveur</string>
     <string name="iphone_texts">Envoyer des SMS vers l\'iPhone aussi</string>
     <string name="iphone_dial_how">Pour appeler depuis l\'iPhone via ce SIM, composez dans Linphone : sip:%1$s@%2$s?X-VSA-Dial=05XXXXXXXXX (seules les appels depuis le compte de votre iPhone sont acceptés).</string>
+    <string name="close">Fermer</string>
+    <string name="szs_button">Démarrer Shizuku sans ordinateur</string>
+    <string name="szs_title">Démarrer Shizuku sur ce téléphone</string>
+    <string name="szs_intro">Pas d\'ordinateur nécessaire. Shizuku se couple via le débogage sans fil de ce téléphone. Chaque étape se coche lorsqu\'elle est terminée.</string>
+    <string name="szs_wifi">Se connecter au Wi-Fi</string>
+    <string name="szs_wifi_sub">Le débogage sans fil ne fonctionne que sur Wi-Fi (n\'importe quel réseau, même sans internet).</string>
+    <string name="szs_open_wifi">Paramètres Wi-Fi</string>
+    <string name="szs_dev">Activer les options développeur</string>
+    <string name="szs_dev_sub">Dans Informations logiciel, appuyez sur Numéro de build 7 fois.</string>
+    <string name="szs_open_about">À propos du téléphone</string>
+    <string name="szs_install">Installer Shizuku</string>
+    <string name="szs_install_sub">Obtenez la version thedjchi : elle se lance automatiquement après chaque redémarrage.</string>
+    <string name="szs_download">Télécharger</string>
+    <string name="szs_pair">Associer Shizuku</string>
+    <string name="szs_pair_sub">Dans Shizuku, appuyez sur Appariage (débogage sans fil). Ensuite, ouvrez Débogage sans fil, appuyez sur Appairer un appareil avec code de couplage, et tapez le code à 6 chiffres dans la notification de Shizuku.</string>
+    <string name="szs_open_shizuku">Ouvrir Shizuku</string>
+    <string name="szs_open_wd">Débogage sans fil</string>
+    <string name="szs_start">Démarrer Shizuku</string>
+    <string name="szs_start_sub">Dans Shizuku, appuyez sur Démarrer.</string>
+    <string name="szs_allow">Autoriser SimBridge</string>
+    <string name="szs_allow_sub">Appuyez sur Autoriser lorsque Shizuku le demande.</string>
+    <string name="szs_allow_btn">Demander maintenant</string>
+    <string name="szs_boot">Démarrer automatiquement au redémarrage</string>
+    <string name="szs_boot_sub">Dans les paramètres de Shizuku, activez Démarrage au démarrage et Watchdog (version thedjchi).</string>
+    <string name="szs_done">Terminé</string>
 </resources>

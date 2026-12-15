@@ -298,4 +298,29 @@
     <string name="iphone_server">Сервер</string>
     <string name="iphone_texts">Отправлять смс на iPhone тоже</string>
     <string name="iphone_dial_how">Чтобы звонить с iPhone через SIM-фон, в Linphone наберите: sip:%1$s@%2$s?X-VSA-Dial=05XXXXXXXXX (принимаются только звонки от аккаунта iPhone).</string>
+    <string name="close">Закрыть</string>
+    <string name="szs_button">Запустить Shizuku без компьютера</string>
+    <string name="szs_title">Запустить Shizuku на этом телефоне</string>
+    <string name="szs_intro">Компьютеру не нужно. Shizuku связывается с этим телефоном через беспроводную отладку. Каждый шаг сам отмечается как выполненный.</string>
+    <string name="szs_wifi">Подключиться к Wi-Fi</string>
+    <string name="szs_wifi_sub">Беспроводная отладка работает только на Wi-Fi (любая сеть, даже без интернета).</string>
+    <string name="szs_open_wifi">Настройки Wi-Fi</string>
+    <string name="szs_dev">Включить опции разработчика</string>
+    <string name="szs_dev_sub">Откройте Сведения о программном обеспечении и нажмите номер сборки 7 раз.</string>
+    <string name="szs_open_about">О телефоне</string>
+    <string name="szs_install">Установить Shizuku</string>
+    <string name="szs_install_sub">Получите версию thedjchi: она запускается сама после каждого перезапуска.</string>
+    <string name="szs_download">Скачать</string>
+    <string name="szs_pair">Связать Shizuku</string>
+    <string name="szs_pair_sub">В Shizuku нажмите Пара (беспроводная отладка). Затем откройте Беспроводную отладку, нажмите Пара устройства с кодом пары и введите 6-значный код в уведомление Shizuku.</string>
+    <string name="szs_open_shizuku">Открыть Shizuku</string>
+    <string name="szs_open_wd">Беспроводная отладка</string>
+    <string name="szs_start">Запустить Shizuku</string>
+    <string name="szs_start_sub">В Shizuku нажмите Запустить.</string>
+    <string name="szs_allow">Разрешить SimBridge</string>
+    <string name="szs_allow_sub">Нажмите Разрешить, когда Shizuku попросит.</string>
+    <string name="szs_allow_btn">Спросить сейчас</string>
+    <string name="szs_boot">Запускать сам себя после перезагрузки</string>
+    <string name="szs_boot_sub">В настройках Shizuku включите Запуск при старте и Watchdog (версия thedjchi).</string>
+    <string name="szs_done">Готово</string>
 </resources>

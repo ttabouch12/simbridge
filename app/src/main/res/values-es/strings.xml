@@ -298,4 +298,29 @@
     <string name="iphone_server">Servidor</string>
     <string name="iphone_texts">Enviar mensajes al iPhone también</string>
     <string name="iphone_dial_how">Para llamar desde el iPhone a través de este SIM, marca en Linphone: sip:%1$s@%2$s?X-VSA-Dial=05XXXXXXXXX (solo se aceptan llamadas desde la cuenta de tu iPhone).</string>
+    <string name="close">Cerrar</string>
+    <string name="szs_button">Iniciar Shizuku sin computadora</string>
+    <string name="szs_title">Iniciar Shizuku en este teléfono</string>
+    <string name="szs_intro">No se necesita computadora. Shizuku se empareja con la depuración inalámbrica de este teléfono. Cada paso se marca cuando está listo.</string>
+    <string name="szs_wifi">Conectar a Wi-Fi</string>
+    <string name="szs_wifi_sub">La depuración inalámbrica solo funciona en Wi-Fi (cualquier red, incluso sin internet).</string>
+    <string name="szs_open_wifi">Configuración de Wi-Fi</string>
+    <string name="szs_dev">Activar las opciones de desarrollador</string>
+    <string name="szs_dev_sub">Ir a Información de software y tocar el número de compilación 7 veces.</string>
+    <string name="szs_open_about">Acerca del teléfono</string>
+    <string name="szs_install">Instalar Shizuku</string>
+    <string name="szs_install_sub">Obtener la versión thedjchi: se inicia solo después de cada reinicio.</string>
+    <string name="szs_download">Descargar</string>
+    <string name="szs_pair">Emparejar Shizuku</string>
+    <string name="szs_pair_sub">En Shizuku tocar Emparejar (depuración inalámbrica). Luego abrir Depuración inalámbrica, tocar Emparejar dispositivo con código de emparejar y escribir el código de 6 dígitos en la notificación de Shizuku.</string>
+    <string name="szs_open_shizuku">Abrir Shizuku</string>
+    <string name="szs_open_wd">Depuración inalámbrica</string>
+    <string name="szs_start">Iniciar Shizuku</string>
+    <string name="szs_start_sub">En Shizuku tocar Iniciar.</string>
+    <string name="szs_allow">Permitir SimBridge</string>
+    <string name="szs_allow_sub">Tocar Permitir cuando Shizuku lo solicite.</string>
+    <string name="szs_allow_btn">Solicitar ahora</string>
+    <string name="szs_boot">Iniciar solo después de un reinicio</string>
+    <string name="szs_boot_sub">En la configuración de Shizuku activar Inicio al encender y Watchdog (versión thedjchi).</string>
+    <string name="szs_done">Listo</string>
 </resources>

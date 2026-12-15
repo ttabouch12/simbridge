@@ -952,4 +952,14 @@
     <string name="wa_title">WhatsApp с номером SIM</string>
     <string name="wa_text">Оставьте WhatsApp зарегистрированным на SIM-teleфоне. На этом телефоне установите WhatsApp, выберите «Сопровождающее устройство» и отсканируйте код, отображаемый на SIM-teleфоне в Настройках, Связанные устройства. Чаты будут работать и здесь; откройте WhatsApp на SIM-teleфоне из времени в время, чтобы ссылка оставалась активной.</string>
     <string name="fwd_t_ntfy">уведомление</string>
+    <string name="bt_sim_phone">SIM-фон</string>
+    <string name="bt_step_share">SIM-фон делится соединением через Bluetooth</string>
+    <string name="bt_step_pair">Привязано к %1$s</string>
+    <string name="bt_pair_now">Привязать</string>
+    <string name="bt_pair_toast">Нажмите Привязать на обоих телефонах, когда они запросят</string>
+    <string name="bt_step_internet">Интернет через %1$s</string>
+    <string name="bt_open_settings">Настройки</string>
+    <string name="bt_internet_toast">Нажмите на шестеренку рядом с %1$s и включите доступ к интернету</string>
+    <string name="bt_ready">Готово: если Wi-Fi исчезнет, звонки и смс пойдут через Bluetooth.</string>
+    <string name="direct_title">Wi-Fi Директ</string>
 </resources>

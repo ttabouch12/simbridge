@@ -951,4 +951,13 @@
     <string name="wa_text">Mantenga WhatsApp registrado en el teléfono SIM. En este teléfono instale WhatsApp, elija Enlace como dispositivo companion y escanee el código que aparece en el teléfono SIM bajo Configuración, Dispositivos vinculados. Las conversaciones funcionan aquí también; abra WhatsApp en el teléfono SIM ahora y luego para que el enlace permanezca activo.</string>
     <string name="fwd_t_ntfy">notificar</string>
     <string name="direct_title">Wi-Fi Directo</string>
+    <string name="bt_sim_phone">el teléfono SIM</string>
+    <string name="bt_step_share">El teléfono SIM comparte su conexión por Bluetooth</string>
+    <string name="bt_step_pair">Emparejado con %1$s</string>
+    <string name="bt_pair_now">Emparejar</string>
+    <string name="bt_pair_toast">Toca Emparejar en ambos teléfonos cuando te lo pidan</string>
+    <string name="bt_step_internet">Acceso a Internet a través de %1$s</string>
+    <string name="bt_open_settings">Configuración</string>
+    <string name="bt_internet_toast">Toca el engranaje junto a %1$s y activa el acceso a Internet</string>
+    <string name="bt_ready">Listo: si se va el Wi-Fi, las llamadas y los mensajes continúan por Bluetooth.</string>
 </resources>
