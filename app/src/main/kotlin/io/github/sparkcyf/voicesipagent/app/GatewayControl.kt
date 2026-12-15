@@ -906,6 +906,10 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
             // Samsung keeps Wi-Fi calling per SIM in system settings; on it can drop bridged calls.
             val wfc = (1..2).any { s -> privilegedRaw("setting-get", "system wifi_call_enable$s").trim() == "1" }
             o.put("wifiCalling", wfc)
+            // For the main phone's one-tap Bluetooth pairing (apps can't read their own address).
+            privilegedRaw("setting-get", "secure bluetooth_address").trim().takeIf { Regex("([0-9A-F]{2}:){5}[0-9A-F]{2}", RegexOption.IGNORE_CASE).matches(it) }
+                ?.let { o.put("btAddr", it.uppercase()) }
+            privilegedRaw("setting-get", "secure bluetooth_name").trim().takeIf { it.isNotEmpty() && it != "null" }?.let { o.put("btName", it) }
         }
         val shizuku = runCatching { app.packageManager.getPackageInfo("moe.shizuku.privileged.api", 0).versionName }.getOrNull().orEmpty()
         // Forks that start by themselves after a restart (watchdog + start on boot).

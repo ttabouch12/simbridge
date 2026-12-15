@@ -113,7 +113,7 @@ import kotlinx.coroutines.delay
 import java.net.Inet4Address
 import java.net.NetworkInterface
 
-private val Good = Color(0xFF1E8E3E)
+internal val Good = Color(0xFF1E8E3E)
 private val Bad = Color(0xFFD93025)
 private val Warn = Color(0xFFF29900)
 private const val UnknownLanAddress = "this phone's IP"

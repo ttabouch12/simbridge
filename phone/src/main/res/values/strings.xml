@@ -954,6 +954,15 @@
     <string name="bt_backup_calls">Calls &amp; texts · long-press to pair</string>
     <string name="wa_title">WhatsApp with the SIM number</string>
     <string name="wa_text">Keep WhatsApp registered on the SIM phone. On this phone install WhatsApp, choose Link as companion device and scan the code shown on the SIM phone under Settings, Linked devices. Chats then work here too; open WhatsApp on the SIM phone now and then so the link stays active.</string>
+    <string name="bt_sim_phone">the SIM phone</string>
+    <string name="bt_step_share">The SIM phone shares its connection over Bluetooth</string>
+    <string name="bt_step_pair">Paired with %1$s</string>
+    <string name="bt_pair_now">Pair</string>
+    <string name="bt_pair_toast">Tap Pair on both phones when they ask</string>
+    <string name="bt_step_internet">Internet access through %1$s</string>
+    <string name="bt_open_settings">Settings</string>
+    <string name="bt_internet_toast">Tap the gear next to %1$s and turn on Internet access</string>
+    <string name="bt_ready">Ready: if Wi-Fi is gone, calls and texts carry on over Bluetooth.</string>
     <string name="links_title">Backup links</string>
     <string name="links_now">Now connected over %1$s. These links take over when the phones can\'t meet on normal Wi-Fi.</string>
     <string name="links_offline">Not connected to the SIM phone. These links take over when the phones can\'t meet on normal Wi-Fi.</string>

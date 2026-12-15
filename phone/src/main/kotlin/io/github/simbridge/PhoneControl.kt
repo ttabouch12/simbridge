@@ -20,7 +20,7 @@ data class Apn(val id: Long, val name: String, val apn: String, val type: String
 data class GatewayLocation(val ok: Boolean, val lat: Double, val lon: Double, val accuracy: Double, val at: Long)
 
 data class Risks(val lockedRestartAt: Long, val lockedWaitMin: Long, val unrestricted: Boolean?, val wifiCalling: Boolean?,
-                 val shizukuVersion: String, val shizukuAutostart: Boolean)
+                 val shizukuVersion: String, val shizukuAutostart: Boolean, val btAddr: String = "", val btName: String = "")
 
 data class GatewayStatus(
     val at: Long,
@@ -129,7 +129,8 @@ data class GatewayStatus(
             directError = o.optString("directError"),
             risks = o.optJSONObject("risks")?.let { r ->
                 Risks(r.optLong("lockedRestartAt"), r.optLong("lockedWaitMin"), if (r.has("unrestricted")) r.optBoolean("unrestricted") else null,
-                    if (r.has("wifiCalling")) r.optBoolean("wifiCalling") else null, r.optString("shizukuVersion"), r.optBoolean("shizukuAutostart"))
+                    if (r.has("wifiCalling")) r.optBoolean("wifiCalling") else null, r.optString("shizukuVersion"), r.optBoolean("shizukuAutostart"),
+                    r.optString("btAddr"), r.optString("btName"))
             },
             voicemail = o.optString("voicemail"),
         )

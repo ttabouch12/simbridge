@@ -39,6 +39,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -82,6 +84,7 @@ fun HomeScreen(rt: GatewayRuntime, setTakeover: (Boolean) -> Unit, openAdvanced:
     var sleep by remember { mutableStateOf(BatteryMode.sleepBetweenCalls(ctx)) }
     var showLog by remember { mutableStateOf(false) }
     var showIphone by remember { mutableStateOf(false) }
+    var showShizukuSetup by remember { mutableStateOf(false) }
     val shz = h.shizuku == ShizukuConnector.State.CONNECTED
     var tick by remember { mutableIntStateOf(0) }
     LaunchedEffect(Unit) { while (true) { delay(5000); tick++ } }
@@ -92,6 +95,7 @@ fun HomeScreen(rt: GatewayRuntime, setTakeover: (Boolean) -> Unit, openAdvanced:
         IconButton(openAdvanced) { Icon(Icons.Rounded.Tune, stringResource(R.string.advanced)) }
     }) {
         HeroCard(h, cur.takeover)
+        if (!shz) FilledTonalButton({ showShizukuSetup = true }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.szs_button)) }
 
         Group(stringResource(R.string.status), listOf(
             { GroupRow(Icons.Rounded.Shield, stringResource(R.string.shizuku_helper),
@@ -154,6 +158,7 @@ fun HomeScreen(rt: GatewayRuntime, setTakeover: (Boolean) -> Unit, openAdvanced:
     }
 
     if (showIphone) IPhoneDialog(rt) { showIphone = false }
+    if (showShizukuSetup) ShizukuSetupDialog(rt) { showShizukuSetup = false }
     if (showLog) AlertDialog(onDismissRequest = { showLog = false },
         title = { Text(stringResource(R.string.recent_activity)) },
         text = { Column(Modifier.size(width = 320.dp, height = 420.dp).verticalScroll(rememberScrollState())) {
