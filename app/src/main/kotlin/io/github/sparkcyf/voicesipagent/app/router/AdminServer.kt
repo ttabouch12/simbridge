@@ -26,6 +26,7 @@ import java.util.concurrent.Executors
  * Static pages come from assets/adblock; every /api call except login needs a session.
  */
 object AdminServer {
+    private val lan = io.github.sparkcyf.voicesipagent.sip.LanSourceFilter(io.github.sparkcyf.voicesipagent.sip.LanSourceFilter::notMobile)
     const val PORT = 8080
     private const val SESSION_SECONDS = 1800
     private lateinit var app: Context
@@ -46,6 +47,8 @@ object AdminServer {
         Thread({
             while (!ss.isClosed) {
                 val s = runCatching { ss.accept() }.getOrNull() ?: break
+                // Home Wi-Fi, hotspot, Wi-Fi Direct and VPN only: never mobile data or a public address.
+                if (!lan(s.inetAddress)) { runCatching { s.close() }; continue }
                 pool.execute { runCatching { serve(s) }; runCatching { s.close() } }
             }
         }, "admin-accept").apply { isDaemon = true }.start()

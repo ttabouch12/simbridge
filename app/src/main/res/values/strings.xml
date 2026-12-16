@@ -324,4 +324,6 @@
     <string name="updates_row_sub">Version %1$s · tap to check now</string>
     <string name="update_checking">Checking for updates…</string>
     <string name="advanced_sub">Gateway details, other SIP apps, logs</string>
+    <string name="sip_apps_remove">Remove linked SIP apps (%1$d)</string>
+    <string name="sip_apps_removed">Linked SIP apps removed. Link an app again to use it.</string>
 </resources>

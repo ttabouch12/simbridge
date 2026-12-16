@@ -972,4 +972,6 @@
     <string name="bt_sub">Last resort when there is no Wi-Fi at all. Calls and texts only: Bluetooth is slow (about 1–2 Mbit/s).</string>
     <string name="bt_pair_how">Pair the phones and turn on \"Internet access\" for the SIM phone</string>
     <string name="bt_backup_help">Bluetooth backup on. Once: pair the two phones in Bluetooth settings (long-press this tile) and turn on "Internet access" for the SIM phone. When Wi-Fi is down, calls, texts and controls then keep working over Bluetooth, just slower.</string>
+    <string name="pair_replace_warning">This replaces the SIM phone you use now. Your calls and texts would go through the new one. If a link or a message asked you to tap this, cancel.</string>
+    <string name="pair_replace">Replace</string>
 </resources>

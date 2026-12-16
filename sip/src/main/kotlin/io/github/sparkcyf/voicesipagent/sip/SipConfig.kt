@@ -67,6 +67,17 @@ data class SipConfig(
     val sourceFilter: ((InetAddress) -> Boolean)? = null,
     /** Server mode: require digest credentials on every out-of-dialog INVITE and MESSAGE too. */
     val authEveryRequest: Boolean = true,
+    /**
+     * Server mode: extra accounts (username -> password) for other SIP apps. Each authenticates
+     * with its own password and may call and text, but never send control messages. Read on
+     * every request, so adding or removing one needs no restart.
+     */
+    val appAccounts: () -> Map<String, String> = { emptyMap() },
+    /**
+     * Client mode: if set, incoming calls are refused unless the From address ("user@host",
+     * lower case) is in this set. P-Asserted-Identity is ignored then (a caller can set it).
+     */
+    val allowedCallers: Set<String>? = null,
     /** Client TLS: keep-alive ping interval (RFC 5626 CRLF). */
     val keepAliveSec: Int = 120,
 )

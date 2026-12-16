@@ -2,6 +2,7 @@ package io.github.sparkcyf.voicesipagent.app
 
 import java.net.InetAddress
 import java.net.ServerSocket
+import io.github.sparkcyf.voicesipagent.sip.LanSourceFilter
 import java.security.SecureRandom
 
 /**
@@ -12,9 +13,9 @@ import java.security.SecureRandom
  */
 object SipAppProvisioning {
     const val PORT = 5064
-    const val USER = "sipapp"
     private const val TTL_MS = 10 * 60_000L
     @Volatile private var token: String? = null
+    @Volatile private var account: Pair<String, String>? = null
     @Volatile private var expires = 0L
     @Volatile private var server: ServerSocket? = null
 
@@ -22,11 +23,13 @@ object SipAppProvisioning {
 
     /** Starts (or restarts) the one-time link; returns the account details and the link for the QR. */
     fun start(rt: GatewayRuntime, host: String): Account {
-        val pw = rt.settings.registrarPassword
+        // A fresh account for this app only: it never sees the pairing password and can be removed.
+        val (user, pw) = rt.sipApps.add()
+        account = user to pw
         val t = ByteArray(12).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
         token = t; expires = System.currentTimeMillis() + TTL_MS
         if (server == null) Thread({ serve(rt, host) }, "sip-app-provisioning").apply { isDaemon = true }.start()
-        return Account(host, rt.pairing.tlsPort, USER, pw, "http://$host:$PORT/p/$t.xml")
+        return Account(host, rt.pairing.tlsPort, user, pw, "http://$host:$PORT/p/$t.xml")
     }
 
     private fun serve(rt: GatewayRuntime, host: String) {
@@ -38,7 +41,7 @@ object SipAppProvisioning {
                 val s = runCatching { ss.accept() }.getOrNull() ?: continue
                 s.use { c ->
                     c.soTimeout = 5000
-                    if (!isPrivate(c.inetAddress)) return@use
+                    if (!lan(c.inetAddress)) return@use
                     val line = c.getInputStream().bufferedReader().readLine().orEmpty()
                     val ok = token != null && System.currentTimeMillis() < expires && line.startsWith("GET /p/$token.xml ")
                     val body = if (ok) config(rt, host) else "not found"
@@ -53,15 +56,15 @@ object SipAppProvisioning {
         }
     }
 
-    private fun isPrivate(a: InetAddress) = a.isSiteLocalAddress || a.isLinkLocalAddress || a.isLoopbackAddress ||
-        (a.address.size == 4 && (a.address[0].toInt() and 0xFF) == 100 && (a.address[1].toInt() and 0xC0) == 64)
+    private val lan = LanSourceFilter(LanSourceFilter::notMobile)
 
     private fun esc(s: String) = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
 
     /** Linphone remote-provisioning XML (lpconfig). */
     private fun config(rt: GatewayRuntime, host: String): String {
         val port = rt.pairing.tlsPort
-        val pw = esc(rt.settings.registrarPassword)
+        val (user, plain) = account ?: return "not found"
+        val pw = esc(plain)
         return """<?xml version="1.0" encoding="UTF-8"?>
 <config xmlns="http://www.linphone.org/xsds/lpconfig.xsd">
   <section name="sip">
@@ -72,12 +75,12 @@ object SipAppProvisioning {
   </section>
   <section name="proxy_0">
     <entry name="reg_proxy">${esc("<sip:$host:$port;transport=tls>")}</entry>
-    <entry name="reg_identity">${esc("\"SimBridge\" <sip:$USER@$host>")}</entry>
+    <entry name="reg_identity">${esc("\"SimBridge\" <sip:$user@$host>")}</entry>
     <entry name="reg_expires">600</entry>
     <entry name="reg_sendregister">1</entry>
   </section>
   <section name="auth_info_0">
-    <entry name="username">$USER</entry>
+    <entry name="username">$user</entry>
     <entry name="passwd">$pw</entry>
     <entry name="domain">$host</entry>
   </section>

@@ -99,6 +99,8 @@ class GatewayRuntime private constructor(context: Context) {
     /** Runs [block] on the gateway worker thread (control, SIP, privileged calls). */
     fun worker(block: () -> Unit) = worker.execute(block)
     val settingsStore = SettingsStore(app)
+    /** Accounts for other SIP apps, separate from the pairing password. */
+    val sipApps = SipAppAccounts(app, settingsStore)
     private val _settings = MutableStateFlow(settingsStore.load())
     val settingsFlow: StateFlow<GatewaySettings> = _settings
     val settings: GatewaySettings get() = _settings.value
@@ -635,6 +637,7 @@ class GatewayRuntime private constructor(context: Context) {
                     sourceFilter = if (s.serverMode) LanSourceFilter(LanSourceFilter::notMobile) else null,
                     srtp = if (s.serverMode && !pairing.legacyUdp) SrtpMode.REQUIRED else SrtpMode.OPTIONAL,
                     authEveryRequest = true,
+                    appAccounts = { sipApps.all() },
                     codecs = if (s.serverMode && pairing.hdVoice) listOf(AudioCodec.L16_16K, AudioCodec.PCMU, AudioCodec.PCMA)
                         else listOf(AudioCodec.PCMU, AudioCodec.PCMA),
                 ),
@@ -672,6 +675,10 @@ class GatewayRuntime private constructor(context: Context) {
                     srtp = SrtpMode.REQUIRED,
                     codecs = listOf(AudioCodec.PCMU, AudioCodec.PCMA),
                     acceptOnlyFromServer = true,
+                    // Only the user's own iPhone account may use the SIM: anyone on the SIP
+                    // network can call this account, and the username alone can be copied on
+                    // another domain. sip.linphone.org authenticates its own users' From.
+                    allowedCallers = setOf("${c.iphone}@${c.server}".lowercase()),
                     keepAliveSec = 90,
                     userAgent = "SimBridge-Gateway",
                 ),

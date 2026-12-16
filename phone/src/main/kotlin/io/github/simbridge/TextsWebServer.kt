@@ -46,6 +46,13 @@ class TextsWebServer(private val ctx: Context, private val core: LinkCore) {
         prefs.edit().putString("code", it).putStringSet("sessions", emptySet()).apply()
     }
 
+    /** A code that was typed right (one use) or guessed at too often is replaced; logins stay. */
+    private fun rotateCode() {
+        prefs.edit().putString("code", (100000 + SecureRandom().nextInt(900000)).toString()).apply()
+    }
+    private var globalFails = 0
+    private var globalSince = 0L
+
     val port = PORT
 
     @Synchronized fun start() {
@@ -121,8 +128,9 @@ class TextsWebServer(private val ctx: Context, private val core: LinkCore) {
             val (n, until) = fails[ip] ?: (0 to 0L)
             if (System.currentTimeMillis() < until) { reply(out, 429, "text/plain", "Too many tries. Wait 10 minutes.".toByteArray()); return }
             val typed = runCatching { JSONObject(r.body).optString("code") }.getOrDefault("")
-            if (typed.isNotEmpty() && typed == code) {
+            if (typed.isNotEmpty() && java.security.MessageDigest.isEqual(typed.toByteArray(), code.toByteArray())) {
                 fails.remove(ip)
+                rotateCode()
                 val tok = ByteArray(32).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
                 val set = prefs.getStringSet("sessions", emptySet()).orEmpty().toMutableSet().apply { add(tok); while (size > 10) remove(first()) }
                 prefs.edit().putStringSet("sessions", set).apply()
@@ -130,6 +138,14 @@ class TextsWebServer(private val ctx: Context, private val core: LinkCore) {
                 Log.i("web: a browser logged in")
             } else {
                 fails[ip] = (n + 1) to if (n + 1 >= 5) System.currentTimeMillis() + 600_000 else 0L
+                if (fails.size > 1000) fails.clear()
+                // Per-address limits don't stop a device that keeps changing address (IPv6 gives
+                // it plenty): after 20 wrong codes in 10 minutes overall, the code itself changes.
+                synchronized(this) {
+                    val now = System.currentTimeMillis()
+                    if (now - globalSince > 600_000) { globalSince = now; globalFails = 0 }
+                    if (++globalFails >= 20) { rotateCode(); globalFails = 0; Log.w("web: too many wrong codes, new code") }
+                }
                 reply(out, 401, "text/plain; charset=utf-8", ctx.getString(R.string.web_wrong_code).toByteArray())
             }
             return

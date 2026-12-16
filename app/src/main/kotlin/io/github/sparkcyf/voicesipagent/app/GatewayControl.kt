@@ -726,9 +726,22 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
     // ------------------------------------------------------------ smart hotspot, night mode, data limit
 
     private fun applyProxy() {
-        HttpProxy.allowed = { ip -> ip.startsWith("10.") || ip.startsWith("192.168.") || ip.startsWith("172.") }
+        // Hotspot, Wi-Fi Direct and Bluetooth clients only: not other devices on the Wi-Fi this
+        // phone joined (a café or hotel network), and never mobile data.
+        HttpProxy.allowed = { sock -> proxyLan(sock.inetAddress) && localIface(sock)?.let { it != wifiClientIface() } == true }
         if (prefs.getBoolean("proxy_on", false)) HttpProxy.start() else HttpProxy.stop()
     }
+
+    private val proxyLan = io.github.sparkcyf.voicesipagent.sip.LanSourceFilter(io.github.sparkcyf.voicesipagent.sip.LanSourceFilter::notMobile)
+
+    private fun localIface(s: java.net.Socket): String? = runCatching { java.net.NetworkInterface.getByInetAddress(s.localAddress)?.name }.getOrNull()
+
+    /** The interface of the Wi-Fi this phone is a client of, or null when it isn't on one. */
+    private fun wifiClientIface(): String? = runCatching {
+        val cm = app.getSystemService(android.net.ConnectivityManager::class.java)
+        cm.allNetworks.firstOrNull { cm.getNetworkCapabilities(it)?.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) == true }
+            ?.let { cm.getLinkProperties(it)?.interfaceName }
+    }.getOrNull()
 
     /** This phone's Wi-Fi when it is a client (home Wi-Fi): name, band, link speeds, signal. */
     private fun ownWifi(): JSONObject? = runCatching {

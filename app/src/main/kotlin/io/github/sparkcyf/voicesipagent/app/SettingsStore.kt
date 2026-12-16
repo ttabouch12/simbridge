@@ -153,14 +153,14 @@ class SettingsStore(context: Context) {
         return gen.generateKey()
     }
 
-    private fun seal(plain: String): String {
+    internal fun seal(plain: String): String {
         val c = Cipher.getInstance("AES/GCM/NoPadding")
         c.init(Cipher.ENCRYPT_MODE, key())
         val out = c.iv + c.doFinal(plain.toByteArray())
         return Base64.encodeToString(out, Base64.NO_WRAP)
     }
 
-    private fun unseal(sealed: String): String? = try {
+    internal fun unseal(sealed: String): String? = try {
         val raw = Base64.decode(sealed, Base64.NO_WRAP)
         val c = Cipher.getInstance("AES/GCM/NoPadding")
         c.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, raw, 0, 12))

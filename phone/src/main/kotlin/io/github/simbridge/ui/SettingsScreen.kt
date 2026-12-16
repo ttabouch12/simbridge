@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -453,12 +454,29 @@ fun SettingsScreen(core: LinkCore, section: Int? = null, onSection: (Int?) -> Un
 @Composable
 fun ConfirmPairing(core: LinkCore, g: PairedGateway?, onDone: () -> Unit) {
     if (g == null) return
+    val current = core.prefs.paired
+    val replaces = current != null && (current.id != g.id || current.fingerprint != g.fingerprint)
     AlertDialog(
         onDismissRequest = onDone,
         icon = { Icon(Icons.Filled.QrCodeScanner, null) },
         title = { Text(stringResource(R.string.pair_q)) },
-        text = { Text(stringResource(R.string.pair_q_text, g.id.take(6),g.fingerprint.take(8))) },
-        confirmButton = { TextButton({ core.pair(g); onDone() }) { Text(stringResource(R.string.pair)) } },
+        text = {
+            Column {
+                Text(stringResource(R.string.pair_q_text, g.id.take(6), g.fingerprint.take(8)))
+                // A link from a web page or a chat can open this too: say plainly what is replaced.
+                if (replaces) {
+                    Spacer(Modifier.height(12.dp))
+                    Text(stringResource(R.string.pair_replace_warning), color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        },
+        confirmButton = {
+            TextButton({ core.pair(g); onDone() }) {
+                Text(stringResource(if (replaces) R.string.pair_replace else R.string.pair),
+                    color = if (replaces) MaterialTheme.colorScheme.error else androidx.compose.ui.graphics.Color.Unspecified)
+            }
+        },
         dismissButton = { TextButton(onDone) { Text(stringResource(R.string.cancel)) } },
     )
 }

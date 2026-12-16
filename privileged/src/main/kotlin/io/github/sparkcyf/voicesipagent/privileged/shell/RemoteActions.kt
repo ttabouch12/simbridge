@@ -34,7 +34,8 @@ internal object RemoteActions {
             val f = java.io.File(arg)
             if (!f.canonicalPath.contains("/Android/data/$self/") || !f.name.endsWith(".apk") || !f.isFile) "error: bad update file"
             else {
-                ShellEnv.run("sh", "-c", "(pm install -r '${f.canonicalPath}' > /data/local/tmp/simbridge-update.log 2>&1 &)")
+                // The path goes in as an argument ($1), never into the script text: no quoting tricks.
+                ShellEnv.run("sh", "-c", "(pm install -r \"\$1\" > /data/local/tmp/simbridge-update.log 2>&1 &)", "sh", f.canonicalPath)
                 "installing"
             }
         }

@@ -264,6 +264,18 @@ internal fun SipAppsCard(rt: GatewayRuntime, current: String) {
             enabled = current.isNotEmpty(), modifier = Modifier.padding(horizontal = 12.dp)) {
             Text(stringResource(R.string.use_sip_app))
         }
+        // Each linked app has its own account; this cuts them all off without touching the pairing.
+        var linked by remember { mutableStateOf(rt.sipApps.all().size) }
+        LaunchedEffect(sipApp) { linked = rt.sipApps.all().size }
+        if (linked > 0) {
+            val ctx = LocalContext.current
+            TextButton(onClick = {
+                rt.sipApps.clear(); linked = 0
+                android.widget.Toast.makeText(ctx, ctx.getString(R.string.sip_apps_removed), android.widget.Toast.LENGTH_LONG).show()
+            }, modifier = Modifier.padding(horizontal = 12.dp)) {
+                Text(stringResource(R.string.sip_apps_remove, linked))
+            }
+        }
         ListItem(
             modifier = Modifier.clickable { legacy = !legacy; rt.setLegacyUdp(legacy) },
             colors = ListItemDefaults.colors(containerColor = Color.Transparent),

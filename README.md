@@ -427,7 +427,22 @@ call's audio and text: tell the caller where the law requires it.
   for one connection, with a fresh random key. The main phone proves the key, and every frame (video,
   sound, touches) is AES-GCM sealed with a counter nonce, so frames can't be read, altered or replayed
   on the Wi-Fi. The PIN for blind unlock is never stored.
+- **Other SIP apps** linked with *Use another SIP app* each get their own account, never the pairing
+  password, and can't send control messages (settings, remote screen). *Remove linked SIP apps*
+  cuts them all off without re-pairing.
+- Side services on the SIM phone (ad-block dashboard, file hand-over, hotspot proxy) only answer
+  devices on the home Wi-Fi, the hotspot, Wi-Fi Direct or your VPN, never mobile data. The hotspot
+  proxy only serves hotspot clients and can't reach the SIM phone itself or your LAN.
 - Shizuku grants powerful system access to apps you approve. Only approve apps you trust.
+
+**What leaves your phones, and only if you turn it on:**
+- *iPhone through Linphone:* calls and texts to the iPhone go through sip.linphone.org. The link to it
+  is encrypted, but Linphone's servers relay the audio and texts and could read them.
+- *SMS forwarding* to Telegram, Discord, Slack, WhatsApp (CallMeBot) and the like copies each text,
+  including bank codes, to that company's servers.
+- *Updates* are downloaded from GitHub and installed only if signed with the same key as the app.
+
+See [SECURITY.md](SECURITY.md) to report a vulnerability.
 - Tests: `sip/src/test` checks SRTP against the RFC 3711 test vectors, tamper and replay rejection,
   pinned-TLS registration, refusal of wrong keys and passwords, forged UDP requests, HD voice and
   call forking to several phones.

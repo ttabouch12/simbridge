@@ -85,6 +85,8 @@ class SipUserAgent(
 
     // Registrar auth (server mode). All touched only from the single sip-ua executor thread.
     private val issuedNonces = HashMap<String, Long>()          // nonce -> issuedAt (ms)
+    /** Server mode: sources whose last authenticated request used a SIP-app account (not a SimBridge phone). */
+    private val appSources = java.util.concurrent.ConcurrentHashMap<InetSocketAddress, String>()
     private val authFailTimes = HashMap<String, ArrayDeque<Long>>() // source IP -> recent failure times
     private val authBanUntil = HashMap<String, Long>()          // source IP -> banned until (ms)
 
@@ -494,7 +496,14 @@ class SipUserAgent(
         val target = SipUri.parse(req.uri)?.user ?: req.to?.sipUri?.user
         val text = req.bodyText.trim()
         val ctype = req.headers["Content-Type"]?.lowercase().orEmpty()
-        if (ctype.startsWith(CONTROL_TYPE)) { onControl(req, tx); return }
+        if (ctype.startsWith(CONTROL_TYPE)) {
+            // Control messages run settings and the screen on this phone: SimBridge phones only.
+            appSources[tx.source]?.let { user ->
+                log.warn("control message from SIP app account $user refused")
+                tx.respond(buildResponse(req, 403, toTag = newTag())); return
+            }
+            onControl(req, tx); return
+        }
         if (ctype.isNotEmpty() && !ctype.startsWith("text/plain")) {
             tx.respond(buildResponse(req, 415, toTag = newTag()))
             return
@@ -572,8 +581,18 @@ class SipUserAgent(
         // (needed behind registrar-based proxies such as Flexisip).
         val target = req.headers["X-VSA-Dial"]?.trim()?.takeIf { it.isNotEmpty() }
             ?: SipUri.parse(req.uri)?.user ?: req.to?.sipUri?.user
-        val pai = req.headers["P-Asserted-Identity"]?.let(NameAddr::parse)
         val fromAddr = req.from!!
+        config.allowedCallers?.let { allowed ->
+            val who = fromAddr.sipUri?.let { "${it.user.orEmpty()}@${it.host}" }?.lowercase()
+            if (who == null || who !in allowed) {
+                log.warn("incoming INVITE from ${redactNumber(fromAddr.sipUri?.user)}@${fromAddr.sipUri?.host} not allowed")
+                tx.respond(buildResponse(req, 403, toTag = newTag()))
+                return
+            }
+        }
+        // A caller can write any P-Asserted-Identity; only trust it when no caller list is set
+        // (the gateway's own phones, behind its registrar).
+        val pai = if (config.allowedCallers == null) req.headers["P-Asserted-Identity"]?.let(NameAddr::parse) else null
         val caller = Party(
             number = pai?.sipUri?.user ?: fromAddr.sipUri?.user,
             displayName = pai?.displayName ?: fromAddr.displayName,
@@ -620,11 +639,14 @@ class SipUserAgent(
         }
         val authHeader = req.headers["Authorization"]
         val cred = authHeader?.let { DigestAuth.parseCredentials(it) }
-        val ok = cred != null && DigestAuth.verify(cred, method, config.registrarPassword) { nonce ->
+        // Other SIP apps have their own username and password; everyone else uses the pairing one.
+        val appPassword = cred?.let { config.appAccounts()[it.username] }
+        val ok = cred != null && DigestAuth.verify(cred, method, appPassword ?: config.registrarPassword) { nonce ->
             val issuedAt = issuedNonces[nonce]
             issuedAt != null && now - issuedAt <= nonceTtlMs
         }
         if (ok) {
+            if (appPassword != null) appSources[from] = cred.username else appSources.remove(from)
             authFailTimes.remove(ip); authBanUntil.remove(ip)
             (transport as? ServerTransport)?.trust(from)
             issuedNonces.remove(cred.nonce)   // single use: a captured request can't be replayed

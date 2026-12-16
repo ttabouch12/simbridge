@@ -1,5 +1,22 @@
 # Changelog
 
+## SimBridge 2.12.0-beta6
+
+**Security**
+- iPhone link: calls on the Linphone account are only accepted from your own iPhone's full
+  address. Before, a caller on another SIP service with the same username could have called out
+  through your SIM.
+- Other SIP apps now get their own account each, instead of the pairing password, and can't use
+  control messages. *Remove linked SIP apps* cuts them all off. Apps linked before this version
+  keep working until you choose *New key*.
+- The ad-block dashboard and the file hand-over only answer the home Wi-Fi, hotspot, Wi-Fi Direct
+  and VPN, never mobile data or a public address.
+- Hotspot proxy: only hotspot clients can use it (not other devices on a Wi-Fi the SIM phone
+  joined), and it can't reach the SIM phone itself or the local network.
+- Texts in the browser: the login code works once, and changes after 20 wrong tries in total.
+- A pairing link that would replace your current SIM phone now says so in red.
+- New SECURITY.md with how to report a problem, and a privacy section in the README.
+
 ## SimBridge 2.12.0-beta5
 
 **No call audio on Snapdragon Galaxy SIM phones (A52, M52, #21)**

@@ -21,6 +21,7 @@ import java.util.concurrent.Executors
  * and expire; only the Wi-Fi and hotspot interfaces are served, never the mobile network.
  */
 object FileServer {
+    private val lan = io.github.sparkcyf.voicesipagent.sip.LanSourceFilter(io.github.sparkcyf.voicesipagent.sip.LanSourceFilter::notMobile)
     const val PORT = 8081
     private const val TOKEN_MS = 6 * 60 * 60_000L
     private var server: ServerSocket? = null
@@ -56,6 +57,8 @@ object FileServer {
         Thread({
             while (!ss.isClosed) {
                 val s = runCatching { ss.accept() }.getOrNull() ?: break
+                // Home Wi-Fi, hotspot, Wi-Fi Direct and VPN only: never mobile data or a public address.
+                if (!lan(s.inetAddress)) { runCatching { s.close() }; continue }
                 pool.execute { runCatching { serve(s) }; runCatching { s.close() } }
             }
         }, "file-accept").apply { isDaemon = true }.start()

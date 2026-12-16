@@ -17,7 +17,8 @@ object HttpProxy {
     const val PORT = 8118
     @Volatile private var server: ServerSocket? = null
     private val pool = Executors.newCachedThreadPool { r -> Thread(r, "proxy").apply { isDaemon = true } }
-    @Volatile var allowed: (String) -> Boolean = { false }
+    /** Decides from the accepted socket (who connected, on which of our interfaces) whether to serve it. */
+    @Volatile var allowed: (Socket) -> Boolean = { false }
 
     val running get() = server != null
 
@@ -29,7 +30,7 @@ object HttpProxy {
         Thread({
             while (!ss.isClosed) {
                 val c = runCatching { ss.accept() }.getOrNull() ?: break
-                if (!allowed(c.inetAddress.hostAddress ?: "")) { runCatching { c.close() }; continue }
+                if (!runCatching { allowed(c) }.getOrDefault(false)) { runCatching { c.close() }; continue }
                 pool.execute { serve(c) }
             }
         }, "proxy-accept").apply { isDaemon = true; start() }
@@ -48,12 +49,12 @@ object HttpProxy {
             val upstream: Socket
             if (method == "CONNECT") {
                 val host = target.substringBeforeLast(':'); val port = target.substringAfterLast(':').toIntOrNull() ?: 443
-                upstream = Socket().apply { tcpNoDelay = true; connect(InetSocketAddress(host, port), 10_000) }
+                upstream = open(host, port)
                 c.getOutputStream().apply { write("HTTP/1.1 200 Connection established\r\n\r\n".toByteArray()); flush() }
             } else {
                 val url = java.net.URI(target)
                 val port = if (url.port > 0) url.port else 80
-                upstream = Socket().apply { tcpNoDelay = true; connect(InetSocketAddress(url.host, port), 10_000) }
+                upstream = open(url.host, port)
                 // Forward the request with a relative path.
                 val path = (url.rawPath ?: "/").ifEmpty { "/" } + (url.rawQuery?.let { "?$it" } ?: "")
                 val rest = head.substringAfter("\r\n")
@@ -67,6 +68,18 @@ object HttpProxy {
         } catch (_: Throwable) {
         } finally { runCatching { c.close() } }
     }
+
+    /**
+     * Connects to a public destination only. The proxy is for browsing through the SIM's data; it
+     * must not let a client reach this phone's own services (127.0.0.1) or the LAN behind it.
+     */
+    private fun open(host: String, port: Int): Socket {
+        val addr = java.net.InetAddress.getAllByName(host).firstOrNull { !it.isInternal() } ?: error("blocked destination")
+        return Socket().apply { tcpNoDelay = true; connect(InetSocketAddress(addr, port), 10_000) }
+    }
+
+    private fun java.net.InetAddress.isInternal() = isLoopbackAddress || isAnyLocalAddress || isLinkLocalAddress ||
+        isSiteLocalAddress || isMulticastAddress || io.github.sparkcyf.voicesipagent.sip.LanSourceFilter.isPrivate(this)
 
     /** The request head up to the empty line (at most 16 KB). */
     private fun readHead(inp: InputStream): String? {
