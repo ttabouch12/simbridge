@@ -953,4 +953,6 @@
     <string name="bt_open_settings">Paramètres</string>
     <string name="bt_internet_toast">Appuyez sur la roue à côté de %1$s et activez l\'accès Internet</string>
     <string name="bt_ready">Prêt : si le Wi-Fi disparaît, les appels et les SMS continuent via Bluetooth.</string>
+    <string name="pair_replace_warning">Ce remplacement remplace le téléphone SIM que vous utilisez actuellement. Vos appels et SMS passeront par le nouveau. Si un lien ou un message vous demande de taper sur ceci, annulez.</string>
+    <string name="pair_replace">Remplacer</string>
 </resources>

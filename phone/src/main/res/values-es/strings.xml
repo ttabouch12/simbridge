@@ -960,4 +960,6 @@
     <string name="bt_open_settings">Configuración</string>
     <string name="bt_internet_toast">Toca el engranaje junto a %1$s y activa el acceso a Internet</string>
     <string name="bt_ready">Listo: si se va el Wi-Fi, las llamadas y los mensajes continúan por Bluetooth.</string>
+    <string name="pair_replace_warning">Esto reemplaza el teléfono SIM que usa ahora. Sus llamadas y mensajes irían por el nuevo. Si un enlace o mensaje le pide tocar esto, cancele.</string>
+    <string name="pair_replace">Reemplazar</string>
 </resources>

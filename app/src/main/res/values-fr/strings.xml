@@ -323,4 +323,6 @@
     <string name="szs_boot">Démarrer automatiquement au redémarrage</string>
     <string name="szs_boot_sub">Dans les paramètres de Shizuku, activez Démarrage au démarrage et Watchdog (version thedjchi).</string>
     <string name="szs_done">Terminé</string>
+    <string name="sip_apps_remove">Supprimer les applications SIP liées (%1$d)</string>
+    <string name="sip_apps_removed">Applications SIP liées supprimées. Liez à nouveau une application pour l\'utiliser.</string>
 </resources>

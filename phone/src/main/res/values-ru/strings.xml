@@ -962,4 +962,6 @@
     <string name="bt_internet_toast">Нажмите на шестеренку рядом с %1$s и включите доступ к интернету</string>
     <string name="bt_ready">Готово: если Wi-Fi исчезнет, звонки и смс пойдут через Bluetooth.</string>
     <string name="direct_title">Wi-Fi Директ</string>
+    <string name="pair_replace_warning">Это заменяет SIM-карту, которую вы используете сейчас. Входящие звонки и сообщения будут идти через новую. Если ссылка или сообщение попросило вас нажать это, отмените.</string>
+    <string name="pair_replace">Заменить</string>
 </resources>

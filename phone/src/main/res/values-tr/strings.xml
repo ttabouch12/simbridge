@@ -961,4 +961,6 @@
     <string name="bt_open_settings">Ayarlar</string>
     <string name="bt_internet_toast">%1$s yanındaki dişli simgesine dokunun ve İnternet erişimi\'ni açın</string>
     <string name="bt_ready">Hazır: Wi-Fi giderse aramalar ve mesajlar Bluetooth üzerinden devam eder.</string>
+    <string name="pair_replace_warning">Bu işlem, şu anda kullandığınız SIM telefonunuzu değiştirir. Aramalarınız ve mesajlarınız yeni telefon üzerinden yönlendirilir. Bir bağlantı veya mesaj size bunu tıklamanızı istediyse iptal edin.</string>
+    <string name="pair_replace">Değiştir</string>
 </resources>

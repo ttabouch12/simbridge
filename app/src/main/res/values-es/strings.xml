@@ -323,4 +323,6 @@
     <string name="szs_boot">Iniciar solo después de un reinicio</string>
     <string name="szs_boot_sub">En la configuración de Shizuku activar Inicio al encender y Watchdog (versión thedjchi).</string>
     <string name="szs_done">Listo</string>
+    <string name="sip_apps_remove">Eliminar aplicaciones SIP vinculadas (%1$d)</string>
+    <string name="sip_apps_removed">Aplicaciones SIP vinculadas eliminadas. Vuelve a vincular una aplicación para usarla.</string>
 </resources>

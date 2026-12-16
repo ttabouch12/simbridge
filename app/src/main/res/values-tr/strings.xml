@@ -324,4 +324,6 @@ Metinler Linphone sohbetleri olarak gelir.</string>
     <string name="szs_boot">Yeniden başlatmada kendiliğinden başla</string>
     <string name="szs_boot_sub">Shizuku ayarlarında Start on boot ve Watchdog seçeneklerini açın (thedjchi sürümü).</string>
     <string name="szs_done">Tamam</string>
+    <string name="sip_apps_remove">Bağlı SIP uygulamalarını kaldır (%1$d)</string>
+    <string name="sip_apps_removed">Bağlı SIP uygulamaları kaldırıldı. Kullanmak için bir uygulamayı tekrar bağlayın.</string>
 </resources>

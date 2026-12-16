@@ -967,4 +967,7 @@
     <string name="bt_internet_toast">点击 %1$s 右侧的齿轮图标并打开互联网访问权限</string>
     <string name="bt_ready">就绪：若 Wi-Fi 断开，通话和短信将通过蓝牙继续。</string>
     <string name="fwd_t_gotify">Gotee</string>
+    <string name="pair_replace_warning">这将替换您当前使用的SIM手机。通话和短信将通过新手机转接。如果有链接或消息让您点击此操作，请取消。</string>
+    <string name="pair_replace">替换</string>
+    <string name="fwd_t_webhook">网钩</string>
 </resources>

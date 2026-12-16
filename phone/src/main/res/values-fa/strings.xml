@@ -972,4 +972,6 @@
     <string name="bt_open_settings">تنظیمات</string>
     <string name="bt_internet_toast">روی آیکون گره کنار %1$s بزنید و دسترسی اینترنت را روشن کنید</string>
     <string name="bt_ready">آماده: اگر وای فای قطع شود، تماس‌ها و پیام‌ها از طریق بلوتوث ادامه می‌یابد.</string>
+    <string name="pair_replace_warning">این کار گوشی سیم‌کارتی فعلی شما را جایگزین می‌کند و تماس‌ها و پیامک‌هایتان از گوشی جدید عبور می‌کند. اگر لینک یا پیامی از شما خواست این را بزنید، لغو کنید.</string>
+    <string name="pair_replace">جایگزین کردن</string>
 </resources>

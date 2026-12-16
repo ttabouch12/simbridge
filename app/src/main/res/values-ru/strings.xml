@@ -323,4 +323,6 @@
     <string name="szs_boot">Запускать сам себя после перезагрузки</string>
     <string name="szs_boot_sub">В настройках Shizuku включите Запуск при старте и Watchdog (версия thedjchi).</string>
     <string name="szs_done">Готово</string>
+    <string name="sip_apps_remove">Удалить связанные SIP-приложения (%1$d)</string>
+    <string name="sip_apps_removed">Связанные SIP-приложения удалены. Свяжите приложение заново, чтобы использовать его.</string>
 </resources>

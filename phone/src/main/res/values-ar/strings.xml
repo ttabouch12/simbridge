@@ -970,4 +970,6 @@
     <string name="bt_open_settings">إعدادات</string>
     <string name="bt_internet_toast">اضغط على الترس بجانب %1$s وقم بتفعيل الوصول للإنترنت</string>
     <string name="bt_ready">جاهز: إذا انقطعت الواي فاي، ستستمر المكالمات والرسائل عبر البلوتوث.</string>
+    <string name="pair_replace_warning">هذا يستبدل الهاتف الذي تستخدمه الآن. ستذهب مكالماتك ورسائلك عبر الجديد. إذا طلب منك ارتباط أو رسالة النقر، ألغ.</string>
+    <string name="pair_replace">استبدال</string>
 </resources>

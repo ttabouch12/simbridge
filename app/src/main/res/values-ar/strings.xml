@@ -324,4 +324,6 @@
     <string name="szs_boot">البدء تلقائياً بعد إعادة التشغيل</string>
     <string name="szs_boot_sub">في إعدادات Shizuku قم بتفعيل Start on boot و Watchdog (نسخة thedjchi).</string>
     <string name="szs_done">تم</string>
+    <string name="sip_apps_remove">إزالة تطبيقات SIP المرتبطة (%1$d)</string>
+    <string name="sip_apps_removed">تمت إزالة تطبيقات SIP المرتبطة. قم بربط تطبيق مرة أخرى لاستخدامه.</string>
 </resources>
