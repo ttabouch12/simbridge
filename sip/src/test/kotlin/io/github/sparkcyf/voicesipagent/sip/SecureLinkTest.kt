@@ -45,12 +45,13 @@ class SecureLinkTest {
 
     private fun gateway(ks: KeyStore, received: MutableList<Pair<String, String>>, legOut: AtomicReference<CallLeg>,
                         codecs: List<io.github.sparkcyf.voicesipagent.sip.media.AudioCodec> = listOf(
-                            io.github.sparkcyf.voicesipagent.sip.media.AudioCodec.PCMU)): SipUserAgent {
+                            io.github.sparkcyf.voicesipagent.sip.media.AudioCodec.PCMU),
+                        appAccounts: Map<String, String> = emptyMap()): SipUserAgent {
         val kmf = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm()).apply { init(ks, "changeit".toCharArray()) }
         val gw = SipUserAgent(SipConfig(
             SipAccount(server = "", username = "gateway", password = ""), localPort = 0, serverMode = true,
             registrarPassword = "s3cret", tls = TlsSettings(TlsPinning.serverContext(kmf.keyManagers), 0),
-            udpEnabled = false, srtp = SrtpMode.REQUIRED, codecs = codecs), log)
+            udpEnabled = false, srtp = SrtpMode.REQUIRED, codecs = codecs, appAccounts = { appAccounts }), log)
         gw.setIncomingCallHandler { leg -> legOut.set(leg); leg.answer() }
         gw.outgoingMessageHandler = { to, text, meta -> received += to to (text + (meta.ref?.let { "#$it" } ?: "")); true }
         gw.start()
@@ -141,6 +142,59 @@ class SecureLinkTest {
             assertEquals(LegState.ENDED, g.state)
         } finally {
             ph.stop(500); gw.stop(500)
+        }
+    }
+
+    @Test
+    fun sipAppAccountTextsButCannotSendControlOrUseThePairingPassword() {
+        val ks = gatewayKey() ?: return
+        val pin = TlsPinning.fingerprint(ks.getCertificate("gw") as X509Certificate)
+        val texts = CopyOnWriteArrayList<Pair<String, String>>()
+        val gw = gateway(ks, texts, AtomicReference(), appAccounts = mapOf("sipapp-01" to "app-pw"))
+        val gwCtl = CopyOnWriteArrayList<String>()
+        gw.controlHandler = { j, _ -> gwCtl += j }
+        val app = phone(gw.tlsPort!!, pin, password = "app-pw", user = "sipapp-01")
+        val masterOnAppName = phone(gw.tlsPort!!, pin, password = "s3cret", user = "sipapp-01")
+        try {
+            app.start()
+            assertTrue("app account registers with its own password", awaitReady(app, 5000))
+            val code = AtomicInteger(-1); val sent = CountDownLatch(1)
+            app.sendMessageTo("5555", "hi", TextMeta()) { code.set(it ?: 0); sent.countDown() }
+            assertTrue(sent.await(5, TimeUnit.SECONDS))
+            assertTrue("app may text, got ${code.get()}", code.get() in 200..299)
+            app.sendControl("""{"op":"control","action":"hotspot"}""")
+            Thread.sleep(600)
+            assertTrue("control from an app account is refused", gwCtl.isEmpty())
+            app.stop(300)
+            masterOnAppName.start()
+            assertFalse("an app username only works with its own password", awaitReady(masterOnAppName, 1500))
+        } finally {
+            app.stop(300); masterOnAppName.stop(300); gw.stop(300)
+        }
+    }
+
+    @Test
+    fun clientRefusesCallsFromCallersNotOnItsList() {
+        val ks = gatewayKey() ?: return
+        val pin = TlsPinning.fingerprint(ks.getCertificate("gw") as X509Certificate)
+        val gw = gateway(ks, CopyOnWriteArrayList(), AtomicReference())
+        val rang = AtomicInteger()
+        val ph = SipUserAgent(SipConfig(
+            SipAccount("127.0.0.1", gw.tlsPort!!, "phone", "s3cret", domain = "127.0.0.1"), localPort = 0,
+            tls = TlsSettings(TlsPinning.clientContext(pin), 0), srtp = SrtpMode.REQUIRED, registerExpiresSec = 120,
+            codecs = listOf(io.github.sparkcyf.voicesipagent.sip.media.AudioCodec.PCMU),
+            allowedCallers = setOf("alice@sip.example.org")), log)
+        ph.setIncomingCallHandler { rang.incrementAndGet() }
+        try {
+            ph.start()
+            assertTrue(awaitReady(ph, 5000))
+            assertTrue(awaitReady(gw, 2000))
+            val leg = gw.dial("phone", Party("alice", "Alice"))
+            repeat(150) { if (leg.state != LegState.ENDED) Thread.sleep(20) }
+            assertEquals(LegState.ENDED, leg.state)
+            assertEquals("a caller not on the list never rings", 0, rang.get())
+        } finally {
+            ph.stop(300); gw.stop(300)
         }
     }
 
