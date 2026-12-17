@@ -1,5 +1,17 @@
 # Changelog
 
+## SimBridge 2.12.0-beta8
+
+**SIM phone updates**
+- The SIM phone could download an update, show "Installing" for ever and never install it, then
+  download it again every hour when the main phone asked. The Shizuku install now waits for
+  Android's answer, so a failure is caught: the reason goes to the main phones and the package
+  installer is tried instead.
+- If Android needs one tap on the SIM phone to allow the update, the main phones are told.
+- If the update still isn't installed after 2 minutes, the "Installing" notice is replaced by the
+  reason, and after 3 failed attempts at the same version the SIM phone waits a day before trying
+  again instead of downloading it over and over.
+
 ## SimBridge 2.12.0-beta7
 
 **Main phone updates**

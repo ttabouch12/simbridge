@@ -29,14 +29,19 @@ internal object RemoteActions {
     fun run(ctx: Context, self: String, action: String, arg: String): String = when (action) {
         // Silent self-update: install a downloaded APK of this same app. Only from the app's own
         // external files folder; Android still refuses an APK not signed with the installed key.
-        // Runs detached, because replacing the package also stops this service.
+        // Runs in the foreground so a failure comes back as text: the detached version lost the
+        // reason and left the SIM phone on "installing" for ever. On success Android replaces the
+        // app (and stops this service) after pm has committed, so nothing is lost by waiting.
         "self-update" -> {
             val f = java.io.File(arg)
-            if (!f.canonicalPath.contains("/Android/data/$self/") || !f.name.endsWith(".apk") || !f.isFile) "error: bad update file"
-            else {
-                // The path goes in as an argument ($1), never into the script text: no quoting tricks.
-                ShellEnv.run("sh", "-c", "(pm install -r \"\$1\" > /data/local/tmp/simbridge-update.log 2>&1 &)", "sh", f.canonicalPath)
-                "installing"
+            when {
+                !f.canonicalPath.contains("/Android/data/$self/") || !f.name.endsWith(".apk") -> "error: bad update file"
+                !f.isFile || !f.canRead() -> "error: the shell can't read ${f.canonicalPath}"
+                else -> {
+                    val r = ShellEnv.run("pm", "install", "-r", f.canonicalPath, timeoutSec = 180)
+                    val out = r.out.trim().lines().lastOrNull { it.isNotBlank() }.orEmpty()
+                    if (r.exit == 0 && out.startsWith("Success")) "ok" else "error: pm install: ${out.ifEmpty { "exit ${r.exit}" }.take(300)}"
+                }
             }
         }
         // Lets the gateway write backups into shared storage and the SD card.

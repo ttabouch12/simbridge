@@ -45,6 +45,16 @@ object GatewayUpdater {
                 val rel = GitHubRelease.newest(beta = p.getBoolean("beta", false))
                 val mine = current(ctx)
                 if (!GitHubRelease.newer(rel.version, mine)) { if (force) say("✅ SIM phone already has SimBridge Gateway $mine."); return@Thread }
+                // The main phone asks again every hour while the SIM phone is behind. After three
+                // attempts at the same version that didn't replace the app, wait a day instead of
+                // downloading it again and again.
+                val tries = if (p.getString("installing", null) == rel.version) p.getInt("tries", 0) else 0
+                if (tries >= MAX_TRIES && System.currentTimeMillis() - p.getLong("tried_at", 0) < 86_400_000L) {
+                    if (force) say("⚠️ SIM phone: updating to ${rel.version} failed $tries times (${p.getString("why", "no reason given")}). Next try tomorrow, or install it by hand on the SIM phone.")
+                    return@Thread
+                }
+                p.edit().putString("installing", rel.version).putInt("tries", if (tries >= MAX_TRIES) 1 else tries + 1)
+                    .putLong("tried_at", System.currentTimeMillis()).remove("needs_tap").remove("why").apply()
                 say("⬇️ SIM phone: updating SimBridge Gateway $mine → ${rel.version}…")
                 show(ctx, ctx.getString(R.string.update_downloading, rel.version), 0)
                 // The external files folder: the shell user (Shizuku) can read it, other apps can't.
@@ -56,15 +66,18 @@ object GatewayUpdater {
                 checkSignature(ctx, apk)
                 AppLog.i("update: installing gateway ${rel.version}")
                 show(ctx, ctx.getString(R.string.update_installing, rel.version), null)
-                ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("installing", rel.version).apply()
+                sayHook = say
                 val r = privileged("self-update", apk.absolutePath)
                 if (r == null || r.startsWith("error")) {
-                    AppLog.w("update: Shizuku install unavailable ($r), using the package installer")
+                    AppLog.w("update: Shizuku install didn't work (${r ?: "Shizuku not running"}), using the package installer")
+                    if (r != null) p.edit().putString("why", r.removePrefix("error: ")).apply()
                     commit(ctx, apk)
                 }
+                watch(ctx, rel.version)
                 // On success the app is replaced and restarts (MY_PACKAGE_REPLACED).
             } catch (e: Exception) {
                 AppLog.w("update: gateway update failed: ${e.message}")
+                p.edit().putString("why", e.message ?: e.javaClass.simpleName).apply()
                 done(ctx, ctx.getString(R.string.update_failed), e.message ?: "")
                 say("⚠️ SIM phone update failed: ${e.message}")
             } finally { running = false }
@@ -72,6 +85,25 @@ object GatewayUpdater {
     }
 
     private const val NOTE = 78
+    private const val MAX_TRIES = 3
+    /** Tells the main phones about the package installer's answer, which comes later. */
+    @Volatile private var sayHook: (String) -> Unit = {}
+
+    /**
+     * The package installer may never answer, or wait for a tap on the SIM phone that nobody
+     * sees. After 2 minutes without the app being replaced, say so instead of showing
+     * "installing" for ever.
+     */
+    private fun watch(ctx: Context, version: String) = Thread({
+        Thread.sleep(120_000)
+        val p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        if (p.getString("installing", null) != version || current(ctx) == version) return@Thread
+        if (p.getBoolean("needs_tap", false)) return@Thread
+        val why = p.getString("why", null) ?: "no answer from the package installer"
+        AppLog.w("update: $version still not installed after 2 min ($why)")
+        done(ctx, ctx.getString(R.string.update_failed), why)
+        sayHook("⚠️ SIM phone update to $version didn't install: $why")
+    }, "gateway-update-watch").apply { isDaemon = true; start() }
 
     private fun channel(ctx: Context): NotificationManager {
         val nm = ctx.getSystemService(NotificationManager::class.java)
@@ -97,7 +129,7 @@ object GatewayUpdater {
     fun afterReplace(ctx: Context) {
         val p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val v = p.getString("installing", null) ?: return
-        p.edit().remove("installing").apply()
+        p.edit().remove("installing").remove("tries").remove("why").remove("needs_tap").apply()
         done(ctx, ctx.getString(R.string.update_done, current(ctx)), "")
         AppLog.i("update: now on ${current(ctx)} (asked for $v)")
     }
@@ -136,10 +168,21 @@ object GatewayUpdater {
     }
 
     internal fun result(ctx: Context, i: Intent) {
+        val p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         when (val st = i.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)) {
             PackageInstaller.STATUS_PENDING_USER_ACTION -> {
                 // First update without Shizuku: one tap on the SIM phone.
-                @Suppress("DEPRECATION") val confirm = i.getParcelableExtra<Intent>(Intent.EXTRA_INTENT) ?: return
+                val confirm = if (Build.VERSION.SDK_INT >= 33) i.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
+                    else @Suppress("DEPRECATION") i.getParcelableExtra(Intent.EXTRA_INTENT)
+                if (confirm == null) {
+                    AppLog.w("update: the package installer wants a confirmation but gave no screen")
+                    p.edit().putString("why", "Android wants a confirmation on the SIM phone but showed no screen").apply()
+                    return
+                }
+                p.edit().putBoolean("needs_tap", true).apply()
+                // Nobody looks at the SIM phone: tell the main phones it needs one tap there.
+                sayHook("📲 SIM phone: tap the \"Tap to update SimBridge Gateway\" notification on the SIM phone once to finish the update. Starting Shizuku avoids this.")
+                channel(ctx).cancel(NOTE)
                 val nm = ctx.getSystemService(NotificationManager::class.java)
                 nm.createNotificationChannel(NotificationChannel("update", ctx.getString(R.string.update_channel), NotificationManager.IMPORTANCE_HIGH))
                 nm.notify(77, Notification.Builder(ctx, "update").setSmallIcon(R.drawable.ic_gateway)
@@ -151,9 +194,11 @@ object GatewayUpdater {
             }
             PackageInstaller.STATUS_SUCCESS -> AppLog.i("update: gateway installed")
             else -> {
-                val why = i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: st.toString()
+                val why = "${i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: "failed"} ($st)"
                 AppLog.w("update: gateway install failed: $why")
+                p.edit().putString("why", why).apply()
                 done(ctx, ctx.getString(R.string.update_failed), why)
+                sayHook("⚠️ SIM phone update failed: $why")
             }
         }
     }
