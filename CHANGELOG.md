@@ -1,5 +1,15 @@
 # Changelog
 
+## SimBridge 2.12.0-beta7
+
+**Main phone updates**
+- The self-update could stay on "Installing" for ever on some phones: Android never answered the
+  install, or asked for a confirmation without showing it. After 60 seconds without an answer the
+  app now opens Android's own "Update this app?" screen with the downloaded update (also from a
+  "Tap to install" notification). A failed install now shows Android's reason and error code.
+- Updating from beta6 or older still uses the old updater: install this version once by hand from
+  the release page.
+
 ## SimBridge 2.12.0-beta6
 
 **Security**
