@@ -2,4 +2,5 @@
 <!-- Picture-message files, shared with viewer apps when you tap them. -->
 <paths>
     <files-path name="mms" path="mms/" />
+    <cache-path name="update" path="update/" />
 </paths>

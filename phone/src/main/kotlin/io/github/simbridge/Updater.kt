@@ -47,7 +47,8 @@ object Updater {
                 progress(app, rel.version, 100)
                 _state.value = State(Phase.INSTALLING, 100)
                 Log.i("update: installing ${rel.version}")
-                commit(app, apk)
+                val id = commit(app, apk)
+                watch(app, id, apk)
             }.onFailure {
                 Log.w("update: failed", it)
                 _state.value = State(Phase.FAILED, error = it.message)
@@ -109,7 +110,54 @@ object Updater {
     const val ACTION_SKIP = "io.github.simbridge.UPDATE_SKIP"
     const val EXTRA_VERSION = "version"
 
-    private fun commit(ctx: Context, apk: File) {
+    /** No answer from the installer in this time: hand the APK to Android's own installer screen. */
+    private const val STUCK_MS = 60_000L
+
+    /**
+     * Some phones never send the session's result (or send it without the confirmation screen), which
+     * left the update on "installing" for ever. If nothing happened after [STUCK_MS], drop the session
+     * and open the system installer with the downloaded APK instead.
+     */
+    private fun watch(ctx: Context, id: Int, apk: File) = Thread({
+        val end = System.currentTimeMillis() + STUCK_MS
+        while (System.currentTimeMillis() < end) {
+            Thread.sleep(2000)
+            if (_state.value.phase != Phase.INSTALLING) return@Thread
+        }
+        val info = runCatching { ctx.packageManager.packageInstaller.getSessionInfo(id) }.getOrNull()
+        Log.w("update: no answer from the installer after ${STUCK_MS / 1000} s (session $id, active=${info?.isActive}, progress=${info?.progress}); opening the system installer")
+        runCatching { ctx.packageManager.packageInstaller.abandonSession(id) }
+        fallback(ctx, apk)
+    }, "update-watch").apply { isDaemon = true; start() }
+
+    /** Android's own "Update this app?" screen for [apk]: works when the session route doesn't. */
+    private fun fallback(ctx: Context, apk: File) {
+        if (!apk.exists()) {
+            _state.value = State(Phase.FAILED, error = "the downloaded update is gone, try again")
+            return
+        }
+        val uri = androidx.core.content.FileProvider.getUriForFile(ctx, "${ctx.packageName}.files", apk)
+        @Suppress("DEPRECATION")
+        val view = Intent(Intent.ACTION_INSTALL_PACKAGE).setDataAndType(uri, "application/vnd.android.package-archive")
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+        tapToInstall(ctx, view, 21)
+    }
+
+    /** "Tap to install" notification opening [confirm], and the screen itself right away when we're in front. */
+    private fun tapToInstall(ctx: Context, confirm: Intent, req: Int) {
+        _state.value = State(Phase.NEEDS_TAP)
+        val n = Notification.Builder(ctx, Notifier.CH_ALERTS)
+            .setSmallIcon(R.drawable.ic_link)
+            .setContentTitle(ctx.getString(R.string.upd_tap_title))
+            .setContentText(ctx.getString(R.string.upd_tap_text))
+            .setContentIntent(PendingIntent.getActivity(ctx, req, confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+            .setAutoCancel(true).build()
+        runCatching { ctx.getSystemService(android.app.NotificationManager::class.java).notify(Notifier.ID_UPDATE, n) }
+        runCatching { ctx.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+    }
+
+    private fun commit(ctx: Context, apk: File): Int {
         val pi = ctx.packageManager.packageInstaller
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
             setAppPackageName(ctx.packageName)
@@ -124,24 +172,22 @@ object Updater {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE)
             s.commit(done.intentSender)
         }
+        return id
     }
 
     internal fun result(ctx: Context, i: Intent) {
-        when (val st = i.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)) {
+        val st = i.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)
+        Log.i("update: installer status $st ${i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE).orEmpty()}")
+        when (st) {
             PackageInstaller.STATUS_PENDING_USER_ACTION -> {
                 // First update (or Android wants a confirmation): one tap, from a notification.
-                @Suppress("DEPRECATION") val confirm = i.getParcelableExtra<Intent>(Intent.EXTRA_INTENT) ?: return
-                _state.value = State(Phase.NEEDS_TAP)
-                val n = Notification.Builder(ctx, Notifier.CH_ALERTS)
-                    .setSmallIcon(R.drawable.ic_link)
-                    .setContentTitle(ctx.getString(R.string.upd_tap_title))
-                    .setContentText(ctx.getString(R.string.upd_tap_text))
-                    .setContentIntent(PendingIntent.getActivity(ctx, 17, confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
-                    .setAutoCancel(true).build()
-                runCatching { ctx.getSystemService(android.app.NotificationManager::class.java).notify(Notifier.ID_UPDATE, n) }
-                // In the app right now: show Android's confirmation straight away.
-                runCatching { ctx.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                val confirm = if (Build.VERSION.SDK_INT >= 33) i.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
+                    else @Suppress("DEPRECATION") i.getParcelableExtra(Intent.EXTRA_INTENT)
+                if (confirm == null) {
+                    // Without the confirmation screen the session can't go on: use the system installer.
+                    Log.w("update: confirmation asked without a screen; opening the system installer")
+                    fallback(ctx, File(ctx.cacheDir, "update/simbridge.apk"))
+                } else tapToInstall(ctx, confirm, 17)
             }
             PackageInstaller.STATUS_SUCCESS -> {
                 Log.i("update: installed"); _state.value = State()
@@ -150,7 +196,7 @@ object Updater {
             else -> {
                 val msg = i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: "status $st"
                 Log.w("update: install failed: $msg")
-                _state.value = State(Phase.FAILED, error = msg)
+                _state.value = State(Phase.FAILED, error = "$msg ($st)")
             }
         }
     }
