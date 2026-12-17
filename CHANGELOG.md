@@ -1,5 +1,11 @@
 # Changelog
 
+## SimBridge 2.12.0-beta9
+
+- SIM phone: with battery use set to *Restricted*, Android refuses to run SimBridge Gateway in the
+  background, and the app crashed and restarted every half minute (seen on Evolution X, #29). It
+  now stays quiet and shows a notification that opens the setting to choose *Unrestricted*.
+
 ## SimBridge 2.12.0-beta8
 
 **SIM phone updates**

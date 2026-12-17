@@ -177,11 +177,40 @@ class GatewayService : Service() {
             sync(context, runtime.health.value)
         }
 
+        private fun restrictedInBackground(context: Context): Boolean {
+            val am = context.getSystemService(android.app.ActivityManager::class.java) ?: return false
+            if (!am.isBackgroundRestricted) return false
+            val me = android.app.ActivityManager.RunningAppProcessInfo()
+            android.app.ActivityManager.getMyMemoryState(me)
+            return me.importance > android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
+        }
+
+        private fun restrictedNotice(context: Context) = runCatching {
+            val nm = context.getSystemService(NotificationManager::class.java)
+            nm.createNotificationChannel(NotificationChannel("restricted", context.getString(R.string.restricted_channel), NotificationManager.IMPORTANCE_HIGH))
+            val open = Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                android.net.Uri.fromParts("package", context.packageName, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            nm.notify(79, android.app.Notification.Builder(context, "restricted").setSmallIcon(R.drawable.ic_gateway)
+                .setContentTitle(context.getString(R.string.restricted_title))
+                .setContentText(context.getString(R.string.restricted_text))
+                .setStyle(android.app.Notification.BigTextStyle().bigText(context.getString(R.string.restricted_text)))
+                .setContentIntent(android.app.PendingIntent.getActivity(context, 79, open, android.app.PendingIntent.FLAG_IMMUTABLE))
+                .setOnlyAlertOnce(true).build())
+        }
+
         /** Used for both explicit launches and runtime switch/role changes. */
         internal fun sync(context: Context, health: HealthState): Boolean {
             if (!health.needsForegroundService) {
                 context.stopService(Intent(context, GatewayService::class.java))
                 return true
+            }
+            // Battery use "Restricted": Android refuses the foreground service from the background,
+            // and starting it anyway crashes the app over and over (seen on Evolution X). Ask the
+            // user to lift it instead; opening the app still starts everything.
+            if (restrictedInBackground(context)) {
+                AppLog.w("battery use is Restricted: not starting the gateway service from the background")
+                restrictedNotice(context)
+                return false
             }
             try {
                 context.startForegroundService(Intent(context, GatewayService::class.java))

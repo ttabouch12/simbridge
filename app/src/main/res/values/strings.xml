@@ -326,4 +326,7 @@
     <string name="advanced_sub">Gateway details, other SIP apps, logs</string>
     <string name="sip_apps_remove">Remove linked SIP apps (%1$d)</string>
     <string name="sip_apps_removed">Linked SIP apps removed. Link an app again to use it.</string>
+    <string name="restricted_channel">Background restrictions</string>
+    <string name="restricted_title">SimBridge Gateway can\'t run in the background</string>
+    <string name="restricted_text">Battery use for SimBridge Gateway is set to Restricted, so calls and texts can\'t reach your main phone. Tap, open Battery and choose Unrestricted.</string>
 </resources>
