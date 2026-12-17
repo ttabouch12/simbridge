@@ -325,4 +325,7 @@
     <string name="szs_done">完成</string>
     <string name="sip_apps_remove">移除已链接的 SIP 应用 (%1$d)</string>
     <string name="sip_apps_removed">已移除已链接的 SIP 应用。请重新链接应用以使用。</string>
+    <string name="restricted_channel">后台限制</string>
+    <string name="restricted_title">SimBridge Gateway 无法在后台运行</string>
+    <string name="restricted_text">SimBridge Gateway 的电池使用设置为“受限”，因此来电和短信无法到达您的主手机。点击，打开电池设置并选择“无限制”。</string>
 </resources>

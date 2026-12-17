@@ -326,4 +326,7 @@ Metinler Linphone sohbetleri olarak gelir.</string>
     <string name="szs_done">Tamam</string>
     <string name="sip_apps_remove">Bağlı SIP uygulamalarını kaldır (%1$d)</string>
     <string name="sip_apps_removed">Bağlı SIP uygulamaları kaldırıldı. Kullanmak için bir uygulamayı tekrar bağlayın.</string>
+    <string name="restricted_channel">Arka plan kısıtlamaları</string>
+    <string name="restricted_title">SimBridge Gateway arka planda çalışamıyor</string>
+    <string name="restricted_text">SimBridge Gateway için pil kullanımı Kısıtlı olarak ayarlanmış, bu nedenle aramalar ve mesajlar ana telefonunuza ulaşamıyor. Dokunarak pil ayarlarını açın ve Sınırsız\'ı seçin.</string>
 </resources>

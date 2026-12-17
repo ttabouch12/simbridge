@@ -325,4 +325,7 @@
     <string name="szs_done">Terminé</string>
     <string name="sip_apps_remove">Supprimer les applications SIP liées (%1$d)</string>
     <string name="sip_apps_removed">Applications SIP liées supprimées. Liez à nouveau une application pour l\'utiliser.</string>
+    <string name="restricted_channel">Restrictions d\'arrière-plan</string>
+    <string name="restricted_title">SimBridge Gateway ne peut pas s\'exécuter en arrière-plan</string>
+    <string name="restricted_text">L\'utilisation de la batterie pour SimBridge Gateway est définie sur « Restreinte », donc les appels et les messages ne peuvent pas atteindre votre téléphone principal. Appuyez, ouvrez Batterie et choisissez « Non restreint ».</string>
 </resources>

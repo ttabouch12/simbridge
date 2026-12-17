@@ -326,4 +326,7 @@
     <string name="szs_done">انجام شد</string>
     <string name="sip_apps_remove">حذف برنامه‌های SIP متصل (%1$d)</string>
     <string name="sip_apps_removed">برنامه‌های SIP متصل حذف شدند. برای استفاده، مجدداً یک برنامه را متصل کنید.</string>
+    <string name="restricted_channel">محدودیت‌های پس‌زمینه</string>
+    <string name="restricted_title">SimBridge Gateway نمی‌تواند در پس‌زمینه اجرا شود</string>
+    <string name="restricted_text">مصرف باتری SimBridge Gateway روی «محدود» تنظیم شده است، بنابراین تماس‌ها و پیامک‌ها به گوشی اصلی شما نمی‌رسند. ضربه بزنید، «باتری» را باز کنید و «بدون محدودیت» را انتخاب کنید.</string>
 </resources>

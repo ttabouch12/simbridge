@@ -325,4 +325,7 @@
     <string name="szs_done">Готово</string>
     <string name="sip_apps_remove">Удалить связанные SIP-приложения (%1$d)</string>
     <string name="sip_apps_removed">Связанные SIP-приложения удалены. Свяжите приложение заново, чтобы использовать его.</string>
+    <string name="restricted_channel">Ограничения фоновой работы</string>
+    <string name="restricted_title">SimBridge Gateway не может работать в фоне</string>
+    <string name="restricted_text">Для SimBridge Gateway выбран режим «Ограничено», поэтому звонки и сообщения не доходят до основного телефона. Нажмите, откройте «Батарея» и выберите «Без ограничений».</string>
 </resources>
