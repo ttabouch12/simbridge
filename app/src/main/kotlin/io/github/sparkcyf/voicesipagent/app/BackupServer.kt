@@ -25,6 +25,7 @@ object BackupServer {
     const val PORT = 5068
     private const val INDEX = ".simbridge-backup.tsv"
     @Volatile private var server: ServerSocket? = null
+    private val lan = io.github.sparkcyf.voicesipagent.sip.LanSourceFilter(io.github.sparkcyf.voicesipagent.sip.LanSourceFilter::notMobile)
 
     /** Where backups can go: this phone's storage and, if one is in, the SD card. */
     fun roots(ctx: Context): JSONArray {
@@ -64,6 +65,7 @@ object BackupServer {
             try {
                 ss.accept().use { s ->
                     ss.close()
+                    if (!lan(s.inetAddress)) return@use  // same LAN-only guard as the other servers; the token alone is not the only gate
                     s.soTimeout = 120_000
                     val inp = DataInputStream(s.getInputStream().buffered(256 * 1024))
                     val out = DataOutputStream(s.getOutputStream().buffered())

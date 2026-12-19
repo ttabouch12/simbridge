@@ -87,8 +87,13 @@ class Socks5Server(private val dns: (ByteArray, Int, String) -> ByteArray?) {
 
     private fun reply(out: OutputStream, code: Int) { out.write(byteArrayOf(5, code.toByte(), 0, 1, 0, 0, 0, 0, 0, 0)); out.flush() }
 
+    // Egress only: the proxy must not let a hotspot client pivot to this phone's own services or the LAN behind it (same guard as HttpProxy).
+    private fun InetAddress.isInternal() = isLoopbackAddress || isAnyLocalAddress || isLinkLocalAddress ||
+        isSiteLocalAddress || isMulticastAddress || io.github.sparkcyf.voicesipagent.sip.LanSourceFilter.isPrivate(this)
+
     private fun connect(s: Socket, inp: DataInputStream, out: DataOutputStream, dst: InetSocketAddress) {
         if (dst.port == 53) { reply(out, 0); tcpDns(s, inp, out, client(dst)); return }
+        if (dst.address.isInternal()) { reply(out, 2); return }  // 2 = connection not allowed by ruleset
         val up = Socket()
         try {
             up.tcpNoDelay = true
@@ -185,7 +190,7 @@ class Socks5Server(private val dns: (ByteArray, Int, String) -> ByteArray?) {
                             runCatching { relay.send(DatagramPacket(wrapped, wrapped.size, from)) }
                         }
                     } else {
-                        runCatching { outbound.send(DatagramPacket(data, data.size, addr, port)) }
+                        if (!addr.isInternal()) runCatching { outbound.send(DatagramPacket(data, data.size, addr, port)) }
                     }
                 }
             }

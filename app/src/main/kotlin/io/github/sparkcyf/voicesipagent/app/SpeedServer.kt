@@ -14,6 +14,7 @@ object SpeedServer {
     const val PORT = 5067
     private const val SECONDS = 5
     @Volatile private var server: ServerSocket? = null
+    private val lan = io.github.sparkcyf.voicesipagent.sip.LanSourceFilter(io.github.sparkcyf.voicesipagent.sip.LanSourceFilter::notMobile)
 
     fun start(token: String) {
         runCatching { server?.close() }
@@ -23,6 +24,7 @@ object SpeedServer {
             try {
                 ss.accept().use { s ->
                     ss.close()
+                    if (!lan(s.inetAddress)) return@use
                     s.soTimeout = 30_000; s.tcpNoDelay = true
                     val inp = DataInputStream(s.getInputStream().buffered())
                     val out = DataOutputStream(s.getOutputStream())
