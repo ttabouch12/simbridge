@@ -86,6 +86,12 @@ class LinkCore(val context: Context) {
         discovery.start()
         watchNetwork()
         WakeKeeper.start(context)
+        val startedAt = System.currentTimeMillis()
+        // Nothing is on its way right after a start: texts still "sending" were cut off, so offer a retry.
+        scope.launch(Dispatchers.IO) {
+            store.failInterrupted(startedAt)
+            WakeKeeper.scheduleTexts(context, store)
+        }
         scope.launch { connectLoop() }
     }
 
@@ -136,7 +142,7 @@ class LinkCore(val context: Context) {
             if (pg == null) {
                 dropUa()
                 _status.value = LinkStatus(LinkState.NEEDS_PASSWORD, detail =
-                    if (prefs.needsRepair) "Update: scan your SIM phone's code once to turn on encryption" else "Pair with your SIM phone")
+                    context.getString(if (prefs.needsRepair) R.string.link_repair else R.string.link_pair))
                 waitKick(60_000); continue
             }
             val cur = ua
@@ -164,15 +170,16 @@ class LinkCore(val context: Context) {
             } else if (discovery.canReachOverVpn(remoteHost)) {
                 listOf(Candidate(remoteHost, pg.tlsPort, "remote"))
             } else {
-                _status.value = LinkStatus(LinkState.NO_WIFI, detail = "Connect to home Wi-Fi, the SIM phone's hotspot or its Bluetooth backup link")
+                _status.value = LinkStatus(LinkState.NO_WIFI, detail = context.getString(R.string.link_no_wifi))
                 waitKick(30_000); continue
             }
-            _status.value = LinkStatus(LinkState.SEARCHING, detail = "Looking for your SIM phone…")
+            _status.value = LinkStatus(LinkState.SEARCHING, detail = context.getString(R.string.link_looking))
             val gw = discovery.wifiGateway()
             // Already in the SIM phone's Wi-Fi Direct group: try it after the normal network, so the
             // phones move back to plain Wi-Fi (and the group can go) when they meet there again.
             val inGroup = if (prefs.directLink) direct.ownerAddress(pg) else null
             for (c in (candidates + listOfNotNull(inGroup?.let { Candidate(it, pg.tlsPort, "direct") })).distinctBy { it.host }) {
+                keyMismatch = false   // only this attempt's own answer counts
                 val u = newUa(c.host, c.port, pg)
                 if (awaitReady(u, 7_000)) {
                     ua = u
@@ -182,15 +189,16 @@ class LinkCore(val context: Context) {
                     if (!DirectLinkKeys.isDirectAddress(c.host)) direct.leave(pg)
                     directPause = 30_000L
                     control.onConnected()
+                    scope.launch(Dispatchers.IO) { sendDueScheduled() }
                     Log.i("connected to SIM phone at ${c.host}:${c.port} (${c.via})")
                     publishConnected(u, c.host == gw)
                     break
                 }
                 Log.i("no SIM phone at ${c.host}:${c.port} (${c.via}): ${u.status.detail}")
                 if (u.status.detail.contains("403") || u.status.detail.contains("401")) {
-                    _status.value = LinkStatus(LinkState.NEEDS_PASSWORD, c.host, detail = "The SIM phone rejected this phone. Scan its code again")
+                    _status.value = LinkStatus(LinkState.NEEDS_PASSWORD, c.host, detail = context.getString(R.string.link_rejected))
                 } else if (keyMismatch) {
-                    _status.value = LinkStatus(LinkState.NEEDS_PASSWORD, c.host, detail = "The SIM phone's key changed. Scan its code again")
+                    _status.value = LinkStatus(LinkState.NEEDS_PASSWORD, c.host, detail = context.getString(R.string.link_key_changed))
                 }
                 Thread { u.stop(500) }.start()
             }
@@ -199,7 +207,7 @@ class LinkCore(val context: Context) {
             // no Wi-Fi at all the SIM phone's hotspot is the better link.
             if (ua == null && prefs.directLink && inGroup == null && discovery.onWifi() && !discovery.onBluetooth()
                 && System.currentTimeMillis() >= directNext) {
-                _status.value = LinkStatus(LinkState.SEARCHING, detail = "Trying the Wi-Fi Direct link…")
+                _status.value = LinkStatus(LinkState.SEARCHING, detail = context.getString(R.string.link_direct))
                 val host = direct.join(pg)
                 if (host != null) {
                     Log.i("direct link: joined, SIM phone at $host")
@@ -355,8 +363,8 @@ class LinkCore(val context: Context) {
             number == "gateway" -> GATEWAY_CONVERSATION
             else -> number
         }
-        // The SIM phone resends a text when it got no confirmation, even if the first copy arrived.
-        if (store.isRecentDuplicate(address, text)) { Log.i("duplicate text dropped"); return }
+        // Old gateways send no id: there, the same text again within minutes is taken for a resend.
+        if (id == null && store.isRecentDuplicate(address, text)) { Log.i("duplicate text dropped"); return }
         val rule = if (number == "gateway" || number == "app") null
             else Rules.decide(prefs, address, contacts.lookup(address)?.name, text, sim)
         if (rule?.action == Rules.Action.BLOCK) { Log.i("text dropped by a rule"); return }
@@ -419,7 +427,7 @@ class LinkCore(val context: Context) {
     }
 
     /** Sends the scheduled texts that are due. Waits while the SIM phone is out of reach. */
-    fun sendDueScheduled() {
+    @Synchronized fun sendDueScheduled() {
         if (status.value.state != LinkState.CONNECTED) return
         store.scheduled(System.currentTimeMillis()).forEach { s ->
             store.unschedule(s.id)

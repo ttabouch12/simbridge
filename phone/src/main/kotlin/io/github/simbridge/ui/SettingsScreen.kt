@@ -621,7 +621,7 @@ internal fun KeyField(label: String, value: String, url: String, open: (String) 
     var show by remember { mutableStateOf(false) }
     OutlinedTextField(value, set, Modifier.fillMaxWidth(), singleLine = true, label = { Text(label) },
         visualTransformation = if (show) VisualTransformation.None else PasswordVisualTransformation(),
-        trailingIcon = { IconButton({ show = !show }) { Icon(if (show) Icons.Filled.VisibilityOff else Icons.Filled.Visibility, null) } })
+        trailingIcon = { IconButton({ show = !show }) { Icon(if (show) Icons.Filled.VisibilityOff else Icons.Filled.Visibility, stringResource(if (show) R.string.pw_hide else R.string.pw_show)) } })
     TextButton({ open(url) }) { Text(stringResource(R.string.set_get_key, Uri.parse(url).host ?: url)) }
 }
 

@@ -1,6 +1,6 @@
 <resources>
-    <string name="app_name">SimBridge</string>
-    <string name="account_label">SimBridge</string>
+    <string name="app_name" translatable="false">SimBridge</string>
+    <string name="account_label" translatable="false">SimBridge</string>
     <string name="add">Add</string>
     <string name="add_picture">Add picture</string>
     <string name="allow">Allow</string>
@@ -234,11 +234,11 @@
     <string name="set_get_key">Get a free key at %1$s</string>
     <string name="eng_groq120">Groq · GPT-OSS 120B (recommended)</string>
     <string name="eng_groq120_n">Accurate and fast (about 0.3–0.6 s). Uses the Groq key.</string>
-    <string name="eng_groq20">Groq · GPT-OSS 20B</string>
+    <string name="eng_groq20" translatable="false">Groq · GPT-OSS 20B</string>
     <string name="eng_groq20_n">Fastest (about 0.2–0.4 s), a little less accurate. Uses the Groq key.</string>
-    <string name="eng_cerebras">Cerebras · GPT-OSS 120B</string>
+    <string name="eng_cerebras" translatable="false">Cerebras · GPT-OSS 120B</string>
     <string name="eng_cerebras_n">As accurate as Groq 120B, often faster. Needs a free Cerebras key.</string>
-    <string name="eng_gemini">Google Gemini 2.5 Flash-Lite</string>
+    <string name="eng_gemini" translatable="false">Google Gemini 2.5 Flash-Lite</string>
     <string name="eng_gemini_n">Most natural for less common languages, slower (about 0.6–1.2 s). Free Google key; Google may use free-tier data.</string>
     <string name="eng_device">On-device (Google ML Kit)</string>
     <string name="eng_device_n">Offline and private, least accurate. Not in the F-Droid build.</string>
@@ -865,13 +865,13 @@
     <string name="fwd_add">Add destination</string>
     <string name="fwd_add_title">Add destination</string>
     <string name="fwd_edit">Edit destination</string>
-    <string name="fwd_t_telegram">Telegram</string>
-    <string name="fwd_t_whatsapp">WhatsApp</string>
-    <string name="fwd_t_discord">Discord</string>
-    <string name="fwd_t_slack">Slack</string>
-    <string name="fwd_t_ntfy">ntfy</string>
-    <string name="fwd_t_gotify">Gotify</string>
-    <string name="fwd_t_pushbullet">Pushbullet</string>
+    <string name="fwd_t_telegram" translatable="false">Telegram</string>
+    <string name="fwd_t_whatsapp" translatable="false">WhatsApp</string>
+    <string name="fwd_t_discord" translatable="false">Discord</string>
+    <string name="fwd_t_slack" translatable="false">Slack</string>
+    <string name="fwd_t_ntfy" translatable="false">ntfy</string>
+    <string name="fwd_t_gotify" translatable="false">Gotify</string>
+    <string name="fwd_t_pushbullet" translatable="false">Pushbullet</string>
     <string name="fwd_t_matrix">Matrix</string>
     <string name="fwd_t_webhook">Webhook</string>
     <string name="fwd_f_name">Name</string>
@@ -966,7 +966,7 @@
     <string name="links_title">Backup links</string>
     <string name="links_now">Now connected over %1$s. These links take over when the phones can\'t meet on normal Wi-Fi.</string>
     <string name="links_offline">Not connected to the SIM phone. These links take over when the phones can\'t meet on normal Wi-Fi.</string>
-    <string name="direct_title">Wi-Fi Direct</string>
+    <string name="direct_title" translatable="false">Wi-Fi Direct</string>
     <string name="direct_sub">Fast link straight to the SIM phone when this phone is on another Wi-Fi network. This phone keeps its own Wi-Fi for internet.</string>
     <string name="direct_error">SIM phone: %1$s</string>
     <string name="bt_sub">Last resort when there is no Wi-Fi at all. Calls and texts only: Bluetooth is slow (about 1–2 Mbit/s).</string>
@@ -974,4 +974,33 @@
     <string name="bt_backup_help">Bluetooth backup on. Once: pair the two phones in Bluetooth settings (long-press this tile) and turn on "Internet access" for the SIM phone. When Wi-Fi is down, calls, texts and controls then keep working over Bluetooth, just slower.</string>
     <string name="pair_replace_warning">This replaces the SIM phone you use now. Your calls and texts would go through the new one. If a link or a message asked you to tap this, cancel.</string>
     <string name="pair_replace">Replace</string>
+    <string name="link_repair">Update: scan your SIM phone\'s code once to turn on encryption</string>
+    <string name="link_pair">Pair with your SIM phone</string>
+    <string name="link_no_wifi">Connect to home Wi-Fi, the SIM phone\'s hotspot or its Bluetooth backup link</string>
+    <string name="link_looking">Looking for your SIM phone…</string>
+    <string name="link_rejected">The SIM phone rejected this phone. Scan its code again</string>
+    <string name="link_key_changed">The SIM phone\'s key changed. Scan its code again</string>
+    <string name="link_direct">Trying the Wi-Fi Direct link…</string>
+    <string name="pw_show">Show password</string>
+    <string name="pw_hide">Hide password</string>
+    <string name="remote_connecting">Connecting…</string>
+    <string name="remote_reconnecting">Reconnecting…</string>
+    <string name="remote_live">Live</string>
+    <string name="remote_live_ms">%1$d ms · %2$d fps</string>
+    <string name="remote_failed">Can\'t reach the SIM phone\'s screen</string>
+    <string name="remote_try_again">Try again</string>
+    <string name="remote_controls">Show controls</string>
+    <string name="remote_more">More</string>
+    <string name="remote_full_exit">Exit full screen</string>
+    <string name="remote_rec">Record the screen</string>
+    <string name="remote_rec_stop">Stop recording</string>
+    <string name="remote_rec_saved">Video saved to Movies/SimBridge</string>
+    <string name="remote_rec_failed">Nothing was recorded</string>
+    <string name="remote_notifications">Notifications</string>
+    <string name="remote_quick_settings">Quick settings</string>
+    <string name="remote_view_only">View only: tap to take control</string>
+    <string name="remote_view_only_opt">View only (no touches)</string>
+    <string name="remote_rotate">Turn with the SIM phone\'s apps</string>
+    <string name="remote_type_live">Typing on the SIM phone</string>
+    <string name="remote_type_close">Close the keyboard</string>
 </resources>

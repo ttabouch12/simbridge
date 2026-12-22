@@ -32,6 +32,20 @@ object WakeKeeper {
         }
     }
 
+    /**
+     * Wakes the phone when the next scheduled text is due. Exact when Android allows it (battery use
+     * set to Unrestricted), otherwise within Android's own margin.
+     */
+    fun scheduleTexts(ctx: Context, store: MessageStore) {
+        val am = ctx.getSystemService(AlarmManager::class.java) ?: return
+        val pi = PendingIntent.getBroadcast(ctx, 4402, Intent(ctx, WakeReceiver::class.java),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        // Overdue texts (SIM phone out of reach) go out with the next connection or regular wake-up.
+        val at = store.scheduled().firstOrNull { it.at > System.currentTimeMillis() }?.at ?: return am.cancel(pi)
+        runCatching { am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi) }
+            .onFailure { runCatching { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi) } }
+    }
+
     internal fun schedule(ctx: Context) {
         val am = ctx.getSystemService(AlarmManager::class.java) ?: return
         val pi = PendingIntent.getBroadcast(ctx, 4401, Intent(ctx, WakeReceiver::class.java),
@@ -45,7 +59,12 @@ class WakeReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val done = goAsync()
         WakeKeeper.schedule(context)
-        LinkApp.core(context).ua?.wake()
-        Thread { Thread.sleep(3000); done.finish() }.start()
+        val core = LinkApp.core(context)
+        core.ua?.wake()
+        Thread {
+            Thread.sleep(1000)   // let the link settle first
+            runCatching { core.sendDueScheduled(); WakeKeeper.scheduleTexts(context, core.store) }
+            Thread.sleep(3000); done.finish()
+        }.start()
     }
 }

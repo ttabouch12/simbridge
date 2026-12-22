@@ -285,7 +285,6 @@
     <string name="advanced_sub">جزئیات گیت‌وی، سایر برنامه‌های SIP، گزارش‌ها</string>
     <string name="locked_alert">🔒 SimBridge: سیم‌کشی restarted و قفل شده است تا زمانی که آن را باز کنید. تا زمانی که باز نشده، تماس‌ها و پیام‌ها فقط روی سیم‌کشی می‌رسند، نه روی گوشی اصلی. نکته: در تنظیمات امنیتی سیم‌کشی غیرفعال کردن ریستارت بی‌حرکت را فعال کنید.</string>
     <string name="save">ذخیره</string>
-    <string name="iphone_title">آیفون</string>
     <string name="iphone_row_on">تماس‌های شما را از طریق Linphone به آیفون هدایت می‌کند</string>
     <string name="iphone_row_off">تماس با آیفون را تنظیم کنید (اپلیکیشن Linphone رایگان)</string>
     <string name="iphone_how">1. دو حساب رایگان در subscribe.linphone.org بسازید: یکی برای سیم‌کشی و یکی برای آیفون خود.
@@ -329,4 +328,7 @@
     <string name="restricted_channel">محدودیت‌های پس‌زمینه</string>
     <string name="restricted_title">SimBridge Gateway نمی‌تواند در پس‌زمینه اجرا شود</string>
     <string name="restricted_text">مصرف باتری SimBridge Gateway روی «محدود» تنظیم شده است، بنابراین تماس‌ها و پیامک‌ها به گوشی اصلی شما نمی‌رسند. ضربه بزنید، «باتری» را باز کنید و «بدون محدودیت» را انتخاب کنید.</string>
+    <string name="gw_incall_music">مستقیم + جریان درون تماس</string>
+    <string name="gw_incall_music_hint">برای گوشی‌های Snapdragon که طرف مقابل صدای شما را نمی‌شنود. جدید: اگر میکروفون خود این گوشی در تماس شنیده می‌شود، روش دیگری انتخاب کنید.</string>
+    <string name="mms_download_failed">[یک پیام تصویری رسید، اما گوشی سیم‌کارت نتوانست آن را دانلود کند. بخواهید دوباره ارسال شود.]</string>
 </resources>

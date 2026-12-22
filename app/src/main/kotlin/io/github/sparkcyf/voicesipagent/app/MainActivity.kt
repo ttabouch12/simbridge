@@ -179,17 +179,19 @@ private fun Screen(rt: GatewayRuntime, modifier: Modifier, requestDialer: () -> 
                     OutlinedButton(onClick = requestDialer, enabled = !h.dialerChangeRunning) { Text(tr(R.string.gw_become_default_dialer)) }
                 }
                 OutlinedButton(onClick = chooseDialer, enabled = !h.dialerChangeRunning) { Text(tr(R.string.gw_choose_dialer_in_settings)) }
-                Choice(tr(R.string.gw_cellular_audio), listOf(AudioMethod.AUTO, AudioMethod.LEGACY, AudioMethod.OFFICIAL), cur.audioMethod,
-                    { when (it) { AudioMethod.AUTO -> tr(R.string.gw_automatic); AudioMethod.LEGACY -> tr(R.string.gw_direct_telephony); else -> tr(R.string.gw_call_redirection) } },
-                    enabled = { it != AudioMethod.OFFICIAL || Build.VERSION.SDK_INT >= 33 }, info = "audio_method") {
+                Choice(tr(R.string.gw_cellular_audio), listOf(AudioMethod.AUTO, AudioMethod.LEGACY, AudioMethod.INCALL_MUSIC, AudioMethod.OFFICIAL), cur.audioMethod,
+                    { when (it) { AudioMethod.AUTO -> tr(R.string.gw_automatic); AudioMethod.LEGACY -> tr(R.string.gw_direct_telephony); AudioMethod.INCALL_MUSIC -> tr(R.string.gw_incall_music); else -> tr(R.string.gw_call_redirection) } },
+                    enabled = { (it != AudioMethod.OFFICIAL && it != AudioMethod.INCALL_MUSIC) || Build.VERSION.SDK_INT >= 33 }, info = "audio_method") {
                     rt.applySettings(cur.copy(audioMethod = it))
                 }
                 Text(tr(R.string.gw_if_a_call_connects_but),
                     style = MaterialTheme.typography.bodySmall)
+                if (cur.audioMethod == AudioMethod.INCALL_MUSIC) Text(tr(R.string.gw_incall_music_hint),
+                    style = MaterialTheme.typography.bodySmall)
                 Toggle(tr(R.string.gw_mute_local_call_output), cur.muteEarpiece, { rt.setMuteEarpiece(it) }, info = "mute_earpiece") {
                     val backendAvailable = when (cur.audioMethod) {
                         AudioMethod.LEGACY -> h.privileged?.get(HealthKeys.DIRECT_AUDIO) == true
-                        AudioMethod.OFFICIAL -> h.privileged?.get(HealthKeys.REDIRECT_AUDIO) == true
+                        AudioMethod.OFFICIAL, AudioMethod.INCALL_MUSIC -> h.privileged?.get(HealthKeys.REDIRECT_AUDIO) == true
                         else -> true
                     }
                     if (!cur.muteEarpiece)

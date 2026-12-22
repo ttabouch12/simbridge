@@ -454,6 +454,7 @@ class GatewayRuntime private constructor(context: Context) {
         val audio = when (settings.audioMethod) {
             AudioMethod.OFFICIAL -> p?.get(HealthKeys.REDIRECT_AUDIO) == true
             AudioMethod.LEGACY -> p?.get(HealthKeys.DIRECT_AUDIO) == true
+            AudioMethod.INCALL_MUSIC -> p?.get(HealthKeys.DIRECT_AUDIO) == true && p[HealthKeys.REDIRECT_AUDIO] == true
             else -> p?.get(HealthKeys.DIRECT_AUDIO) == true || p?.get(HealthKeys.REDIRECT_AUDIO) == true
         }
         val detail = when {
@@ -867,7 +868,7 @@ class GatewayRuntime private constructor(context: Context) {
     // ------------------------------------------------------------ external controls
 
     fun applySettings(new: GatewaySettings) = worker.execute {
-        require(new.audioMethod in 0..2 && new.callAccess in 0..2) { "unknown platform setting" }
+        require(new.audioMethod in AudioMethod.AUTO..AudioMethod.INCALL_MUSIC && new.callAccess in 0..2) { "unknown platform setting" }
         if (hasActiveWork()) {
             pendingSettings = new
             _health.update { it.copy(settingsPending = true) }

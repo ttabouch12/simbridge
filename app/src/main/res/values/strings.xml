@@ -180,7 +180,7 @@
     <string name="szs_boot">Start by itself after a restart</string>
     <string name="szs_boot_sub">In Shizuku\'s settings turn on Start on boot and Watchdog (thedjchi version).</string>
     <string name="szs_done">Done</string>
-    <string name="iphone_title">iPhone</string>
+    <string name="iphone_title" translatable="false">iPhone</string>
     <string name="iphone_row_on">Rings your iPhone through Linphone</string>
     <string name="iphone_row_off">Set up calls on an iPhone (free Linphone app)</string>
     <string name="iphone_how">1. Make two free accounts at subscribe.linphone.org: one for this SIM phone, one for your iPhone.
@@ -329,4 +329,7 @@
     <string name="restricted_channel">Background restrictions</string>
     <string name="restricted_title">SimBridge Gateway can\'t run in the background</string>
     <string name="restricted_text">Battery use for SimBridge Gateway is set to Restricted, so calls and texts can\'t reach your main phone. Tap, open Battery and choose Unrestricted.</string>
+    <string name="gw_incall_music">Direct + in-call stream</string>
+    <string name="gw_incall_music_hint">For Snapdragon phones where the other person can\'t hear you. New: if this phone\'s own microphone is heard in the call, choose another method.</string>
+    <string name="mms_download_failed">[A picture message arrived, but the SIM phone could not download it. Ask for it to be sent again.]</string>
 </resources>

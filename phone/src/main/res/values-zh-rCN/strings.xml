@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">"SimBridge"</string>
-    <string name="account_label">"SimBridge"</string>
     <string name="add">"添加"</string>
     <string name="add_picture">"添加图片"</string>
     <string name="allow">"允许"</string>
@@ -235,11 +233,8 @@
     <string name="set_get_key">"在 %1$s 获取免费密钥"</string>
     <string name="eng_groq120">"Groq · GPT-OSS 120B（推荐）"</string>
     <string name="eng_groq120_n">"准确且速度快（约 0.3–0.6 秒）。使用 Groq 密钥。"</string>
-    <string name="eng_groq20">"Groq · GPT-OSS 20B"</string>
     <string name="eng_groq20_n">"速度最快（约 0.2–0.4 秒），准确度略低。使用 Groq 密钥。"</string>
-    <string name="eng_cerebras">"Cerebras · GPT-OSS 120B"</string>
     <string name="eng_cerebras_n">"准确度与 Groq 120B 相当，通常更快。需要免费的 Cerebras 密钥。"</string>
-    <string name="eng_gemini">"Google Gemini 2.5 Flash-Lite"</string>
     <string name="eng_gemini_n">"小语种译文更自然，速度稍慢（约 0.6–1.2 秒）。使用免费 Google 密钥。Google 可能会使用免费层的数据。"</string>
     <string name="eng_device">"在本机处理（Google ML Kit）"</string>
     <string name="eng_device_n">"离线运行，数据留在本机，准确度相对最低。F-Droid 版不含此功能。"</string>
@@ -939,7 +934,6 @@
     <string name="direct_error">SIM 手机：%1$s</string>
     <string name="bt_sub">完全没有 Wi-Fi 时的最后手段。仅支持通话和短信：蓝牙速度较慢（约 1–2 Mbit/s）。</string>
     <string name="bt_pair_how">配对两部手机，并为 SIM 手机开启“互联网访问”</string>
-    <string name="direct_title">Wi-Fi 直连</string>
     <string name="smart_net">省电4G/5G</string>
     <string name="smart_net_sub">空闲时用4G，仅在热点设备或下载使用数据时才用5G。5G大约比4G耗电6-11%。</string>
     <string name="chk_restart">自动重启</string>
@@ -955,8 +949,6 @@
     <string name="chk_wfc_fix">开启。如果桥接通话几秒后掉线，请在SIM手机上关闭Wi-Fi通话。</string>
     <string name="wa_title">带SIM号码的WhatsApp</string>
     <string name="wa_text">保持SIM手机上的WhatsApp注册状态。在该手机上安装WhatsApp，选择作为伴侣设备并扫描SIM手机“设置、已关联设备”下显示的二维码。聊天也将在此处工作；现在打开SIM手机上的WhatsApp以保持链接活跃。</string>
-    <string name="fwd_t_whatsapp">微信</string>
-    <string name="fwd_t_ntfy">推送通知</string>
     <string name="bt_sim_phone">SIM手机</string>
     <string name="bt_step_share">SIM手机通过蓝牙分享连接</string>
     <string name="bt_step_pair">与 %1$s 配对</string>
@@ -966,8 +958,36 @@
     <string name="bt_open_settings">设置</string>
     <string name="bt_internet_toast">点击 %1$s 右侧的齿轮图标并打开互联网访问权限</string>
     <string name="bt_ready">就绪：若 Wi-Fi 断开，通话和短信将通过蓝牙继续。</string>
-    <string name="fwd_t_gotify">Gotee</string>
     <string name="pair_replace_warning">这将替换您当前使用的SIM手机。通话和短信将通过新手机转接。如果有链接或消息让您点击此操作，请取消。</string>
     <string name="pair_replace">替换</string>
     <string name="fwd_t_webhook">网钩</string>
+    <string name="link_repair">更新：扫描一次 SIM 手机的二维码以启用加密</string>
+    <string name="link_pair">与您的 SIM 手机配对</string>
+    <string name="link_no_wifi">请连接家中 Wi-Fi、SIM 手机的热点或其蓝牙备用连接</string>
+    <string name="link_looking">正在查找您的 SIM 手机…</string>
+    <string name="link_rejected">SIM 手机拒绝了此手机。请重新扫描其二维码</string>
+    <string name="link_key_changed">SIM 手机的密钥已更改。请重新扫描其二维码</string>
+    <string name="link_direct">正在尝试 Wi-Fi Direct 连接…</string>
+    <string name="pw_show">显示密码</string>
+    <string name="pw_hide">隐藏密码</string>
+    <string name="remote_connecting">正在连接…</string>
+    <string name="remote_reconnecting">正在重新连接…</string>
+    <string name="remote_live">实时</string>
+    <string name="remote_live_ms">%1$d ms · %2$d fps</string>
+    <string name="remote_failed">无法访问 SIM 手机的屏幕</string>
+    <string name="remote_try_again">重试</string>
+    <string name="remote_controls">显示控件</string>
+    <string name="remote_more">更多</string>
+    <string name="remote_full_exit">退出全屏</string>
+    <string name="remote_rec">录制屏幕</string>
+    <string name="remote_rec_stop">停止录制</string>
+    <string name="remote_rec_saved">视频已保存到 Movies/SimBridge</string>
+    <string name="remote_rec_failed">未录制任何内容</string>
+    <string name="remote_notifications">通知</string>
+    <string name="remote_quick_settings">快捷设置</string>
+    <string name="remote_view_only">仅查看：点按以控制</string>
+    <string name="remote_view_only_opt">仅查看（不发送触摸）</string>
+    <string name="remote_rotate">随 SIM 手机的应用旋转</string>
+    <string name="remote_type_live">正在 SIM 手机上输入</string>
+    <string name="remote_type_close">关闭键盘</string>
 </resources>

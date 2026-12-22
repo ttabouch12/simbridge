@@ -59,7 +59,7 @@ object SmsCommands {
     private fun digits(s: String) = s.filter { it.isDigit() }
 
     fun send(ctx: Context, to: String, text: String) = runCatching {
-        val sm = ctx.getSystemService(SmsManager::class.java)
+        val sm = smsManagerFor(ctx, null)!!
         sm.sendMultipartTextMessage(to, null, sm.divideMessage(text), null, null)
     }.onFailure { AppLog.w("text command reply failed: ${it.message}") }
 }

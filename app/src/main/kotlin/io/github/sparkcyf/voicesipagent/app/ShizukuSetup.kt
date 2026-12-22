@@ -27,6 +27,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -69,7 +70,7 @@ fun ShizukuSetupDialog(rt: GatewayRuntime, onDone: () -> Unit) {
     val ctx = rt.app
     var tick by remember { mutableIntStateOf(0) }
     LaunchedEffect(Unit) { while (true) { delay(1500); tick++ } }
-    val h = rt.health.value
+    val h by rt.health.collectAsState()
     @Suppress("UNUSED_EXPRESSION") tick
     val version = ctx.shizukuVersion()
     val running = h.shizuku != ShizukuConnector.State.SHIZUKU_NOT_RUNNING && h.shizuku != ShizukuConnector.State.STOPPED

@@ -188,7 +188,7 @@ fun PlacesSection(core: LinkCore, online: Boolean) {
                     OutlinedTextField(pw, { pw = it }, label = { Text(stringResource(R.string.apn_password)) }, singleLine = true,
                         visualTransformation = if (showPw) VisualTransformation.None else PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                        trailingIcon = { IconButton({ showPw = !showPw }) { Icon(if (showPw) Icons.Filled.VisibilityOff else Icons.Filled.Visibility, null) } })
+                        trailingIcon = { IconButton({ showPw = !showPw }) { Icon(if (showPw) Icons.Filled.VisibilityOff else Icons.Filled.Visibility, stringResource(if (showPw) R.string.pw_hide else R.string.pw_show)) } })
                     Text(stringResource(R.string.places_pw_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             },

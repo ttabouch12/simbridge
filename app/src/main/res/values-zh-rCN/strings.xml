@@ -328,4 +328,7 @@
     <string name="restricted_channel">后台限制</string>
     <string name="restricted_title">SimBridge Gateway 无法在后台运行</string>
     <string name="restricted_text">SimBridge Gateway 的电池使用设置为“受限”，因此来电和短信无法到达您的主手机。点击，打开电池设置并选择“无限制”。</string>
+    <string name="gw_incall_music">直接 + 通话内音频流</string>
+    <string name="gw_incall_music_hint">适用于对方听不到您声音的骁龙手机。新功能：如果通话中能听到本机麦克风的声音，请选择其他方式。</string>
+    <string name="mms_download_failed">[收到一条图片信息，但 SIM 手机无法下载。请让对方重新发送。]</string>
 </resources>

@@ -622,8 +622,6 @@
     <string name="older_load">بارگیری قدیمی‌ترها از گوشی سیم‌کارت</string>
     <string name="older_loading">در حال بارگیری…</string>
     <string name="older_none">پیام قدیمی‌تری نیست</string>
-    <string name="app_name">سیم‌برج</string>
-    <string name="account_label">سیم‌برج</string>
     <string name="bk_title">پشتیبان‌گیری عکس و فایل</string>
     <string name="bk_text">پوشه‌های انتخابی را روی گوشی سیم، هنگام شارژ با Wi-Fi کپی می‌کند. فقط فایل‌های جدید یا تغییر یافته ارسال می‌شوند و هر کپی بررسی می‌گردد.</string>
     <string name="bk_switch">پشتیبان‌گیری خودکار</string>
@@ -647,8 +645,6 @@
     <string name="bk_ask_text">%1$d فایل (%2$d مگابایت) روی گوشی سیم ایمن هستند. برای آزاد کردن فضا، آن‌ها را از این گوشی حذف کنید؟</string>
     <string name="bk_free">آزادسازی فضا</string>
     <string name="bk_keep">نگه داشتن آن‌ها</string>
-    <string name="eng_cerebras">سیرابراس · GPT-OSS 120B</string>
-    <string name="eng_gemini">گوگل جیمینی ۲.۵ فلش-لایت</string>
     <string name="ab_title">مسدودسازی تبلیغات در هات‌اسپات</string>
     <string name="ab_off">خاموش</string>
     <string name="ab_active">مسدودسازی تبلیغات برای تمام دستگاه‌های روی هات‌اسپات سیم‌کارت</string>
@@ -665,7 +661,6 @@
     <string name="ab_password">رمز داشبورد: %1$s</string>
     <string name="ab_address">داشبورد: %1$s (روی هات‌اسپات همچنین http://pi.hole:8080)</string>
     <string name="ab_own_pihole">استفاده از سرور Pi-hole خودم</string>
-    <string name="eng_groq20">گروک · GPT-OSS ۲۰B</string>
     <string name="abd_row_sub">Pi-hole برای هر دستگاه متصل به هات‌اسپات</string>
     <string name="abd_tab_overview">نمای کلی</string>
     <string name="abd_tab_queries">لاگ پرس‌وجوها</string>
@@ -899,10 +894,6 @@
     <string name="fwd_add">افزودن مقصد</string>
     <string name="fwd_add_title">افزودن مقصد</string>
     <string name="fwd_edit">ویرایش مقصد</string>
-    <string name="fwd_t_telegram">تلگرام</string>
-    <string name="fwd_t_whatsapp">واتساپ</string>
-    <string name="fwd_t_discord">دیسکورد</string>
-    <string name="fwd_t_slack">اسلک</string>
     <string name="fwd_f_name">نام</string>
     <string name="fwd_f_bot_token">توکن ربات</string>
     <string name="fwd_f_chat_id">شناسه گفتگو</string>
@@ -926,8 +917,6 @@
     <string name="fwd_h_pushbullet">تنظیمات → توکن‌های دسترسی در pushbullet.com.</string>
     <string name="fwd_h_matrix">نشانی خانه‌سرور، شناسه اتاق (با ! شروع می‌شود) و یک توکن دسترسی از حسابی که پیام را ارسال می‌کند.</string>
     <string name="fwd_h_webhook">یک درخواست POST با JSON دریافت می‌کند: from, text, message, time.</string>
-    <string name="fwd_t_gotify">گوتیفای</string>
-    <string name="fwd_t_pushbullet">پوش‌بولت</string>
     <string name="fwd_t_matrix">ماتریس</string>
     <string name="fwd_t_webhook">وب‌هوک</string>
     <string name="fwd_missed_calls">همچنین تماس‌های بی‌پاسخ را منتقل کن</string>
@@ -946,7 +935,6 @@
     <string name="direct_error">گوشی سیم: %1$s</string>
     <string name="bt_sub">راه آخر وقتی هیچ Wi-Fi‌ای در دسترس نیست. فقط تماس و پیام: بلوتوث کند است (حدود ۱ تا ۲ مگابیت بر ثانیه).</string>
     <string name="bt_pair_how">گوشی‌ها را جفت کنید و \"دسترسی به اینترنت\" را برای گوشی سیم فعال کنید</string>
-    <string name="direct_title">Wi-Fi مستقیم</string>
     <string name="smart_net"> tiết kiệm pin 4G/5G</string>
     <string name="smart_net_sub">4G khi yên tĩnh, 5G chỉ khi thiết bị hotspot hoặc tải dữ liệu sử dụng. 5G tốn khoảng 6–11 % pin hơn.</string>
     <string name="chk_restart">Khởi động lại tự động</string>
@@ -962,7 +950,6 @@
     <string name="chk_wfc_fix">Bật. Nếu cuộc gọi bị ngắt sau vài giây, hãy tắt Gọi qua Wi-Fi trên máy SIM.</string>
     <string name="wa_title">WhatsApp với số SIM</string>
     <string name="wa_text">Giữ WhatsApp đăng ký trên máy SIM. Trên máy này cài WhatsApp, chọn \'Liên kết như thiết bị đồng hành\' và quét mã hiển thị trên máy SIM dưới \'Cài đặt, Thiết bị liên kết\'. Các cuộc trò chuyện sau đó cũng hoạt động ở đây; hãy mở WhatsApp trên máy SIM từ thời gian này để liên kết vẫn hoạt động.</string>
-    <string name="fwd_t_ntfy">اعلان</string>
     <string name="bt_sim_phone">سیم گوشی</string>
     <string name="bt_step_share">سیم گوشی اتصال خود را از طریق بلوتوث به اشتراک می‌گذارد</string>
     <string name="bt_step_pair">همراه با %1$s</string>
@@ -974,4 +961,33 @@
     <string name="bt_ready">آماده: اگر وای فای قطع شود، تماس‌ها و پیام‌ها از طریق بلوتوث ادامه می‌یابد.</string>
     <string name="pair_replace_warning">این کار گوشی سیم‌کارتی فعلی شما را جایگزین می‌کند و تماس‌ها و پیامک‌هایتان از گوشی جدید عبور می‌کند. اگر لینک یا پیامی از شما خواست این را بزنید، لغو کنید.</string>
     <string name="pair_replace">جایگزین کردن</string>
+    <string name="link_repair">به‌روزرسانی: برای روشن کردن رمزگذاری، کد گوشی سیم‌کارت را یک بار اسکن کنید</string>
+    <string name="link_pair">با گوشی سیم‌کارت جفت شوید</string>
+    <string name="link_no_wifi">به وای‌فای خانه، هات‌اسپات گوشی سیم‌کارت یا اتصال پشتیبان بلوتوث آن وصل شوید</string>
+    <string name="link_looking">در حال جستجوی گوشی سیم‌کارت…</string>
+    <string name="link_rejected">گوشی سیم‌کارت این گوشی را نپذیرفت. کد آن را دوباره اسکن کنید</string>
+    <string name="link_key_changed">کلید گوشی سیم‌کارت تغییر کرده است. کد آن را دوباره اسکن کنید</string>
+    <string name="link_direct">در حال امتحان اتصال Wi-Fi Direct…</string>
+    <string name="pw_show">نمایش گذرواژه</string>
+    <string name="pw_hide">پنهان کردن گذرواژه</string>
+    <string name="remote_connecting">در حال اتصال…</string>
+    <string name="remote_reconnecting">در حال اتصال دوباره…</string>
+    <string name="remote_live">زنده</string>
+    <string name="remote_live_ms">%1$d ms · %2$d fps</string>
+    <string name="remote_failed">دسترسی به صفحهٔ گوشی سیم‌کارت ممکن نیست</string>
+    <string name="remote_try_again">تلاش دوباره</string>
+    <string name="remote_controls">نمایش کنترل‌ها</string>
+    <string name="remote_more">بیشتر</string>
+    <string name="remote_full_exit">خروج از تمام‌صفحه</string>
+    <string name="remote_rec">ضبط صفحه</string>
+    <string name="remote_rec_stop">توقف ضبط</string>
+    <string name="remote_rec_saved">ویدیو در Movies/SimBridge ذخیره شد</string>
+    <string name="remote_rec_failed">چیزی ضبط نشد</string>
+    <string name="remote_notifications">اعلان‌ها</string>
+    <string name="remote_quick_settings">تنظیمات سریع</string>
+    <string name="remote_view_only">فقط تماشا: برای کنترل ضربه بزنید</string>
+    <string name="remote_view_only_opt">فقط تماشا (بدون لمس)</string>
+    <string name="remote_rotate">چرخش همراه با برنامه‌های گوشی سیم‌کارت</string>
+    <string name="remote_type_live">تایپ روی گوشی سیم‌کارت</string>
+    <string name="remote_type_close">بستن صفحه‌کلید</string>
 </resources>

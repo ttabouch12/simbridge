@@ -33,6 +33,11 @@ object AudioMethod {
     const val AUTO = 0
     const val OFFICIAL = 1
     const val LEGACY = 2
+    /**
+     * Direct downlink, uplink through the HAL's in-call music stream, microphone muted at the HAL.
+     * For Snapdragon phones where the other person can't hear the main phone with [LEGACY] (#29).
+     */
+    const val INCALL_MUSIC = 3
     /** Added to a method: the call is still dialing (early media); skip the in-call probes. */
     const val EARLY_FLAG = 0x100
 }

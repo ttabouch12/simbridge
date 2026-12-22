@@ -329,4 +329,7 @@ Metinler Linphone sohbetleri olarak gelir.</string>
     <string name="restricted_channel">Arka plan kısıtlamaları</string>
     <string name="restricted_title">SimBridge Gateway arka planda çalışamıyor</string>
     <string name="restricted_text">SimBridge Gateway için pil kullanımı Kısıtlı olarak ayarlanmış, bu nedenle aramalar ve mesajlar ana telefonunuza ulaşamıyor. Dokunarak pil ayarlarını açın ve Sınırsız\'ı seçin.</string>
+    <string name="gw_incall_music">Doğrudan + arama içi akış</string>
+    <string name="gw_incall_music_hint">Karşı tarafın sizi duymadığı Snapdragon telefonlar için. Yeni: aramada bu telefonun kendi mikrofonu duyuluyorsa başka bir yöntem seçin.</string>
+    <string name="mms_download_failed">[Resimli mesaj geldi ama SIM telefonu indiremedi. Yeniden gönderilmesini isteyin.]</string>
 </resources>

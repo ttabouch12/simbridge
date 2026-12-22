@@ -28,14 +28,14 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
-      - run: .github/scripts/gradle-retry.sh :phone:testFullDebugUnitTest :phone:assembleFullDebug :phone:assembleFossDebug
+      - run: .github/scripts/gradle-retry.sh :phone:testFullDebugUnitTest :phone:assembleFullDebug :phone:assembleFossDebug :phone:lintFullDebug
       - uses: actions/upload-artifact@v4
         with:
           name: simbridge-phone-debug
           path: phone/build/outputs/apk/**/*.apk
 
   gateway-compile:
-    # Compiles the gateway app and its Shizuku helper (Kotlin only; the release APK is built locally).
+    # Compiles, tests and lints the gateway app and its Shizuku helper (the release APK is built locally).
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -44,4 +44,4 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
-      - run: .github/scripts/gradle-retry.sh :privileged:compileDebugKotlin :telephony:compileDebugKotlin :app:compileDebugKotlin
+      - run: .github/scripts/gradle-retry.sh :telephony:compileDebugKotlin :privileged:testDebugUnitTest :app:testDebugUnitTest :app:lintDebug

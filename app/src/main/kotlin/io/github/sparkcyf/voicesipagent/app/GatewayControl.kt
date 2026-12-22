@@ -426,7 +426,7 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
                 .put("dbm", sig?.cellSignalStrengths?.firstOrNull()?.dbm ?: 0)
                 .put("network", if (hasPhoneState()) networkName(runCatching { t.dataNetworkType }.getOrDefault(0)) else "")
                 .put("roaming", runCatching { t.isNetworkRoaming }.getOrDefault(false))
-                .put("number", runCatching { app.getSystemService(SubscriptionManager::class.java).getPhoneNumber(s.subId) }.getOrNull() ?: "")
+                .put("number", ownNumber(app, s.subId) ?: "")
                 .put("esim", s.esim)
                 .put("mode", rt.shizuku.service?.let { svc -> runCatching { svc.remoteAction("network-mode-get", "${s.slot - 1}") }.getOrNull() } ?: ""))
         } })
@@ -1157,7 +1157,7 @@ object FindPhone {
         }.onFailure { AppLog.w("find: no sound", it) }.getOrNull()
         runCatching {
             val effect = VibrationEffect.createWaveform(longArrayOf(0, 800, 400), 0)
-            val vibrator = ctx.getSystemService(VibratorManager::class.java).defaultVibrator
+            val vibrator = vibrator(ctx)
             if (android.os.Build.VERSION.SDK_INT >= 33) vibrator.vibrate(effect, android.os.VibrationAttributes.createForUsage(android.os.VibrationAttributes.USAGE_ALARM))
             else @Suppress("DEPRECATION") vibrator.vibrate(effect, AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build())
         }
@@ -1167,11 +1167,16 @@ object FindPhone {
 
     private var ctx: Context? = null
 
+    @Suppress("DEPRECATION")
+    private fun vibrator(c: Context): android.os.Vibrator =
+        if (android.os.Build.VERSION.SDK_INT >= 31) c.getSystemService(VibratorManager::class.java).defaultVibrator
+        else c.getSystemService(android.os.Vibrator::class.java)
+
     fun stop(c: Context? = ctx) = main.post {
         player?.let { runCatching { it.stop() }; it.release() }
         player = null
         c?.let {
-            runCatching { it.getSystemService(VibratorManager::class.java).defaultVibrator.cancel() }
+            runCatching { vibrator(it).cancel() }
             if (savedVolume >= 0) runCatching { it.getSystemService(AudioManager::class.java).setStreamVolume(AudioManager.STREAM_ALARM, savedVolume, 0) }
         }
         savedVolume = -1

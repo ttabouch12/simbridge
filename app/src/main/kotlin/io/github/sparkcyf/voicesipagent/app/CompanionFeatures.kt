@@ -79,6 +79,24 @@ object ContactNames {
     }
 }
 
+/** The SmsManager of [subId] (null = the default SIM). Android 11 has only the old static getters. */
+@Suppress("DEPRECATION")
+internal fun smsManagerFor(ctx: Context, subId: Int?): SmsManager? {
+    if (android.os.Build.VERSION.SDK_INT < 31)
+        return if (subId != null) SmsManager.getSmsManagerForSubscriptionId(subId) else SmsManager.getDefault()
+    val base = ctx.getSystemService(SmsManager::class.java) ?: return null
+    return if (subId != null) runCatching { base.createForSubscriptionId(subId) }.getOrDefault(base) else base
+}
+
+/** This SIM's own number, or null when the carrier didn't store it. */
+@android.annotation.SuppressLint("MissingPermission", "HardwareIds")
+@Suppress("DEPRECATION")
+internal fun ownNumber(ctx: Context, subId: Int): String? = runCatching {
+    if (android.os.Build.VERSION.SDK_INT >= 33)
+        ctx.getSystemService(android.telephony.SubscriptionManager::class.java).getPhoneNumber(subId)
+    else ctx.getSystemService(android.telephony.TelephonyManager::class.java).createForSubscriptionId(subId).line1Number
+}.getOrNull()?.takeIf { it.isNotBlank() }
+
 /**
  * Sends an SMS from this phone's SIM on behalf of the main phone. [onResult] fires once when the
  * radio has sent every part; [onDelivered] fires once if the network returns delivery reports
@@ -97,8 +115,7 @@ object SmsSender {
         }
         val dest = to.filter { it.isDigit() || it == '+' }
         if (dest.length < 3) { onResult(false, "invalid number"); return false }
-        val base = ctx.getSystemService(SmsManager::class.java) ?: run { onResult(false, "no SmsManager"); return false }
-        val sms = if (subId != null) runCatching { base.createForSubscriptionId(subId) }.getOrDefault(base) else base
+        val sms = smsManagerFor(ctx, subId) ?: run { onResult(false, "no SmsManager"); return false }
         val parts = sms.divideMessage(text)
         val token = System.nanoTime().toString()
         val app = ctx.applicationContext

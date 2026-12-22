@@ -26,15 +26,40 @@ import java.security.MessageDigest
  */
 internal object ScreenStream {
     private const val TAG = "VsaScreen"
+    /** Sent to the main phone, which offers pinch, rotation etc. only when the gateway knows them. */
+    private const val PROTOCOL = 2
     @Volatile private var server: ServerSocket? = null
-    @Volatile private var proc: Process? = null
+    @Volatile private var live: Session? = null
+    @Volatile private var worker: Thread? = null
+
+    /** One connection. Nothing here is shared, so a session that is still closing can't disturb the next. */
+    private class Session(val socket: Socket, val down: GcmFrames) {
+        val out = DataOutputStream(java.io.BufferedOutputStream(socket.getOutputStream(), 64 * 1024))
+        @Volatile var proc: Process? = null
+        /** The recorder was stopped on purpose and starts again. */
+        @Volatile var restarting = false
+        val closed get() = socket.isClosed
+        fun close() { runCatching { socket.close() }; runCatching { proc?.destroy() } }
+
+        fun restartVideo() { restarting = true; runCatching { proc?.destroy() } }
+
+        /** One frame: [type][payload]. */
+        fun packet(type: Byte, data: ByteArray, len: Int = data.size) {
+            val b = ByteArray(len + 1); b[0] = type; System.arraycopy(data, 0, b, 1, len)
+            down.write(out, b)
+        }
+    }
 
     const val FLAG_SCREEN_OFF = 1
     const val FLAG_AUDIO = 2
+    /** Follow the SIM phone's rotation instead of holding it upright. */
+    const val FLAG_ROTATE = 4
     private const val VIDEO: Byte = 0
     private const val AUDIO: Byte = 1
     private const val CLIP: Byte = 2
-    @Volatile private var restoreRotation: Pair<String, String>? = null
+    private const val SIZE: Byte = 3
+    private const val PONG: Byte = 4
+    private const val QUIET_MS = 8L
 
     /** [arg] = "port keyHex ivDownHex ivUpHex maxWidth bitRate flags". Returns "listening" or throws. */
     fun start(arg: String): String {
@@ -49,7 +74,7 @@ internal object ScreenStream {
         stop()
         val ss = ServerSocket().apply { reuseAddress = true; soTimeout = 15_000; bind(InetSocketAddress(port)) }
         server = ss
-        Thread({ serve(ss, key, ivDown, ivUp, opts) }, "screen-stream").apply { isDaemon = true; start() }
+        worker = Thread({ serve(ss, key, ivDown, ivUp, opts) }, "screen-stream").apply { isDaemon = true; start() }
         return "listening"
     }
 
@@ -57,89 +82,116 @@ internal object ScreenStream {
 
     fun stop(): String {
         runCatching { server?.close() }
-        runCatching { proc?.destroy() }
-        server = null; proc = null
+        live?.close()
+        // The old session puts rotation and panel back first; otherwise the next one saves its values.
+        worker?.join(2500)
+        server = null; live = null; worker = null
         return "stopped"
     }
 
     private fun serve(ss: ServerSocket, key: ByteArray, ivDown: ByteArray, ivUp: ByteArray, o: Opts) {
         val screenOff = o.flags and FLAG_SCREEN_OFF != 0
+        val rotate = o.flags and FLAG_ROTATE != 0
+        var session: Session? = null
+        var restoreRotation: Pair<String, String>? = null
         try {
             val s = ss.accept()
             ss.close()
             s.tcpNoDelay = true
             // Proof of the key: SHA-256(key) prefix, sent in clear by the client.
+            s.soTimeout = 5000
             val proof = ByteArray(16).also { DataInputStream(s.getInputStream()).readFully(it) }
             if (!MessageDigest.isEqual(proof, MessageDigest.getInstance("SHA-256").digest(key).copyOf(16))) {
                 Log.w(TAG, "rejected a client without the key"); s.close(); return
             }
-            val out = DataOutputStream(java.io.BufferedOutputStream(s.getOutputStream(), 64 * 1024))
+            s.soTimeout = 0
+            val c = Session(s, GcmFrames(key, ivDown)).also { session = it; live = it }
             val inp = DataInputStream(java.io.BufferedInputStream(s.getInputStream()))
-            down = GcmFrames(key, ivDown)
             val up = GcmFrames(key, ivUp)
-            // Portrait only while controlled (touch in landscape didn't line up), restored afterwards.
-            restoreRotation = Portrait.lock()
-            Thread.sleep(400)
-            val (w, h) = screenSize()
-            val vw = minOf(o.maxW, w) / 16 * 16
-            val vh = (h.toLong() * vw / w).toInt() / 16 * 16
-            down.write(out, java.nio.ByteBuffer.allocate(16).putInt(w).putInt(h).putInt(vw).putInt(vh).array())
-            Thread({ readInput(inp, up, s) }, "screen-input").apply { isDaemon = true; start() }
+            if (!rotate) { restoreRotation = Portrait.lock(); Thread.sleep(400) }
+            val first = Size.of(o.maxW)
+            c.down.write(c.out, first.bytes(PROTOCOL))
+            Thread({ readInput(inp, up, c) }, "screen-input").apply { isDaemon = true; start() }
             // Shared clipboard: what's copied here appears on the main phone.
             Thread({
                 var last = Clip.get()
-                while (!s.isClosed) {
+                while (!c.closed) {
                     runCatching { Thread.sleep(1000) }
                     val now = Clip.get()
-                    if (now != null && now != last && now != Clip.lastSet) runCatching { packet(out, CLIP, now.toByteArray()) }
+                    if (now != null && now != last && now != Clip.lastSet) runCatching { c.packet(CLIP, now.toByteArray()) }
                     last = now
                 }
             }, "screen-clip").apply { isDaemon = true; start() }
             // Keep the phone awake while controlled (and its panel dark, if asked).
             Thread({
-                while (!s.isClosed) {
+                while (!c.closed) {
                     runCatching { Thread.sleep(15_000) }
-                    if (s.isClosed) break
+                    if (c.closed) break
                     key(KeyEvent.KEYCODE_WAKEUP, long = false)
                     if (screenOff) DisplayPower.set(false)
                 }
             }, "screen-awake").apply { isDaemon = true; start() }
-            if (o.flags and FLAG_AUDIO != 0) Thread({ audio(out, s) }, "screen-audio").apply { isDaemon = true; start() }
-            pump(out, s, vw, vh, o.bitRate, screenOff)
+            if (o.flags and FLAG_AUDIO != 0) Thread({ audio(c) }, "screen-audio").apply { isDaemon = true; start() }
+            pump(c, first, o, screenOff, rotate)
         } catch (t: Throwable) {
             Log.i(TAG, "stream ended: ${t.message}")
         } finally {
-            runCatching { proc?.destroy() }
-            if (screenOff) DisplayPower.set(true)
+            session?.close()
+            if (session != null && screenOff) DisplayPower.set(true)
             restoreRotation?.let { Portrait.restore(it) }
-            restoreRotation = null
         }
     }
 
-    private lateinit var down: GcmFrames
+    /** The screen as it is turned right now, and the video size that fits it. */
+    private data class Size(val w: Int, val h: Int, val vw: Int, val vh: Int) {
+        fun bytes(extra: Int? = null): ByteArray = java.nio.ByteBuffer.allocate(if (extra == null) 16 else 20)
+            .putInt(w).putInt(h).putInt(vw).putInt(vh).apply { extra?.let { putInt(it) } }.array()
 
-    /** One frame: [type][payload]. */
-    private fun packet(out: DataOutputStream, type: Byte, data: ByteArray, len: Int = data.size) {
-        val b = ByteArray(len + 1); b[0] = type; System.arraycopy(data, 0, b, 1, len)
-        down.write(out, b)
+        companion object {
+            /** [maxW] limits the short side, so quality is the same upright and sideways. */
+            fun of(maxW: Int): Size {
+                val (w, h) = screenSize()
+                val short = minOf(w, h)
+                val target = minOf(maxW, short)
+                fun fit(v: Int) = (v.toLong() * target / short).toInt() / 16 * 16
+                return Size(w, h, fit(w), fit(h))
+            }
+        }
     }
 
-    /** Runs screenrecord (restarting it at its time limit) and sends one NAL unit per packet. */
-    private fun pump(out: DataOutputStream, s: Socket, vw: Int, vh: Int, bitRate: Int, screenOff: Boolean) {
+    /** Runs screenrecord (restarting it at its time limit or when the screen turns), one NAL unit per packet. */
+    private fun pump(c: Session, first: Size, o: Opts, screenOff: Boolean, rotate: Boolean) {
         var noLimit = true
         var failures = 0
-        while (!s.isClosed) {
+        var size = first
+        if (rotate) Thread({
+            while (!c.closed) {
+                runCatching { Thread.sleep(400) }
+                // Only stop the recorder here; the loop below starts it again with the new size.
+                val (w, h) = screenSize()
+                if (w != size.w || h != size.h) c.restartVideo()
+            }
+        }, "screen-rotation").apply { isDaemon = true; start() }
+        while (!c.closed) {
             // screenrecord fails while the display is off: wake it first.
             key(KeyEvent.KEYCODE_WAKEUP, long = false)
             Thread.sleep(300)
-            val cmd = mutableListOf("screenrecord", "--output-format=h264", "--size", "${vw}x$vh", "--bit-rate", bitRate.toString())
+            if (rotate) {
+                val now = Size.of(o.maxW)
+                if (now != size) { size = now; c.packet(SIZE, now.bytes()) }
+            }
+            val cmd = mutableListOf("screenrecord", "--output-format=h264", "--size", "${size.vw}x${size.vh}", "--bit-rate", o.bitRate.toString())
             if (noLimit) cmd += "--time-limit=0"
             cmd += "-"
-            val p = ProcessBuilder(cmd).redirectErrorStream(false).start().also { proc = it }
+            val p = ProcessBuilder(cmd).redirectErrorStream(false).start().also { c.restarting = false; c.proc = it }
             // Panel off only once recording runs: the picture keeps flowing, the glass stays dark.
-            if (screenOff) Thread { Thread.sleep(800); DisplayPower.set(false) }.start()
+            if (screenOff) Thread { Thread.sleep(800); if (!c.closed) DisplayPower.set(false) }.start()
             var sent = 0
-            splitNals(p.inputStream) { nal -> packet(out, VIDEO, nal); sent++ }
+            try {
+                splitNals(p.inputStream) { nal -> c.packet(VIDEO, nal); sent++ }
+            } catch (e: java.io.IOException) {
+                if (!c.restarting) throw e   // stopping the recorder closes the pipe under the reader
+            }
             p.destroy()
             if (sent > 0) { failures = 0; continue }
             // Older Android has no unlimited recording: retry with the 3-minute default.
@@ -150,7 +202,7 @@ internal object ScreenStream {
 
     /** Phone sound as raw 48 kHz stereo PCM (plenty of room on a LAN; no encoder delay). */
     @Suppress("MissingPermission")
-    private fun audio(out: DataOutputStream, s: Socket) {
+    private fun audio(c: Session) {
         val rate = 48_000
         val min = android.media.AudioRecord.getMinBufferSize(rate, android.media.AudioFormat.CHANNEL_IN_STEREO, android.media.AudioFormat.ENCODING_PCM_16BIT)
         val rec = runCatching {
@@ -161,9 +213,9 @@ internal object ScreenStream {
         val buf = ByteArray(3840)   // 20 ms
         try {
             rec.startRecording()
-            while (!s.isClosed) {
+            while (!c.closed) {
                 val n = rec.read(buf, 0, buf.size)
-                if (n > 0) packet(out, AUDIO, buf, n)
+                if (n > 0) c.packet(AUDIO, buf, n)
             }
         } catch (_: Throwable) {
         } finally {
@@ -171,7 +223,11 @@ internal object ScreenStream {
         }
     }
 
-    /** Splits an Annex-B H.264 byte stream at its start codes; each NAL is emitted with a 4-byte start code. */
+    /**
+     * Splits an Annex-B H.264 byte stream at its start codes; each NAL is emitted with a 4-byte start
+     * code. The encoder writes a frame in one go, so when the stream goes quiet the frame is complete:
+     * it is sent then, not when the next one starts (that kept the picture one change behind).
+     */
     internal fun splitNals(inp: InputStream, emit: (ByteArray) -> Unit) {
         val buf = java.io.ByteArrayOutputStream(64 * 1024)
         val start = byteArrayOf(0, 0, 0, 1)
@@ -197,14 +253,23 @@ internal object ScreenStream {
                 zeros = if (b == 0) zeros + 1 else 0
                 if (started) buf.write(b)
             }
+            if (started && buf.size() > 0 && inp.available() == 0) {
+                Thread.sleep(QUIET_MS)
+                if (inp.available() == 0) { flush(0); started = false; zeros = 0 }
+            }
         }
         flush(0)
     }
 
     // ------------------------------------------------------------ input
 
-    /** Commands, one per line: "d x y" / "m x y" / "u x y" touch, "k CODE" key, "l CODE" long press, "s text". */
-    private fun readInput(inp: DataInputStream, up: GcmFrames, s: Socket) {
+    /**
+     * One command per frame: "d x y" / "m x y" / "u x y" one finger, "p ACTION id x y [id x y ...]" any
+     * number of fingers, "w x y v h" mouse wheel, "k CODE" key, "l CODE" long press, "s text",
+     * "c text" clipboard, "v text" paste, "b notifications|settings|close" status bar,
+     * "i" new key frame, "q token" ping.
+     */
+    private fun readInput(inp: DataInputStream, up: GcmFrames, s: Session) {
         var downAt = 0L
         try {
             while (true) {
@@ -221,17 +286,48 @@ internal object ScreenStream {
                         e.source = InputDevice.SOURCE_TOUCHSCREEN
                         inject(e); e.recycle()
                     }
+                    'p' -> {
+                        val f = a.split(' ')
+                        val action = f[0].toInt()
+                        val n = (f.size - 1) / 3
+                        val now = SystemClock.uptimeMillis()
+                        if (action == MotionEvent.ACTION_DOWN) downAt = now
+                        val props = Array(n) { i -> MotionEvent.PointerProperties().apply { id = f[1 + i * 3].toInt(); toolType = MotionEvent.TOOL_TYPE_FINGER } }
+                        val pos = Array(n) { i -> MotionEvent.PointerCoords().apply {
+                            x = f[2 + i * 3].toFloat(); y = f[3 + i * 3].toFloat(); pressure = 1f; size = 1f } }
+                        val e = MotionEvent.obtain(downAt, now, action, n, props, pos, 0, 0, 1f, 1f, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0)
+                        inject(e); e.recycle()
+                    }
+                    'w' -> {
+                        val f = a.split(' ').map { it.toFloat() }
+                        val now = SystemClock.uptimeMillis()
+                        val props = arrayOf(MotionEvent.PointerProperties().apply { id = 0; toolType = MotionEvent.TOOL_TYPE_MOUSE })
+                        val pos = arrayOf(MotionEvent.PointerCoords().apply { x = f[0]; y = f[1]
+                            setAxisValue(MotionEvent.AXIS_VSCROLL, f[2]); setAxisValue(MotionEvent.AXIS_HSCROLL, f[3]) })
+                        val e = MotionEvent.obtain(now, now, MotionEvent.ACTION_SCROLL, 1, props, pos, 0, 0, 1f, 1f, 0, 0, InputDevice.SOURCE_MOUSE, 0)
+                        inject(e); e.recycle()
+                    }
+                    'b' -> ShellEnv.run("cmd", "statusbar", when (a) {
+                        "notifications" -> "expand-notifications"; "settings" -> "expand-settings"; else -> "collapse" })
+                    'i' -> s.restartVideo()
+                    'q' -> s.packet(PONG, a.toByteArray())
                     'k', 'l' -> key(a.toInt(), long = c == 'l')
                     // Clipboard from the main phone: 'c' copies it here, 'v' copies and pastes.
                     'c' -> Clip.set(a)
                     'v' -> { Clip.set(a); key(KeyEvent.KEYCODE_PASTE, long = false) }
-                    's' -> KeyCharacterMap.load(KeyCharacterMap.VIRTUAL_KEYBOARD).getEvents(a.toCharArray())?.forEach { inject(it) }
+                    's' -> {
+                        val keys = KeyCharacterMap.load(KeyCharacterMap.VIRTUAL_KEYBOARD).getEvents(a.toCharArray())
+                        if (keys != null) keys.forEach { inject(it) }
+                        else {   // letters the key map doesn't have (ğ, ş, Arabic, emoji...): paste them
+                            Clip.set(a); key(KeyEvent.KEYCODE_PASTE, long = false)
+                            Thread.sleep(150)   // the app reads the clipboard before the next letter replaces it
+                        }
+                    }
                 }
             }
         } catch (_: Throwable) {
         } finally {
-            runCatching { s.close() }
-            runCatching { proc?.destroy() }
+            s.close()
         }
     }
 
@@ -291,7 +387,14 @@ internal object ScreenStream {
 
     // ------------------------------------------------------------ helpers
 
+    /** Logical size of the main display: width and height swap when the phone is turned. */
     private fun screenSize(): Pair<Int, Int> {
+        runCatching {
+            val g = Class.forName("android.hardware.display.DisplayManagerGlobal").getMethod("getInstance").invoke(null)
+            val info = g.javaClass.getMethod("getDisplayInfo", Int::class.javaPrimitiveType).invoke(g, 0)!!
+            fun f(n: String) = info.javaClass.getField(n).getInt(info)
+            return f("logicalWidth") to f("logicalHeight")
+        }.onFailure { Log.w(TAG, "display info: ${it.message}") }
         val out = ShellEnv.run("wm", "size").out
         val m = Regex("(?:Override|Physical) size: (\\d+)x(\\d+)").findAll(out).lastOrNull() ?: return 1080 to 2340
         return m.groupValues[1].toInt() to m.groupValues[2].toInt()

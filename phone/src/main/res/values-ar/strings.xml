@@ -645,8 +645,6 @@
     <string name="bk_ask_text">%1$d ملف (%2$d ميجابايت) آمن على هاتف SIM. هل تريد إزالتها من هذا الهاتف لتوفير المساحة؟</string>
     <string name="bk_free">توفير المساحة</string>
     <string name="bk_keep">الإبقاء عليها</string>
-    <string name="eng_cerebras">سيرابرايس · GPT-OSS 120B</string>
-    <string name="eng_gemini">جوجل جيميناي 2.5 فلاش-لايت</string>
     <string name="ab_title">حجب الإعلانات على نقطة الاتصال الساخنة</string>
     <string name="ab_off">إيقاف</string>
     <string name="ab_active">حجب الإعلانات لجميع الأجهزة على نقطة اتصال الهاتف</string>
@@ -663,7 +661,6 @@
     <string name="ab_password">كلمة مرور لوحة التحكم: %1$s</string>
     <string name="ab_address">لوحة التحكم: %1$s (على نقطة الاتصال أيضاً http://pi.hole:8080)</string>
     <string name="ab_own_pihole">استخدام خادوم Pi-hole الخاص بي</string>
-    <string name="eng_groq20">GPT-OSS 20B · Groq</string>
     <string name="abd_row_sub">Pi-hole لكل جهاز على نقطة الاتصال</string>
     <string name="abd_tab_overview">نظرة عامة</string>
     <string name="abd_tab_queries">سجل الاستعلامات</string>
@@ -896,10 +893,6 @@
     <string name="fwd_add">إضافة وجهة</string>
     <string name="fwd_add_title">إضافة وجهة</string>
     <string name="fwd_edit">تعديل الوجهة</string>
-    <string name="fwd_t_telegram">تيليجرام</string>
-    <string name="fwd_t_whatsapp">واتساب</string>
-    <string name="fwd_t_discord">ديسكورد</string>
-    <string name="fwd_t_slack">سلاك</string>
     <string name="fwd_t_webhook">ويب هوك</string>
     <string name="fwd_f_name">الاسم</string>
     <string name="fwd_f_bot_token">رمز البوت</string>
@@ -925,8 +918,6 @@
     <string name="fwd_h_matrix">عنوان الخادم الرئيسي، معرف الغرفة (يبدأ بـ !) ورمز وصول للحساب المرسل.</string>
     <string name="fwd_h_webhook">يستقبل طلب POST يحتوي على JSON: from, text, message, time.</string>
     <string name="dl_row_sub">ملفات الويب والتورنت، يقوم هاتف SIM بتنزيلها</string>
-    <string name="fwd_t_gotify">غوتيفاي</string>
-    <string name="fwd_t_pushbullet">بوشبولت</string>
     <string name="fwd_t_matrix">مصفوفة</string>
     <string name="fwd_missed_calls">تحويل المكالمات الضائعة أيضاً</string>
     <string name="fwd_cmd_title">أوامر عبر الرسائل</string>
@@ -944,7 +935,6 @@
     <string name="direct_error">هاتف SIM: %1$s</string>
     <string name="bt_sub">الحل الأخير عند عدم وجود Wi-Fi إطلاقاً. المكالمات والرسائل فقط: البلوتوث بطيء (حوالي 1–2 ميجابت/ثانية).</string>
     <string name="bt_pair_how">اقتران الهواتف وتفعيل \"الوصول إلى الإنترنت\" لهاتف SIM</string>
-    <string name="direct_title">Wi-Fi مباشر</string>
     <string name="smart_net">حفظ البطارية 4G/5G</string>
     <string name="smart_net_sub">4G أثناء الخمول، 5G فقط أثناء استخدام أجهزة الحصة أو التحميل. تستهلك 5G طاقة بنسبة 6–11 % أكثر.</string>
     <string name="chk_restart">إعادة التشغيل تلقائياً</string>
@@ -960,7 +950,6 @@
     <string name="chk_wfc_fix">مفعل. إذا انقطعت المكالمات المقروبة بعد ثوانٍ، ألغِ تفعيل الاتصال الصوتي عبر Wi-Fi على هاتف الشريحة.</string>
     <string name="wa_title">واتساب برقم الشريحة</string>
     <string name="wa_text">احتفظ بتسجيل دخول واتساب على هاتف الشريحة. قم بتثبيت واتساب على هذا الهاتف، اختر كجهاز رفيق ومسح الرمز المعروض على هاتف الشريحة تحت الإعدادات، الأجهزة المقترنة. ستعمل المحادثات هنا أيضاً؛ افتح واتساب على هاتف الشريحة من وقت لآخر للحفاظ على الاتصال نشطاً.</string>
-    <string name="fwd_t_ntfy">الإشعارات</string>
     <string name="bt_sim_phone">الهاتف الذكي</string>
     <string name="bt_step_share">يشارك الهاتف الذكي اتصاله عبر البلوتوث</string>
     <string name="bt_step_pair">متصل بـ %1$s</string>
@@ -972,4 +961,33 @@
     <string name="bt_ready">جاهز: إذا انقطعت الواي فاي، ستستمر المكالمات والرسائل عبر البلوتوث.</string>
     <string name="pair_replace_warning">هذا يستبدل الهاتف الذي تستخدمه الآن. ستذهب مكالماتك ورسائلك عبر الجديد. إذا طلب منك ارتباط أو رسالة النقر، ألغ.</string>
     <string name="pair_replace">استبدال</string>
+    <string name="link_repair">تحديث: امسح رمز هاتف الشريحة مرة واحدة لتشغيل التشفير</string>
+    <string name="link_pair">اقترن بهاتف الشريحة</string>
+    <string name="link_no_wifi">اتصل بشبكة Wi-Fi المنزلية أو نقطة اتصال هاتف الشريحة أو رابط Bluetooth الاحتياطي</string>
+    <string name="link_looking">جارٍ البحث عن هاتف الشريحة…</string>
+    <string name="link_rejected">رفض هاتف الشريحة هذا الهاتف. امسح رمزه مرة أخرى</string>
+    <string name="link_key_changed">تغيّر مفتاح هاتف الشريحة. امسح رمزه مرة أخرى</string>
+    <string name="link_direct">جارٍ تجربة رابط Wi-Fi Direct…</string>
+    <string name="pw_show">إظهار كلمة المرور</string>
+    <string name="pw_hide">إخفاء كلمة المرور</string>
+    <string name="remote_connecting">جارٍ الاتصال…</string>
+    <string name="remote_reconnecting">جارٍ إعادة الاتصال…</string>
+    <string name="remote_live">مباشر</string>
+    <string name="remote_live_ms">%1$d ms · %2$d fps</string>
+    <string name="remote_failed">تعذّر الوصول إلى شاشة هاتف الشريحة</string>
+    <string name="remote_try_again">حاول مرة أخرى</string>
+    <string name="remote_controls">إظهار عناصر التحكم</string>
+    <string name="remote_more">المزيد</string>
+    <string name="remote_full_exit">الخروج من ملء الشاشة</string>
+    <string name="remote_rec">تسجيل الشاشة</string>
+    <string name="remote_rec_stop">إيقاف التسجيل</string>
+    <string name="remote_rec_saved">تم حفظ الفيديو في Movies/SimBridge</string>
+    <string name="remote_rec_failed">لم يتم تسجيل أي شيء</string>
+    <string name="remote_notifications">الإشعارات</string>
+    <string name="remote_quick_settings">الإعدادات السريعة</string>
+    <string name="remote_view_only">عرض فقط: اضغط للتحكم</string>
+    <string name="remote_view_only_opt">عرض فقط (دون لمس)</string>
+    <string name="remote_rotate">التدوير مع تطبيقات هاتف الشريحة</string>
+    <string name="remote_type_live">الكتابة على هاتف الشريحة</string>
+    <string name="remote_type_close">إغلاق لوحة المفاتيح</string>
 </resources>

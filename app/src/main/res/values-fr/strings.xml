@@ -328,4 +328,7 @@
     <string name="restricted_channel">Restrictions d\'arrière-plan</string>
     <string name="restricted_title">SimBridge Gateway ne peut pas s\'exécuter en arrière-plan</string>
     <string name="restricted_text">L\'utilisation de la batterie pour SimBridge Gateway est définie sur « Restreinte », donc les appels et les messages ne peuvent pas atteindre votre téléphone principal. Appuyez, ouvrez Batterie et choisissez « Non restreint ».</string>
+    <string name="gw_incall_music">Direct + flux en appel</string>
+    <string name="gw_incall_music_hint">Pour les téléphones Snapdragon où votre correspondant ne vous entend pas. Nouveau : si le micro de ce téléphone s\'entend pendant l\'appel, choisissez une autre méthode.</string>
+    <string name="mms_download_failed">[Un message avec image est arrivé, mais le téléphone SIM n\'a pas pu le télécharger. Demandez qu\'il soit renvoyé.]</string>
 </resources>

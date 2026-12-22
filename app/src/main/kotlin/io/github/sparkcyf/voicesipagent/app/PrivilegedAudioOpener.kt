@@ -20,6 +20,8 @@ class PrivilegedAudioOpener(
     private val format: () -> PcmFormat,
     private val createPort: (ParcelFileDescriptor, PcmFormat, (String) -> Unit) -> PcmSocketPort = ::PcmSocketPort,
 ) : CallAudioOpener {
+    override val mutesMicrophone get() = method() == AudioMethod.INCALL_MUSIC
+
     private val lock = Any()
     private var generation = 0L
     /** Ticket of the tap that is open right now, 0 when none. */

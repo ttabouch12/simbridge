@@ -13,6 +13,9 @@ interface CallAudioHandle {
  * layer; kept as an interface so telephony has no dependency on how audio is obtained.
  */
 fun interface CallAudioOpener {
+    /** True when the tap mutes the microphone itself, so Telecom's mute must stay off. */
+    val mutesMicrophone: Boolean get() = false
+
     /** Throws if audio is unavailable; [onLost] fires if the tap dies mid-call. */
     fun open(onLost: (String) -> Unit): CallAudioHandle
 

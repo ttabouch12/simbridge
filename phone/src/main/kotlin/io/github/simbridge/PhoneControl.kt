@@ -397,7 +397,7 @@ class PhoneControl(private val core: LinkCore) {
 
     private val _screen = MutableStateFlow<ScreenOffer?>(null)
     val screen: StateFlow<ScreenOffer?> = _screen
-    /** [flags]: 1 = keep the SIM phone's panel dark, 2 = forward its sound. */
+    /** [flags]: 1 = keep the SIM phone's panel dark, 2 = forward its sound, 4 = follow its rotation. */
     fun startScreen(maxWidth: Int, bitRate: Int, flags: Int): Boolean {
         _screen.value = null
         return send(JSONObject().put("op", "screen-start").put("w", maxWidth).put("bitrate", bitRate).put("flags", flags))

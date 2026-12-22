@@ -250,6 +250,9 @@ class Prefs(context: Context) {
     var remoteDark: Boolean
         get() = p.getBoolean("remote_dark", true)
         set(v) = p.edit().putBoolean("remote_dark", v).apply()
+    var remoteRotate: Boolean
+        get() = p.getBoolean("remote_rotate", true)
+        set(v) = p.edit().putBoolean("remote_rotate", v).apply()
     var remoteSound: Boolean
         get() = p.getBoolean("remote_sound", false)
         set(v) = p.edit().putBoolean("remote_sound", v).apply()

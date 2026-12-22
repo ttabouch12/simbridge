@@ -328,4 +328,7 @@
     <string name="restricted_channel">Ограничения фоновой работы</string>
     <string name="restricted_title">SimBridge Gateway не может работать в фоне</string>
     <string name="restricted_text">Для SimBridge Gateway выбран режим «Ограничено», поэтому звонки и сообщения не доходят до основного телефона. Нажмите, откройте «Батарея» и выберите «Без ограничений».</string>
+    <string name="gw_incall_music">Прямой + поток в вызове</string>
+    <string name="gw_incall_music_hint">Для телефонов на Snapdragon, где собеседник вас не слышит. Новое: если в разговоре слышен микрофон этого телефона, выберите другой способ.</string>
+    <string name="mms_download_failed">[Пришло сообщение с картинкой, но SIM-телефон не смог его загрузить. Попросите отправить ещё раз.]</string>
 </resources>

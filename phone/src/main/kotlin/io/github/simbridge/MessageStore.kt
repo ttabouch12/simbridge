@@ -103,7 +103,8 @@ class MessageStore(context: Context) : SQLiteOpenHelper(context, "messages.db", 
             gatewayAlert?.let { put("gateway_alert", it.id) }
         })
         // A new incoming text brings an archived conversation back to the list.
-        if (!outgoing) writableDatabase.execSQL("UPDATE c SET archived=0 WHERE k=?", arrayOf(keyOf(address)))
+        // (older texts loaded on demand arrive as read and leave it archived).
+        if (!outgoing && !read) writableDatabase.execSQL("UPDATE c SET archived=0 WHERE k=?", arrayOf(keyOf(address)))
         changed()
         return id
     }
@@ -132,6 +133,13 @@ class MessageStore(context: Context) : SQLiteOpenHelper(context, "messages.db", 
     /** Every message, oldest first (backup). */
     fun all(): List<Msg> = readableDatabase.rawQuery("SELECT * FROM m ORDER BY ts, id", null).use { c ->
         ArrayList<Msg>().apply { while (c.moveToNext()) add(c.msg()) }
+    }
+
+    /** Texts from before [before] that never left (the app was killed while sending) become FAILED. */
+    fun failInterrupted(before: Long) {
+        val n = writableDatabase.update("m", ContentValues().apply { put("status", Msg.FAILED) },
+            "out=1 AND status=${Msg.SENDING} AND ts<?", arrayOf(before.toString()))
+        if (n > 0) changed()
     }
 
     /** Status only moves forward (a late "sent" never hides "delivered"), except to FAILED. */
@@ -203,7 +211,7 @@ class MessageStore(context: Context) : SQLiteOpenHelper(context, "messages.db", 
 
     /** Marks a conversation unread again (its latest incoming message). */
     fun markUnread(key: String) {
-        writableDatabase.execSQL("UPDATE m SET rd=0 WHERE id=(SELECT MAX(id) FROM m WHERE k=? AND out=0)", arrayOf(key))
+        writableDatabase.execSQL("UPDATE m SET rd=0 WHERE id=(SELECT id FROM m WHERE k=? AND out=0 ORDER BY ts DESC, id DESC LIMIT 1)", arrayOf(key))
         changed()
     }
 
@@ -260,8 +268,9 @@ class MessageStore(context: Context) : SQLiteOpenHelper(context, "messages.db", 
             while (it.moveToNext()) unread[it.getString(0)] = it.getInt(1)
         }
         val out = ArrayList<Conversation>()
-        readableDatabase.rawQuery("SELECT m.* FROM m JOIN (SELECT k AS kk, MAX(id) AS mid FROM m GROUP BY k) t " +
-            "ON m.id = t.mid ORDER BY m.ts DESC", null).use {
+        readableDatabase.rawQuery("SELECT m.* FROM m JOIN (SELECT MAX(m.id) AS mid FROM m JOIN (SELECT k AS kk, MAX(ts) AS mts FROM m GROUP BY k) n " +
+            // Newest by time, not by id: older texts loaded later have higher ids.
+            "ON m.k = n.kk AND m.ts = n.mts GROUP BY m.k) t ON m.id = t.mid ORDER BY m.ts DESC", null).use {
             while (it.moveToNext()) {
                 val msg = it.msg()
                 val f = flags[msg.key]

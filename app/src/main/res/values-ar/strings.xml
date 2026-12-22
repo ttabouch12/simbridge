@@ -298,7 +298,6 @@
     <string name="iphone_server">خادم</string>
     <string name="iphone_texts">إرسال الرسائل إلى iPhone أيضاً</string>
     <string name="iphone_dial_how">للاتصال من iPhone عبر هذا SIM، ادخل في Linphone: sip:%1$s@%2$s?X-VSA-Dial=05XXXXXXXXX (يتم قبول المكالمات فقط من حساب iPhone الخاص بك).</string>
-    <string name="iphone_title">آيفون</string>
     <string name="close">إغلاق</string>
     <string name="szs_button">بدء Shizuku بدون كمبيوتر</string>
     <string name="szs_title">بدء Shizuku على هذا الهاتف</string>
@@ -329,4 +328,7 @@
     <string name="restricted_channel">قيود الخلفية</string>
     <string name="restricted_title">لا يمكن لـ SimBridge Gateway العمل في الخلفية</string>
     <string name="restricted_text">استخدام البطارية لـ SimBridge Gateway مضبوط على \"مقيد\"، لذا لن تصل المكالمات والرسائل إلى هاتفك الرئيسي. اضغط، افتح البطارية واختر \"غير مقيد\".</string>
+    <string name="gw_incall_music">مباشر + بث داخل المكالمة</string>
+    <string name="gw_incall_music_hint">لهواتف Snapdragon التي لا يسمعك فيها الطرف الآخر. جديد: إذا سُمع ميكروفون هذا الهاتف في المكالمة فاختر طريقة أخرى.</string>
+    <string name="mms_download_failed">[وصلت رسالة مصورة لكن هاتف الشريحة لم يتمكن من تنزيلها. اطلب إرسالها مرة أخرى.]</string>
 </resources>

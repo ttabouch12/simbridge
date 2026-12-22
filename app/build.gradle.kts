@@ -15,8 +15,8 @@ android {
         applicationId = "io.github.simbridge.gateway"
         minSdk = 30
         targetSdk = 36
-        versionCode = 529
-        versionName = "2.12.0"
+        versionCode = 530
+        versionName = "2.12.1-beta1"
         // Filter all transitive JNI libraries as well as PJSIP's own module outputs.
         ndk {
             //abiFilters += listOf("arm64-v8a", "x86_64")
@@ -53,6 +53,9 @@ android {
             keyPassword = signingProps["keyPassword"]
         }
     } else null
+
+    // CI runs lint for the problems that crash or show the wrong language; everything else is taste.
+    lint { checkOnly += setOf("NewApi", "MissingPermission", "MissingTranslation", "ExtraTranslation", "StringFormatMatches", "StringFormatInvalid") }
 
     buildTypes {
         release {

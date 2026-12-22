@@ -1,5 +1,35 @@
 # Changelog
 
+## SimBridge 2.12.1-beta1
+
+**Remote screen**
+- New look: dark frame around the picture, a live status with delay and frame rate, large Back /
+  Home / Recents keys, and everything else in a *More* sheet.
+- Pinch with two or more fingers, mouse wheel, and right click for Back.
+- Turns with the SIM phone's apps. Full screen turns this phone too, and the controls hide
+  themselves after a few seconds.
+- Type live: letters appear on the SIM phone as you type, including ğ, ş, Arabic and emoji.
+- Record the screen to a video, open notifications or quick settings, or only watch.
+- Less delay: the picture was always one change behind. Reconnecting is cleaner, and this phone
+  stays awake while the remote screen is open.
+- Both apps need this version for pinch, rotation, recording and the status bar buttons.
+
+**Main phone**
+- The same text sent twice within 15 minutes is no longer dropped as a copy.
+- Texts cut off while sending are marked as failed, so they can be sent again.
+- Scheduled texts wake the phone when they are due.
+- Loading older texts no longer changes the preview or brings back archived chats.
+- "The SIM phone's key changed" no longer stays after one mismatch.
+- The lock for remote controls was missing a permission.
+- Connection messages are translated; brand names are no longer translated.
+
+**SIM phone**
+- New audio method *Direct + in-call stream* for Snapdragon phones where the other person can't
+  hear you (#29). Experimental.
+- Picture messages that fail to download are tried again after 1, 5 and 30 minutes; if that fails
+  too, the main phone is told.
+- Android 11: sending texts, picking the SIM, and vibration for *Find my phone*.
+
 ## SimBridge 2.12.0-beta9
 
 - SIM phone: with battery use set to *Restricted*, Android refuses to run SimBridge Gateway in the

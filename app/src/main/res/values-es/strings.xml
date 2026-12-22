@@ -328,4 +328,7 @@
     <string name="restricted_channel">Restricciones en segundo plano</string>
     <string name="restricted_title">SimBridge Gateway no puede ejecutarse en segundo plano</string>
     <string name="restricted_text">El uso de batería para SimBridge Gateway está configurado como Restringido, por lo que las llamadas y mensajes no llegarán a tu teléfono principal. Toca, abre Batería y elige Sin restricciones.</string>
+    <string name="gw_incall_music">Directo + flujo en llamada</string>
+    <string name="gw_incall_music_hint">Para teléfonos Snapdragon en los que la otra persona no te oye. Nuevo: si en la llamada se oye el micrófono de este teléfono, elige otro método.</string>
+    <string name="mms_download_failed">[Llegó un mensaje con imagen, pero el teléfono SIM no pudo descargarlo. Pide que lo envíen de nuevo.]</string>
 </resources>

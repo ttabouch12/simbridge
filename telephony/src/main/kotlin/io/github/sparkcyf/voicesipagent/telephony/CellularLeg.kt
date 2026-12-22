@@ -71,7 +71,7 @@ class CellularLeg internal constructor(
                     if (media != null) { audio.invalidate(); publishMedia(null) }
                     if (!endpoint.canTap(this)) return abortAudio("call no longer eligible")
                     try {
-                        check(endpoint.acquireMute(this)) { "microphone mute state unavailable" }
+                        if (!endpoint.audioOpener.mutesMicrophone) check(endpoint.acquireMute(this)) { "microphone mute state unavailable" }
                     } catch (e: Exception) {
                         return abortAudio("microphone mute failed: ${e.javaClass.simpleName}")
                     }
