@@ -156,8 +156,8 @@ internal fun HeroCard(h: HealthState, takeover: Boolean, fix: Pair<String, () ->
     val (title, sub) = when {
         !takeover -> stringResource(R.string.forwarding_off) to stringResource(R.string.calls_stay)
         ok -> stringResource(R.string.forwarding_to_main) to stringResource(R.string.forwarding_to_main_details)
-        !h.sip.ready -> stringResource(R.string.main_not_connected) to stringResource(R.string.open_simbridge)
         h.shizuku != ShizukuConnector.State.CONNECTED -> stringResource(R.string.shizuku_not_running) to stringResource(R.string.shizuku_needed)
+        !h.sip.ready -> stringResource(R.string.main_not_connected) to stringResource(R.string.open_simbridge)
         else -> stringResource(R.string.setting_up) to h.readinessDetail
     }
     val tint = if (ok) Status.ok() else if (!takeover) MaterialTheme.colorScheme.outline else Status.bad()

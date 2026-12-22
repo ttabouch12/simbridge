@@ -210,13 +210,13 @@ private fun PairingGroup(rt: GatewayRuntime, current: String, onIphone: () -> Un
     val paired = current.isNotEmpty()
     if (!paired) Notice(Icons.Rounded.QrCode2, stringResource(R.string.pair_phone), stringResource(R.string.pair_to_start), stringResource(R.string.pair_phone), Status.warn()) {
         qrPassword = rt.resetPairing(); showQr = true }
-    Group(stringResource(R.string.main_phone), listOf(
-        { GroupRow(Icons.Rounded.QrCode2, stringResource(R.string.pair_phone),
+    Group(stringResource(R.string.main_phone), listOfNotNull(
+        if (!paired) null else { { GroupRow(Icons.Rounded.QrCode2, stringResource(R.string.pair_phone),
             if (paired) stringResource(R.string.encrypted_details, fp.take(8)) else stringResource(R.string.pair_to_start),
             if (paired) Tint.Green else Tint.Orange,
-            onClick = { qrPassword = if (current.isEmpty()) rt.resetPairing() else current; showQr = true }) },
-        { GroupRow(Icons.Rounded.Lock, stringResource(R.string.new_key), stringResource(R.string.new_key_details), Tint.Red,
-            onClick = { confirmReset = true }) },
+            onClick = { qrPassword = if (current.isEmpty()) rt.resetPairing() else current; showQr = true }) } },
+        if (!paired) null else { { GroupRow(Icons.Rounded.Lock, stringResource(R.string.new_key), stringResource(R.string.new_key_details), Tint.Red,
+            onClick = { confirmReset = true }) } },
         { GroupRow(Icons.Rounded.PhoneIphone, stringResource(R.string.iphone_title),
             if (IPhoneLink.config(ctx).ready) stringResource(R.string.iphone_row_on) else stringResource(R.string.iphone_row_off), Tint.Blue, onClick = onIphone) },
     ))
