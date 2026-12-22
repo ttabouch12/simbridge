@@ -6,29 +6,13 @@
     <string name="usb_tether">"Tethering USB"</string>
     <string name="refresh">"Actualiser"</string>
     <string name="advanced">"Avancé"</string>
-    <string name="status">"État"</string>
-    <string name="shizuku_helper">"Aide Shizuku"</string>
-    <string name="running">"En cours"</string>
-    <string name="not_running">"Non exécuté — %1$s"</string>
-    <string name="allow_shizuku">"Autoriser l\'accès Shizuku"</string>
     <string name="main_phone">"Téléphone principal"</string>
-    <string name="connected">"Connecté"</string>
     <string name="call_audio">"Accès audio d\'appel"</string>
-    <string name="ready">"Prêt"</string>
-    <string name="not_ready">"Non disponible pour le moment"</string>
-    <string name="battery">"Batterie"</string>
-    <string name="battery_charging">" · en charge"</string>
-    <string name="battery_unplugged">" · sur batterie"</string>
-    <string name="unknown">"Inconnu"</string>
     <string name="controls">"Commandes"</string>
     <string name="forward_calls">"Transférer appels &amp; SMS"</string>
     <string name="turning_off">"Éteint après cet appel"</string>
     <string name="turning_on">"Allumé après cet appel"</string>
-    <string name="calls_to_main">"Appels et SMS vers votre téléphone principal"</string>
-    <string name="calls_stay_here">"Hors connexion — ce téléphone sonne normalement"</string>
     <string name="companion_saver">"Économiseur de batterie compagnon"</string>
-    <string name="companion_saver_on">"Activé — seuls les appels, SMS et hotspot restent actifs"</string>
-    <string name="companion_saver_off">"Restreindre les autres apps, la localisation, le Bluetooth et le balayage"</string>
     <string name="no_sounds">"Pas de sons"</string>
     <string name="no_sounds_details">"Sonneries, notifications, sons de tactile et de charge"</string>
     <string name="no_vibration">"Pas de vibration"</string>
@@ -38,8 +22,6 @@
     <string name="oled_saver">"Économiseur OLED"</string>
     <string name="oled_saver_details">"Thème sombre et 60 Hz"</string>
     <string name="silent_in_call">"Garder ce téléphone silencieux pendant les appels"</string>
-    <string name="silent_in_call_details">"L\'appel est entendu uniquement sur le téléphone principal"</string>
-    <string name="advanced_settings">"Paramètres avancés &amp; diagnostics"</string>
     <string name="forwarding_off">"Transfert désactivé"</string>
     <string name="calls_stay">"Appels et SMS restent sur ce téléphone"</string>
     <string name="forwarding_to_main">"Transfert vers votre téléphone principal"</string>
@@ -50,14 +32,10 @@
     <string name="shizuku_needed">"Les appels ne peuvent pas être bridgés jusqu\'au démarrage"</string>
     <string name="setting_up">"Configuration en cours"</string>
     <string name="call_in_progress">"● Appel en cours"</string>
-    <string name="saver_enabled">" · avec économie d\'énergie activée"</string>
     <string name="connect_to">"Téléphone principal se connecte à"</string>
     <string name="no_network">"Pas de réseau"</string>
     <string name="no_network_details">"Connectez ce téléphone au Wi-Fi ou activez son hotspot"</string>
     <string name="copy">"Copier"</string>
-    <string name="security">"Sécurité"</string>
-    <string name="encrypted_link">"Lien chiffré"</string>
-    <string name="not_paired">"Non appairé"</string>
     <string name="encrypted_details">"TLS + SRTP. Seuls les téléphones ayant scanné le code de ce téléphone peuvent se connecter. Clé %1$s"</string>
     <string name="pair_to_start">"Appairez votre téléphone principal pour commencer"</string>
     <string name="pair_phone">"Appairer un téléphone"</string>
@@ -87,12 +65,7 @@
     <string name="off">"Éteint"</string>
     <string name="mms_enabled">"SimBridge Gateway est l\'application SMS de ce téléphone, les MMS et les textes de groupe parviennent à votre téléphone principal."</string>
     <string name="mms_disabled">"Android ne donne les MMS qu\'à l\'application SMS par défaut. Rendez SimBridge Gateway l\'application SMS ici ; les textes parviennent à votre téléphone principal de toute façon."</string>
-    <string name="make_sms_default">"Application SMS"</string>
-    <string name="change_default_apps">"Changer les applications par défaut"</string>
     <string name="recent_activity">"Activité récente"</string>
-    <string name="no_activity">"Rien pour le moment"</string>
-    <string name="hide_log">"Appuyez pour masquer"</string>
-    <string name="show_log">"Appuyez pour afficher le journal"</string>
     <string name="no_gateway_session">"Aucune session de passerelle"</string>
     <string name="gateway_active">"Passerelle active"</string>
     <string name="gateway_turning_off">"La passerelle s\'éteindra après la fin des appels en cours."</string>
@@ -188,8 +161,6 @@
     <string name="gw_call">Appel</string>
     <string name="gw_no_active_session">Aucune session active</string>
     <string name="gw_log">Journal</string>
-    <string name="gw_hide_advanced_settings">Masquer les paramètres avancés</string>
-    <string name="gw_advanced_settings">Paramètres avancés</string>
     <string name="gw_platform_integration">Intégration plateforme</string>
     <string name="gw_automatic">Automatique</string>
     <string name="gw_alongside_dialer">Aux côtés du combinateur</string>
@@ -212,10 +183,6 @@
     <string name="gw_diagnostics">Diagnostics</string>
     <string name="gw_waiting_for_helper">En attente d\'aide</string>
     <string name="gw_audio_access_and_frame_counters">Accès audio et compteurs de trames ne vérifient pas la livraison distante. Vérifiez les deux directions sur cet appareil.</string>
-    <string name="gw_support_development_optional">♡ Soutenir le développement (optionnel)</string>
-    <string name="gw_help_faq">Aide &amp; FAQ</string>
-    <string name="gw_hide">Masquer</string>
-    <string name="gw_show_help_recommended_clients">Afficher l\'aide / clients recommandés</string>
     <string name="gw_settings">Paramètres</string>
     <string name="gw_device_in_itself_mode_built">Mode appareil intégré (serveur SIP intégré)</string>
     <string name="gw_this_phone_hosts_the_sip">Ce téléphone héberge le registraire SIP ; votre softphone (ex. baresip) s\'enregistre directement dessus. Aucun PBX externe n\'est nécessaire, les champs PBX ci-dessous sont donc optionnels.</string>
@@ -266,7 +233,6 @@
     <string name="help_language_body">La langue de cette application. S\'applique immédiatement, pas de redémarrage nécessaire.</string>
     <string name="gw_got_it">Compris</string>
     <string name="gw_language">Langue</string>
-    <string name="gw_back">Retour</string>
     <string name="help_server_mode_body">Actif (recommandé) : ce téléphone est son propre serveur SIP. Votre softphone (ex. baresip) s\'enregistre directement dessus — aucun serveur/PBX externe n\'est nécessaire.\n\nDésactivé : la passerelle s\'enregistre sur un PBX SIP externe — entrez alors l\'hôte PBX / l\'utilisateur / le mot de passe ci-dessous.</string>
     <string name="help_lease_body">Combien de secondes conserver l\'enregistrement du softphone. Le softphone le rafraîchit environ toutes les moitié de ce temps. Plus grand = moins de rafraîchissements, plus tolérant au softphone dormant en arrière-plan. Le contact est conservé environ deux fois ce temps avant que la passerelle n\'abandonne. Par défaut 600 s.\n\nSi votre enregistrement expire régulièrement, augmentez-le (par ex. 1200) et soulevez les limites de batterie du softphone.</string>
     <string name="update_progress_channel">Progression de la mise à jour</string>
@@ -299,7 +265,6 @@
     <string name="iphone_texts">Envoyer des SMS vers l\'iPhone aussi</string>
     <string name="iphone_dial_how">Pour appeler depuis l\'iPhone via ce SIM, composez dans Linphone : sip:%1$s@%2$s?X-VSA-Dial=05XXXXXXXXX (seules les appels depuis le compte de votre iPhone sont acceptés).</string>
     <string name="close">Fermer</string>
-    <string name="szs_button">Démarrer Shizuku sans ordinateur</string>
     <string name="szs_title">Démarrer Shizuku sur ce téléphone</string>
     <string name="szs_intro">Pas d\'ordinateur nécessaire. Shizuku se couple via le débogage sans fil de ce téléphone. Chaque étape se coche lorsqu\'elle est terminée.</string>
     <string name="szs_wifi">Se connecter au Wi-Fi</string>

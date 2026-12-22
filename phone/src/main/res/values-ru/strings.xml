@@ -37,10 +37,8 @@
     <string name="dash_apn_sub">Выберите или добавьте точку доступа для мобильного интернета и MMS. Экспериментально: некоторые телефоны не дают их менять.</string>
     <string name="dash_audio_test">Работает ли на моём телефоне?</string>
     <string name="dash_audio_test_sub">Звонит на номер (по умолчанию на голосовую почту) через телефон с SIM 15 секунд и проверяет, что звук сети проходит.</string>
-    <string name="dash_battery">Батарея</string>
     <string name="dash_calls">Звонки</string>
     <string name="dash_charging">Заряжается</string>
-    <string name="dash_code">Код</string>
     <string name="dash_connected">Подключено</string>
     <string name="dash_data">Мобильный трафик</string>
     <string name="dash_data_unknown">Неизвестно: откройте SimBridge Gateway один раз при запущенном Shizuku.</string>
@@ -48,30 +46,24 @@
     <string name="dash_hotspot">Точка доступа (экспериментально)</string>
     <string name="dash_hotspot_clients">Устройства в точке доступа (%1$d)</string>
     <string name="dash_hotspot_off">Точка доступа выключена.</string>
-    <string name="dash_hotspot_sub">Некоторые телефоны не позволяют делать это удалённо</string>
     <string name="dash_locate">Найти телефон с SIM</string>
     <string name="dash_locate_failed">Нет координат: телефон с SIM не смог определить местоположение.</string>
     <string name="dash_locate_now">Найти</string>
     <string name="dash_locate_sub">Один раз получает местоположение телефона с SIM (геолокация включается только для этого).</string>
     <string name="dash_mobile_data">Мобильный интернет</string>
-    <string name="dash_mobile_data_sub">Интернет для точки доступа и телефона с SIM</string>
     <string name="dash_month">За месяц</string>
     <string name="dash_network_mode">Максимальная сеть</string>
     <string name="dash_no_clients">Нет подключённых устройств.</string>
     <string name="dash_no_sim">SIM не найдена (шлюзу нужно разрешение «Телефон»).</string>
     <string name="dash_offline">Не подключено</string>
     <string name="dash_open_map">Открыть на карте</string>
-    <string name="dash_remote">Удалённое управление</string>
     <string name="dash_restart">Перезапустить связь</string>
     <string name="dash_ring">Позвонить на него</string>
     <string name="dash_roaming">роуминг</string>
     <string name="dash_run_test">Проверить</string>
-    <string name="dash_saver">Экономия заряда</string>
-    <string name="dash_saver_sub">Ограничивает другие приложения и выключает звуки телефона с SIM</string>
     <string name="dash_share_result">Поделиться результатом (список совместимости)</string>
     <string name="dash_sim_phone">Телефон с SIM</string>
     <string name="dash_sims">SIM-карты</string>
-    <string name="dash_stop">Стоп</string>
     <string name="dash_test_number">Номер для звонка</string>
     <string name="dash_text_sim">Новые сообщения отправляются с</string>
     <string name="dash_today">Сегодня</string>
@@ -86,8 +78,6 @@
     <string name="dash_waiting">Ожидание телефона с SIM…</string>
     <string name="delete">Удалить</string>
     <string name="delete_conv">Удалить переписку</string>
-    <string name="delete_conv_q">Удалить переписку?</string>
-    <string name="delete_conv_text">Сообщения с %1$s будут удалены из SimBridge (и их копии из приложения «Сообщения»). На телефоне с SIM они останутся.</string>
     <string name="finish_setup">Завершите настройку</string>
     <string name="looking">Поиск телефона с SIM…</string>
     <string name="mark_read">Отметить как прочитанное</string>
@@ -155,7 +145,6 @@
     <string name="set_check_now">Проверить сейчас</string>
     <string name="set_connected_via">Подключено через %1$s (%2$s)</string>
     <string name="set_connection">Подключение</string>
-    <string name="set_download">Скачать</string>
     <string name="set_footer">Телефон с SIM находится автоматически в домашней сети Wi-Fi и через его точку доступа. Адреса вводить не нужно.</string>
     <string name="set_mirror">Показывать сообщения в приложении «Сообщения»</string>
     <string name="set_mirror_adb">Android разрешает добавлять сообщения только приложению для SMS по умолчанию. Разрешите SimBridge один раз с компьютера:\n</string>
@@ -166,7 +155,7 @@
     <string name="set_more_title">Контакты и удалённый доступ</string>
     <string name="set_open_accounts">Открыть аккаунты для звонков</string>
     <string name="set_pair">Подключение к телефону с SIM</string>
-    <string name="set_pair_how">На телефоне с SIM нажмите «Свяжите телефон» и отсканируйте код здесь.</string>
+    <string name="set_pair_how">На телефоне с SIM нажмите «Подключить телефон» и отсканируйте код здесь.</string>
     <string name="set_paired">Подключено. Звонки и сообщения зашифрованы (TLS + SRTP) и идут только на телефон с SIM с ключом %1$s…</string>
     <string name="set_record_all">Записывать все звонки</string>
     <string name="set_recording">Запись звонков</string>
@@ -192,7 +181,6 @@
     <string name="start_chat">Начать чат</string>
     <string name="stop_recording">Остановить запись</string>
     <string name="switch_keyboard">Сменить клавиатуру</string>
-    <string name="tab_dashboard">Панель</string>
     <string name="tab_messages">Сообщения</string>
     <string name="tab_settings">Настройки</string>
     <string name="text_hint">Сообщение</string>
@@ -225,10 +213,6 @@
     <string name="set_otp_text">Коды из входящих SMS копируются, чтобы клавиатура могла их вставить.</string>
     <string name="set_otp_switch">Копировать коды автоматически</string>
     <string name="edit">Изменить</string>
-    <string name="dash_tab_overview">Обзор</string>
-    <string name="dash_tab_controls">Управление</string>
-    <string name="dash_tab_data">Данные</string>
-    <string name="dash_tab_places">Места</string>
     <string name="dash_data_hide">Скрыть подробности</string>
     <string name="remote_unlock">Разблокировать</string>
     <string name="remote_unlock_text">Экран блокировки скрыт от трансляции, поэтому он чёрный. Введите PIN, и он будет набран на SIM-телефоне. Он не сохраняется.</string>
@@ -523,7 +507,6 @@
     <string name="upd_gw_old">SIM-телефон: SimBridge Gateway %1$s, доступно обновление %2$s</string>
     <string name="upd_gw_now">Обновить SIM-телефон</string>
     <string name="upd_gw_asked">SIM-телефон обновляется…</string>
-    <string name="display_options">Параметры отображения</string>
     <string name="eng_cerebras_n">Так же точен, как Groq 120B, часто быстрее. Нужен бесплатный ключ Cerebras.</string>
     <string name="eng_device">На устройстве (Google ML Kit)</string>
     <string name="eng_device_n">Офлайн и конфиденциально, наименее точно. Нет в сборке F-Droid.</string>
@@ -531,10 +514,6 @@
     <string name="eng_groq120">Groq · GPT-OSS 120B (рекомендуется)</string>
     <string name="eng_groq120_n">Точно и быстро (около 0,3–0,6 с). Использует ключ Groq.</string>
     <string name="eng_groq20_n">Самый быстрый (около 0,2–0,4 с), чуть менее точный. Использует ключ Groq.</string>
-    <string name="mode_amoled_black">Чёрная AMOLED</string>
-    <string name="mode_dark">Тёмная</string>
-    <string name="mode_light">Светлая</string>
-    <string name="mode_system_default">Как в системе</string>
     <string name="set_cerebras_key">API-ключ Cerebras (бесплатно)</string>
     <string name="set_gemini_key">API-ключ Google AI Studio (бесплатно)</string>
     <string name="set_get_key">Бесплатный ключ: %1$s</string>
@@ -647,8 +626,6 @@
     <string name="ab_battery_note">Использует дополнительную батарею на SIM-teleфоне, пока включена точка доступа.</string>
     <string name="ab_turn_on">Включить</string>
     <string name="ab_open">Открыть дашборд</string>
-    <string name="ab_password">Пароль дашборда: %1$s</string>
-    <string name="ab_address">Дашборд: %1$s (на точке доступа также http://pi.hole:8080)</string>
     <string name="ab_own_pihole">Использовать свой собственный сервер Pi-hole</string>
     <string name="abd_row_sub">Pi-hole для каждого устройства в хотспоте</string>
     <string name="abd_tab_overview">Обзор</string>
@@ -792,7 +769,6 @@
     <string name="abd_cl_last">Последний раз замечен</string>
     <string name="abd_cl_queries">Запросы</string>
     <string name="abd_cl_rename">Переименовать</string>
-    <string name="abd_cl_name">Имя</string>
     <string name="abd_save">Сохранить</string>
     <string name="abd_cancel">Отмена</string>
     <string name="abd_add">Добавить</string>
@@ -914,16 +890,12 @@
     <string name="fwd_cmd_pin">PIN (от 4 до 8 цифр)</string>
     <string name="fwd_cmd_numbers">Только от этих номеров (необязательно)</string>
     <string name="bt_backup">Резервное копирование через Bluetooth</string>
-    <string name="bt_backup_on">Вкл · долгое нажатие для сопряжения</string>
-    <string name="bt_backup_help">Резервное копирование через Bluetooth включено. Один раз: сопрягите два телефона в настройках Bluetooth (долгое нажатие на этот элемент) и включите \"Доступ в интернет\" для SIM-телефона. При отсутствии Wi-Fi звонки, сообщения и управление будут работать через Bluetooth, но медленнее.</string>
-    <string name="bt_backup_calls">Звонки и сообщения · долгое нажатие для сопряжения</string>
     <string name="links_title">Резервные каналы</string>
     <string name="links_now">Подключено через %1$s. Эти каналы используются, когда телефоны не могут соединиться по обычному Wi-Fi.</string>
     <string name="links_offline">Не подключено к SIM-телефону. Эти каналы используются, когда телефоны не могут соединиться по обычному Wi-Fi.</string>
     <string name="direct_sub">Быстрое соединение напрямую с SIM-телефоном, когда этот телефон находится в другой сети Wi-Fi. Этот телефон сохраняет свой Wi-Fi для интернета.</string>
     <string name="direct_error">SIM-телефон: %1$s</string>
     <string name="bt_sub">Последний вариант при полном отсутствии Wi-Fi. Только звонки и сообщения: Bluetooth медленный (около 1–2 Мбит/с).</string>
-    <string name="bt_pair_how">Сопрягите телефоны и включите «Доступ в интернет» для SIM-телефона</string>
     <string name="smart_net">Экономия заряда батареи 4G/5G</string>
     <string name="smart_net_sub">4G в режиме простоя, 5G только при использовании точки доступа или загрузок. 5G расходует примерно на 6–11 % больше энергии.</string>
     <string name="chk_restart">Перезагрузка происходит сама</string>
@@ -991,5 +963,5 @@
     <string name="onb_title">Подключите телефон с SIM</string>
     <string name="onb_1">Установите SimBridge Gateway на телефон, в котором стоит SIM-карта.</string>
     <string name="onb_2">Подключите оба телефона к одной сети Wi-Fi или к точке доступа телефона с SIM.</string>
-    <string name="onb_3">На телефоне с SIM нажмите «Свяжите телефон» и отсканируйте код здесь.</string>
+    <string name="onb_3">На телефоне с SIM нажмите «Подключить телефон» и отсканируйте код здесь.</string>
 </resources>

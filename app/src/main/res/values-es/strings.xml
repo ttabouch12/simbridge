@@ -6,29 +6,13 @@
     <string name="usb_tether">"Tethering USB"</string>
     <string name="refresh">"Actualizar"</string>
     <string name="advanced">"Avanzado"</string>
-    <string name="status">"Estado"</string>
-    <string name="shizuku_helper">"Ayuda de Shizuku"</string>
-    <string name="running">"En ejecución"</string>
-    <string name="not_running">"No en ejecución — %1$s"</string>
-    <string name="allow_shizuku">"Permitir acceso a Shizuku"</string>
     <string name="main_phone">"Teléfono principal"</string>
-    <string name="connected">"Conectado"</string>
     <string name="call_audio">"Acceso a audio de llamada"</string>
-    <string name="ready">"Listo"</string>
-    <string name="not_ready">"No disponible todavía"</string>
-    <string name="battery">"Batería"</string>
-    <string name="battery_charging">" · en carga"</string>
-    <string name="battery_unplugged">" · con batería"</string>
-    <string name="unknown">"Desconocido"</string>
     <string name="controls">"Controles"</string>
     <string name="forward_calls">"Reenviar llamadas y SMS"</string>
     <string name="turning_off">"Apagando después de esta llamada"</string>
     <string name="turning_on">"Encendiendo después de esta llamada"</string>
-    <string name="calls_to_main">"Llamadas y SMS van a tu teléfono principal"</string>
-    <string name="calls_stay_here">"Apagado — este teléfono suena normalmente"</string>
     <string name="companion_saver">"Ahorrador de energía del compañero"</string>
-    <string name="companion_saver_on">"Activado — solo llamadas, SMS y punto de acceso permanecen activos"</string>
-    <string name="companion_saver_off">"Restringir otras apps, ubicación, Bluetooth y escaneo"</string>
     <string name="no_sounds">"Sin sonidos"</string>
     <string name="no_sounds_details">"Tonos de llamada, notificaciones, toques y sonidos de carga"</string>
     <string name="no_vibration">"Sin vibración"</string>
@@ -38,8 +22,6 @@
     <string name="oled_saver">"Ahorrador OLED"</string>
     <string name="oled_saver_details">"Modo oscuro y 60 Hz"</string>
     <string name="silent_in_call">"Mantener este teléfono silencioso durante llamadas"</string>
-    <string name="silent_in_call_details">"La llamada solo se escucha en el teléfono principal"</string>
-    <string name="advanced_settings">"Configuración avanzada y diagnósticos"</string>
     <string name="forwarding_off">"Reenvío desactivado"</string>
     <string name="calls_stay">"Llamadas y mensajes se mantienen en este teléfono"</string>
     <string name="forwarding_to_main">"Reenvío a tu teléfono principal"</string>
@@ -50,14 +32,10 @@
     <string name="shizuku_needed">"No se pueden puentear llamadas hasta que inicie"</string>
     <string name="setting_up">"Configurando"</string>
     <string name="call_in_progress">"● Llamada en progreso"</string>
-    <string name="saver_enabled">" · con ahorro de energía activado"</string>
     <string name="connect_to">"Teléfono principal se conecta a"</string>
     <string name="no_network">"Sin red"</string>
     <string name="no_network_details">"Conecta este teléfono a Wi-Fi o activa su punto de acceso"</string>
     <string name="copy">"Copiar"</string>
-    <string name="security">"Seguridad"</string>
-    <string name="encrypted_link">"Enlace cifrado"</string>
-    <string name="not_paired">"No emparejado aún"</string>
     <string name="encrypted_details">"TLS + SRTP. Solo teléfonos que escaneen el código de este teléfono pueden conectarse. Clave %1$s"</string>
     <string name="pair_to_start">"Empareja tu teléfono principal para comenzar"</string>
     <string name="pair_phone">"Emparejar un teléfono"</string>
@@ -87,12 +65,7 @@
     <string name="off">"Apagado"</string>
     <string name="mms_enabled">"SimBridge Gateway es la app de SMS de este teléfono, por lo que los MMS y los mensajes grupales llegan a tu teléfono principal."</string>
     <string name="mms_disabled">"Android solo da MMS a la app de SMS predeterminada. Haz de SimBridge Gateway la app de SMS aquí; los mensajes aún llegan a tu teléfono principal de cualquier manera."</string>
-    <string name="make_sms_default">"Hacer app de SMS"</string>
-    <string name="change_default_apps">"Cambiar apps predeterminadas"</string>
     <string name="recent_activity">"Actividad reciente"</string>
-    <string name="no_activity">"Aún nada"</string>
-    <string name="hide_log">"Toca para ocultar"</string>
-    <string name="show_log">"Toca para ver el log"</string>
     <string name="no_gateway_session">"No hay sesión de gateway"</string>
     <string name="gateway_active">"Puente de gateway activo"</string>
     <string name="gateway_turning_off">"El gateway se apagará después de que terminen las llamadas actuales."</string>
@@ -188,8 +161,6 @@
     <string name="gw_call">Llamar</string>
     <string name="gw_no_active_session">No hay sesión activa</string>
     <string name="gw_log">Registro</string>
-    <string name="gw_hide_advanced_settings">Ocultar ajustes avanzados</string>
-    <string name="gw_advanced_settings">Ajustes avanzados</string>
     <string name="gw_platform_integration">Integración de plataforma</string>
     <string name="gw_automatic">Automático</string>
     <string name="gw_alongside_dialer">Junto al dialer</string>
@@ -212,10 +183,6 @@
     <string name="gw_diagnostics">Diagnósticos</string>
     <string name="gw_waiting_for_helper">Esperando al ayudante</string>
     <string name="gw_audio_access_and_frame_counters">Acceso de audio y contadores de frames no verifican entrega remota. Verifique ambas direcciones en este dispositivo.</string>
-    <string name="gw_support_development_optional">♡ Apoyo al desarrollo (opcional)</string>
-    <string name="gw_help_faq">Ayuda y Preguntas Frecuentes</string>
-    <string name="gw_hide">Ocultar</string>
-    <string name="gw_show_help_recommended_clients">Mostrar ayuda / clientes recomendados</string>
     <string name="gw_settings">Configuración</string>
     <string name="gw_device_in_itself_mode_built">Modo dispositivo propio (servidor SIP integrado)</string>
     <string name="gw_this_phone_hosts_the_sip">Este teléfono alberga el registrador SIP; su softphone (p. ej. baresip) se registra directamente en él. No se necesita PBX externo, por lo que los campos de PBX son opcionales.</string>
@@ -267,7 +234,6 @@
     <string name="help_language_body">El idioma de esta app. Se aplica inmediatamente, no se necesita reinicio.</string>
     <string name="gw_got_it">Entendido</string>
     <string name="gw_language">Idioma</string>
-    <string name="gw_back">Atrás</string>
     <string name="help_audio_method_body">LA configuración más importante para problemas de audio — depende del modelo del teléfono.\n\n• Telepatía directa — captura directa del camino de telefonía (funciona en muchos teléfonos Qualcomm, incl. Nubia).\n• Redirección de llamada — la redirección oficial de audio de llamada (Android 13+); falla en algunos dispositivos.\n• Automático — elige por ti, a veces equivocadamente.\n\nCómo comprobar: activa el «registro de depuración pjsip», realiza una llamada, busca la línea del log «tap closed … method=… backendFailures=…». El método correcto muestra backendFailures VACÍO y los dos lados se escuchan. Si hay silencio o «record read 0», cambia el método y llama de nuevo.</string>
     <string name="update_progress_channel">Progreso de actualización</string>
     <string name="update_downloading">Descargando SimBridge Gateway %1$s</string>
@@ -299,7 +265,6 @@
     <string name="iphone_texts">Enviar mensajes al iPhone también</string>
     <string name="iphone_dial_how">Para llamar desde el iPhone a través de este SIM, marca en Linphone: sip:%1$s@%2$s?X-VSA-Dial=05XXXXXXXXX (solo se aceptan llamadas desde la cuenta de tu iPhone).</string>
     <string name="close">Cerrar</string>
-    <string name="szs_button">Iniciar Shizuku sin computadora</string>
     <string name="szs_title">Iniciar Shizuku en este teléfono</string>
     <string name="szs_intro">No se necesita computadora. Shizuku se empareja con la depuración inalámbrica de este teléfono. Cada paso se marca cuando está listo.</string>
     <string name="szs_wifi">Conectar a Wi-Fi</string>
