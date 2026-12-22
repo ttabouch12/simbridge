@@ -184,11 +184,17 @@ class SipUserAgent(
             if (config.serverMode) done.countDown() else sendRegister(0, null) { done.countDown() }
         }
         done.await(timeoutMs, TimeUnit.MILLISECONDS)
+        // Wait for the close: shutdown() drops tasks that are still queued, and an agent that kept
+        // its sockets held the port (or stayed registered) next to the one that replaced it.
+        val closed = CountDownLatch(1)
         post {
-            if (::transport.isInitialized) transport.close()
-            started = false
-            setStatus(false, "stopped")
+            try {
+                if (::transport.isInitialized) transport.close()
+                started = false
+                setStatus(false, "stopped")
+            } finally { closed.countDown() }
         }
+        closed.await(3, TimeUnit.SECONDS)
         executor.shutdown()
     }
 

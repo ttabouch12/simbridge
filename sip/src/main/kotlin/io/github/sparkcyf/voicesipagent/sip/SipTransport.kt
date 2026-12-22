@@ -258,7 +258,13 @@ internal class TlsServerTransport(
     private val server: SSLServerSocket = (sslContext.serverSocketFactory.createServerSocket() as SSLServerSocket).apply {
         reuseAddress = true
         enabledProtocols = supportedProtocols.filter { it == "TLSv1.3" }.toTypedArray().ifEmpty { arrayOf("TLSv1.2") }
-        bind(InetSocketAddress(port), 8)
+        // After a restart the previous listener can hold the port for a moment.
+        for (i in 1..30) {
+            try { bind(InetSocketAddress(port), 8); break } catch (e: java.net.BindException) {
+                if (i == 30) { runCatching { close() }; throw e }
+                Thread.sleep(100)
+            }
+        }
     }
     private val conns = ConcurrentHashMap<InetSocketAddress, SipConnection>()
     @Volatile private var closed = false
@@ -312,7 +318,7 @@ internal class TlsServerTransport(
 
     fun close() {
         closed = true
-        runCatching { server.close() }
+        runCatching { server.close() }.onFailure { log.warn("TLS listener did not close", it) }
         conns.values.toList().forEach { it.close() }
     }
 

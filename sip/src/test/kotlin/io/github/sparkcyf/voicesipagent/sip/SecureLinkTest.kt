@@ -356,4 +356,21 @@ class SecureLinkTest {
             a.stop(500); b.stop(500); gw.stop(500)
         }
     }
+
+    /** A restarted gateway must take over its port: the old listener kept it, with the old key. */
+    @Test
+    fun restartReleasesThePortEveryTime() {
+        val ks = gatewayKey() ?: return
+        val kmf = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm()).apply { init(ks, "changeit".toCharArray()) }
+        val port = java.net.ServerSocket(0).use { it.localPort }
+        repeat(15) { i ->
+            val gw = SipUserAgent(SipConfig(SipAccount(server = "", username = "gateway", password = ""), localPort = 0, serverMode = true,
+                registrarPassword = "s3cret", tls = TlsSettings(TlsPinning.serverContext(kmf.keyManagers), port), udpEnabled = false), log)
+            gw.start()
+            repeat(100) { if (gw.tlsPort == null) Thread.sleep(20) }
+            assertEquals("start $i", port, gw.tlsPort)
+            gw.stop(500)
+            assertTrue("port still open after stop $i", runCatching { java.net.Socket("127.0.0.1", port).close() }.isFailure)
+        }
+    }
 }
