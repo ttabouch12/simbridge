@@ -23,11 +23,14 @@ interface Radio {
 class WifiSwitch(private val radio: Radio, private val log: (String) -> Unit) {
     @Volatile var busy = false
         private set
-    private val failures = HashMap<String, Int>()
-    private val retryAt = HashMap<String, Long>()
+    private val failures = java.util.concurrent.ConcurrentHashMap<String, Int>()
+    private val retryAt = java.util.concurrent.ConcurrentHashMap<String, Long>()
 
     /** A place that just failed is left alone for a while (2, 10, then 30 minutes). */
     fun mayTry(ssid: String, now: Long): Boolean = now >= (retryAt[ssid] ?: 0)
+
+    /** The places were edited (a corrected password, say): try them again at once. */
+    fun forget() { failures.clear(); retryAt.clear() }
 
     /** Joins [ssid] and turns the hotspot off. False: could not join; the hotspot is as before. */
     fun join(ssid: String, password: String, now: Long): Boolean = exclusive(false) {

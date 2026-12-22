@@ -203,7 +203,10 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
             "screen-stop" -> privilegedRaw("screen-stop", "")
             "wifi-saved" -> send(JSONObject().put("op", "wifi-saved").put("list",
                 JSONArray(privilegedRaw("wifi-saved", "").takeUnless { it.startsWith("error") }.orEmpty().lines().filter { it.isNotBlank() })), from)
-            "places" -> prefs.edit().putString("places", o.toString()).apply()
+            "places" -> {
+                if (prefs.getString("places", "") != o.toString()) wifiSwitch.forget()
+                prefs.edit().putString("places", o.toString()).apply()
+            }
             "at-place" -> atPlace(o.optString("ssid"), o.optString("pw"), from)
             else -> AppLog.w("control: unknown op ${o.optString("op").take(20)}")
         }

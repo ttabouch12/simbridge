@@ -23,6 +23,7 @@ object Places {
 
     /** Registers (or clears) the saved places as Wi-Fi suggestions. Android asks once to allow them. */
     fun apply(ctx: Context, core: LinkCore) {
+        notBefore.clear(); lastAsk = 0
         val wm = ctx.getSystemService(WifiManager::class.java) ?: return
         runCatching { wm.removeNetworkSuggestions(emptyList()) }   // empty list = remove all of ours
         if (!core.prefs.placesAuto) return
