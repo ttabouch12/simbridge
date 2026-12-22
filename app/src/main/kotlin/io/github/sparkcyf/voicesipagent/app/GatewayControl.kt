@@ -686,6 +686,7 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
         val now = System.currentTimeMillis()
         // Not in the middle of a call: the switch cuts the link for some seconds.
         if (ssid.isBlank() || rt.health.value.session != null || !wifiSwitch.mayTry(ssid, now)) return
+        send(JSONObject().put("op", "place-start").put("name", ssid), from)
         switcher.execute {
             val ok = awake { wifiSwitch.join(ssid, pw, now) }
             if (ok) { rt.announceAgain(); prefs.edit().putString("at_place", ssid).apply(); hotspotOffByHand = false; watchWifiLoss() }

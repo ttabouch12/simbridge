@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -56,7 +57,7 @@ import io.github.sparkcyf.voicesipagent.app.R
  * SimBridge design language (see docs/DESIGN.md):
  * - Material 3 with the phone's own colours (Material You); status colours only for state.
  * - Four places at the bottom: Messages, Calls, SIM phone, Settings. Everything else is one level
- *   down, opened from a list row, with a back arrow.
+ *   down, opened from a list row, with a back arrow that returns to where you came from.
  * - Lists are grouped: rows of one topic sit together in one rounded container (as in Android's
  *   own Settings), 2 dp apart, with a short label above the group.
  * - Things you switch are tiles (like Quick Settings): filled when on, plain when off, a spinner
@@ -132,8 +133,6 @@ fun Group(label: String? = null, rows: List<@Composable () -> Unit>) {
     }
 }
 
-/** One row: tinted icon, title, optional summary, optional trailing content (or a chevron when it opens a page). */
-@OptIn(ExperimentalFoundationApi::class)
 /** Material motion: emphasized easing curves (M3 motion tokens). */
 object Motion {
     val emphasizedDecelerate = androidx.compose.animation.core.CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
@@ -149,6 +148,8 @@ fun Modifier.pressScale(src: androidx.compose.foundation.interaction.MutableInte
     return graphicsLayer { scaleX = scale; scaleY = scale }
 }
 
+/** One row: tinted icon, title, optional summary, optional trailing content (or a chevron when it opens a page). */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun GroupRow(
     icon: ImageVector?,
@@ -169,9 +170,7 @@ fun GroupRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
-            Box(Modifier.size(40.dp).clip(CircleShape).background(tint.copy(alpha = 0.14f * alpha)), contentAlignment = Alignment.Center) {
-                Icon(icon, null, tint = tint.copy(alpha = alpha), modifier = Modifier.size(22.dp))
-            }
+            TintedIcon(icon, tint.copy(alpha = alpha))
             Spacer(Modifier.width(16.dp))
         }
         Column(Modifier.weight(1f)) {
@@ -229,7 +228,7 @@ fun Tile(
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = fg.copy(alpha = if (enabled) 1f else 0.5f),
-                maxLines = 1, overflow = TextOverflow.Ellipsis)
+                maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(state, style = MaterialTheme.typography.bodySmall, color = fg.copy(alpha = if (enabled) 0.8f else 0.4f),
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
@@ -280,3 +279,50 @@ object Tint {
 @Composable
 internal fun Spinner(color: Color = MaterialTheme.colorScheme.primary) =
     androidx.compose.material3.CircularProgressIndicator(Modifier.size(16.dp), color = color, strokeWidth = 2.dp)
+
+/** The one container of the app: flat, rounded, in the surface tone. */
+@Composable
+fun FlatCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) =
+    Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = modifier) { Column(content = content) }
+
+/** Icon on a tinted disc, as on every row and card. */
+@Composable
+fun TintedIcon(icon: ImageVector, tint: Color) =
+    Box(Modifier.size(40.dp).clip(CircleShape).background(tint.copy(alpha = 0.14f * tint.alpha)), contentAlignment = Alignment.Center) {
+        Icon(icon, null, tint = tint, modifier = Modifier.size(22.dp))
+    }
+
+/** Something the user should do now: what is wrong, and the button that fixes it. */
+@Composable
+fun Notice(icon: ImageVector, title: String, text: String?, action: String? = null, tint: Color = Status.warn(), onAction: () -> Unit = {}) {
+    Surface(shape = RoundedCornerShape(20.dp), color = tint.copy(alpha = 0.12f), modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TintedIcon(icon, tint)
+                Spacer(Modifier.width(16.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(title, style = MaterialTheme.typography.titleMedium)
+                    if (!text.isNullOrBlank()) Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            if (action != null) androidx.compose.material3.Button(onAction, Modifier.align(Alignment.End).padding(top = 8.dp)) { Text(action) }
+        }
+    }
+}
+
+/** A switch with its text; the whole row can be tapped. [value] null: not known yet. */
+@Composable
+fun SwitchLine(title: String, value: Boolean?, summary: String? = null, enabled: Boolean = true, busy: Boolean = false, onChange: (Boolean) -> Unit) {
+    val active = enabled && value != null && !busy
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+        .toggleable(value == true, enabled = active, role = androidx.compose.ui.semantics.Role.Switch, onValueChange = onChange)
+        .heightIn(min = 48.dp).padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else 0.5f))
+            if (!summary.isNullOrBlank()) Text(summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Spacer(Modifier.width(12.dp))
+        if (busy) { Spinner(); Spacer(Modifier.width(8.dp)) }
+        androidx.compose.material3.Switch(value == true, null, enabled = active)
+    }
+}

@@ -13,7 +13,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -60,7 +59,7 @@ internal fun AdbDomainsTab(api: AdblockApi) {
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item(key = "add") {
-            ElevatedCard(Modifier.fillMaxWidth()) {
+            FlatCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(R.string.abd_do_add), style = MaterialTheme.typography.titleSmall)
                     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
@@ -103,7 +102,7 @@ internal fun AdbDomainsTab(api: AdblockApi) {
         val shown = rules.filter { show == "all" || it.type == show }.sortedByDescending { it.added }
         if (shown.isEmpty()) item(key = "empty") { Text(stringResource(R.string.abd_do_empty), color = MaterialTheme.colorScheme.onSurfaceVariant) }
         items(shown, key = { it.id }) { r ->
-            ElevatedCard(Modifier.fillMaxWidth().animateItem()) {
+            FlatCard(Modifier.fillMaxWidth().animateItem()) {
                 Row(Modifier.padding(start = 14.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(r.domain, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis,

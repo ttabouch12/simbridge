@@ -16,7 +16,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -85,7 +84,7 @@ internal fun AdbListsTab(api: AdblockApi) {
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item(key = "levels") {
-            ElevatedCard(Modifier.fillMaxWidth()) {
+            FlatCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(R.string.abd_li_levels), style = MaterialTheme.typography.titleSmall)
                     Text(stringResource(R.string.abd_li_levels_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -108,7 +107,7 @@ internal fun AdbListsTab(api: AdblockApi) {
             }
         }
         item(key = "gravity") {
-            ElevatedCard(Modifier.fillMaxWidth().animateContentSize()) {
+            FlatCard(Modifier.fillMaxWidth().animateContentSize()) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
@@ -132,7 +131,7 @@ internal fun AdbListsTab(api: AdblockApi) {
         error?.let { e -> item(key = "error") { Text(e, color = MaterialTheme.colorScheme.error) } }
         item(key = "mine") { Text(stringResource(R.string.abd_li_mine, lists.size), style = MaterialTheme.typography.titleSmall) }
         items(lists, key = { it.id }) { l ->
-            ElevatedCard(Modifier.fillMaxWidth().animateItem()) {
+            FlatCard(Modifier.fillMaxWidth().animateItem()) {
                 Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
@@ -155,7 +154,7 @@ internal fun AdbListsTab(api: AdblockApi) {
             }
         }
         item(key = "add") {
-            ElevatedCard(Modifier.fillMaxWidth()) {
+            FlatCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(R.string.abd_li_add), style = MaterialTheme.typography.titleSmall)
                     Text(stringResource(R.string.abd_li_add_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

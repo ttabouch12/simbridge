@@ -156,6 +156,9 @@ class PhoneControl(private val core: LinkCore) {
     private val _location = MutableStateFlow<GatewayLocation?>(null)
     val location: StateFlow<GatewayLocation?> = _location
     private val _notice = MutableStateFlow<String?>(null)
+    private val _movingTo = MutableStateFlow<String?>(null)
+    /** The Wi-Fi the SIM phone is joining right now; the link drops for some seconds meanwhile. */
+    val movingTo: StateFlow<String?> = _movingTo
     /** One-off text for the UI (a failed remote switch). */
     val notice: StateFlow<String?> = _notice
 
@@ -179,7 +182,8 @@ class PhoneControl(private val core: LinkCore) {
                 clearPending(o.optString("action"))
                 if (!o.optBoolean("ok", true)) _notice.value = "${o.optString("action")}: ${o.optString("text")}"
             }
-            "place-result" -> Places.result(o.optString("ssid"), o.optBoolean("ok"))
+            "place-start" -> _movingTo.value = o.optString("name")
+            "place-result" -> { _movingTo.value = null; Places.result(o.optString("ssid"), o.optBoolean("ok")) }
             "sms-status" -> smsStatus(o.optString("ref"), o.optString("status"))
             "missed", "blocked" -> callEvent(o)
             "mms" -> core.onIncomingMms(o)
@@ -522,7 +526,7 @@ class PhoneControl(private val core: LinkCore) {
     }.getOrDefault(emptyList())
 
     /** Called after every (re)registration. */
-    fun onConnected() {
+    fun onConnected() { _movingTo.value = null;
         pushBlockRules()
         refresh()
         syncContacts()

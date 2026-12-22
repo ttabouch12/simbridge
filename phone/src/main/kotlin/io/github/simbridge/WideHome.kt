@@ -99,8 +99,7 @@ fun WideHome(core: LinkCore, s: Screen, go: (Screen) -> Unit) {
         if (twoPane || s is Screen.Home) Box(if (twoPane) Modifier.width(listWidth).fillMaxHeight() else Modifier.weight(1f).fillMaxHeight()) {
             when (tab) {
                 Tabs.MESSAGES -> ConversationsScreen(core, { k, a -> go(Screen.Chat(k, a)) }, { go(Screen.NewChat) }) { go(Screen.Settings(2)) }
-                Tabs.CALLS -> CallsScreen(core, { go(Screen.Tool(it)) }, { go(Screen.Settings(it)) }, { go(Screen.Blocked) }, { k, a -> go(Screen.Chat(k, a)) },
-                    onDial = { go(Screen.Dialer(it)) }, onTranscripts = { go(Screen.Transcripts) })
+                Tabs.CALLS -> CallsScreen(core, { go(Screen.Settings(it)) }, { k, a -> go(Screen.Chat(k, a)) }, onDial = { go(Screen.Dialer(it)) })
                 Tabs.SIM -> SimPhoneScreen(core, null, { t -> t?.let { go(Screen.Tool(it)) } }) { go(Screen.Remote) }
                 else -> SettingsScreen(core, null, { sec -> sec?.let { go(Screen.Settings(it)) } })
             }
@@ -111,7 +110,7 @@ fun WideHome(core: LinkCore, s: Screen, go: (Screen) -> Unit) {
             val back = { go(Screen.Home(tab)) }
             // The detail: what the screen points at, or a sensible default for the place.
             val detail = if (s is Screen.Home) when (tab) {
-                Tabs.CALLS -> Screen.Tool(Tool.CALLS)
+                Tabs.CALLS -> Screen.Settings(1)
                 Tabs.SIM -> Screen.Tool(Tool.CHECK)
                 Tabs.SETTINGS -> Screen.Settings(0)
                 else -> s
@@ -128,6 +127,7 @@ fun WideHome(core: LinkCore, s: Screen, go: (Screen) -> Unit) {
                     is Screen.Tool -> SimPhoneScreen(core, detail.tool, { t -> go(if (t == null) Screen.Home(tab) else Screen.Tool(t)) }) { go(Screen.Remote) }
                     is Screen.Settings -> SettingsScreen(core, detail.section,
                         onSection = { sec -> go(if (sec == null) Screen.Home(Tabs.SETTINGS) else Screen.Settings(sec)) },
+                        onTool = { go(Screen.Tool(it)) }, onTranscripts = { go(Screen.Transcripts) },
                         onSimPhone = { go(Screen.Home(Tabs.SIM)) },
                         onBlocked = { go(Screen.Blocked) },
                         onRecordings = { go(Screen.Recordings) })

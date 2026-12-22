@@ -62,7 +62,7 @@ internal fun BackupCard() {
         }
     }
 
-    Card(Icons.Filled.PhotoLibrary, stringResource(R.string.bk_title), stringResource(R.string.bk_text), ok = on && folders.isNotEmpty()) {
+    Card(Icons.Filled.PhotoLibrary, stringResource(R.string.bk_title), stringResource(R.string.bk_text), ok = !on || folders.isNotEmpty()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.bk_switch), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
             Switch(on, { on = it; prefs.backupOn = it; PhotoBackup.schedule(ctx) })

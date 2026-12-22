@@ -34,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.unit.dp
 import io.github.simbridge.CallQuality
 import io.github.simbridge.GatewayStatus
@@ -201,6 +202,9 @@ fun DiagnosticsPage(core: LinkCore, s: GatewayStatus?, online: Boolean, onTool: 
         }
     })
     if (!online) Muted(stringResource(R.string.chk_offline))
+    androidx.compose.material3.OutlinedButton({ if (online) core.control.control("restart", true) else core.reconnect() }, Modifier.fillMaxWidth()) {
+        Text(stringResource(if (online) R.string.dash_restart else R.string.reconnect))
+    }
 }
 
 /** Night mode on the SIM phone: mobile data off and battery saver on between two times. */
