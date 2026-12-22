@@ -485,6 +485,7 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
         AppLog.i("control: location ${if (l == null) "not found" else "sent"}")
     }
 
+    @android.annotation.SuppressLint("MissingPermission")   // every call is in runCatching
     private fun findLocation(onFix: (android.location.Location?) -> Unit) {
         val svc = rt.shizuku.service
         runCatching { svc?.remoteAction("grant-extras", "") }
@@ -877,6 +878,7 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
      * bag mostly idles. So: 4G while idle, 5G while hotspot devices or downloads use the data,
      * back to 4G 3 minutes after they stop. Only the data SIM; a mode set by hand turns this off.
      */
+    @android.annotation.SuppressLint("MissingPermission")   // in runCatching
     private fun smartNet() {
         if (!prefs.getBoolean("smart_net", false) || rt.shizuku.service == null) return
         val busy = (hotspotOn() && hotspotClients().length() > 0) || io.github.sparkcyf.voicesipagent.app.dl.Downloads.busy()

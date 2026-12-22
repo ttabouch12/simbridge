@@ -462,6 +462,7 @@ class PhoneControl(private val core: LinkCore) {
      * "Does it work on my phone?": calls [number] (the voicemail by default) through the SIM
      * phone, listens for 12 seconds, hangs up and reports whether network audio came through.
      */
+    @android.annotation.SuppressLint("MissingPermission")   // in runCatching
     fun runAudioTest(number: String) {
         _audioTest.value = "…"
         AudioMeter.reset()
