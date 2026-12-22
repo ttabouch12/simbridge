@@ -184,7 +184,7 @@
     <string name="set_updates_text">Vous avez la version %1$s.</string>
     <string name="set_web_code">Code : %1$s</string>
     <string name="set_web_switch">Autoriser sur ce Wi-Fi</string>
-    <string name="set_web_text">Lisez et envoyez des SMS depuis un navigateur sur le même Wi-Fi. Pour les appels sur ordinateur, utilisez Linphone (téléphone à SIM → Sécurité → Utiliser une autre appli SIP).</string>
+    <string name="set_web_text">Lisez et envoyez des SMS depuis un navigateur sur le même Wi-Fi. Pour les appels sur ordinateur, utilisez Linphone (SimBridge Gateway → Avancé → Autre application SIP).</string>
     <string name="set_web_title">SMS sur votre ordinateur</string>
     <string name="set_web_warning">Votre navigateur avertira une fois au sujet du certificat : c\'est celui de ce téléphone. Vérifiez que l\'adresse correspond avant de continuer.</string>
     <string name="share">Partager</string>

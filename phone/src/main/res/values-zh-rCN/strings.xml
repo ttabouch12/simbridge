@@ -184,7 +184,7 @@
     <string name="set_updates_text">"当前版本为 %1$s。"</string>
     <string name="set_web_code">"验证码：%1$s"</string>
     <string name="set_web_switch">"允许通过当前 Wi-Fi 访问"</string>
-    <string name="set_web_text">"在连接同一 Wi-Fi 的浏览器中收发短信。如需在电脑上通话，请使用 Linphone（SIM 卡手机 → 安全 → 使用其他 SIP 应用）。"</string>
+    <string name="set_web_text">"在连接同一 Wi-Fi 的浏览器中收发短信。如需在电脑上通话，请使用 Linphone（SimBridge Gateway → 高级 → 其他 SIP 应用）。"</string>
     <string name="set_web_title">"在电脑上收发短信"</string>
     <string name="set_web_warning">"浏览器首次访问时会提示证书问题，因为证书由本机生成。继续前，请确认地址一致。"</string>
     <string name="share">"分享"</string>

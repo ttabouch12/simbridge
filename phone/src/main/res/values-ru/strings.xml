@@ -184,7 +184,7 @@
     <string name="set_updates_text">У вас версия %1$s.</string>
     <string name="set_web_code">Код: %1$s</string>
     <string name="set_web_switch">Разрешить в этой сети Wi-Fi</string>
-    <string name="set_web_text">Читайте и отправляйте сообщения из браузера в той же сети Wi-Fi. Для звонков на компьютере используйте Linphone (телефон с SIM → Безопасность → Другое SIP-приложение).</string>
+    <string name="set_web_text">Читайте и отправляйте сообщения из браузера в той же сети Wi-Fi. Для звонков на компьютере используйте Linphone (SimBridge Gateway → Дополнительно → Другое SIP-приложение).</string>
     <string name="set_web_title">Сообщения на компьютере</string>
     <string name="set_web_warning">Браузер один раз предупредит о сертификате: это сертификат этого телефона. Перед продолжением проверьте, что адрес совпадает.</string>
     <string name="share">Поделиться</string>

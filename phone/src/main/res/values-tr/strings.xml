@@ -184,7 +184,7 @@
     <string name="set_updates_text">Sürümünüz: %1$s.</string>
     <string name="set_web_code">Kod: %1$s</string>
     <string name="set_web_switch">Bu Wi-Fi\'de izin ver</string>
-    <string name="set_web_text">Aynı Wi-Fi\'deki bir tarayıcıdan mesaj okuyun ve gönderin. Bilgisayarda aramalar için Linphone kullanın (SIM telefonu → Güvenlik → Başka bir SIP uygulaması kullan).</string>
+    <string name="set_web_text">Aynı Wi-Fi\'deki bir tarayıcıdan mesaj okuyun ve gönderin. Bilgisayarda aramalar için Linphone kullanın (SimBridge Gateway → Gelişmiş → Başka bir SIP uygulaması).</string>
     <string name="set_web_title">Bilgisayarınızda mesajlar</string>
     <string name="set_web_warning">Tarayıcınız sertifika hakkında bir kez uyarır: bu, bu telefonun kendi sertifikasıdır. Devam etmeden önce adresin eşleştiğini kontrol edin.</string>
     <string name="share">Paylaş</string>

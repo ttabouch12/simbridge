@@ -157,7 +157,6 @@ fun SettingsScreen(core: LinkCore, section: Int? = null, onSection: (Int?) -> Un
                 }
                 Group(null, listOf { GroupRow(Icons.Filled.Wifi, stringResource(R.string.tool_hotspot), stringResource(R.string.places_title) + " · " + stringResource(R.string.links_title),
                     Tint.Teal, { onTool(Tool.HOTSPOT) }) })
-                Card(Icons.Filled.Sms, stringResource(R.string.wa_title), stringResource(R.string.wa_text), ok = true) {}
                 Card(Icons.Filled.QrCodeScanner, stringResource(R.string.set_pair),
                     if (paired != null) stringResource(R.string.set_paired, paired.fingerprint.take(8))
                     else stringResource(R.string.set_pair_how),
@@ -259,7 +258,7 @@ fun SettingsScreen(core: LinkCore, section: Int? = null, onSection: (Int?) -> Un
                         mirrorOk -> stringResource(R.string.set_mirror_on)
                         else -> stringResource(R.string.set_mirror_adb) +
                             "adb shell appops set ${ctx.packageName} WRITE_SMS allow"
-                    }, ok = !mirrorOn || mirrorOk) {
+                    }, ok = true) {
                     SwitchLine(stringResource(R.string.set_mirror_switch), mirrorOn, onChange = { mirrorOn = it; core.prefs.mirrorToSystem = it })
                 }
                 Card(Icons.Filled.Computer, stringResource(R.string.set_web_title), stringResource(R.string.set_web_text), ok = true) {
@@ -294,6 +293,7 @@ fun SettingsScreen(core: LinkCore, section: Int? = null, onSection: (Int?) -> Un
                         }
                     }
                 }
+                Card(Icons.Filled.Sms, stringResource(R.string.wa_title), stringResource(R.string.wa_text), ok = true) {}
             }
             if (tab == BACKUP_SECTION) {
                 Card(Icons.Filled.Save, stringResource(R.string.set_backup),
@@ -468,7 +468,7 @@ fun ConfirmPairing(core: LinkCore, g: PairedGateway?, onDone: () -> Unit) {
 /** A settings card: heading, one line of explanation, then its controls. [ok] false shows what is wrong in red. */
 @Composable
 internal fun Card(icon: ImageVector, title: String, text: String, ok: Boolean, tint: Color = MaterialTheme.colorScheme.primary, actions: @Composable () -> Unit) = Panel {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Row(verticalAlignment = if (text.length > 90) Alignment.Top else Alignment.CenterVertically) {
         TintedIcon(if (ok) icon else Icons.Filled.Warning, if (ok) tint else Status.bad())
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {

@@ -185,7 +185,7 @@
     <string name="set_updates_text">You have version %1$s.</string>
     <string name="set_web_code">Code: %1$s</string>
     <string name="set_web_switch">Allow on this Wi-Fi</string>
-    <string name="set_web_text">Read and send texts from a browser on the same Wi-Fi. For calls on a computer, use Linphone (SIM phone → Security → Use another SIP app).</string>
+    <string name="set_web_text">Read and send texts from a browser on the same Wi-Fi. For calls on a computer, use Linphone (SimBridge Gateway → Advanced → Another SIP app).</string>
     <string name="set_web_title">Texts on your computer</string>
     <string name="set_web_warning">Your browser will warn about the certificate once: it\'s this phone\'s own. Check the address matches before continuing.</string>
     <string name="share">Share</string>

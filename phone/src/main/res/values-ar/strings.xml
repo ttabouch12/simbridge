@@ -184,7 +184,7 @@
     <string name="set_updates_text">لديك الإصدار %1$s.</string>
     <string name="set_web_code">الرمز: %1$s</string>
     <string name="set_web_switch">السماح على شبكة Wi-Fi هذه</string>
-    <string name="set_web_text">اقرأ الرسائل وأرسلها من متصفح على نفس شبكة Wi-Fi. للمكالمات على الحاسوب استخدم Linphone (هاتف الشريحة ← الأمان ← استخدام تطبيق SIP آخر).</string>
+    <string name="set_web_text">اقرأ الرسائل وأرسلها من متصفح على نفس شبكة Wi-Fi. للمكالمات على الحاسوب استخدم Linphone (SimBridge Gateway → خيارات متقدمة → تطبيق SIP آخر).</string>
     <string name="set_web_title">الرسائل على حاسوبك</string>
     <string name="set_web_warning">سيحذّرك المتصفح مرة واحدة بشأن الشهادة: إنها شهادة هذا الهاتف. تأكد من تطابق العنوان قبل المتابعة.</string>
     <string name="share">مشاركة</string>

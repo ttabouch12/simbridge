@@ -184,7 +184,7 @@
     <string name="set_updates_text">نسخه شما %1$s است.</string>
     <string name="set_web_code">کد: %1$s</string>
     <string name="set_web_switch">اجازه در این Wi-Fi</string>
-    <string name="set_web_text">پیامک‌ها را از مرورگری در همین Wi-Fi بخوانید و بفرستید. برای تماس روی رایانه از Linphone استفاده کنید (گوشی سیم‌کارت ← امنیت ← استفاده از برنامه SIP دیگر).</string>
+    <string name="set_web_text">پیامک‌ها را از مرورگری در همین Wi-Fi بخوانید و بفرستید. برای تماس روی رایانه از Linphone استفاده کنید (SimBridge Gateway → پیشرفته → برنامه SIP دیگر).</string>
     <string name="set_web_title">پیامک‌ها روی رایانه</string>
     <string name="set_web_warning">مرورگر یک بار درباره گواهی هشدار می‌دهد: گواهی خود این گوشی است. پیش از ادامه مطمئن شوید آدرس مطابقت دارد.</string>
     <string name="share">اشتراک‌گذاری</string>
