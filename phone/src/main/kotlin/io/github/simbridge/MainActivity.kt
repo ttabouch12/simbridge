@@ -90,6 +90,8 @@ class MainActivity : ComponentActivity() {
                         WideHome(core, s) { next -> open(next) }
                         return@Surface
                     }
+                    // Keeps each place where it was scrolled to while a page is open over it.
+                    val places = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
                     // Going deeper slides in from the side; changing place on the home only fades.
                     AnimatedContent(s, transitionSpec = {
                         val ed = io.github.simbridge.ui.Motion.emphasizedDecelerate
@@ -108,14 +110,14 @@ class MainActivity : ComponentActivity() {
                         }
                     }, contentKey = { if (it is Screen.Home) "home" else it.toString() }, label = "nav") { cur ->
                         when (cur) {
-                            is Screen.Home -> io.github.simbridge.ui.HomeScreen(core, cur.tab,
+                            is Screen.Home -> places.SaveableStateProvider("home") { io.github.simbridge.ui.HomeScreen(core, cur.tab,
                                 onTab = { open(Screen.Home(it)) },
                                 onOpenChat = { k, a -> open(Screen.Chat(k, a)) },
                                 onNewChat = { open(Screen.NewChat) },
                                 onTool = { open(Screen.Tool(it)) },
                                 onRemote = { open(Screen.Remote) },
                                 onSettingsSection = { open(Screen.Settings(it)) },
-                                onDial = { open(Screen.Dialer(it)) })
+                                onDial = { open(Screen.Dialer(it)) }) }
                             is Screen.Tool -> io.github.simbridge.ui.SimPhoneScreen(core, cur.tool,
                                 onTool = { t -> if (t == null) back() else open(Screen.Tool(t)) },
                                 onRemote = { open(Screen.Remote) })
