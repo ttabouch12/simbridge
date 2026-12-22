@@ -39,7 +39,7 @@ class EchoCancellerTest {
             if (withEcho && i - delay - 2 >= 0) e = g * (0.7f * ref[i - delay] + 0.25f * ref[i - delay - 1] - 0.1f * ref[i - delay - 2])
             cap[i] = e + (near?.get(i) ?: 0f) + (Random(i).nextFloat() - 0.5f) * 20f
         }
-        val aec = EchoCanceller(rate)
+        val aec = EchoCanceller(rate, clock = { 0L })   // a slow build machine must not switch it off
         val out = FloatArray(n)
         val jitter = Random(7)
         var f = 0
@@ -82,7 +82,7 @@ class EchoCancellerTest {
 
     @Test fun leavesAudioUntouchedWithoutEcho() {
         val near = voice(5, rate * 6, 5000f)
-        val aec = EchoCanceller(rate)
+        val aec = EchoCanceller(rate, clock = { 0L })   // a slow build machine must not switch it off
         val ref = voice(1, rate * 6, 6000f)
         for (f in 0 until rate * 6 / frame) {
             aec.reference(bytes(ref, f * frame), frame * 2)
