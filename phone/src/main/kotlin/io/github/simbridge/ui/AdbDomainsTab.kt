@@ -57,7 +57,7 @@ internal fun AdbDomainsTab(api: AdblockApi) {
     fun act(f: suspend () -> Unit) = scope.launch { runCatching { f() }.onSuccess { error = null }.onFailure { error = it.message }; reload++ }
     LaunchedEffect(api, reload) { runCatching { rules = api.rules() }.onFailure { error = it.message } }
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item(key = "add") {
             FlatCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

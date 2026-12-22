@@ -49,7 +49,7 @@ fun SpeedTest(core: LinkCore, online: Boolean) {
     var link by remember { mutableStateOf<Speed?>(null) }
     var net by remember { mutableStateOf<Speed?>(null) }
     var running by remember { mutableStateOf<String?>(null) }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Section(Icons.Filled.SwapHoriz, stringResource(R.string.speed_link), Tint.Teal) {
             Muted(stringResource(R.string.speed_link_sub))
             Result(link, running == "link")

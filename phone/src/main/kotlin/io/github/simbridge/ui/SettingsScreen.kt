@@ -285,7 +285,7 @@ fun SettingsScreen(core: LinkCore, section: Int? = null, onSection: (Int?) -> Un
                 // Texts on this phone: the SIM phone keeps them all, so older ones can live there.
                 var keep by remember { mutableStateOf(core.prefs.keepMessagesDays) }
                 Card(Icons.Filled.Inbox, stringResource(R.string.msg_keep_title), stringResource(R.string.msg_keep_text), ok = true) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ChipRow {
                         listOf(0 to R.string.keep_all, 365 to R.string.keep_1y, 90 to R.string.keep_3m, 30 to R.string.keep_1m).forEach { (d, label) ->
                             androidx.compose.material3.FilterChip(keep == d, {
                                 keep = d; core.prefs.keepMessagesDays = d; core.store.applyRetention(d)
@@ -511,7 +511,7 @@ private fun TranslationCard(core: LinkCore) {
 
     Card(Icons.Filled.Translate, stringResource(R.string.set_translate), stringResource(R.string.set_translate_text), ok = true) {
         Text(stringResource(R.string.set_tr_start), style = MaterialTheme.typography.labelLarge)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ChipRow {
             listOf(io.github.simbridge.TranslateMode.OFF to R.string.tr_off, io.github.simbridge.TranslateMode.CAPTIONS to R.string.tr_captions,
                 io.github.simbridge.TranslateMode.VOICE to R.string.tr_voice).forEach { (m, label) ->
                 androidx.compose.material3.FilterChip(mode == m, { mode = m; prefs.translateMode = m }, { Text(stringResource(label)) })
@@ -547,7 +547,7 @@ private fun TranslationCard(core: LinkCore) {
 
         Spacer(Modifier.size(8.dp))
         Text(stringResource(R.string.set_tr_pause), style = MaterialTheme.typography.labelLarge)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ChipRow {
             listOf(250 to R.string.set_tr_fast, 450 to R.string.set_tr_normal, 800 to R.string.set_tr_patient).forEach { (ms, label) ->
                 androidx.compose.material3.FilterChip(pause == ms, { pause = ms; prefs.pauseMs = ms }, { Text(stringResource(label)) })
             }

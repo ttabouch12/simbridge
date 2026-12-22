@@ -192,7 +192,7 @@ fun SimPhoneScreen(core: LinkCore, tool: Tool? = null, onTool: (Tool?) -> Unit =
         Section(Icons.Filled.Dialpad, null, Tint.Teal) {
             Muted(stringResource(R.string.dash_ussd_sub))
             Spacer(Modifier.height(8.dp))
-            if ((s?.sims?.size ?: 0) > 1) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if ((s?.sims?.size ?: 0) > 1) ChipRow {
                 s!!.sims.forEach { sim -> FilterChip(ussdSim == sim.slot, { ussdSim = if (ussdSim == sim.slot) null else sim.slot },
                     label = { Text("SIM ${sim.slot}") }) }
             }
@@ -238,7 +238,7 @@ fun SimPhoneScreen(core: LinkCore, tool: Tool? = null, onTool: (Tool?) -> Unit =
                 }
                 Spacer(Modifier.height(6.dp))
                 Muted(stringResource(R.string.dash_network_mode))
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                ChipRow {
                     listOf("5g", "4g", "3g", "2g").forEach { m ->
                         val want = pending["net:${sim.slot}"]
                         FilterChip((want ?: sim.mode) == m, { core.control.networkMode(sim.slot, m) }, enabled = online,
@@ -251,7 +251,7 @@ fun SimPhoneScreen(core: LinkCore, tool: Tool? = null, onTool: (Tool?) -> Unit =
                 Spacer(Modifier.height(12.dp))
                 var def by remember { mutableStateOf(core.prefs.outgoingSim) }
                 Muted(stringResource(R.string.dash_text_sim))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ChipRow {
                     FilterChip(def == 0, { def = 0; core.prefs.outgoingSim = 0 }, label = { Text(stringResource(R.string.dash_default)) })
                     s.sims.forEach { sim -> FilterChip(def == sim.slot, { def = sim.slot; core.prefs.outgoingSim = sim.slot }, label = { Text("SIM ${sim.slot}") }) }
                 }
@@ -306,7 +306,7 @@ fun SimPhoneScreen(core: LinkCore, tool: Tool? = null, onTool: (Tool?) -> Unit =
                         Column(Modifier.padding(16.dp)) {
                             Text(stringResource(R.string.hs_band), style = MaterialTheme.typography.titleMedium)
                             Muted(stringResource(R.string.hs_band_sub) + (if ((s?.apChannel ?: 0) > 0) " · " + stringResource(R.string.hs_channel, s!!.apChannel) else ""))
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
+                            ChipRow(Modifier.padding(top = 8.dp)) {
                                 listOf(5 to "5 GHz", 2 to "2.4 GHz", 0 to stringResource(R.string.hs_auto)).forEach { (b, label) ->
                                     FilterChip(s?.apBand == b, { guard { core.control.setHotspotBand(b) } }, enabled = online, label = { Text(label) })
                                 }
@@ -363,7 +363,7 @@ fun SimPhoneScreen(core: LinkCore, tool: Tool? = null, onTool: (Tool?) -> Unit =
         // Samsung battery protection: stop charging at a level, for a phone that is always plugged in.
         Section(Icons.Filled.BatteryChargingFull, stringResource(R.string.dash_charge_limit), Tint.Green) {
             Muted(stringResource(R.string.dash_charge_limit_sub))
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 6.dp)) {
+            ChipRow(Modifier.padding(top = 6.dp)) {
                 listOf("off", "80", "85", "90", "95").forEach { v ->
                     FilterChip(s?.chargeLimit == v, { guard { core.control.setChargeLimit(v) } }, enabled = online,
                         label = { Text(if (v == "off") stringResource(R.string.off) else "$v %") })
@@ -378,7 +378,7 @@ fun SimPhoneScreen(core: LinkCore, tool: Tool? = null, onTool: (Tool?) -> Unit =
             Tool.CALLS -> {
         Section(Icons.Filled.Call, stringResource(R.string.dash_calls), Tint.Green) {
             Muted(stringResource(R.string.dash_voicemail_sub))
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 6.dp)) {
+            ChipRow(Modifier.padding(top = 6.dp)) {
                 listOf(0, 15, 25, 40).forEach { sec ->
                     FilterChip(s?.noAnswerSec == sec, { core.control.setNoAnswer(sec) }, enabled = online,
                         label = { Text(if (sec == 0) stringResource(R.string.off) else "$sec s") })
@@ -389,7 +389,7 @@ fun SimPhoneScreen(core: LinkCore, tool: Tool? = null, onTool: (Tool?) -> Unit =
                 core.control.setMachine(voicemail = it)
             }
             Muted(stringResource(R.string.screen_sub))
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 4.dp)) {
+            ChipRow(Modifier.padding(top = 4.dp)) {
                 listOf(0 to R.string.off, 1 to R.string.screen_unknown, 2 to R.string.screen_hidden).forEach { (m, label) ->
                     FilterChip(s?.screenMode == m, { core.control.setMachine(screen = m) }, enabled = online, label = { Text(stringResource(label)) })
                 }

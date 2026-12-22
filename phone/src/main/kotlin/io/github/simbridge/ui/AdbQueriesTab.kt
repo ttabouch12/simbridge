@@ -100,7 +100,7 @@ internal fun AdbQueriesTab(api: AdblockApi) {
             Switch(live, { live = it })
         }
         error?.let { Text(it, Modifier.padding(12.dp), color = MaterialTheme.colorScheme.error) }
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (rows.isEmpty()) item { Text(stringResource(R.string.abd_q_empty), color = MaterialTheme.colorScheme.onSurfaceVariant) }
             items(rows, key = { it.id }) { q -> QueryRow(q, Modifier.animateItem()) { open = q } }
         }

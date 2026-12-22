@@ -236,7 +236,7 @@ fun DataLimitCard(core: LinkCore, s: GatewayStatus?, online: Boolean) {
     Group(stringResource(R.string.limit_title), listOf {
         Column(Modifier.padding(16.dp)) {
             Muted(stringResource(R.string.limit_sub))
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 8.dp)) {
+            ChipRow(Modifier.padding(top = 8.dp)) {
                 listOf(0.0, 5.0, 10.0, 20.0, 50.0).forEach { gb ->
                     FilterChip(s?.dataLimitGb == gb, { core.control.setDataLimit(gb) }, enabled = online,
                         label = { Text(if (gb == 0.0) stringResource(R.string.off) else "${gb.toInt()} GB") })
@@ -283,7 +283,7 @@ fun SimSpeedCard(core: LinkCore, online: Boolean) {
             v < 0 -> LinearProgressIndicator(Modifier.padding(vertical = 8.dp))
             else -> Text("%.0f Mb/s".format(v), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(vertical = 8.dp))
         }
-        Button({ core.control.measureSimSpeed() }, enabled = online && v?.let { it >= 0 } != false) { Text(stringResource(R.string.speed_run)) }
+        Button({ core.control.measureSimSpeed() }, Modifier.fillMaxWidth(), enabled = online && v?.let { it >= 0 } != false) { Text(stringResource(R.string.speed_run)) }
     }
 }
 

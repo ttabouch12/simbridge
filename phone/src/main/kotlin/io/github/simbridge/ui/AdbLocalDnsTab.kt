@@ -49,7 +49,7 @@ internal fun AdbLocalDnsTab(api: AdblockApi) {
         runCatching { hosts = api.hosts(); cnames = api.cnames(); hostError = null; cnameError = null }
     }
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         // ---- Hosts section ----
         item {
             FlatCard(Modifier.fillMaxWidth()) {

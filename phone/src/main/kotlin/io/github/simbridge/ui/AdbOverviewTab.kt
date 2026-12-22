@@ -81,7 +81,7 @@ internal fun AdbOverviewTab(api: AdblockApi) {
     }
     val grow by animateFloatAsState(if (hist.isEmpty()) 0f else 1f, tween(900), label = "grow")
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item(key = "stats") {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {

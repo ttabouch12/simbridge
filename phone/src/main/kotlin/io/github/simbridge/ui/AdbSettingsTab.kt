@@ -60,7 +60,7 @@ internal fun AdbSettingsTab(api: AdblockApi, password: String) {
     val cur = s ?: run { Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) { CircularProgressIndicator() }; return }
     fun edit(f: (AdblockApi.Settings) -> AdblockApi.Settings) { s = f(cur); saved = null }
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item(key = "up") {
             Card(stringResource(R.string.abd_se_upstreams), stringResource(R.string.abd_se_upstreams_hint)) {
                 presets.forEach { p ->

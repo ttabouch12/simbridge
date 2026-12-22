@@ -71,10 +71,10 @@ fun RulesCard(core: LinkCore) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     OutlinedTextField(from, { from = it }, singleLine = true, label = { Text(stringResource(R.string.rules_from)) })
                     OutlinedTextField(word, { word = it }, singleLine = true, label = { Text(stringResource(R.string.rules_word)) })
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    ChipRow {
                         listOf(0, 1, 2).forEach { n -> FilterChip(sim == n, { sim = n }, label = { Text(if (n == 0) stringResource(R.string.rules_any_sim) else "SIM $n") }) }
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    ChipRow {
                         Rules.Action.entries.forEach { a -> FilterChip(action == a, { action = a }, label = { Text(stringResource(actionLabel(a))) }) }
                     }
                 }

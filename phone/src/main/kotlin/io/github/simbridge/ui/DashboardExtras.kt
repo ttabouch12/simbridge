@@ -143,7 +143,7 @@ fun PlacesSection(core: LinkCore, online: Boolean) {
     FlatCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Filled.Wifi, null, tint = Tint.Green)
+                TintedIcon(Icons.Filled.Wifi, Tint.Green)
                 Text(stringResource(R.string.places_title), Modifier.weight(1f).padding(start = 12.dp), style = MaterialTheme.typography.titleMedium)
                 Switch(auto, { auto = it; core.prefs.placesAuto = it; io.github.simbridge.Places.apply(ctx, core); core.control.pushPlaces() },
                     enabled = places.isNotEmpty())

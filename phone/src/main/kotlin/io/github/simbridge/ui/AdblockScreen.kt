@@ -159,7 +159,7 @@ private fun Header(
         state == "active" -> Tint.Green
         else -> Tint.Orange
     }, tween(400), label = "dot")
-    Panel(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
+    Panel(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(12.dp).clip(CircleShape).background(dot))
             Spacer(Modifier.width(10.dp))
@@ -195,7 +195,7 @@ private fun Header(
 
 @Composable
 private fun Intro(onTurnOn: () -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(Modifier.fillMaxWidth().padding(4.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text(stringResource(R.string.ab_explain), style = MaterialTheme.typography.bodyMedium)
         Text(stringResource(R.string.abd_features), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Button(onTurnOn, Modifier.fillMaxWidth()) { Text(stringResource(R.string.ab_turn_on)) }

@@ -315,3 +315,9 @@ fun SwitchLine(title: String, value: Boolean?, summary: String? = null, enabled:
         androidx.compose.material3.Switch(value == true, null, enabled = active)
     }
 }
+
+/** Choices side by side; they wrap to the next line instead of squeezing their text. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+fun ChipRow(modifier: Modifier = Modifier, content: @Composable () -> Unit) =
+    androidx.compose.foundation.layout.FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) { content() }
