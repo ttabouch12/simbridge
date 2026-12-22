@@ -210,8 +210,15 @@ fun RemoteScreen(core: LinkCore, onBack: () -> Unit) {
         c.start()
     }
 
-    // This phone stays awake while it shows the other one.
     val window = (ctx as? Activity)?.window
+    // Light status bar icons on the dark page.
+    DisposableEffect(Unit) {
+        val c = window?.let { WindowCompat.getInsetsController(it, it.decorView) }
+        val before = c?.isAppearanceLightStatusBars
+        c?.isAppearanceLightStatusBars = false
+        onDispose { before?.let { c.isAppearanceLightStatusBars = it } }
+    }
+    // This phone stays awake while it shows the other one.
     DisposableEffect(Unit) {
         window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         onDispose { window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
@@ -417,7 +424,8 @@ private fun StatusChip(live: Boolean, failed: Boolean, stats: ScreenStats?, reco
     val text = when {
         recording -> "REC %d:%02d".format(seconds / 60, seconds % 60)
         !live -> stringResource(if (failed) R.string.remote_reconnecting else R.string.remote_connecting)
-        ping >= 0 -> stringResource(R.string.remote_live_ms, ping, stats?.fps ?: 0)
+        // A still screen sends no pictures: "0 fps" would look like a fault.
+        ping >= 0 && (stats?.fps ?: 0) > 1 -> stringResource(R.string.remote_live_ms, ping, stats!!.fps)
         else -> stringResource(R.string.remote_live)
     }
     Row(Modifier.padding(end = 8.dp).clip(CircleShape).background(PanelHigh).padding(horizontal = 12.dp, vertical = 6.dp),
