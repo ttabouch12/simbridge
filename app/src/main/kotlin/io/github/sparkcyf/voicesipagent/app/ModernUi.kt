@@ -151,7 +151,7 @@ internal fun localAddresses(): List<Pair<Int, String>> = runCatching {
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-internal fun HeroCard(h: HealthState, takeover: Boolean, pills: @Composable () -> Unit) {
+internal fun HeroCard(h: HealthState, takeover: Boolean, fix: Pair<String, () -> Unit>?, pills: @Composable () -> Unit) {
     val ok = takeover && h.cellularReady && h.sip.ready
     val (title, sub) = when {
         !takeover -> stringResource(R.string.forwarding_off) to stringResource(R.string.calls_stay)
@@ -175,6 +175,7 @@ internal fun HeroCard(h: HealthState, takeover: Boolean, pills: @Composable () -
                 }
             }
             androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { pills() }
+            fix?.let { (label, action) -> Button(action, Modifier.fillMaxWidth()) { Text(label) } }
         }
     }
 }

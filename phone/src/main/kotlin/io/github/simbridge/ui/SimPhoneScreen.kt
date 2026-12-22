@@ -167,7 +167,7 @@ fun SimPhoneScreen(core: LinkCore, tool: Tool? = null, onTool: (Tool?) -> Unit =
         val sims = s?.sims.orEmpty()
         Group(stringResource(R.string.set_connection), listOf(
             { GroupRow(Icons.Filled.Wifi, stringResource(R.string.tool_hotspot),
-                (if (online) stringResource(R.string.links_now, link.network ?: "") else null) ?: stringResource(R.string.places_title), Tint.Teal, { onTool(Tool.HOTSPOT) }) },
+                (if (online) stringResource(R.string.dash_connected) + " · " + (link.network ?: "Wi-Fi") else null) ?: stringResource(R.string.places_title), Tint.Teal, { onTool(Tool.HOTSPOT) }) },
             { GroupRow(Icons.Filled.SimCard, stringResource(R.string.tool_mobile),
                 s?.dataToday?.let { stringResource(R.string.home_data_sub, bytes(it), bytes(s.dataMonth ?: 0)) }
                     ?: sims.joinToString(" · ") { "SIM ${it.slot} " + it.carrier.ifBlank { it.name } + " " + it.network }.ifBlank { null },

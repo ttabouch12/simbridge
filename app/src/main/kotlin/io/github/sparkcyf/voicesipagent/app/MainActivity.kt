@@ -34,9 +34,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -177,7 +174,7 @@ private fun AdvancedDetail(page: GwPage, rt: GatewayRuntime, onBack: () -> Unit,
         if (page == GwPage.DIAG) {
         Section(tr(R.string.gw_health)) {
             val p = h.privileged
-            Check("Shizuku", h.shizuku == ShizukuConnector.State.CONNECTED, "${h.shizuku} ${h.shizukuDetail}")
+            Check("Shizuku", h.shizuku == ShizukuConnector.State.CONNECTED, if (h.shizuku == ShizukuConnector.State.CONNECTED) "" else stringResource(R.string.shizuku_not_running) + " " + h.shizukuDetail)
             Check(tr(R.string.gw_call_access), h.callAccessReady,
                 if (h.effectiveCallAccess == CallAccess.DIALER) tr(R.string.gw_default_dialer) else tr(R.string.gw_alongside_your_dialer))
             Check(tr(R.string.gw_call_audio_access), h.audioReady)
@@ -306,16 +303,9 @@ private fun <T> Choice(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         LabelWithInfo(label, info, style = MaterialTheme.typography.bodySmall)
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
-            options.forEachIndexed { i, opt ->
-                SegmentedButton(
-                    modifier = Modifier.fillMaxHeight(),
-                    selected = opt == selected,
-                    onClick = { onSelect(opt) },
-                    enabled = enabled(opt),
-                    shape = SegmentedButtonDefaults.itemShape(i, options.size),
-                ) { Text(name(opt)) }
-            }
+        // Chips wrap; a row of equal segments broke words in most languages.
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            options.forEach { opt -> androidx.compose.material3.FilterChip(opt == selected, { onSelect(opt) }, { Text(name(opt)) }, enabled = enabled(opt)) }
         }
     }
 }

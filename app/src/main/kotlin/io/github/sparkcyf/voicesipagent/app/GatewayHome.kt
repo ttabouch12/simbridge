@@ -99,7 +99,14 @@ fun HomeScreen(rt: GatewayRuntime, setTakeover: (Boolean) -> Unit, open: (GwPage
         IconButton({ rt.runSetup(); rt.restartSip() }) { Icon(Icons.Rounded.Refresh, stringResource(R.string.refresh)) }
     }) {
         val addresses = remember(tick) { localAddresses() }
-        HeroCard(h, cur.takeover) {
+        // What is wrong comes with the button that fixes it.
+        val fix: Pair<String, () -> Unit>? = when (h.shizuku) {
+            ShizukuConnector.State.CONNECTED -> null
+            ShizukuConnector.State.PERMISSION_REQUIRED, ShizukuConnector.State.PERMISSION_DENIED ->
+                stringResource(R.string.szs_allow) to { rt.shizuku.requestPermission() }
+            else -> stringResource(R.string.szs_start) to { showShizukuSetup = true }
+        }
+        HeroCard(h, cur.takeover, fix) {
             StatusPill(stringResource(R.string.main_phone), if (h.sip.ready) Status.ok() else Status.bad())
             StatusPill("Shizuku", if (shz) Status.ok() else Status.bad())
             StatusPill(stringResource(R.string.call_audio), if (h.audioReady) Status.ok() else Status.warn())
@@ -107,16 +114,6 @@ fun HomeScreen(rt: GatewayRuntime, setTakeover: (Boolean) -> Unit, open: (GwPage
             if (addresses.isEmpty()) StatusPill(stringResource(R.string.no_network), Status.bad())
             else addresses.forEach { (label, _) -> StatusPill(stringResource(label), Status.ok()) }
         }
-        // What is left to do, each with the button that does it.
-        when (h.shizuku) {
-            ShizukuConnector.State.CONNECTED -> Unit
-            ShizukuConnector.State.PERMISSION_REQUIRED, ShizukuConnector.State.PERMISSION_DENIED ->
-                Notice(Icons.Rounded.Shield, stringResource(R.string.szs_allow), stringResource(R.string.shizuku_needed),
-                    stringResource(R.string.gw_grant_shizuku), Status.bad()) { rt.shizuku.requestPermission() }
-            else -> Notice(Icons.Rounded.Shield, stringResource(R.string.shizuku_not_running), stringResource(R.string.shizuku_needed),
-                stringResource(R.string.szs_start), Status.bad()) { showShizukuSetup = true }
-        }
-
         GroupLabel(stringResource(R.string.controls))
         TileGrid(listOf(
             { m -> Tile(Icons.AutoMirrored.Rounded.PhoneForwarded, stringResource(R.string.forward_calls),
