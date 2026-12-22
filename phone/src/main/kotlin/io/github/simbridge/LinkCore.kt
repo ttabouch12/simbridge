@@ -25,6 +25,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -155,6 +156,7 @@ class LinkCore(val context: Context) {
 
     private suspend fun connectLoop() {
         var notReadySince = 0L
+        var searchingSince = 0L
         while (true) {
             val pg = prefs.paired
             if (pg == null) {
@@ -205,11 +207,15 @@ class LinkCore(val context: Context) {
             // Already in the SIM phone's Wi-Fi Direct group: try it after the normal network, so the
             // phones move back to plain Wi-Fi (and the group can go) when they meet there again.
             val inGroup = if (prefs.directLink) direct.ownerAddress(pg) else null
-            for (c in reachable((candidates + listOfNotNull(inGroup?.let { Candidate(it, pg.tlsPort, "direct") })).distinctBy { it.host })) {
+            if (searchingSince == 0L) searchingSince = System.currentTimeMillis()
+            val searchedMs = System.currentTimeMillis() - searchingSince
+            val answering = reachable((candidates + listOfNotNull(inGroup?.let { Candidate(it, pg.tlsPort, "direct") })).distinctBy { it.host })
+            for (c in answering) {
                 keyMismatch = false   // only this attempt's own answer counts
                 val u = newUa(c.host, c.port, pg)
                 if (awaitReady(u, 7_000)) {
                     ua = u
+                    searchingSince = 0
                     curHost = c.host
                     // lastHost is where everything else (speed test, screen, backups) reaches the SIM phone.
                     prefs.lastHost = c.host
@@ -232,10 +238,21 @@ class LinkCore(val context: Context) {
             // Different networks (this phone on another Wi-Fi): join the SIM phone's Wi-Fi Direct
             // group. Only with a working Wi-Fi of our own, so this phone keeps its internet; with
             // no Wi-Fi at all the SIM phone's hotspot is the better link.
-            if (ua == null && prefs.directLink && inGroup == null && discovery.onWifi() && !discovery.onBluetooth()
+            // Not in the first seconds: the SIM phone is often just changing networks, and looking for
+            // a Wi-Fi Direct group keeps the radio busy.
+            if (ua == null && searchedMs > 20_000 && prefs.directLink && inGroup == null && discovery.onWifi() && !discovery.onBluetooth()
                 && System.currentTimeMillis() >= directNext) {
                 _status.value = LinkStatus(LinkState.SEARCHING, detail = context.getString(R.string.link_direct))
-                val host = direct.join(pg)
+                val tried = answering.map { it.host }
+                val host = kotlinx.coroutines.coroutineScope {
+                    val join = async { direct.join(pg) }
+                    // Stop looking as soon as the SIM phone shows up on the normal network.
+                    while (join.isActive) {
+                        delay(2_000)
+                        if (reachable(discovery.candidates(pg.id, pg.tlsPort, prefs.lastHost, remoteHost).filter { it.host !in tried }).isNotEmpty()) { join.cancel(); break }
+                    }
+                    if (join.isCancelled) null else join.await()
+                }
                 if (host != null) {
                     Log.i("direct link: joined, SIM phone at $host")
                     directPause = 30_000L
@@ -244,7 +261,8 @@ class LinkCore(val context: Context) {
                 directNext = System.currentTimeMillis() + directPause
                 directPause = minOf(directPause * 2, 5 * 60_000L)
             }
-            if (ua == null) waitKick(15_000)
+            // Quick retries at first (a restart or a network change), then calmer.
+            if (ua == null) waitKick(if (searchedMs < 60_000) 3_000 else 15_000)
         }
     }
 
