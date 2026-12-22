@@ -74,8 +74,12 @@ fun HomeScreen(
     val version by core.store.version.collectAsState()
     var unread by remember { mutableIntStateOf(0) }
     LaunchedEffect(version) { unread = withContext(Dispatchers.IO) { core.store.conversations().count { it.unread > 0 && !it.archived } } }
-    LaunchedEffect(tab) { if (pager.currentPage != tab) pager.scrollToPage(tab) }
-    LaunchedEffect(pager) { snapshotFlow { pager.currentPage }.collect { if (it != tab) onTab(it) } }
+    LaunchedEffect(tab) { if (pager.settledPage != tab) pager.scrollToPage(tab) }
+    // Compare with the tab as it is now, not as it was when this effect started: after Messages and
+    // back, the app still thought it was on Messages and Back returned there.
+    val shownTab by androidx.compose.runtime.rememberUpdatedState(tab)
+    val report by androidx.compose.runtime.rememberUpdatedState(onTab)
+    LaunchedEffect(pager) { snapshotFlow { pager.settledPage }.collect { if (it != shownTab) report(it) } }
 
     Scaffold(
         bottomBar = {
