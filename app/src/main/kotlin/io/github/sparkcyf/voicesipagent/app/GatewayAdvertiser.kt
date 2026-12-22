@@ -15,12 +15,18 @@ class GatewayAdvertiser(context: Context) {
     private var listener: NsdManager.RegistrationListener? = null
     private var current = ""
 
+    private var again: (() -> Unit)? = null
+
+    /** Announces once more, after a change of network. */
+    @Synchronized fun again() { if (listener != null) { stop(); again?.invoke() } }
+
     /** [tlsPort]: encrypted SimBridge link; [udpPort]: legacy SIP apps (null when off); [id]: random gateway id. */
     @Synchronized fun start(tlsPort: Int, udpPort: Int?, id: String) {
         val sig = "$tlsPort/$udpPort/$id"
         if (listener != null && current == sig) return
         stop()
         current = sig
+        again = { start(tlsPort, udpPort, id) }
         val info = NsdServiceInfo().apply {
             // No device model or name: only a random id, so the network learns nothing about the phone.
             serviceName = "SimBridge-${id.take(6)}"

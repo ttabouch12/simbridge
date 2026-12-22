@@ -179,6 +179,7 @@ class PhoneControl(private val core: LinkCore) {
                 clearPending(o.optString("action"))
                 if (!o.optBoolean("ok", true)) _notice.value = "${o.optString("action")}: ${o.optString("text")}"
             }
+            "place-result" -> Places.result(o.optString("ssid"), o.optBoolean("ok"))
             "sms-status" -> smsStatus(o.optString("ref"), o.optString("status"))
             "missed", "blocked" -> callEvent(o)
             "mms" -> core.onIncomingMms(o)

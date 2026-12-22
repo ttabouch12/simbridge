@@ -24,6 +24,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -64,7 +65,9 @@ class LinkCore(val context: Context) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val kicks = Channel<Unit>(Channel.CONFLATED)
     @Volatile private var networkChanged = false
-    private val discovery = Discovery(context) { kick() }
+    private val discovery = Discovery(context) { verify = true; kick() }
+    /** Something changed on the network: check that the SIM phone still answers where we think it is. */
+    @Volatile private var verify = false
     private val direct = DirectClient(context)
     @Volatile private var curHost: String? = null
     private var directNext = 0L
@@ -96,6 +99,21 @@ class LinkCore(val context: Context) {
     }
 
     fun kick() { kicks.trySend(Unit); ua?.wake() }
+
+    /** The app came to the front: check the link now instead of trusting the last known state. */
+    fun checkNow() { verify = true; kick() }
+
+    /** True when something answers at [host]:[port] within [ms]. */
+    private fun answers(host: String, port: Int, ms: Int): Boolean =
+        runCatching { java.net.Socket().use { it.connect(java.net.InetSocketAddress(host, port), ms) }; true }.getOrDefault(false)
+
+    /**
+     * The candidates that answer, in their order of preference. Asked all at once: one dead address
+     * (the previous network's) no longer costs 7 seconds before the right one is tried.
+     */
+    private suspend fun reachable(all: List<Candidate>): List<Candidate> = kotlinx.coroutines.coroutineScope {
+        all.map { c -> async(Dispatchers.IO) { c.takeIf { answers(c.host, c.port, 2_000) } } }.mapNotNull { it.await() }
+    }
 
     /** Stores a pairing scanned from the SIM phone's QR code and connects to it. */
     fun pair(g: PairedGateway) {
@@ -151,6 +169,15 @@ class LinkCore(val context: Context) {
                 if (cur != null) { Log.i("network changed: reconnecting"); dropUa() }
                 continue
             }
+            if (cur != null && verify && activeCalls == 0) {
+                verify = false
+                val host = curHost
+                val port = pg.tlsPort
+                // The SIM phone moved (other Wi-Fi, hotspot, new address): the old connection only
+                // notices after minutes, so ask the address itself, twice, and search if it is silent.
+                val gone = host != null && kotlinx.coroutines.withContext(Dispatchers.IO) { !answers(host, port, 1_500) && !answers(host, port, 2_500) }
+                if (gone && ua === cur) { Log.i("the SIM phone no longer answers at $host: searching"); dropUa(); discovery.restart(); continue }
+            }
             if (cur != null) {
                 if (cur.status.ready) {
                     notReadySince = 0
@@ -159,7 +186,7 @@ class LinkCore(val context: Context) {
                 }
                 // Lost registration (SIM phone rebooted, moved address...). Give it a moment, then rediscover.
                 if (notReadySince == 0L) notReadySince = System.currentTimeMillis()
-                if (System.currentTimeMillis() - notReadySince < 25_000 || activeCalls > 0) { waitKick(5_000); continue }
+                if (System.currentTimeMillis() - notReadySince < 6_000 || activeCalls > 0) { waitKick(3_000); continue }
                 Log.i("registration lost: searching again")
                 dropUa()
                 notReadySince = 0
@@ -178,7 +205,7 @@ class LinkCore(val context: Context) {
             // Already in the SIM phone's Wi-Fi Direct group: try it after the normal network, so the
             // phones move back to plain Wi-Fi (and the group can go) when they meet there again.
             val inGroup = if (prefs.directLink) direct.ownerAddress(pg) else null
-            for (c in (candidates + listOfNotNull(inGroup?.let { Candidate(it, pg.tlsPort, "direct") })).distinctBy { it.host }) {
+            for (c in reachable((candidates + listOfNotNull(inGroup?.let { Candidate(it, pg.tlsPort, "direct") })).distinctBy { it.host })) {
                 keyMismatch = false   // only this attempt's own answer counts
                 val u = newUa(c.host, c.port, pg)
                 if (awaitReady(u, 7_000)) {
@@ -274,7 +301,8 @@ class LinkCore(val context: Context) {
             true
         }
         controlHandler = { json, _ -> control.handle(json) }
-        addStatusListener { _, _ -> kick() }
+        // Only the agent in use: a failing attempt would wake the search again in a tight loop.
+        addStatusListener { u, _ -> if (u === ua) kick() }
         start()
     }
 
@@ -289,7 +317,10 @@ class LinkCore(val context: Context) {
         cm.registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() {
             private var lastKey: String? = null
             override fun onLinkPropertiesChanged(network: Network, lp: LinkProperties) {
-                val key = network.toString() + lp.linkAddresses.joinToString { it.address.hostAddress ?: "" }
+                // IPv4 only: IPv6 adds and rotates addresses by itself, which cut a working link.
+                val v4 = lp.linkAddresses.map { it.address }.filterIsInstance<java.net.Inet4Address>()
+                if (v4.isEmpty() && lastKey?.startsWith(network.toString()) == true) return
+                val key = network.toString() + v4.joinToString { it.hostAddress ?: "" }
                 if (key != lastKey) {
                     if (lastKey != null) { networkChanged = true; discovery.restart() }
                     lastKey = key

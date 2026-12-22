@@ -711,6 +711,9 @@ class GatewayRuntime private constructor(context: Context) {
         (previous as? SipUserAgent)?.stop()
     }
 
+    /** After this phone changed networks: tell the new one where we are, without waiting for Android to. */
+    fun announceAgain() = advertiser.again()
+
     private fun refreshSipRegistration() {
         (sip as? SipUserAgent)?.refreshRegistration()
     }
@@ -722,7 +725,8 @@ class GatewayRuntime private constructor(context: Context) {
             private var lastAddrs: String? = null
             override fun onLinkPropertiesChanged(network: Network, lp: LinkProperties) {
                 if (networkCallback !== this) return
-                val addrs = lp.linkAddresses.joinToString { it.address.hostAddress.orEmpty() }
+                val addrs = lp.linkAddresses.map { it.address }.filterIsInstance<java.net.Inet4Address>()
+                    .joinToString { it.hostAddress.orEmpty() }   // IPv6 addresses rotate by themselves
                 if (addrs != lastAddrs) {
                     if (lastAddrs != null) {
                         AppLog.i("network addresses changed; re-registering")

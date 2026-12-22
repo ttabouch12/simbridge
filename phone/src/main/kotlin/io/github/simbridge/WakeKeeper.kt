@@ -64,6 +64,7 @@ class WakeReceiver : BroadcastReceiver() {
         Thread {
             Thread.sleep(1000)   // let the link settle first
             runCatching { core.sendDueScheduled(); WakeKeeper.scheduleTexts(context, core.store) }
+            runCatching { Places.check(context, core) }
             Thread.sleep(3000); done.finish()
         }.start()
     }

@@ -81,7 +81,7 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
             "hotspot-band" -> rt.worker {
                 privileged("softap-band", o.optInt("band", 5).toString())
                 // Restart a running hotspot so the new band is used now.
-                if (hotspotOn()) { privilegedRaw("hotspot", "off"); Thread.sleep(1500); privilegedRaw("hotspot", "on") }
+                if (hotspotOn()) { privilegedRaw("hotspot", "off"); Thread.sleep(1500); startHotspot() }
                 send(status(), from)
             }
             "tether-offload" -> rt.worker { privileged("tether-offload", if (o.optBoolean("on")) "on" else "off"); send(status(), from) }
@@ -567,7 +567,11 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
         AppLog.i("control: $action ${if (on) "on" else "off"}")
         when (action) {
             "power-saver" -> rt.setCompanionPower(on)
-            "mobile-data", "hotspot" -> privileged(action, if (on) "on" else "off")
+            "mobile-data" -> privileged(action, if (on) "on" else "off")
+            "hotspot" -> rt.worker {
+                hotspotOffByHand = !on
+                if (on) startHotspot(from) else { reportPrivileged(action, wifiSwitch.hotspotOff()); send(status(), from) }
+            }
             "bt-backup" -> { prefs.edit().putBoolean("bt_backup", on).apply(); privileged("bt-tether", if (on) "on" else "off") }
             "wifi-direct" -> { prefs.edit().putBoolean("wifi_direct", on).apply(); directTick() }
             // Opens a settings page on the SIM phone for the person standing next to it.
@@ -587,7 +591,10 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
 
     /** Runs a privileged action and always reports the outcome, so the phone's spinner stops. */
     private fun privileged(action: String, arg: String) {
-        val r = privilegedRaw(action, arg)
+        reportPrivileged(action, privilegedRaw(action, arg))
+    }
+
+    private fun reportPrivileged(action: String, r: String) {
         AppLog.i("control: $action -> $r")
         send(JSONObject().put("op", "control-result").put("action", action).put("ok", !r.startsWith("error")).put("text", r.removePrefix("error: ")))
     }
@@ -676,19 +683,46 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
      * both phones meet on that network. When this phone loses Wi-Fi again, the hotspot comes back.
      */
     private fun atPlace(ssid: String, pw: String, from: java.net.InetSocketAddress?) {
-        if (ssid.isBlank()) return
-        if (privilegedRaw("wifi-ssid", "") == ssid) { leaveHotspot(ssid, from); return }
-        val r = privilegedRaw("wifi-connect", "$ssid\n$pw")
-        AppLog.i("control: at-place -> $r")
-        if (r.startsWith("error")) return
-        main.postDelayed({ rt.worker { if (privilegedRaw("wifi-ssid", "") == ssid) leaveHotspot(ssid, from) } }, 10_000)
+        val now = System.currentTimeMillis()
+        // Not in the middle of a call: the switch cuts the link for some seconds.
+        if (ssid.isBlank() || rt.health.value.session != null || !wifiSwitch.mayTry(ssid, now)) return
+        switcher.execute {
+            val ok = awake { wifiSwitch.join(ssid, pw, now) }
+            if (ok) { rt.announceAgain(); prefs.edit().putString("at_place", ssid).apply(); hotspotOffByHand = false; watchWifiLoss() }
+            // The main phone sees why nothing happened, instead of asking again and again.
+            send(JSONObject().put("op", "place-result").put("ssid", ssid).put("ok", ok), from)
+            send(status(), from)
+        }
     }
 
-    private fun leaveHotspot(ssid: String, from: java.net.InetSocketAddress?) {
-        prefs.edit().putString("at_place", ssid).apply()
-        if (hotspotOn()) privileged("hotspot", "off")
-        watchWifiLoss()
+    /** The hotspot was turned off by hand: the automation leaves it off until Wi-Fi was used again. */
+    @Volatile private var hotspotOffByHand = false
+
+    /** Switching takes up to a minute: on its own thread, so calls and texts are not held up. */
+    private val switcher = java.util.concurrent.Executors.newSingleThreadExecutor()
+
+    private fun startHotspot(from: java.net.InetSocketAddress? = null) = switcher.execute {
+        reportPrivileged("hotspot", awake { wifiSwitch.hotspotOn() })
+        rt.announceAgain()
         send(status(), from)
+    }
+
+    private val wifiSwitch = WifiSwitch(object : Radio {
+        override fun hotspotOn() = this@GatewayControl.hotspotOn()
+        override fun hotspot(on: Boolean) = privilegedRaw("hotspot", if (on) "on" else "off")
+        override fun ssid() = privilegedRaw("wifi-ssid", "").let { if (it.startsWith("error")) "" else it }
+        override fun hasAddress() = wifiClientIface() != null
+        override fun connect(ssid: String, password: String, wpa3: Boolean) = privilegedRaw("wifi-connect", "$ssid\n$password" + if (wpa3) "\nwpa3" else "")
+        override fun wifi(on: Boolean) { privilegedRaw(if (on) "wifi-enable" else "wifi-disable", "") }
+        override fun pause(ms: Long) = Thread.sleep(ms)
+    }) { AppLog.i(it) }
+
+    /** Keeps the CPU on for a network switch: the steps are timed and the phone usually sleeps. */
+    private fun <T> awake(block: () -> T): T {
+        val lock = app.getSystemService(android.os.PowerManager::class.java)
+            .newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "simbridge:wifi-switch")
+        lock.acquire(120_000)
+        try { return block() } finally { runCatching { lock.release() } }
     }
 
     private var wifiWatch: android.net.ConnectivityManager.NetworkCallback? = null
@@ -839,10 +873,10 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
             if (viaOther && clients == 0) {
                 if (noClientsSince == 0L) noClientsSince = System.currentTimeMillis()
                 if (System.currentTimeMillis() - noClientsSince > 10 * 60_000) {
-                    AppLog.i("smart hotspot: not needed, turning it off"); privileged("hotspot", "off"); noClientsSince = 0
+                    AppLog.i("smart hotspot: not needed, turning it off"); reportPrivileged("hotspot", wifiSwitch.hotspotOff()); noClientsSince = 0
                 }
             } else noClientsSince = 0
-        } else if (prefs.getBoolean("smart_hotspot", false)) hotspotIfNoWifi("smart hotspot")
+        } else hotspotIfNoWifi("no Wi-Fi")   // also repairs a hotspot that failed to start
         // Night mode: data off and/or battery saver between two times.
         if (prefs.getBoolean("night_on", false)) {
             val c = java.util.Calendar.getInstance()
@@ -972,7 +1006,7 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
         val pw = rt.settings.registrarPassword
         if (!directEnabled() || pw.isEmpty() || !direct.supported) {
             if (ours) direct.stop("turned off")
-            if (directFromHotspot) { directFromHotspot = false; privileged("hotspot", "on") }
+            if (directFromHotspot) { directFromHotspot = false; startHotspot() }
             directSince = 0; return
         }
         // Phones that registered in the last 3 days count as expected: one missing is enough
@@ -1000,7 +1034,7 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
             directSince = 0
             directNextTry = now + directBackoff
             directBackoff = minOf(directBackoff * 2, 30 * 60_000L)
-            if (directFromHotspot) { directFromHotspot = false; AppLog.i("direct link: hotspot back on"); privileged("hotspot", "on") }
+            if (directFromHotspot) { directFromHotspot = false; AppLog.i("direct link: hotspot back on"); startHotspot() }
             else hotspotIfNoWifi("no main phone over Wi-Fi Direct")
             return
         }
@@ -1008,10 +1042,10 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
             // The group never came up: give the hotspot back.
             directFromHotspot = false; directSince = 0
             directNextTry = now + directBackoff; directBackoff = minOf(directBackoff * 2, 30 * 60_000L)
-            AppLog.i("direct link: did not start (${direct.lastError}), hotspot back on"); privileged("hotspot", "on")
+            AppLog.i("direct link: did not start (${direct.lastError}), hotspot back on"); startHotspot()
             return
         }
-        if (now < directNextTry || directActive()) return
+        if (now < directNextTry || directActive() || wifiSwitch.busy) return
         if (hotspotOn()) {
             if (!autoHotspot() || hotspotClients().length() > 0) return
             AppLog.i("direct link: nobody on the hotspot: pausing it to try Wi-Fi Direct")
@@ -1055,12 +1089,12 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
     }.getOrDefault(false)
 
     private fun hotspotIfNoWifi(why: String) {
-        if (!autoHotspot() || hotspotOn() || directActive()) return
+        if (!autoHotspot() || hotspotOffByHand || wifiSwitch.busy || hotspotOn() || directActive()) return
         val ssid = privilegedRaw("wifi-ssid", "")
         if (ssid.startsWith("error") || ssid.isNotEmpty()) return
         prefs.edit().remove("at_place").apply()
         AppLog.i("control: $why, hotspot on")
-        privileged("hotspot", "on")
+        startHotspot()
     }
 
     private fun watchWifiLoss() {
@@ -1070,8 +1104,9 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
         wifiWatch = object : android.net.ConnectivityManager.NetworkCallback() {
             override fun onLost(network: android.net.Network) {
                 if (!autoHotspot()) return
-                // Brief drops happen; only act if Wi-Fi stays gone.
-                main.postDelayed({ rt.worker { hotspotIfNoWifi("Wi-Fi lost") } }, 20_000)
+                hotspotOffByHand = false
+                // Brief drops happen; only act if Wi-Fi stays gone. Awake, or the wait takes minutes.
+                Thread({ awake { Thread.sleep(12_000); rt.worker { hotspotIfNoWifi("Wi-Fi lost") }; Thread.sleep(3_000) } }, "wifi-lost").start()
             }
         }
         runCatching { cm.registerNetworkCallback(req, wifiWatch!!) }

@@ -131,16 +131,19 @@ internal object RemoteActions {
         // Networks saved on this phone, one SSID per line.
         "wifi-saved" -> ShellEnv.run("cmd", "wifi", "list-networks").out.lineSequence().drop(1)
             .mapNotNull { l -> l.trim().split(Regex("\\s{2,}")).getOrNull(1)?.takeIf { it.isNotBlank() } }.distinct().joinToString("\n")
-        // "ssid\npassword" (empty password: open network).
+        // "ssid\npassword[\nwpa3]" (empty password: a network this phone has saved).
         "wifi-connect" -> {
-            val (ssid, pw) = arg.split('\n', limit = 2).let { it[0] to it.getOrElse(1) { "" } }
+            val parts = arg.split('\n', limit = 3)
+            val ssid = parts[0]; val pw = parts.getOrElse(1) { "" }
+            val security = if (parts.getOrNull(2) == "wpa3") "wpa3" else "wpa2"
             require(ssid.length in 1..32 && pw.length <= 63 && '\n' !in pw) { "bad network" }
             ShellEnv.run("svc", "wifi", "enable")
             // No password: the network is saved on this phone, which joins it once Wi-Fi is on.
             if (pw.isEmpty()) return "connecting"
-            val r = ShellEnv.run("cmd", "wifi", "connect-network", ssid, "wpa2", pw)
+            val r = ShellEnv.run("cmd", "wifi", "connect-network", ssid, security, pw)
             if (r.exit == 0) "connecting" else "error: ${r.out.trim()}"
         }
+        "wifi-disable" -> { ShellEnv.run("svc", "wifi", "disable"); "wifi off" }
         // Wi-Fi names in range, one per line. Works with Wi-Fi off when "scanning always available"
         // is on (Android's default), so the hotspot keeps running.
         "wifi-scan" -> {

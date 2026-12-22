@@ -142,7 +142,7 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         Recents.apply(this)
         if (!LinkService.micReady) LinkService.start(this, fromUi = true)
-        LinkApp.core(this).kick()
+        LinkApp.core(this).checkNow()
     }
 
     override fun onNewIntent(intent: Intent) {
