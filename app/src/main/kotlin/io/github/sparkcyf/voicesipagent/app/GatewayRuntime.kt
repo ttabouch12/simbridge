@@ -723,6 +723,8 @@ class GatewayRuntime private constructor(context: Context) {
         val cm = app.getSystemService(ConnectivityManager::class.java)
         val callback = object : ConnectivityManager.NetworkCallback() {
             private var lastAddrs: String? = null
+            // Gone and back with the same address is a change too: every connection died in between.
+            override fun onLost(network: Network) { if (lastAddrs != null) lastAddrs = "" }
             override fun onLinkPropertiesChanged(network: Network, lp: LinkProperties) {
                 if (networkCallback !== this) return
                 val addrs = lp.linkAddresses.map { it.address }.filterIsInstance<java.net.Inet4Address>()
