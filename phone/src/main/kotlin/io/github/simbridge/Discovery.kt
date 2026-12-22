@@ -18,7 +18,7 @@ import java.util.concurrent.Executors
 data class Candidate(val host: String, val port: Int, val via: String)
 
 /** A gateway seen on the network: TLS port and its random id (from the mDNS TXT record). */
-private data class Seen(val tlsPort: Int, val id: String?, val at: Long)
+private data class Seen(val tlsPort: Int, val id: String?, val at: Long, val service: String)
 
 /**
  * Finds the SIM phone gateway without any typed IP address:
@@ -47,6 +47,8 @@ class Discovery(private val context: Context, private val onChange: () -> Unit) 
             override fun onServiceFound(info: NsdServiceInfo) = watch(info)
             override fun onServiceLost(info: NsdServiceInfo) {
                 infoCallbacks.remove(info.serviceName)?.let { runCatching { nsd.unregisterServiceInfoCallback(it) } }
+                // Forget its addresses, so the same one coming back counts as news and the link is checked.
+                found.values.removeIf { it.service == info.serviceName }
             }
         }
         discovery = l
@@ -74,7 +76,7 @@ class Discovery(private val context: Context, private val onChange: () -> Unit) 
                 val id = attrs["id"]?.let { String(it) }
                 s.hostAddresses.filterIsInstance<Inet4Address>().forEach { a ->
                     val host = a.hostAddress ?: return@forEach
-                    val prev = found.put(host, Seen(tls, id, System.currentTimeMillis()))
+                    val prev = found.put(host, Seen(tls, id, System.currentTimeMillis(), info.serviceName))
                     if (prev?.tlsPort != tls || prev.id != id) changed = true
                 }
                 if (changed) { Log.i("mDNS: SIM phone found at ${found.keys}"); onChange() }

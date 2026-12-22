@@ -731,7 +731,11 @@ class GatewayRuntime private constructor(context: Context) {
                     if (lastAddrs != null) {
                         AppLog.i("network addresses changed; re-registering")
                         worker.execute {
-                            if (networkCallback === this && _health.value.takeover) refreshSipRegistration()
+                            if (networkCallback === this && _health.value.takeover) {
+                                refreshSipRegistration()
+                                // The main phone may still hold a connection that died with the old network.
+                                advertiser.again()
+                            }
                         }
                     }
                     lastAddrs = addrs
