@@ -166,7 +166,7 @@
     <string name="set_more_title">Contactos y acceso remoto</string>
     <string name="set_open_accounts">Abrir cuentas de llamadas</string>
     <string name="set_pair">Emparejar con el teléfono con SIM</string>
-    <string name="set_pair_how">En el teléfono con SIM abre SimBridge Gateway → Seguridad → Emparejar un teléfono y escanea el código.</string>
+    <string name="set_pair_how">En el teléfono SIM toca «Emparejar un teléfono» y escanea aquí su código.</string>
     <string name="set_paired">Emparejado. Las llamadas y mensajes van cifrados (TLS + SRTP) y solo al teléfono con SIM con la clave %1$s…</string>
     <string name="set_record_all">Grabar todas las llamadas</string>
     <string name="set_recording">Grabación de llamadas</string>
@@ -991,5 +991,5 @@
     <string name="onb_title">Conecta tu teléfono SIM</string>
     <string name="onb_1">Instala SimBridge Gateway en el teléfono que tiene la tarjeta SIM.</string>
     <string name="onb_2">Conecta ambos teléfonos a la misma Wi-Fi o únete al punto de acceso del teléfono SIM.</string>
-    <string name="onb_3">En el teléfono SIM toca Vincular un teléfono y escanea aquí su código.</string>
+    <string name="onb_3">En el teléfono SIM toca «Emparejar un teléfono» y escanea aquí su código.</string>
 </resources>

@@ -68,7 +68,7 @@
     <string name="allow_sip_apps_details">"Plain SIP/UDP on port 5062 for apps like baresip. Unencrypted: leave off unless you need it."</string>
     <string name="scan_with_simbridge">"Scan with SimBridge"</string>
     <string name="pairing_code">"Pairing code"</string>
-    <string name="pairing_steps">"On your main phone: SimBridge → Settings → Pair with SIM phone. "</string>
+    <string name="pairing_steps">"On your main phone: SimBridge → SIM phone → Scan code. "</string>
     <string name="pairing_password">"This code contains the password: don\'t share it."</string>
     <string name="done">"Done"</string>
     <string name="pair_link_copied">"Pairing link copied"</string>
@@ -332,4 +332,12 @@
     <string name="gw_incall_music">Direct + in-call stream</string>
     <string name="gw_incall_music_hint">For Snapdragon phones where the other person can\'t hear you. New: if this phone\'s own microphone is heard in the call, choose another method.</string>
     <string name="mms_download_failed">[A picture message arrived, but the SIM phone could not download it. Ask for it to be sent again.]</string>
+    <string name="gw_power">Battery and quiet</string>
+    <string name="gw_power_sub">Power saver, sleep, sounds, screen</string>
+    <string name="gw_page_calls">Calls and audio</string>
+    <string name="gw_page_calls_sub">How calls are taken over, audio method, tests</string>
+    <string name="gw_page_server">SIP server</string>
+    <string name="gw_page_server_sub">Ports, external PBX, dial rules</string>
+    <string name="gw_page_diag">Status and log</string>
+    <string name="gw_page_diag_sub">Health, setup, technical details</string>
 </resources>

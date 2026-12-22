@@ -166,7 +166,7 @@
     <string name="set_more_title">جهات الاتصال والوصول عن بُعد</string>
     <string name="set_open_accounts">فتح حسابات الاتصال</string>
     <string name="set_pair">الاقتران بهاتف الشريحة</string>
-    <string name="set_pair_how">على هاتف الشريحة افتح SimBridge Gateway ← الأمان ← اقتران هاتف، ثم امسح الرمز.</string>
+    <string name="set_pair_how">في هاتف الشريحة اضغط «زوج هاتف»، ثم امسح الرمز هنا.</string>
     <string name="set_paired">تم الاقتران. المكالمات والرسائل مشفّرة (TLS + SRTP) ولا تذهب إلا إلى هاتف الشريحة ذي المفتاح %1$s…</string>
     <string name="set_record_all">تسجيل كل المكالمات</string>
     <string name="set_recording">تسجيل المكالمات</string>
@@ -991,5 +991,5 @@
     <string name="onb_title">وصّل هاتف الشريحة</string>
     <string name="onb_1">ثبّت SimBridge Gateway على الهاتف الذي فيه شريحة SIM.</string>
     <string name="onb_2">وصّل الهاتفين بشبكة Wi-Fi نفسها، أو انضم إلى نقطة اتصال هاتف الشريحة.</string>
-    <string name="onb_3">في هاتف الشريحة اضغط إقران هاتف، ثم امسح الرمز هنا.</string>
+    <string name="onb_3">في هاتف الشريحة اضغط «زوج هاتف»، ثم امسح الرمز هنا.</string>
 </resources>

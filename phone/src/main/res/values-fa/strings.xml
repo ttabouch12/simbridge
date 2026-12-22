@@ -166,7 +166,7 @@
     <string name="set_more_title">مخاطبین و دسترسی از راه دور</string>
     <string name="set_open_accounts">باز کردن حساب‌های تماس</string>
     <string name="set_pair">جفت‌سازی با گوشی سیم‌کارت</string>
-    <string name="set_pair_how">روی گوشی سیم‌کارت SimBridge Gateway ← امنیت ← جفت‌سازی گوشی را باز کنید و کد را اسکن کنید.</string>
+    <string name="set_pair_how">در گوشی سیم‌کارت روی «جفت کردن گوشی» بزنید و کد آن را اینجا اسکن کنید.</string>
     <string name="set_paired">جفت شد. تماس‌ها و پیامک‌ها رمزگذاری‌شده‌اند (TLS + SRTP) و فقط به گوشی سیم‌کارت با کلید %1$s… می‌روند</string>
     <string name="set_record_all">ضبط همه تماس‌ها</string>
     <string name="set_recording">ضبط تماس</string>
@@ -991,5 +991,5 @@
     <string name="onb_title">گوشی سیم‌کارت را وصل کنید</string>
     <string name="onb_1">SimBridge Gateway را روی گوشی‌ای که سیم‌کارت در آن است نصب کنید.</string>
     <string name="onb_2">هر دو گوشی را به یک Wi-Fi وصل کنید یا به هات‌اسپات گوشی سیم‌کارت بپیوندید.</string>
-    <string name="onb_3">در گوشی سیم‌کارت روی جفت کردن گوشی بزنید و کد آن را اینجا اسکن کنید.</string>
+    <string name="onb_3">در گوشی سیم‌کارت روی «جفت کردن گوشی» بزنید و کد آن را اینجا اسکن کنید.</string>
 </resources>

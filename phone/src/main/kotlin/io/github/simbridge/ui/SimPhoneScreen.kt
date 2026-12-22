@@ -145,9 +145,7 @@ fun SimPhoneScreen(core: LinkCore, tool: Tool? = null, onTool: (Tool?) -> Unit =
         // Not paired yet: only the way in. A wall of dead switches explains nothing.
         if (core.prefs.paired == null) { PairingGuide(core); return@PageScaffold }
         val moving by core.control.movingTo.collectAsState()
-        Hero(s, online, moving?.takeIf { !online }?.let { stringResource(R.string.home_switching, it) } ?: link.detail)
-        if (!online) Notice(Icons.Filled.Wifi, link.detail.ifBlank { stringResource(R.string.not_connected) }, null,
-            stringResource(R.string.reconnect), Status.warn()) { core.reconnect() }
+        Hero(core, s, online, moving?.takeIf { !online }?.let { stringResource(R.string.home_switching, it) } ?: link.detail)
         GroupLabel(stringResource(R.string.home_controls))
         TileGrid(listOf(
             { m -> Tile(Icons.AutoMirrored.Filled.ScreenShare, stringResource(R.string.home_remote), stringResource(R.string.home_remote_sub), false, m,
@@ -178,7 +176,7 @@ fun SimPhoneScreen(core: LinkCore, tool: Tool? = null, onTool: (Tool?) -> Unit =
         ))
         Group(stringResource(R.string.home_phone), listOf(
             { GroupRow(Icons.Filled.BatteryChargingFull, stringResource(R.string.tool_battery),
-                s?.chargeLimit?.let { if (it == "off") null else stringResource(R.string.home_limit, it) } ?: stringResource(R.string.dash_charge_limit_sub), Tint.Green, { onTool(Tool.BATTERY) }) },
+                s?.chargeLimit?.let { if (it == "off") null else stringResource(R.string.home_limit, it) } ?: stringResource(R.string.night_title), Tint.Green, { onTool(Tool.BATTERY) }) },
             { GroupRow(Icons.Filled.Notifications, stringResource(R.string.notif_title), stringResource(R.string.notif_sub), Tint.Purple, { onTool(Tool.APPS) }) },
             { GroupRow(Icons.Filled.LocationOn, stringResource(R.string.dash_locate), stringResource(R.string.dash_locate_sub), Tint.Red, { onTool(Tool.LOCATE) }, enabled = online) },
         ))
@@ -461,7 +459,7 @@ fun SimPhoneScreen(core: LinkCore, tool: Tool? = null, onTool: (Tool?) -> Unit =
 /** The SIM phone at a glance: battery ring, link, internet and one signal chip per SIM. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Hero(s: GatewayStatus?, online: Boolean, detail: String) {
+private fun Hero(core: LinkCore, s: GatewayStatus?, online: Boolean, detail: String) {
     val track = MaterialTheme.colorScheme.surfaceContainerHighest
     val pct = s?.battery
     val ring = when { !online || pct == null -> MaterialTheme.colorScheme.outline; pct < 20 && s.charging != true -> Status.bad(); else -> Status.ok() }
@@ -491,7 +489,7 @@ private fun Hero(s: GatewayStatus?, online: Boolean, detail: String) {
                     if (s?.charging == true && (mins == 0 || s.battery == 100)) Muted(stringResource(R.string.dash_full))
                     else if (mins != null) Muted(stringResource(if (s?.charging == true) R.string.dash_full_in else R.string.dash_time_left, duration(mins)))
                     if (s != null) Muted(stringResource(R.string.dash_uptime, uptime(s.uptimeMin)))
-                    if (!online && detail.isNotBlank()) Muted(detail)
+                    if (!online && detail.isNotBlank()) Text(detail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -510,6 +508,7 @@ private fun Hero(s: GatewayStatus?, online: Boolean, detail: String) {
                     }
                 }
             }
+            if (!online) Button({ core.reconnect() }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.reconnect)) }
         }
     }
 }

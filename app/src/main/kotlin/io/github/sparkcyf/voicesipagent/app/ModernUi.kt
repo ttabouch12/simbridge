@@ -110,6 +110,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.sparkcyf.voicesipagent.privileged.ShizukuConnector
 import kotlinx.coroutines.delay
+import io.github.sparkcyf.voicesipagent.app.ui.FlatCard
+import io.github.sparkcyf.voicesipagent.app.ui.Status
 import java.net.Inet4Address
 import java.net.NetworkInterface
 
@@ -147,9 +149,9 @@ internal fun localAddresses(): List<Pair<Int, String>> = runCatching {
     }
 }.getOrDefault(emptyList())
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-internal fun HeroCard(h: HealthState, takeover: Boolean) {
+internal fun HeroCard(h: HealthState, takeover: Boolean, pills: @Composable () -> Unit) {
     val ok = takeover && h.cellularReady && h.sip.ready
     val (title, sub) = when {
         !takeover -> stringResource(R.string.forwarding_off) to stringResource(R.string.calls_stay)
@@ -158,31 +160,28 @@ internal fun HeroCard(h: HealthState, takeover: Boolean) {
         h.shizuku != ShizukuConnector.State.CONNECTED -> stringResource(R.string.shizuku_not_running) to stringResource(R.string.shizuku_needed)
         else -> stringResource(R.string.setting_up) to h.readinessDetail
     }
-    val tint = if (ok) Good else if (!takeover) MaterialTheme.colorScheme.outline else Bad
-    ElevatedCard(Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp),
-        colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
-        Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(56.dp).clip(CircleShape).background(tint.copy(alpha = 0.15f)), contentAlignment = Alignment.Center) {
-                Icon(if (ok) Icons.Rounded.CheckCircle else Icons.Rounded.ErrorOutline, null, tint = tint, modifier = Modifier.size(34.dp))
-            }
-            Spacer(Modifier.width(16.dp))
-            Column {
-                Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer)
-                Text(sub, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f))
-                if (h.session != null) {
-                    Spacer(Modifier.height(6.dp))
-                    Text(stringResource(R.string.call_in_progress), color = Good, style = MaterialTheme.typography.labelLarge)
+    val tint = if (ok) Status.ok() else if (!takeover) MaterialTheme.colorScheme.outline else Status.bad()
+    androidx.compose.material3.Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(56.dp).clip(CircleShape).background(tint.copy(alpha = 0.15f)), contentAlignment = Alignment.Center) {
+                    Icon(if (ok) Icons.Rounded.CheckCircle else Icons.Rounded.ErrorOutline, null, tint = tint, modifier = Modifier.size(34.dp))
+                }
+                Spacer(Modifier.width(16.dp))
+                Column {
+                    Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                    Text(sub, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (h.session != null) Text(stringResource(R.string.call_in_progress), color = Status.ok(), style = MaterialTheme.typography.labelLarge)
                 }
             }
+            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { pills() }
         }
     }
 }
 
 @Composable
 internal fun GroupCard(title: String, content: @Composable () -> Unit) {
-    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
+    FlatCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(vertical = 8.dp)) {
             Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(start = 20.dp, top = 8.dp, bottom = 4.dp))
@@ -201,31 +200,6 @@ private fun StatusRow(icon: ImageVector, title: String, detail: String, ok: Bool
         trailingContent = {
             if (!(ok && neutralWhenOk)) Box(Modifier.size(10.dp).clip(CircleShape).background(if (ok) Good else Bad))
         },
-    )
-}
-
-@Composable
-private fun QuietRow(icon: ImageVector, title: String, detail: String, flags: Int, bit: Int, set: (Int) -> Unit) {
-    val on = flags and bit != 0
-    ListItem(
-        modifier = Modifier.clickable { set(if (on) flags and bit.inv() else flags or bit) }.padding(start = 24.dp),
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        leadingContent = { Icon(icon, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
-        headlineContent = { Text(title) },
-        supportingContent = { Text(detail + stringResource(R.string.saver_enabled)) },
-        trailingContent = { Checkbox(checked = on, onCheckedChange = { set(if (it) flags or bit else flags and bit.inv()) }) },
-    )
-}
-
-@Composable
-private fun SwitchRow(icon: ImageVector, title: String, detail: String, checked: Boolean, onChange: (Boolean) -> Unit, enabled: Boolean = true) {
-    ListItem(
-        modifier = Modifier.clickable(enabled = enabled) { onChange(!checked) },
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        leadingContent = { Icon(icon, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
-        headlineContent = { Text(title) },
-        supportingContent = { Text(detail) },
-        trailingContent = { Switch(checked = checked, onCheckedChange = onChange, enabled = enabled) },
     )
 }
 
@@ -311,35 +285,6 @@ internal fun SipAppsCard(rt: GatewayRuntime, current: String) {
     }
 }
 
-/** Picture and group messages need this app to be the SIM phone's SMS app. */
-@Composable
-internal fun MmsCard(rt: GatewayRuntime) {
-    val ctx = LocalContext.current
-    var tick by remember { mutableStateOf(0) }
-    val isDefault = remember(tick) { MmsGateway.isDefaultSmsApp(ctx) }
-    val launcher = androidx.activity.compose.rememberLauncherForActivityResult(
-        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { tick++ }
-    GroupCard(stringResource(R.string.mms_group)) {
-        ListItem(
-            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-            leadingContent = { Icon(Icons.Rounded.QrCode2, null, tint = if (isDefault) Good else MaterialTheme.colorScheme.onSurfaceVariant) },
-            headlineContent = { Text(if (isDefault) stringResource(R.string.on) else stringResource(R.string.off)) },
-            supportingContent = { Text(if (isDefault) stringResource(R.string.mms_enabled)
-                else stringResource(R.string.mms_disabled)) },
-        )
-        Row(Modifier.padding(horizontal = 20.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (!isDefault) Button(onClick = {
-                val rm = ctx.getSystemService(android.app.role.RoleManager::class.java)
-                runCatching { launcher.launch(rm.createRequestRoleIntent(android.app.role.RoleManager.ROLE_SMS)) }
-                    .onFailure { rt.control.smsApp(true) }
-            }) { Text(stringResource(R.string.make_sms_default)) }
-            else TextButton(onClick = {
-                runCatching { ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)) }
-            }) { Text(stringResource(R.string.change_default_apps)) }
-        }
-    }
-}
-
 /** This phone's address on Wi-Fi or its hotspot (what other devices on the LAN reach). */
 private fun lanAddress(): String? = runCatching {
     java.net.NetworkInterface.getNetworkInterfaces().toList()
@@ -353,34 +298,6 @@ internal fun qrBitmap(text: String, size: Int): Bitmap {
         mapOf(com.google.zxing.EncodeHintType.MARGIN to 1))
     val px = IntArray(size * size) { i -> if (m.get(i % size, i / size)) 0xFF000000.toInt() else 0xFFFFFFFF.toInt() }
     return Bitmap.createBitmap(px, size, size, Bitmap.Config.ARGB_8888)
-}
-
-@Composable
-internal fun ActivityCard(log: List<String>) {
-    var open by remember { mutableStateOf(false) }
-    GroupCard(stringResource(R.string.recent_activity)) {
-        ListItem(
-            modifier = Modifier.clickable { open = !open },
-            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-            leadingContent = { Icon(Icons.AutoMirrored.Rounded.ReceiptLong, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
-            headlineContent = { Text(log.lastOrNull()?.substringAfter(' ')?.take(60) ?: stringResource(R.string.no_activity)) },
-            supportingContent = { Text(if (open) stringResource(R.string.hide_log) else stringResource(R.string.show_log)) },
-            trailingContent = { Icon(if (open) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null) },
-        )
-        AnimatedVisibility(open) {
-            Text(log.takeLast(40).reversed().joinToString("\n"), fontFamily = FontFamily.Monospace, fontSize = 11.sp,
-                lineHeight = 14.sp, modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun AdvancedScaffold(onBack: () -> Unit, content: @Composable (Modifier) -> Unit) {
-    Scaffold(topBar = {
-        TopAppBar(title = { Text(stringResource(R.string.advanced)) },
-            navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.gw_back)) } })
-    }) { pad -> content(Modifier.padding(pad)) }
 }
 
 internal fun copy(ctx: Context, text: String) =

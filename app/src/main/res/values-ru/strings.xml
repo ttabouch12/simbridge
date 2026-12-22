@@ -181,7 +181,7 @@
     <string name="allow_sip_apps_details">"Прозрачный SIP/UDP на порту 5062 для приложений вроде baresip. Без шифрования: оставьте выключенным, если это не требуется."</string>
     <string name="scan_with_simbridge">"Сканировать с помощью SimBridge"</string>
     <string name="pairing_code">"Код для связи"</string>
-    <string name="pairing_steps">"На основном телефоне: SimBridge → Настройки → Свяжитесь с SIM-телом. "</string>
+    <string name="pairing_steps">"На основном телефоне: SimBridge → Телефон с SIM → Сканировать код. "</string>
     <string name="pairing_password">"Этот код содержит пароль: не передавайте его."</string>
     <string name="done">"Готово"</string>
     <string name="pair_link_copied">"Ссылка для связи скопирована"</string>
@@ -331,4 +331,12 @@
     <string name="gw_incall_music">Прямой + поток в вызове</string>
     <string name="gw_incall_music_hint">Для телефонов на Snapdragon, где собеседник вас не слышит. Новое: если в разговоре слышен микрофон этого телефона, выберите другой способ.</string>
     <string name="mms_download_failed">[Пришло сообщение с картинкой, но SIM-телефон не смог его загрузить. Попросите отправить ещё раз.]</string>
+    <string name="gw_power">Батарея и тишина</string>
+    <string name="gw_power_sub">Экономия, сон, звуки, экран</string>
+    <string name="gw_page_calls">Звонки и звук</string>
+    <string name="gw_page_calls_sub">Перехват звонков, способ передачи звука, проверки</string>
+    <string name="gw_page_server">SIP-сервер</string>
+    <string name="gw_page_server_sub">Порты, внешняя АТС, правила набора</string>
+    <string name="gw_page_diag">Состояние и журнал</string>
+    <string name="gw_page_diag_sub">Проверка, настройка, технические данные</string>
 </resources>

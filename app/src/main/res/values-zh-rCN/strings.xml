@@ -68,7 +68,7 @@
     <string name="allow_sip_apps_details">"为 baresip 等应用开放 5062 端口，使用未加密的 SIP/UDP。按需开启。"</string>
     <string name="scan_with_simbridge">"用 SimBridge 扫码"</string>
     <string name="pairing_code">"配对二维码"</string>
-    <string name="pairing_steps">"在主手机上打开 SimBridge → 设置 → 与 SIM 卡手机配对。"</string>
+    <string name="pairing_steps">"在主手机上：SimBridge → SIM 手机 → 扫描二维码。"</string>
     <string name="pairing_password">"此二维码含有密码，请勿分享。"</string>
     <string name="done">"完成"</string>
     <string name="pair_link_copied">"已复制配对链接"</string>
@@ -331,4 +331,12 @@
     <string name="gw_incall_music">直接 + 通话内音频流</string>
     <string name="gw_incall_music_hint">适用于对方听不到您声音的骁龙手机。新功能：如果通话中能听到本机麦克风的声音，请选择其他方式。</string>
     <string name="mms_download_failed">[收到一条图片信息，但 SIM 手机无法下载。请让对方重新发送。]</string>
+    <string name="gw_power">电池与静音</string>
+    <string name="gw_power_sub">省电、休眠、声音、屏幕</string>
+    <string name="gw_page_calls">通话与音频</string>
+    <string name="gw_page_calls_sub">通话接管方式、音频方法、测试</string>
+    <string name="gw_page_server">SIP 服务器</string>
+    <string name="gw_page_server_sub">端口、外部 PBX、拨号规则</string>
+    <string name="gw_page_diag">状态与日志</string>
+    <string name="gw_page_diag_sub">健康检查、设置、技术细节</string>
 </resources>

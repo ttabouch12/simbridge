@@ -61,6 +61,10 @@ import io.github.sparkcyf.voicesipagent.app.ui.Group
 import io.github.sparkcyf.voicesipagent.app.ui.GroupLabel
 import io.github.sparkcyf.voicesipagent.app.ui.GroupRow
 import io.github.sparkcyf.voicesipagent.app.ui.PageScaffold
+import io.github.sparkcyf.voicesipagent.app.ui.StatusPill
+import io.github.sparkcyf.voicesipagent.app.ui.SwitchLine
+import io.github.sparkcyf.voicesipagent.app.ui.Panel
+import io.github.sparkcyf.voicesipagent.app.ui.Notice
 import io.github.sparkcyf.voicesipagent.app.ui.Status
 import io.github.sparkcyf.voicesipagent.app.ui.Tile
 import io.github.sparkcyf.voicesipagent.app.ui.TileGrid
@@ -68,17 +72,19 @@ import io.github.sparkcyf.voicesipagent.app.ui.Tint
 import io.github.sparkcyf.voicesipagent.privileged.ShizukuConnector
 import kotlinx.coroutines.delay
 
+/** The pages of this app. Everything is one tap from the home screen; Advanced holds the technical ones. */
+enum class GwPage { HOME, POWER, ADVANCED, CALLS, APPS, SERVER, DIAG }
+
 /**
- * The SIM phone's home screen, in the main phone app's design: status, quick tiles, pairing and
- * a few rows. Everything for other SIP apps and the raw gateway settings lives under Advanced.
+ * The SIM phone's home screen, in the main phone app's design: is it working, what is left to do,
+ * the switches, then rows for the rest. Technical settings live under Advanced.
  */
 @Composable
-fun HomeScreen(rt: GatewayRuntime, setTakeover: (Boolean) -> Unit, openAdvanced: () -> Unit) {
+fun HomeScreen(rt: GatewayRuntime, setTakeover: (Boolean) -> Unit, open: (GwPage) -> Unit) {
     val ctx = LocalContext.current
     val h by rt.health.collectAsState()
     val cur by rt.settingsFlow.collectAsState()
     val power by rt.companionPower.collectAsState()
-    val quiet by rt.quietFlags.collectAsState()
     val battery by rt.battery.collectAsState()
     val log by AppLog.tail.collectAsState()
     var sleep by remember { mutableStateOf(BatteryMode.sleepBetweenCalls(ctx)) }
@@ -91,29 +97,25 @@ fun HomeScreen(rt: GatewayRuntime, setTakeover: (Boolean) -> Unit, openAdvanced:
 
     PageScaffold(stringResource(R.string.app_name), onBack = null, actions = {
         IconButton({ rt.runSetup(); rt.restartSip() }) { Icon(Icons.Rounded.Refresh, stringResource(R.string.refresh)) }
-        IconButton({ openLanguageSettings(ctx) }) { Icon(Icons.Rounded.Language, stringResource(R.string.gw_language)) }
-        IconButton(openAdvanced) { Icon(Icons.Rounded.Tune, stringResource(R.string.advanced)) }
     }) {
-        HeroCard(h, cur.takeover)
-        if (!shz) FilledTonalButton({ showShizukuSetup = true }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.szs_button)) }
-
-        Group(stringResource(R.string.status), listOf(
-            { GroupRow(Icons.Rounded.Shield, stringResource(R.string.shizuku_helper),
-                if (shz) stringResource(R.string.running) else stringResource(R.string.not_running, h.shizukuDetail.ifBlank { h.shizuku.name }),
-                if (shz) Status.ok() else Status.bad(),
-                onClick = if (h.shizuku == ShizukuConnector.State.PERMISSION_REQUIRED || h.shizuku == ShizukuConnector.State.PERMISSION_DENIED)
-                    ({ rt.shizuku.requestPermission() }) else null) },
-            { GroupRow(Icons.Rounded.Smartphone, stringResource(R.string.main_phone),
-                if (h.sip.ready) stringResource(R.string.connected) else h.sip.detail.replaceFirstChar { it.uppercase() },
-                if (h.sip.ready) Status.ok() else Status.warn()) },
-            { GroupRow(Icons.Rounded.GraphicEq, stringResource(R.string.call_audio),
-                if (h.audioReady) stringResource(R.string.ready) else stringResource(R.string.not_ready),
-                if (h.audioReady) Status.ok() else Status.warn()) },
-            { val b = battery
-              GroupRow(if (b?.charging == true) Icons.Rounded.BatteryChargingFull else Icons.Rounded.BatteryFull, stringResource(R.string.battery),
-                b?.let { "${it.percent}%" + if (it.charging) stringResource(R.string.battery_charging) else stringResource(R.string.battery_unplugged) }
-                    ?: stringResource(R.string.unknown), Tint.Green) },
-        ))
+        val addresses = remember(tick) { localAddresses() }
+        HeroCard(h, cur.takeover) {
+            StatusPill(stringResource(R.string.main_phone), if (h.sip.ready) Status.ok() else Status.bad())
+            StatusPill("Shizuku", if (shz) Status.ok() else Status.bad())
+            StatusPill(stringResource(R.string.call_audio), if (h.audioReady) Status.ok() else Status.warn())
+            battery?.let { StatusPill("${it.percent}%" + if (it.charging) " ⚡" else "", if (it.percent < 20 && !it.charging) Status.bad() else Status.ok()) }
+            if (addresses.isEmpty()) StatusPill(stringResource(R.string.no_network), Status.bad())
+            else addresses.forEach { (label, _) -> StatusPill(stringResource(label), Status.ok()) }
+        }
+        // What is left to do, each with the button that does it.
+        when (h.shizuku) {
+            ShizukuConnector.State.CONNECTED -> Unit
+            ShizukuConnector.State.PERMISSION_REQUIRED, ShizukuConnector.State.PERMISSION_DENIED ->
+                Notice(Icons.Rounded.Shield, stringResource(R.string.szs_allow), stringResource(R.string.shizuku_needed),
+                    stringResource(R.string.gw_grant_shizuku), Status.bad()) { rt.shizuku.requestPermission() }
+            else -> Notice(Icons.Rounded.Shield, stringResource(R.string.shizuku_not_running), stringResource(R.string.shizuku_needed),
+                stringResource(R.string.szs_start), Status.bad()) { showShizukuSetup = true }
+        }
 
         GroupLabel(stringResource(R.string.controls))
         TileGrid(listOf(
@@ -121,39 +123,32 @@ fun HomeScreen(rt: GatewayRuntime, setTakeover: (Boolean) -> Unit, openAdvanced:
                 when { h.takeoverOffPending -> stringResource(R.string.turning_off); h.takeoverOnPending -> stringResource(R.string.turning_on)
                     cur.takeover -> stringResource(R.string.on); else -> stringResource(R.string.off) },
                 cur.takeover, m, busy = h.takeoverOffPending || h.takeoverOnPending) { setTakeover(!cur.takeover) } },
+            { m -> Tile(Icons.AutoMirrored.Rounded.VolumeOff, stringResource(R.string.silent_in_call),
+                if (cur.muteEarpiece) stringResource(R.string.on) else stringResource(R.string.off), cur.muteEarpiece, m) { rt.setMuteEarpiece(!cur.muteEarpiece) } },
             { m -> Tile(Icons.Rounded.BatterySaver, stringResource(R.string.companion_saver),
-                if (power) stringResource(R.string.on) else stringResource(R.string.off), power, m, enabled = shz) { rt.setCompanionPower(!power) } },
+                if (power) stringResource(R.string.on) else stringResource(R.string.off), power, m, enabled = shz,
+                onLongClick = { open(GwPage.POWER) }) { rt.setCompanionPower(!power) } },
             { m -> Tile(Icons.Rounded.Bedtime, stringResource(R.string.sleep_between_calls),
                 if (sleep) stringResource(R.string.on) else stringResource(R.string.off), sleep, m) {
                     sleep = !sleep; BatteryMode.setSleepBetweenCalls(ctx, sleep)
                     Toast.makeText(ctx, if (sleep) R.string.sleep_between_calls_on else R.string.sleep_between_calls_off, Toast.LENGTH_LONG).show()
                 } },
-            { m -> Tile(Icons.AutoMirrored.Rounded.VolumeOff, stringResource(R.string.silent_in_call),
-                if (cur.muteEarpiece) stringResource(R.string.on) else stringResource(R.string.off), cur.muteEarpiece, m) { rt.setMuteEarpiece(!cur.muteEarpiece) } },
         ))
 
-        if (power) Group(stringResource(R.string.companion_saver), listOf(
-            { QuietSwitch(Icons.Rounded.NotificationsOff, stringResource(R.string.no_sounds), stringResource(R.string.no_sounds_details), quiet, 1, rt::setQuietFlags) },
-            { QuietSwitch(Icons.Rounded.Vibration, stringResource(R.string.no_vibration), stringResource(R.string.no_vibration_details), quiet, 2, rt::setQuietFlags) },
-            { QuietSwitch(Icons.Rounded.MobileOff, stringResource(R.string.screen_off), stringResource(R.string.screen_off_details), quiet, 4, rt::setQuietFlags) },
-            { QuietSwitch(Icons.Rounded.MobileOff, stringResource(R.string.oled_saver), stringResource(R.string.oled_saver_details), quiet, 8, rt::setQuietFlags) },
-        ))
-
-        PairingGroup(rt, cur.registrarPassword)
+        PairingGroup(rt, cur.registrarPassword) { showIphone = true }
 
         val isSmsApp = remember(tick) { MmsGateway.isDefaultSmsApp(ctx) }
         Group(stringResource(R.string.more), listOf(
+            { GroupRow(Icons.Rounded.BatteryFull, stringResource(R.string.gw_power), stringResource(R.string.gw_power_sub), Tint.Green, onClick = { open(GwPage.POWER) }) },
             { GroupRow(Icons.Rounded.Sms, stringResource(R.string.mms_group),
                 if (isSmsApp) stringResource(R.string.mms_enabled) else stringResource(R.string.mms_disabled),
                 if (isSmsApp) Tint.Green else Tint.Orange, onClick = { openSmsRole(ctx, rt) }) },
             { GroupRow(Icons.Rounded.SystemUpdate, stringResource(R.string.updates_row),
                 stringResource(R.string.updates_row_sub, currentVersion(ctx)), Tint.Blue,
                 onClick = { rt.control.updateNow(); Toast.makeText(ctx, R.string.update_checking, Toast.LENGTH_SHORT).show() }) },
-            { GroupRow(Icons.Rounded.PhoneIphone, stringResource(R.string.iphone_title),
-                if (IPhoneLink.config(ctx).ready) stringResource(R.string.iphone_row_on) else stringResource(R.string.iphone_row_off), Tint.Blue,
-                onClick = { showIphone = true }) },
-            { GroupRow(Icons.Rounded.History, stringResource(R.string.recent_activity), log.lastOrNull(), Tint.Purple, onClick = { showLog = true }) },
-            { GroupRow(Icons.Rounded.Tune, stringResource(R.string.advanced_settings), stringResource(R.string.advanced_sub), Tint.Teal, onClick = openAdvanced) },
+            { GroupRow(Icons.Rounded.Language, stringResource(R.string.gw_language), null, Tint.Purple, onClick = { openLanguageSettings(ctx) }) },
+            { GroupRow(Icons.Rounded.History, stringResource(R.string.recent_activity), log.lastOrNull()?.substringAfter(' ')?.take(80), Tint.Orange, onClick = { showLog = true }) },
+            { GroupRow(Icons.Rounded.Tune, stringResource(R.string.advanced), stringResource(R.string.advanced_sub), Tint.Teal, onClick = { open(GwPage.ADVANCED) }) },
         ))
     }
 
@@ -166,6 +161,40 @@ fun HomeScreen(rt: GatewayRuntime, setTakeover: (Boolean) -> Unit, openAdvanced:
         confirmButton = { TextButton({ showLog = false }) { Text(stringResource(R.string.done)) } })
 }
 
+/** What this phone may do to save battery, and how quiet it stays while the saver is on. */
+@Composable
+fun PowerPage(rt: GatewayRuntime, onBack: () -> Unit) {
+    val ctx = LocalContext.current
+    val h by rt.health.collectAsState()
+    val power by rt.companionPower.collectAsState()
+    val quiet by rt.quietFlags.collectAsState()
+    var sleep by remember { mutableStateOf(BatteryMode.sleepBetweenCalls(ctx)) }
+    PageScaffold(stringResource(R.string.gw_power), onBack) {
+        Panel {
+            SwitchLine(stringResource(R.string.sleep_between_calls), sleep, stringResource(if (sleep) R.string.sleep_between_calls_on else R.string.sleep_between_calls_off)) {
+                sleep = it; BatteryMode.setSleepBetweenCalls(ctx, it) }
+            SwitchLine(stringResource(R.string.companion_saver), power, enabled = h.shizuku == ShizukuConnector.State.CONNECTED) { rt.setCompanionPower(it) }
+        }
+        Group(stringResource(R.string.companion_saver), listOf(
+            { QuietSwitch(Icons.Rounded.NotificationsOff, stringResource(R.string.no_sounds), stringResource(R.string.no_sounds_details), quiet, 1, rt::setQuietFlags) },
+            { QuietSwitch(Icons.Rounded.Vibration, stringResource(R.string.no_vibration), stringResource(R.string.no_vibration_details), quiet, 2, rt::setQuietFlags) },
+            { QuietSwitch(Icons.Rounded.MobileOff, stringResource(R.string.screen_off), stringResource(R.string.screen_off_details), quiet, 4, rt::setQuietFlags) },
+            { QuietSwitch(Icons.Rounded.MobileOff, stringResource(R.string.oled_saver), stringResource(R.string.oled_saver_details), quiet, 8, rt::setQuietFlags) },
+        ))
+    }
+}
+
+/** The technical pages, one row each. */
+@Composable
+fun AdvancedPage(open: (GwPage) -> Unit, onBack: () -> Unit) = PageScaffold(stringResource(R.string.advanced), onBack) {
+    Group(null, listOf(
+        { GroupRow(Icons.Rounded.GraphicEq, stringResource(R.string.gw_page_calls), stringResource(R.string.gw_page_calls_sub), Tint.Green, onClick = { open(GwPage.CALLS) }) },
+        { GroupRow(Icons.Rounded.QrCode2, stringResource(R.string.other_sip_app), stringResource(R.string.use_sip_app), Tint.Blue, onClick = { open(GwPage.APPS) }) },
+        { GroupRow(Icons.Rounded.Tune, stringResource(R.string.gw_page_server), stringResource(R.string.gw_page_server_sub), Tint.Purple, onClick = { open(GwPage.SERVER) }) },
+        { GroupRow(Icons.Rounded.History, stringResource(R.string.gw_page_diag), stringResource(R.string.gw_page_diag_sub), Tint.Orange, onClick = { open(GwPage.DIAG) }) },
+    ))
+}
+
 @Composable
 private fun QuietSwitch(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, detail: String, flags: Int, bit: Int, set: (Int) -> Unit) {
     val on = flags and bit != 0
@@ -175,20 +204,24 @@ private fun QuietSwitch(icon: androidx.compose.ui.graphics.vector.ImageVector, t
 
 /** Pairing a main phone: QR code, and a new key when a phone is lost. */
 @Composable
-private fun PairingGroup(rt: GatewayRuntime, current: String) {
+private fun PairingGroup(rt: GatewayRuntime, current: String, onIphone: () -> Unit) {
     val ctx = LocalContext.current
     var showQr by remember { mutableStateOf(false) }
     var qrPassword by remember { mutableStateOf("") }
     var confirmReset by remember { mutableStateOf(false) }
     val fp = remember(current) { runCatching { rt.pairing.fingerprint() }.getOrDefault("") }
     val paired = current.isNotEmpty()
-    Group(stringResource(R.string.security), listOf(
+    if (!paired) Notice(Icons.Rounded.QrCode2, stringResource(R.string.pair_phone), stringResource(R.string.pair_to_start), stringResource(R.string.pair_phone), Status.warn()) {
+        qrPassword = rt.resetPairing(); showQr = true }
+    Group(stringResource(R.string.main_phone), listOf(
         { GroupRow(Icons.Rounded.QrCode2, stringResource(R.string.pair_phone),
             if (paired) stringResource(R.string.encrypted_details, fp.take(8)) else stringResource(R.string.pair_to_start),
             if (paired) Tint.Green else Tint.Orange,
             onClick = { qrPassword = if (current.isEmpty()) rt.resetPairing() else current; showQr = true }) },
         { GroupRow(Icons.Rounded.Lock, stringResource(R.string.new_key), stringResource(R.string.new_key_details), Tint.Red,
             onClick = { confirmReset = true }) },
+        { GroupRow(Icons.Rounded.PhoneIphone, stringResource(R.string.iphone_title),
+            if (IPhoneLink.config(ctx).ready) stringResource(R.string.iphone_row_on) else stringResource(R.string.iphone_row_off), Tint.Blue, onClick = onIphone) },
     ))
     if (showQr) {
         val uri = remember(qrPassword) { rt.pairing.pairingUri(qrPassword) }

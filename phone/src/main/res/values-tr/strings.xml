@@ -166,7 +166,7 @@
     <string name="set_more_title">Kişiler ve uzaktan erişim</string>
     <string name="set_open_accounts">Arama hesaplarını aç</string>
     <string name="set_pair">SIM telefonuyla eşleştir</string>
-    <string name="set_pair_how">SIM telefonunda SimBridge Gateway → Güvenlik → Telefon eşleştir\'i açın, sonra kodu tarayın.</string>
+    <string name="set_pair_how">SIM telefonunda “Telefon eşleştir” satırına dokun, sonra kodu burada tara.</string>
     <string name="set_paired">Eşleştirildi. Aramalar ve mesajlar şifrelidir (TLS + SRTP) ve yalnızca %1$s… anahtarlı SIM telefonuna gider</string>
     <string name="set_record_all">Her aramayı kaydet</string>
     <string name="set_recording">Arama kaydı</string>
@@ -991,5 +991,5 @@
     <string name="onb_title">SIM telefonunu bağla</string>
     <string name="onb_1">SIM kartının takılı olduğu telefona SimBridge Gateway\'i yükle.</string>
     <string name="onb_2">İki telefonu aynı Wi-Fi\'ye bağla ya da SIM telefonunun hotspot\'una katıl.</string>
-    <string name="onb_3">SIM telefonunda Telefon eşle\'ye dokun, sonra kodu burada tara.</string>
+    <string name="onb_3">SIM telefonunda “Telefon eşleştir” satırına dokun, sonra kodu burada tara.</string>
 </resources>

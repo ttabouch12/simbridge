@@ -166,7 +166,7 @@
     <string name="set_more_title">"联系人与远程访问"</string>
     <string name="set_open_accounts">"打开通话账户"</string>
     <string name="set_pair">"与 SIM 卡手机配对"</string>
-    <string name="set_pair_how">"在 SIM 卡手机上打开「SimBridge 网关 → 安全 → 配对手机」，然后扫描二维码。"</string>
+    <string name="set_pair_how">在 SIM 手机上点按“配对手机”，然后在此扫描其二维码。</string>
     <string name="set_paired">"已配对。通话和短信使用 TLS + SRTP 加密，仅发送到密钥指纹为 %1$s… 的 SIM 卡手机。"</string>
     <string name="set_record_all">"录制每次通话"</string>
     <string name="set_recording">"通话录音"</string>

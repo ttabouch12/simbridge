@@ -166,7 +166,7 @@
     <string name="set_more_title">Контакты и удалённый доступ</string>
     <string name="set_open_accounts">Открыть аккаунты для звонков</string>
     <string name="set_pair">Подключение к телефону с SIM</string>
-    <string name="set_pair_how">На телефоне с SIM откройте SimBridge Gateway → Безопасность → Подключить телефон и отсканируйте код.</string>
+    <string name="set_pair_how">На телефоне с SIM нажмите «Свяжите телефон» и отсканируйте код здесь.</string>
     <string name="set_paired">Подключено. Звонки и сообщения зашифрованы (TLS + SRTP) и идут только на телефон с SIM с ключом %1$s…</string>
     <string name="set_record_all">Записывать все звонки</string>
     <string name="set_recording">Запись звонков</string>
@@ -991,5 +991,5 @@
     <string name="onb_title">Подключите телефон с SIM</string>
     <string name="onb_1">Установите SimBridge Gateway на телефон, в котором стоит SIM-карта.</string>
     <string name="onb_2">Подключите оба телефона к одной сети Wi-Fi или к точке доступа телефона с SIM.</string>
-    <string name="onb_3">На телефоне с SIM нажмите «Подключить телефон» и отсканируйте код здесь.</string>
+    <string name="onb_3">На телефоне с SIM нажмите «Свяжите телефон» и отсканируйте код здесь.</string>
 </resources>

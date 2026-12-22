@@ -60,7 +60,7 @@ fun LinkHealth(core: LinkCore, s: GatewayStatus?) {
     val weak = mine?.weak == true || theirs?.weak == true
     val rows = mutableListOf<@Composable () -> Unit>()
     rows += { GroupRow(Icons.Filled.Wifi, stringResource(R.string.health_this),
-            mine?.let { (it.ssid.ifBlank { "Wi-Fi" }) + " · " + linkText(it) } ?: stringResource(R.string.health_no_wifi),
+            mine?.let { (it.ssid.takeIf { n -> n.isNotBlank() && !n.startsWith("<") } ?: "Wi-Fi") + " · " + linkText(it) } ?: stringResource(R.string.health_no_wifi),
             if (mine?.weak == true) Status.warn() else Status.ok(), opens = false) }
     rows += {
             GroupRow(Icons.Filled.Wifi, stringResource(R.string.health_sim),

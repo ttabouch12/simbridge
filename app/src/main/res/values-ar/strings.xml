@@ -68,7 +68,7 @@
     <string name="allow_sip_apps_details">"SIP/UDP غير المشفر على المنفذ 5062 للتطبيقات مثل baresip. غير مشفر: اتركه مفتوحًا إلا إذا كنت بحاجة إليه."</string>
     <string name="scan_with_simbridge">"مسح باستخدام SimBridge"</string>
     <string name="pairing_code">"كود الزوجية"</string>
-    <string name="pairing_steps">"على هاتفك الرئيسي: SimBridge → إعدادات → زوجة هاتف SIM. "</string>
+    <string name="pairing_steps">"على هاتفك الرئيسي: SimBridge ← هاتف الشريحة ← مسح الرمز. "</string>
     <string name="pairing_password">"يحتوي هذا الكود على كلمة المرور: لا تشاركه."</string>
     <string name="done">"تم"</string>
     <string name="pair_link_copied">"تم نسخ رابط الزوجية"</string>
@@ -331,4 +331,12 @@
     <string name="gw_incall_music">مباشر + بث داخل المكالمة</string>
     <string name="gw_incall_music_hint">لهواتف Snapdragon التي لا يسمعك فيها الطرف الآخر. جديد: إذا سُمع ميكروفون هذا الهاتف في المكالمة فاختر طريقة أخرى.</string>
     <string name="mms_download_failed">[وصلت رسالة مصورة لكن هاتف الشريحة لم يتمكن من تنزيلها. اطلب إرسالها مرة أخرى.]</string>
+    <string name="gw_power">البطارية والهدوء</string>
+    <string name="gw_power_sub">توفير الطاقة والسكون والأصوات والشاشة</string>
+    <string name="gw_page_calls">المكالمات والصوت</string>
+    <string name="gw_page_calls_sub">طريقة استلام المكالمات وطريقة الصوت والاختبارات</string>
+    <string name="gw_page_server">خادم SIP</string>
+    <string name="gw_page_server_sub">المنافذ والمقسم الخارجي وقواعد الاتصال</string>
+    <string name="gw_page_diag">الحالة والسجل</string>
+    <string name="gw_page_diag_sub">السلامة والإعداد والتفاصيل التقنية</string>
 </resources>

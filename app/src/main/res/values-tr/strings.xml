@@ -68,7 +68,7 @@
     <string name="allow_sip_apps_details">"baresip gibi uygulamalar için 5062 portunda düz SIP/UDP. Şifresiz: gerekmedikçe kapalı tutun."</string>
     <string name="scan_with_simbridge">"SimBridge ile tara"</string>
     <string name="pairing_code">"Eşleşme kodu"</string>
-    <string name="pairing_steps">"Ana telefonunuzda: SimBridge → Ayarlar → SIM telefonla eşleş. "</string>
+    <string name="pairing_steps">"Ana telefonunda: SimBridge → SIM telefonu → Kodu tara. "</string>
     <string name="pairing_password">"Bu kod şifreyi içerir: paylaşmayın."</string>
     <string name="done">"Tamam"</string>
     <string name="pair_link_copied">"Eşleşme bağlantısı kopyalandı"</string>
@@ -332,4 +332,12 @@ Metinler Linphone sohbetleri olarak gelir.</string>
     <string name="gw_incall_music">Doğrudan + arama içi akış</string>
     <string name="gw_incall_music_hint">Karşı tarafın sizi duymadığı Snapdragon telefonlar için. Yeni: aramada bu telefonun kendi mikrofonu duyuluyorsa başka bir yöntem seçin.</string>
     <string name="mms_download_failed">[Resimli mesaj geldi ama SIM telefonu indiremedi. Yeniden gönderilmesini isteyin.]</string>
+    <string name="gw_power">Pil ve sessizlik</string>
+    <string name="gw_power_sub">Güç tasarrufu, uyku, sesler, ekran</string>
+    <string name="gw_page_calls">Aramalar ve ses</string>
+    <string name="gw_page_calls_sub">Aramaların devralınması, ses yöntemi, testler</string>
+    <string name="gw_page_server">SIP sunucusu</string>
+    <string name="gw_page_server_sub">Portlar, harici santral, arama kuralları</string>
+    <string name="gw_page_diag">Durum ve günlük</string>
+    <string name="gw_page_diag_sub">Sağlık, kurulum, teknik ayrıntılar</string>
 </resources>

@@ -68,7 +68,7 @@
     <string name="allow_sip_apps_details">"SIP/UDP non chiffré sur le port 5062 pour des applications comme baresip. Non chiffré : laissez désactivé sauf si vous en avez besoin."</string>
     <string name="scan_with_simbridge">"Scanner avec SimBridge"</string>
     <string name="pairing_code">"Code d\'appairage"</string>
-    <string name="pairing_steps">"Sur votre téléphone principal : SimBridge → Paramètres → Appairer avec téléphone SIM. "</string>
+    <string name="pairing_steps">"Sur votre téléphone principal : SimBridge → Téléphone SIM → Scanner le code. "</string>
     <string name="pairing_password">"Ce code contient le mot de passe : ne le partagez pas."</string>
     <string name="done">"Terminé"</string>
     <string name="pair_link_copied">"Lien d\'appairage copié"</string>
@@ -331,4 +331,12 @@
     <string name="gw_incall_music">Direct + flux en appel</string>
     <string name="gw_incall_music_hint">Pour les téléphones Snapdragon où votre correspondant ne vous entend pas. Nouveau : si le micro de ce téléphone s\'entend pendant l\'appel, choisissez une autre méthode.</string>
     <string name="mms_download_failed">[Un message avec image est arrivé, mais le téléphone SIM n\'a pas pu le télécharger. Demandez qu\'il soit renvoyé.]</string>
+    <string name="gw_power">Batterie et silence</string>
+    <string name="gw_power_sub">Économie, veille, sons, écran</string>
+    <string name="gw_page_calls">Appels et audio</string>
+    <string name="gw_page_calls_sub">Prise en charge des appels, méthode audio, tests</string>
+    <string name="gw_page_server">Serveur SIP</string>
+    <string name="gw_page_server_sub">Ports, PBX externe, règles de numérotation</string>
+    <string name="gw_page_diag">État et journal</string>
+    <string name="gw_page_diag_sub">Santé, configuration, détails techniques</string>
 </resources>

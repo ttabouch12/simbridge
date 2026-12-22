@@ -167,7 +167,7 @@
     <string name="set_more_title">Contacts &amp; remote access</string>
     <string name="set_open_accounts">Open calling accounts</string>
     <string name="set_pair">Pair with SIM phone</string>
-    <string name="set_pair_how">On the SIM phone open SimBridge Gateway → Security → Pair a phone, then scan the code.</string>
+    <string name="set_pair_how">On the SIM phone tap “Pair a phone”, then scan its code here.</string>
     <string name="set_paired">Paired. Calls and texts are encrypted (TLS + SRTP) and only go to the SIM phone with key %1$s…</string>
     <string name="set_record_all">Record every call</string>
     <string name="set_recording">Call recording</string>
@@ -1004,5 +1004,5 @@
     <string name="onb_title">Connect your SIM phone</string>
     <string name="onb_1">Install SimBridge Gateway on the phone that holds your SIM card.</string>
     <string name="onb_2">Put both phones on the same Wi-Fi, or join the SIM phone\'s hotspot.</string>
-    <string name="onb_3">On the SIM phone tap Pair a phone, then scan its code here.</string>
+    <string name="onb_3">On the SIM phone tap “Pair a phone”, then scan its code here.</string>
 </resources>

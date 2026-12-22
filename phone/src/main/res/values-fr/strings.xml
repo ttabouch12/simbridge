@@ -166,7 +166,7 @@
     <string name="set_more_title">Contacts et accès à distance</string>
     <string name="set_open_accounts">Ouvrir les comptes d\'appel</string>
     <string name="set_pair">Associer au téléphone à SIM</string>
-    <string name="set_pair_how">Sur le téléphone à SIM, ouvrez SimBridge Gateway → Sécurité → Associer un téléphone, puis scannez le code.</string>
+    <string name="set_pair_how">Sur le téléphone SIM, touchez « Appairer un téléphone », puis scannez son code ici.</string>
     <string name="set_paired">Associé. Les appels et SMS sont chiffrés (TLS + SRTP) et ne vont qu\'au téléphone à SIM de clé %1$s…</string>
     <string name="set_record_all">Enregistrer tous les appels</string>
     <string name="set_recording">Enregistrement des appels</string>
@@ -991,5 +991,5 @@
     <string name="onb_title">Connectez votre téléphone SIM</string>
     <string name="onb_1">Installez SimBridge Gateway sur le téléphone qui contient la carte SIM.</string>
     <string name="onb_2">Mettez les deux téléphones sur le même Wi-Fi, ou rejoignez le partage de connexion du téléphone SIM.</string>
-    <string name="onb_3">Sur le téléphone SIM, touchez Associer un téléphone, puis scannez son code ici.</string>
+    <string name="onb_3">Sur le téléphone SIM, touchez « Appairer un téléphone », puis scannez son code ici.</string>
 </resources>

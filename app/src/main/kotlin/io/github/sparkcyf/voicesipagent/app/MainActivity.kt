@@ -1,6 +1,7 @@
 package io.github.sparkcyf.voicesipagent.app
 
 import android.os.Bundle
+import androidx.activity.enableEdgeToEdge
 import android.os.Build
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Arrangement
@@ -22,6 +23,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.ui.res.stringResource
+import io.github.sparkcyf.voicesipagent.app.ui.PageScaffold
+import io.github.sparkcyf.voicesipagent.app.ui.Panel
+import io.github.sparkcyf.voicesipagent.app.ui.Status
+import io.github.sparkcyf.voicesipagent.app.ui.SwitchLine
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -60,21 +68,26 @@ import io.github.sparkcyf.voicesipagent.privileged.ShizukuConnector
 
 class MainActivity : DialerRoleActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()   // status bar icons follow light and dark
         super.onCreate(savedInstanceState)
         val runtime = GatewayRuntime.get(this)
         GatewayService.start(this)
         setContent {
             GatewayTheme {
                 val message by roleMessage.collectAsState()
-                var advanced by remember { mutableStateOf(false) }
-                androidx.activity.compose.BackHandler(enabled = advanced) { advanced = false }
-                if (advanced) {
-                    AdvancedScaffold(onBack = { advanced = false }) { m ->
-                        Screen(runtime, m, ::requestDialer, ::switchDialer,
-                            ::chooseDialerInSettings, ::cancelDialerChange, ::setTakeoverFromUi, message)
+                var page by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(GwPage.HOME) }
+                val back = { page = if (page == GwPage.POWER || page == GwPage.ADVANCED) GwPage.HOME else GwPage.ADVANCED }
+                androidx.activity.compose.BackHandler(enabled = page != GwPage.HOME) { back() }
+                androidx.compose.material3.Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+                    androidx.compose.animation.Crossfade(page, label = "page") { p ->
+                        when (p) {
+                            GwPage.HOME -> HomeScreen(runtime, ::setTakeoverFromUi) { page = it }
+                            GwPage.POWER -> PowerPage(runtime, back)
+                            GwPage.ADVANCED -> AdvancedPage({ page = it }, back)
+                            else -> AdvancedDetail(p, runtime, back, ::requestDialer, ::switchDialer,
+                                ::chooseDialerInSettings, ::cancelDialerChange, ::setTakeoverFromUi, message)
+                        }
                     }
-                } else {
-                    HomeScreen(runtime, ::setTakeoverFromUi) { advanced = true }
                 }
             }
         }
@@ -82,7 +95,7 @@ class MainActivity : DialerRoleActivity() {
 }
 
 @Composable
-private fun Screen(rt: GatewayRuntime, modifier: Modifier, requestDialer: () -> Unit, switchDialer: () -> Unit,
+private fun AdvancedDetail(page: GwPage, rt: GatewayRuntime, onBack: () -> Unit, requestDialer: () -> Unit, switchDialer: () -> Unit,
     chooseDialer: () -> Unit, cancelDialer: () -> Unit, setTakeover: (Boolean) -> Unit, roleMessage: String) {
     val h by rt.health.collectAsState()
     val log by AppLog.tail.collectAsState()
@@ -90,14 +103,17 @@ private fun Screen(rt: GatewayRuntime, modifier: Modifier, requestDialer: () -> 
     val locale = LocalConfiguration.current.locales[0]
     currentUiLang = if (locale.language == "zh" && locale.script != "Hant" &&
         locale.country !in setOf("TW", "HK", "MO")) UiLang.ZH else UiLang.EN
-    Column(
-        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        // Gateway details for other SIP apps (Linphone…): only here, not on the home screen.
-        val addresses = remember { localAddresses() }
-        NetworkCard(addresses, cur.localSipPort)
-        SipAppsCard(rt, cur.registrarPassword)
+    PageScaffold(stringResource(when (page) {
+        GwPage.CALLS -> R.string.gw_page_calls; GwPage.APPS -> R.string.other_sip_app
+        GwPage.SERVER -> R.string.gw_page_server; else -> R.string.gw_page_diag
+    }), onBack) {
+        if (page == GwPage.APPS) {
+            val addresses = remember { localAddresses() }
+            NetworkCard(addresses, cur.localSipPort)
+            SipAppsCard(rt, cur.registrarPassword)
+        }
+        if (page == GwPage.SERVER) SettingsSection(rt)
+        if (page == GwPage.CALLS) {
         Section(tr(R.string.gw_takeover), info = "takeover") {
             Toggle(tr(R.string.gw_take_over_calls), cur.takeover, setTakeover) {
                 when {
@@ -117,52 +133,6 @@ private fun Screen(rt: GatewayRuntime, modifier: Modifier, requestDialer: () -> 
             }
             if (h.settingsPending) Text(tr(R.string.gw_settings_will_apply_after_current))
         }
-        Section(tr(R.string.gw_health)) {
-            val p = h.privileged
-            Check("Shizuku", h.shizuku == ShizukuConnector.State.CONNECTED, "${h.shizuku} ${h.shizukuDetail}")
-            Check(tr(R.string.gw_call_access), h.callAccessReady,
-                if (h.effectiveCallAccess == CallAccess.DIALER) tr(R.string.gw_default_dialer) else tr(R.string.gw_alongside_your_dialer))
-            Check(tr(R.string.gw_call_audio_access), h.audioReady)
-            Check(tr(R.string.gw_doze_allowlisted), p?.get(HealthKeys.DOZE_ALLOWLISTED) == true)
-            Check(tr(R.string.gw_sip_registration), h.sip.ready, h.sip.detail)
-            Text(h.readinessDetail, style = MaterialTheme.typography.bodySmall)
-            if (h.effectiveCallAccess == CallAccess.DIALER && !h.holdsDialer) {
-                Text(tr(R.string.gw_default_dialer_mode_bridges_calls))
-                if (cur.takeover && !h.dialerChangePending) {
-                    Button(onClick = { setTakeover(true) }, enabled = h.dialerRoleAvailable && !h.dialerChangeRunning) { Text(tr(R.string.gw_enable_takeover)) }
-                }
-                if (!h.dialerRoleAvailable) Text(tr(R.string.gw_default_dialer_selection_is_unavailable))
-            }
-            if (roleMessage.isNotEmpty()) Text(roleMessage)
-            if (h.dialerChangeFailed || (h.holdsDialer && !cur.takeover && !cur.keepDefaultDialer)) {
-                if (h.holdsDialer) OutlinedButton(onClick = switchDialer, enabled = !h.dialerChangeRunning) { Text(tr(R.string.gw_restore_previous_dialer)) }
-                OutlinedButton(onClick = chooseDialer, enabled = !h.dialerChangeRunning) { Text(tr(R.string.gw_choose_dialer_in_settings)) }
-            }
-            if (h.dialerChangePending) OutlinedButton(onClick = cancelDialer) { Text(tr(R.string.gw_cancel_dialer_change)) }
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                if (h.shizuku == ShizukuConnector.State.PERMISSION_REQUIRED || h.shizuku == ShizukuConnector.State.PERMISSION_DENIED) {
-                    Button(onClick = { rt.shizuku.requestPermission() }) { Text(tr(R.string.gw_grant_shizuku)) }
-                }
-                OutlinedButton(onClick = { rt.runSetup() }) { Text(tr(R.string.gw_re_run_setup)) }
-                OutlinedButton(onClick = { rt.restartSip() }) { Text(tr(R.string.gw_re_register)) }
-            }
-        }
-        Section(tr(R.string.gw_call)) {
-            Text(h.calls.summary)
-            Text(h.session ?: tr(R.string.gw_no_active_session))
-        }
-        SettingsSection(rt)
-        Section(tr(R.string.gw_log)) {
-            Text(log.takeLast(60).reversed().joinToString("\n"), fontFamily = FontFamily.Monospace,
-                fontSize = 11.sp, lineHeight = 14.sp)
-        }
-        var advanced by remember { mutableStateOf(false) }
-        OutlinedButton(onClick = { advanced = !advanced }) { Text(if (advanced) tr(R.string.gw_hide_advanced_settings) else tr(R.string.gw_advanced_settings)) }
-        if (advanced) {
             Section(tr(R.string.gw_platform_integration)) {
                 Choice(tr(R.string.gw_call_access), listOf(CallAccess.AUTO, CallAccess.COMPANION, CallAccess.DIALER), cur.callAccess,
                     { when (it) { CallAccess.AUTO -> tr(R.string.gw_automatic); CallAccess.COMPANION -> tr(R.string.gw_alongside_dialer); else -> tr(R.string.gw_default_dialer_2) } },
@@ -203,6 +173,50 @@ private fun Screen(rt: GatewayRuntime, modifier: Modifier, requestDialer: () -> 
                 Toggle(tr(R.string.gw_loopback_test_echo_inbound_calls), h.loopbackTest, { rt.setLoopbackTest(it) }, info = "loopback") { tr(R.string.gw_echoes_incoming_calls_instead_of) }
                 Toggle(tr(R.string.gw_debug_log), cur.sipDebugLog, { rt.setSipDebugLog(it) }, info = "debug_log") { tr(R.string.gw_info_level_logs_with_masked) }
             }
+        }
+        if (page == GwPage.DIAG) {
+        Section(tr(R.string.gw_health)) {
+            val p = h.privileged
+            Check("Shizuku", h.shizuku == ShizukuConnector.State.CONNECTED, "${h.shizuku} ${h.shizukuDetail}")
+            Check(tr(R.string.gw_call_access), h.callAccessReady,
+                if (h.effectiveCallAccess == CallAccess.DIALER) tr(R.string.gw_default_dialer) else tr(R.string.gw_alongside_your_dialer))
+            Check(tr(R.string.gw_call_audio_access), h.audioReady)
+            Check(tr(R.string.gw_doze_allowlisted), p?.get(HealthKeys.DOZE_ALLOWLISTED) == true)
+            Check(tr(R.string.gw_sip_registration), h.sip.ready, h.sip.detail)
+            Text(h.readinessDetail, style = MaterialTheme.typography.bodySmall)
+            if (h.effectiveCallAccess == CallAccess.DIALER && !h.holdsDialer) {
+                Text(tr(R.string.gw_default_dialer_mode_bridges_calls))
+                if (cur.takeover && !h.dialerChangePending) {
+                    Button(onClick = { setTakeover(true) }, enabled = h.dialerRoleAvailable && !h.dialerChangeRunning) { Text(tr(R.string.gw_enable_takeover)) }
+                }
+                if (!h.dialerRoleAvailable) Text(tr(R.string.gw_default_dialer_selection_is_unavailable))
+            }
+            if (roleMessage.isNotEmpty()) Text(roleMessage)
+            if (h.dialerChangeFailed || (h.holdsDialer && !cur.takeover && !cur.keepDefaultDialer)) {
+                if (h.holdsDialer) OutlinedButton(onClick = switchDialer, enabled = !h.dialerChangeRunning) { Text(tr(R.string.gw_restore_previous_dialer)) }
+                OutlinedButton(onClick = chooseDialer, enabled = !h.dialerChangeRunning) { Text(tr(R.string.gw_choose_dialer_in_settings)) }
+            }
+            if (h.dialerChangePending) OutlinedButton(onClick = cancelDialer) { Text(tr(R.string.gw_cancel_dialer_change)) }
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                if (h.shizuku == ShizukuConnector.State.PERMISSION_REQUIRED || h.shizuku == ShizukuConnector.State.PERMISSION_DENIED) {
+                    Button(onClick = { rt.shizuku.requestPermission() }) { Text(tr(R.string.gw_grant_shizuku)) }
+                }
+                OutlinedButton(onClick = { rt.runSetup() }) { Text(tr(R.string.gw_re_run_setup)) }
+                OutlinedButton(onClick = { rt.restartSip() }) { Text(tr(R.string.gw_re_register)) }
+            }
+        }
+        Section(tr(R.string.gw_call)) {
+            Text(h.calls.summary)
+            Text(h.session ?: tr(R.string.gw_no_active_session))
+        }
+            Section(tr(R.string.gw_log)) {
+                Text(log.takeLast(60).reversed().joinToString("\n"), fontFamily = FontFamily.Monospace,
+                    fontSize = 11.sp, lineHeight = 14.sp)
+            }
             Section(tr(R.string.gw_diagnostics)) {
                 Text("Android ${Build.VERSION.RELEASE}, API ${Build.VERSION.SDK_INT}")
                 Text("requestedCallAccess=${cur.callAccess} effective=${h.effectiveCallAccess} audio=${cur.audioMethod}")
@@ -214,11 +228,6 @@ private fun Screen(rt: GatewayRuntime, modifier: Modifier, requestDialer: () -> 
         }
     }
 }
-
-/**
- * Optional, voluntary donation link (DonationAlerts). The app stays free (GPL-2.0-or-later);
- * this changes nothing.
- */
 
 @Composable
 private fun SettingsSection(rt: GatewayRuntime) {
@@ -314,11 +323,8 @@ private fun <T> Choice(
 @Composable
 private fun Toggle(label: String, checked: Boolean, onChange: (Boolean) -> Unit, info: String? = null, detail: () -> String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            LabelWithInfo(label, info)
-            Text(detail(), style = MaterialTheme.typography.bodySmall)
-        }
-        Switch(checked = checked, onCheckedChange = onChange)
+        androidx.compose.foundation.layout.Box(Modifier.weight(1f)) { SwitchLine(label, checked, detail(), onChange = onChange) }
+        if (info != null) InfoButton(info)
     }
 }
 
@@ -334,23 +340,20 @@ private fun Field(label: String, value: String, type: KeyboardType = KeyboardTyp
 }
 
 @Composable
-private fun Section(title: String, info: String? = null, content: @Composable () -> Unit) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            LabelWithInfo(title, info, style = MaterialTheme.typography.titleMedium)
-            content()
-        }
-    }
+private fun Section(title: String, info: String? = null, content: @Composable () -> Unit) = Panel {
+    LabelWithInfo(title, info, style = MaterialTheme.typography.titleMedium)
+    Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }
 }
 
 @Composable
 private fun Check(label: String, ok: Boolean, detail: String = "") {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(if (ok) "●" else "○", color = if (ok) Color(0xFF2E7D32) else Color(0xFFC62828))
-        Spacer(Modifier.width(8.dp))
+        androidx.compose.material3.Icon(if (ok) androidx.compose.material.icons.Icons.Rounded.CheckCircle else androidx.compose.material.icons.Icons.Rounded.ErrorOutline,
+            null, tint = if (ok) Status.ok() else Status.bad())
+        Spacer(Modifier.width(12.dp))
         Column {
             Text(label)
-            if (detail.isNotBlank()) Text(detail, style = MaterialTheme.typography.bodySmall)
+            if (detail.isNotBlank()) Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

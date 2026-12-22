@@ -68,7 +68,7 @@
     <string name="allow_sip_apps_details">"SIP/UDP sin cifrar en el puerto 5062 para apps como baresip. Sin cifrar: deja desactivado a menos que lo necesites."</string>
     <string name="scan_with_simbridge">"Escaneador con SimBridge"</string>
     <string name="pairing_code">"Código de emparejamiento"</string>
-    <string name="pairing_steps">"En tu teléfono principal: SimBridge → Configuración → Emparejar con teléfono SIM. "</string>
+    <string name="pairing_steps">"En tu teléfono principal: SimBridge → Teléfono SIM → Escanear código. "</string>
     <string name="pairing_password">"Este código contiene la contraseña: no la compartas."</string>
     <string name="done">"Listo"</string>
     <string name="pair_link_copied">"Enlace de emparejamiento copiado"</string>
@@ -331,4 +331,12 @@
     <string name="gw_incall_music">Directo + flujo en llamada</string>
     <string name="gw_incall_music_hint">Para teléfonos Snapdragon en los que la otra persona no te oye. Nuevo: si en la llamada se oye el micrófono de este teléfono, elige otro método.</string>
     <string name="mms_download_failed">[Llegó un mensaje con imagen, pero el teléfono SIM no pudo descargarlo. Pide que lo envíen de nuevo.]</string>
+    <string name="gw_power">Batería y silencio</string>
+    <string name="gw_power_sub">Ahorro, reposo, sonidos, pantalla</string>
+    <string name="gw_page_calls">Llamadas y audio</string>
+    <string name="gw_page_calls_sub">Cómo se toman las llamadas, método de audio, pruebas</string>
+    <string name="gw_page_server">Servidor SIP</string>
+    <string name="gw_page_server_sub">Puertos, centralita externa, reglas de marcado</string>
+    <string name="gw_page_diag">Estado y registro</string>
+    <string name="gw_page_diag_sub">Salud, configuración, detalles técnicos</string>
 </resources>
