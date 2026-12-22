@@ -12,6 +12,7 @@
 - Saved networks that only accept WPA3 work too.
 - The main phone notices within a few seconds that the SIM phone moved, asks every known address at
   the same time, and connects to the one that answers. Before, this could take minutes.
+- Looking for a Wi-Fi Direct group no longer blocks a normal reconnect for 20 seconds.
 - IPv6 address changes no longer cut a working link.
 - Old Wi-Fi scan results and very weak signals no longer send the phones back to a place you left.
 - The app shows when the SIM phone is moving to another Wi-Fi.
