@@ -180,7 +180,7 @@ class PhoneControl(private val core: LinkCore) {
             }
             "control-result" -> {
                 clearPending(o.optString("action"))
-                if (!o.optBoolean("ok", true)) _notice.value = "${o.optString("action")}: ${o.optString("text")}"
+                if (!o.optBoolean("ok", true)) _notice.value = o.optString("text").let { if (o.optString("action") == "call") it else "${o.optString("action")}: $it" }
             }
             "place-start" -> _movingTo.value = o.optString("name")
             "place-result" -> { _movingTo.value = null; Places.result(o.optString("ssid"), o.optBoolean("ok")) }

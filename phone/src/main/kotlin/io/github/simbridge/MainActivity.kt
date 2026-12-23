@@ -95,9 +95,16 @@ class MainActivity : ComponentActivity() {
                     // Keeps each place where it was scrolled to while a page is open over it.
                     val places = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
                     val notice by core.control.notice.collectAsState()
+                    // A toast shows two lines at most; longer hints say what to change, so they get a dialog.
+                    val long = notice?.takeIf { it.length > 80 }
                     LaunchedEffect(notice) {
-                        notice?.let { android.widget.Toast.makeText(this@MainActivity, it, android.widget.Toast.LENGTH_LONG).show(); core.control.clearNotice() }
+                        if (long == null) notice?.let { android.widget.Toast.makeText(this@MainActivity, it, android.widget.Toast.LENGTH_LONG).show(); core.control.clearNotice() }
                     }
+                    if (long != null) androidx.compose.material3.AlertDialog(
+                        onDismissRequest = { core.control.clearNotice() },
+                        confirmButton = { androidx.compose.material3.TextButton({ core.control.clearNotice() }) {
+                            androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(android.R.string.ok)) } },
+                        text = { androidx.compose.material3.Text(long) })
                     // Going deeper slides in from the side; changing place on the home only fades.
                     AnimatedContent(s, transitionSpec = {
                         val ed = io.github.simbridge.ui.Motion.emphasizedDecelerate
