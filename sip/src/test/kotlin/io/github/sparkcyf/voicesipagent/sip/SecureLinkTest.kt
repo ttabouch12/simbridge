@@ -34,7 +34,7 @@ class SecureLinkTest {
 
     private fun gatewayKey(): KeyStore? {
         val f = File.createTempFile("gwkey", ".p12").apply { delete(); deleteOnExit() }
-        val keytool = File(System.getProperty("java.home"), "bin/keytool").takeIf { it.exists() } ?: return null
+        val keytool = listOf("keytool", "keytool.exe").map { File(System.getProperty("java.home"), "bin/$it") }.firstOrNull { it.exists() } ?: return null
         val p = ProcessBuilder(keytool.path, "-genkeypair", "-alias", "gw", "-keyalg", "EC", "-groupname", "secp256r1",
             "-dname", "CN=test", "-validity", "30", "-storetype", "PKCS12", "-keystore", f.path,
             "-storepass", "changeit", "-keypass", "changeit").redirectErrorStream(true).start()
