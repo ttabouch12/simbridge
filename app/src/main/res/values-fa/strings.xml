@@ -304,4 +304,5 @@
     <string name="gw_page_server_sub">درگاه‌ها، سانترال خارجی، قوانین شماره‌گیری</string>
     <string name="gw_page_diag">وضعیت و گزارش</string>
     <string name="gw_page_diag_sub">سلامت، راه‌اندازی، جزئیات فنی</string>
+    <string name="call_not_seen">اندروید در گوشی سیم‌کارت تماس‌های خود SimBridge را به آن نشان نمی‌دهد. در آن گوشی SimBridge Gateway &gt; پیشرفته &gt; تماس‌ها و صدا را باز کنید و دسترسی تماس را روی دایلر پیش‌فرض بگذارید.</string>
 </resources>

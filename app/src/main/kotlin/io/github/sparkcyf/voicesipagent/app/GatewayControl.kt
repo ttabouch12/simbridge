@@ -602,6 +602,14 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
         send(JSONObject().put("op", "control-result").put("action", action).put("ok", !r.startsWith("error")).put("text", r.removePrefix("error: ")))
     }
 
+    /** Android placed our call but didn't show it to us: end it, renew the call access and say what to do. */
+    fun callNotSeen() = rt.worker {
+        val r = privilegedRaw("end-call", "")
+        AppLog.w("a placed call was not shown to the gateway; ending it: $r")
+        reportPrivileged("call", "error: " + app.getString(R.string.call_not_seen))
+        rt.refreshCallAccess()
+    }
+
     private fun privilegedRaw(action: String, arg: String): String {
         val svc = rt.shizuku.service ?: return "error: Shizuku is not running"
         return runCatching { svc.remoteAction(action, arg) }.getOrElse { "error: ${it.message}" }

@@ -96,6 +96,8 @@ class GatewayConnection(private val core: LinkCore, private val leg: CallLeg, pr
             if (state == STATE_RINGING) ringOnce()
             else if (!rang) Log.w("telecom: call no longer ringing after Android's checks (state $state), not ringing the SIM phone")
         }, 1500)
+        // The SIM phone vanished while this rang: stop, or the next call finds the line busy.
+        main.postDelayed({ if (state == STATE_RINGING) leg.hangup(HangupCause.UNAVAILABLE) }, 200_000)
     }
     private val audio = CallAudio(core.prefs) { core.notifier.micSilent() }
     private var boosted = false

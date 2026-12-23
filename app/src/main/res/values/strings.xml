@@ -305,4 +305,5 @@
     <string name="gw_page_server_sub">Ports, external PBX, dial rules</string>
     <string name="gw_page_diag">Status and log</string>
     <string name="gw_page_diag_sub">Health, setup, technical details</string>
+    <string name="call_not_seen">Android on the SIM phone doesn\'t show SimBridge its own calls. There, open SimBridge Gateway &gt; Advanced &gt; Calls and audio and set Call access to Default dialer.</string>
 </resources>

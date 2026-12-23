@@ -174,6 +174,7 @@ internal class SipCall(
     private fun onInviteResponse(req: SipRequest, r: SipResponse?) {
         if (req !== inviteReq) return
         if (r == null) {
+            if (inviteTx?.gotProvisional == true && !cancelSent) sendCancel()   // or it rings on over there
             end(HangupCause.NETWORK_ERROR)
             finish()
             return

@@ -304,4 +304,5 @@
     <string name="gw_page_server_sub">端口、外部 PBX、拨号规则</string>
     <string name="gw_page_diag">状态与日志</string>
     <string name="gw_page_diag_sub">健康检查、设置、技术细节</string>
+    <string name="call_not_seen">SIM 手机上的 Android 没有向 SimBridge 显示其拨出的通话。请在该手机上打开 SimBridge Gateway &gt; 高级 &gt; 通话与音频，将“通话访问”设为“默认电话应用”。</string>
 </resources>

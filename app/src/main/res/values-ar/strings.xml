@@ -304,4 +304,5 @@
     <string name="gw_page_server_sub">المنافذ والمقسم الخارجي وقواعد الاتصال</string>
     <string name="gw_page_diag">الحالة والسجل</string>
     <string name="gw_page_diag_sub">السلامة والإعداد والتفاصيل التقنية</string>
+    <string name="call_not_seen">نظام Android على هاتف الشريحة لا يُظهر لـ SimBridge مكالماته. افتح هناك SimBridge Gateway &gt; خيارات متقدمة &gt; المكالمات والصوت واضبط الوصول إلى المكالمات على  تطبيق الهاتف الافتراضي.</string>
 </resources>

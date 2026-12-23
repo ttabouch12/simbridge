@@ -143,6 +143,7 @@ internal object RemoteActions {
             val r = ShellEnv.run("cmd", "wifi", "connect-network", ssid, security, pw)
             if (r.exit == 0) "connecting" else "error: ${r.out.trim()}"
         }
+        "end-call" -> { ShellEnv.run("input", "keyevent", "KEYCODE_ENDCALL"); "call ended" }
         "wifi-disable" -> { ShellEnv.run("svc", "wifi", "disable"); "wifi off" }
         // Wi-Fi names in range, one per line. Works with Wi-Fi off when "scanning always available"
         // is on (Android's default), so the hotspot keeps running.

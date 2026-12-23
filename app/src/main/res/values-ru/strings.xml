@@ -304,4 +304,5 @@
     <string name="gw_page_server_sub">Порты, внешняя АТС, правила набора</string>
     <string name="gw_page_diag">Состояние и журнал</string>
     <string name="gw_page_diag_sub">Проверка, настройка, технические данные</string>
+    <string name="call_not_seen">Android на телефоне с SIM не показывает SimBridge его собственные звонки. Откройте там SimBridge Gateway &gt; Дополнительно &gt; Звонки и звук и установите «Доступ к звонкам»: Звонилка.</string>
 </resources>

@@ -304,4 +304,5 @@
     <string name="gw_page_server_sub">Puertos, centralita externa, reglas de marcado</string>
     <string name="gw_page_diag">Estado y registro</string>
     <string name="gw_page_diag_sub">Salud, configuración, detalles técnicos</string>
+    <string name="call_not_seen">Android no muestra a SimBridge sus propias llamadas en el teléfono SIM. Allí abre SimBridge Gateway &gt; Avanzado &gt; Llamadas y audio y pon Acceso a llamadas en Dialer predeterminado.</string>
 </resources>

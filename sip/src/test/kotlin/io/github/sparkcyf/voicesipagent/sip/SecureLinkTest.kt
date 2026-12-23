@@ -373,4 +373,25 @@ class SecureLinkTest {
             assertTrue("port still open after stop $i", runCatching { java.net.Socket("127.0.0.1", port).close() }.isFailure)
         }
     }
+
+    /** A call that rings longer than the 32 s "no reaction" limit keeps ringing, and hanging up reaches the other side. */
+    @Test
+    fun longRingingIsNotCut() {
+        val ks = gatewayKey() ?: return
+        val leg = AtomicReference<CallLeg>()
+        val gw = gateway(ks, CopyOnWriteArrayList(), leg)
+        gw.setIncomingCallHandler { l -> leg.set(l); l.ring() }
+        val ph = phone(gw.tlsPort!!, TlsPinning.fingerprint(ks.getCertificate("gw") as X509Certificate))
+        try {
+            ph.start()
+            assertTrue(awaitReady(ph, 5_000))
+            val out = ph.dial("5551234", Party(null))
+            Thread.sleep(TX_TIMEOUT + 1_500)
+            assertEquals(LegState.RINGING, out.state)
+            assertEquals(LegState.RINGING, leg.get().state)
+            out.hangup(io.github.sparkcyf.voicesipagent.voice.HangupCause.CANCELLED)
+            repeat(50) { if (leg.get().state != LegState.ENDED) Thread.sleep(20) }
+            assertEquals(LegState.ENDED, leg.get().state)
+        } finally { ph.stop(500); gw.stop(500) }
+    }
 }

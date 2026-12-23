@@ -305,4 +305,5 @@ Metinler Linphone sohbetleri olarak gelir.</string>
     <string name="gw_page_server_sub">Portlar, harici santral, arama kuralları</string>
     <string name="gw_page_diag">Durum ve günlük</string>
     <string name="gw_page_diag_sub">Sağlık, kurulum, teknik ayrıntılar</string>
+    <string name="call_not_seen">SIM telefonundaki Android, SimBridge\'e kendi aramalarını göstermiyor. O telefonda SimBridge Gateway &gt; Gelişmiş &gt; Aramalar ve ses bölümünü açıp Arama erişimi ayarını Varsayılan arama uygulaması yapın.</string>
 </resources>

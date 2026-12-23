@@ -227,6 +227,7 @@ class GatewayRuntime private constructor(context: Context) {
             }
         }
         AppLog.i("runtime starting ($settings)")
+        cellular.onUnseenCall = { control.callNotSeen() }
         cellular.contactResolver = { n -> ContactNames.lookup(app, n) }
         cellular.simResolver = object : io.github.sparkcyf.voicesipagent.telephony.CellularEndpoint.SimResolver {
             @android.annotation.SuppressLint("MissingPermission")

@@ -247,6 +247,41 @@ class CellularOwnershipTest {
         }
     }
 
+    /** Places a call and runs [check] with it, reported by Telecom before its SIM account is known. */
+    private fun placedWithoutAccount(check: (outgoing: io.github.sparkcyf.voicesipagent.voice.CallLeg, late: Call) -> Unit) {
+        mockConstruction(Bundle::class.java).use { mockStatic(SystemClock::class.java).use { mockStatic(Uri::class.java).use { uris ->
+            val number = "5551234567"
+            val uri = mock(Uri::class.java)
+            doReturn(number).`when`(uri).schemeSpecificPart
+            uris.`when`<Uri> { Uri.fromParts("tel", number, null) }.thenReturn(uri)
+            val outgoing = endpoint.dial(number, Party(null))
+            drainMain()
+            val late = makeCall(Call.STATE_CONNECTING, Call.Details.DIRECTION_OUTGOING)
+            val details = late.details
+            doReturn(uri).`when`(details).handle
+            doReturn(null).`when`(details).accountHandle
+            endpoint.onCallAdded(service, late)
+            check(outgoing, late)
+        } } }
+    }
+
+    @Test fun placedCallIsClaimedOnceItsSimIsKnown() = placedWithoutAccount { outgoing, late ->
+        assertNotEquals(LegState.PROCEEDING, outgoing.state)
+        val details = late.details
+        doReturn(mock(PhoneAccountHandle::class.java)).`when`(details).accountHandle
+        state(late, Call.STATE_DIALING)
+        assertEquals(LegState.PROCEEDING, outgoing.state)
+        delayedTasks.toList().forEach { it.run() }; drainMain()   // the placement limit passes
+        assertNotEquals(LegState.ENDED, outgoing.state)
+        verify(late, never()).disconnect()
+    }
+
+    @Test fun placedCallThatIsNeverClaimedIsHungUp() = placedWithoutAccount { outgoing, late ->
+        delayedTasks.removeFirst().run(); drainMain()
+        assertEquals(LegState.ENDED, outgoing.state)
+        verify(late).disconnect()
+    }
+
     @Test fun permissionRevocationBeforeQueuedPlacementRefusesCall() {
         val outgoing = endpoint.dial("5551234567", Party(null))
         doReturn(android.content.pm.PackageManager.PERMISSION_DENIED).`when`(context)

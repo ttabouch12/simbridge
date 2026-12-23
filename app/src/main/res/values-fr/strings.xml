@@ -304,4 +304,5 @@
     <string name="gw_page_server_sub">Ports, PBX externe, règles de numérotation</string>
     <string name="gw_page_diag">État et journal</string>
     <string name="gw_page_diag_sub">Santé, configuration, détails techniques</string>
+    <string name="call_not_seen">Android, sur le téléphone SIM, ne montre pas à SimBridge ses propres appels. Ouvrez-y SimBridge Gateway &gt; Avancé &gt; Appels et audio et réglez Accès aux appels sur Combinateur par défaut.</string>
 </resources>
