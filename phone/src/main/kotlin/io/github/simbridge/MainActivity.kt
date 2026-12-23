@@ -19,6 +19,8 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
@@ -92,6 +94,10 @@ class MainActivity : ComponentActivity() {
                     }
                     // Keeps each place where it was scrolled to while a page is open over it.
                     val places = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
+                    val notice by core.control.notice.collectAsState()
+                    LaunchedEffect(notice) {
+                        notice?.let { android.widget.Toast.makeText(this@MainActivity, it, android.widget.Toast.LENGTH_LONG).show(); core.control.clearNotice() }
+                    }
                     // Going deeper slides in from the side; changing place on the home only fades.
                     AnimatedContent(s, transitionSpec = {
                         val ed = io.github.simbridge.ui.Motion.emphasizedDecelerate

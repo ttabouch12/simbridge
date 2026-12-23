@@ -61,7 +61,15 @@ fun CallsScreen(core: LinkCore, onSettings: (Int) -> Unit, onChat: (String, Stri
     var filter by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableIntStateOf(0) }
     var calls by remember { mutableStateOf(emptyList<MissedCallLog.Entry>()) }
     var voicemails by remember { mutableStateOf(emptyList<Msg>()) }
-    LaunchedEffect(version) {
+    var changed by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        val seen = object : android.database.ContentObserver(android.os.Handler(android.os.Looper.getMainLooper())) {
+            override fun onChange(selfChange: Boolean) { changed++ }
+        }
+        runCatching { ctx.contentResolver.registerContentObserver(CallLog.Calls.CONTENT_URI, true, seen) }
+        onDispose { ctx.contentResolver.unregisterContentObserver(seen) }
+    }
+    LaunchedEffect(version, changed) {
         withContext(Dispatchers.IO) {
             calls = MissedCallLog.all(ctx, 40)
             voicemails = core.store.voicemails(10)

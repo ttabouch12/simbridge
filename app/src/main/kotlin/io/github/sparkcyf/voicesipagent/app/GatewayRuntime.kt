@@ -825,6 +825,7 @@ class GatewayRuntime private constructor(context: Context) {
 
     /** Sessions whose call reached the main phone (it rang there); the rest are reported as missed. */
     private val reachedPhone = java.util.Collections.synchronizedSet(HashSet<Int>())
+    private val endedSessions = LinkedHashSet<Int>()
 
     private val noAnswer = java.util.concurrent.ConcurrentHashMap<Int, Runnable>()
     private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
@@ -861,6 +862,9 @@ class GatewayRuntime private constructor(context: Context) {
         if (s.endedAtMs != null || s.connectedAtMs != null) noAnswer.remove(s.id)?.let { mainHandler.removeCallbacks(it) }
         if (st == LegState.RINGING || st == LegState.CONNECTED || s.connectedAtMs != null) reachedPhone += s.id
         if (s.endedAtMs == null) return
+        // This runs once per leg; only the first time counts, or a call that rang is reported as missed.
+        if (!endedSessions.add(s.id)) return
+        if (endedSessions.size > 50) endedSessions.remove(endedSessions.first())
         val reached = reachedPhone.remove(s.id)
         // Rejected by a block rule: no outbound leg and already reported.
         if (s.outbound == null) return

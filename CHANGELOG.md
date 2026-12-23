@@ -6,6 +6,7 @@
   screen* in Settings > Calls. Calls then ring in SimBridge, without the Phone app (#32).
 - Calls that ring longer than 32 seconds are no longer cut off. Before, the other phone could also
   keep ringing and refuse the next call as busy.
+- A call that rang on the main phone is no longer reported as missed a second time.
 - SIM phone: a call it placed is still recognized when Android reports it before the SIM is known.
   If it can't be recognized, the call is ended instead of staying open, and the main phone says
   which setting to change (#29).

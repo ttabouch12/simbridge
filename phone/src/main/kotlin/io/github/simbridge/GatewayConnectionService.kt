@@ -282,6 +282,10 @@ class GatewayConnection(private val core: LinkCore, private val leg: CallLeg, pr
             HangupCause.REJECTED -> DisconnectCause(DisconnectCause.REMOTE)
             else -> DisconnectCause(DisconnectCause.ERROR, "Call failed", "The SIM phone couldn't complete the call", cause.name)
         }
+        // The Phone app announces missed calls; on SimBridge's own screen nobody else does.
+        if (ownScreen && dc.code == DisconnectCause.MISSED) leg.remote.number.orEmpty().let {
+            core.notifier.missedCall(it, core.contacts.lookup(it)?.name ?: leg.remote.displayName?.ifBlank { null }, System.currentTimeMillis(), leg.remote.sim ?: 0)
+        }
         finish(dc)
     }
 

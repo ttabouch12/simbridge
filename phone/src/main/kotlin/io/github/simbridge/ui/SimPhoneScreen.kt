@@ -122,7 +122,6 @@ fun SimPhoneScreen(core: LinkCore, tool: Tool? = null, onTool: (Tool?) -> Unit =
     val st by core.control.status.collectAsState()
     val link by core.status.collectAsState()
     val ussd by core.control.ussd.collectAsState()
-    val notice by core.control.notice.collectAsState()
     val apns by core.control.apns.collectAsState()
     val loc by core.control.location.collectAsState()
     val online = link.state == LinkState.CONNECTED
@@ -136,7 +135,6 @@ fun SimPhoneScreen(core: LinkCore, tool: Tool? = null, onTool: (Tool?) -> Unit =
     LaunchedEffect(online) { while (online) { core.control.refresh(); delay(30_000) } }
     LaunchedEffect(ussd) { if (ussd != null) waitingUssd = false }
     LaunchedEffect(loc) { if (loc != null) locating = false }
-    LaunchedEffect(notice) { notice?.let { android.widget.Toast.makeText(ctx, it, android.widget.Toast.LENGTH_LONG).show(); core.control.clearNotice() } }
     val s = st
 
     if (tool == null) PageScaffold(stringResource(R.string.tab_sim_phone), onBack = null, actions = {

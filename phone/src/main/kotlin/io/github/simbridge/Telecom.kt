@@ -113,6 +113,8 @@ object Telecom {
             .setSupportedUriSchemes(listOf(PhoneAccount.SCHEME_TEL))
             .setIcon(Icon.createWithResource(context, R.drawable.ic_link).setTint(0xFF1A73E8.toInt()))
             .setHighlightColor(0xFF1A73E8.toInt())
+            // On its own screen, Android lists the calls in the call history only when asked to.
+            .setExtras(android.os.Bundle().apply { putBoolean(PhoneAccount.EXTRA_LOG_SELF_MANAGED_CALLS, self) })
             .build()
         runCatching { tm.registerPhoneAccount(account) }.onFailure { Log.w("telecom: register failed", it) }
     }
