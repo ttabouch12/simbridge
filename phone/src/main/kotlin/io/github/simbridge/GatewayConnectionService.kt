@@ -2,6 +2,7 @@ package io.github.simbridge
 
 import android.media.AudioManager
 import android.media.ToneGenerator
+import android.provider.CallLog
 import android.net.Uri
 import android.telecom.Connection
 import android.telecom.ConnectionRequest
@@ -103,6 +104,8 @@ class GatewayConnection(private val core: LinkCore, private val leg: CallLeg, pr
     private var boosted = false
     private var ringback: ToneGenerator? = null
     @Volatile private var done = false
+    private val createdAt = System.currentTimeMillis()
+    private var activeAt = 0L
     @Volatile private var recorder: CallRecorder? = null
     private val label: String get() = leg.remote.number?.takeIf { it.isNotBlank() } ?: leg.target ?: ""
     val isRecording get() = recorder != null
@@ -202,6 +205,7 @@ class GatewayConnection(private val core: LinkCore, private val leg: CallLeg, pr
                     LegState.CONNECTED -> {
                         stopRingback()
                         setActive()
+                        if (activeAt == 0L) activeAt = System.currentTimeMillis()
                         core.onCallActive()
                         // Take the microphone first (if the service started without it), then open audio.
                         android.os.Handler(android.os.Looper.getMainLooper()).post {
@@ -282,14 +286,30 @@ class GatewayConnection(private val core: LinkCore, private val leg: CallLeg, pr
             HangupCause.REJECTED -> DisconnectCause(DisconnectCause.REMOTE)
             else -> DisconnectCause(DisconnectCause.ERROR, "Call failed", "The SIM phone couldn't complete the call", cause.name)
         }
-        // The Phone app announces missed calls; on SimBridge's own screen nobody else does.
-        if (ownScreen && dc.code == DisconnectCause.MISSED) leg.remote.number.orEmpty().let {
-            core.notifier.missedCall(it, core.contacts.lookup(it)?.name ?: leg.remote.displayName?.ifBlank { null }, System.currentTimeMillis(), leg.remote.sim ?: 0)
-        }
         finish(dc)
     }
 
+    /** On its own screen SimBridge keeps the history and announces missed calls: Android 17 no longer lists such calls. */
+    private fun logCall(dc: DisconnectCause) {
+        val number = leg.remote.number?.ifBlank { null } ?: if (incoming) "" else leg.target.orEmpty()
+        val missed = incoming && activeAt == 0L && dc.code == DisconnectCause.MISSED
+        val type = when {
+            !incoming -> CallLog.Calls.OUTGOING_TYPE
+            activeAt > 0 -> CallLog.Calls.INCOMING_TYPE
+            missed -> CallLog.Calls.MISSED_TYPE
+            dc.code == DisconnectCause.ANSWERED_ELSEWHERE -> CallLog.Calls.ANSWERED_EXTERNALLY_TYPE
+            else -> CallLog.Calls.REJECTED_TYPE
+        }
+        val sec = if (activeAt > 0) (System.currentTimeMillis() - activeAt).coerceAtLeast(0) / 1000 else 0
+        kotlin.concurrent.thread {
+            core.control.addToCallLog(number, createdAt, type, sec)
+            if (missed) core.notifier.missedCall(number, core.contacts.lookup(number)?.name ?: leg.remote.displayName?.ifBlank { null },
+                createdAt, leg.remote.sim ?: 0, offline = false)
+        }
+    }
+
     private fun finish(dc: DisconnectCause) {
+        if (ownScreen) logCall(dc)
         stopRecording()
         if (ActiveCall.current === this) { ActiveCall.current = null; core.notifier.cancelInCall() }
         if (ActiveCall.shown === this) {

@@ -266,14 +266,13 @@ class Notifier(private val context: Context, private val core: LinkCore) {
     }
 
     /** A call the SIM phone got while this phone was unreachable. */
-    fun missedCall(number: String, name: String?, at: Long, sim: Int) {
+    fun missedCall(number: String, name: String?, at: Long, sim: Int, offline: Boolean = true) {
         val who = name ?: number.ifBlank { context.getString(R.string.unknown_caller) }
         val call = Intent(Intent.ACTION_DIAL, android.net.Uri.fromParts("tel", number, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         val b = Notification.Builder(context, CH_MISSED)
             .setSmallIcon(android.R.drawable.stat_notify_missed_call)
             .setContentTitle(context.getString(R.string.missed_call))
-            .setContentText(context.getString(R.string.n_missed_while_offline,
-                "$who${if (sim > 0) " · SIM $sim" else ""}"))
+            .setContentText("$who${if (sim > 0) " · SIM $sim" else ""}".let { if (offline) context.getString(R.string.n_missed_while_offline, it) else it })
             .setWhen(at).setShowWhen(true)
             .setCategory(Notification.CATEGORY_MISSED_CALL)
             .setAutoCancel(true)
