@@ -416,7 +416,7 @@
     <string name="chk_link_fix">Not connected. Check both phones are on the same Wi-Fi or the hotspot.</string>
     <string name="chk_wifi">This phone\'s Wi-Fi</string>
     <string name="chk_account">Calling account</string>
-    <string name="chk_account_fix">Turn on the SimBridge calling account so calls ring here.</string>
+    <string name="chk_account_fix">Turn on the SimBridge calling account so calls ring here. Not in the list? Turn on SimBridge\'s own call screen in Settings &gt; Calls.</string>
     <string name="chk_open">Open</string>
     <string name="chk_battery">Runs in the background</string>
     <string name="chk_battery_fix">Allow SimBridge to ignore battery optimization, or calls can be missed.</string>
@@ -977,4 +977,7 @@
     <string name="onb_1">Install SimBridge Gateway on the phone that holds your SIM card.</string>
     <string name="onb_2">Put both phones on the same Wi-Fi, or join the SIM phone\'s hotspot.</string>
     <string name="onb_3">On the SIM phone tap “Pair a phone”, then scan its code here.</string>
+    <string name="own_calls_title">SimBridge\'s own call screen</string>
+    <string name="own_calls_sub">For tablets and ROMs that don\'t list SimBridge under calling accounts. Calls ring without the Phone app.</string>
+    <string name="own_calls_on">On. Calls ring in SimBridge; dial from its Calls tab.</string>
 </resources>

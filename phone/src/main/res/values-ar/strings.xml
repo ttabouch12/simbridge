@@ -380,7 +380,7 @@
     <string name="chk_link_fix">غير متصل. تأكد أن الهاتفين على نفس Wi-Fi أو نقطة الاتصال.</string>
     <string name="chk_wifi">Wi-Fi هذا الهاتف</string>
     <string name="chk_account">حساب المكالمات</string>
-    <string name="chk_account_fix">فعّل حساب مكالمات SimBridge لترن المكالمات هنا.</string>
+    <string name="chk_account_fix">فعّل حساب مكالمات SimBridge لترن المكالمات هنا. غير موجود في القائمة؟ فعّل شاشة المكالمات الخاصة بـ SimBridge من الإعدادات &gt; المكالمات.</string>
     <string name="chk_open">فتح</string>
     <string name="chk_battery">العمل في الخلفية</string>
     <string name="chk_battery_fix">اسمح لـ SimBridge بتجاهل تحسين البطارية وإلا قد تفوتك مكالمات.</string>
@@ -964,4 +964,7 @@
     <string name="onb_1">ثبّت SimBridge Gateway على الهاتف الذي فيه شريحة SIM.</string>
     <string name="onb_2">وصّل الهاتفين بشبكة Wi-Fi نفسها، أو انضم إلى نقطة اتصال هاتف الشريحة.</string>
     <string name="onb_3">في هاتف الشريحة اضغط «إقران هاتف»، ثم امسح الرمز هنا.</string>
+    <string name="own_calls_title">شاشة المكالمات الخاصة بـ SimBridge</string>
+    <string name="own_calls_sub">للأجهزة اللوحية والأنظمة التي لا تعرض SimBridge ضمن حسابات الاتصال. ترن المكالمات دون تطبيق الهاتف.</string>
+    <string name="own_calls_on">مفعّلة. ترن المكالمات في SimBridge، واتصل من تبويب المكالمات.</string>
 </resources>

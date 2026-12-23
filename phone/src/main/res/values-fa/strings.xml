@@ -380,7 +380,7 @@
     <string name="chk_link_fix">متصل نیست. بررسی کنید هر دو گوشی روی یک وای‌فای یا هات‌اسپات باشند.</string>
     <string name="chk_wifi">وای‌فای این گوشی</string>
     <string name="chk_account">حساب تماس</string>
-    <string name="chk_account_fix">حساب تماس SimBridge را روشن کنید تا تماس‌ها اینجا زنگ بزنند.</string>
+    <string name="chk_account_fix">حساب تماس SimBridge را روشن کنید تا تماس‌ها اینجا زنگ بزنند. در فهرست نیست؟ صفحه تماس خود SimBridge را در تنظیمات &gt; تماس‌ها روشن کنید.</string>
     <string name="chk_open">باز کردن</string>
     <string name="chk_battery">اجرا در پس‌زمینه</string>
     <string name="chk_battery_fix">اجازه دهید SimBridge بهینه‌سازی باتری را نادیده بگیرد، وگرنه ممکن است تماس از دست برود.</string>
@@ -964,4 +964,7 @@
     <string name="onb_1">SimBridge Gateway را روی گوشی‌ای که سیم‌کارت در آن است نصب کنید.</string>
     <string name="onb_2">هر دو گوشی را به یک Wi-Fi وصل کنید یا به هات‌اسپات گوشی سیم‌کارت بپیوندید.</string>
     <string name="onb_3">در گوشی سیم‌کارت روی «جفت کردن گوشی» بزنید و کد آن را اینجا اسکن کنید.</string>
+    <string name="own_calls_title">صفحه تماس خود SimBridge</string>
+    <string name="own_calls_sub">برای تبلت‌ها و رام‌هایی که SimBridge را در حساب‌های تماس نشان نمی‌دهند. تماس‌ها بدون برنامه تلفن زنگ می‌خورند.</string>
+    <string name="own_calls_on">روشن. تماس‌ها در SimBridge زنگ می‌خورند؛ از زبانه تماس‌ها شماره بگیرید.</string>
 </resources>

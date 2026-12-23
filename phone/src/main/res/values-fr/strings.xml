@@ -380,7 +380,7 @@
     <string name="chk_link_fix">Non connecté. Vérifiez que les deux téléphones sont sur le même Wi-Fi ou le point d\'accès.</string>
     <string name="chk_wifi">Wi-Fi de ce téléphone</string>
     <string name="chk_account">Compte d\'appel</string>
-    <string name="chk_account_fix">Activez le compte d\'appel SimBridge pour que les appels sonnent ici.</string>
+    <string name="chk_account_fix">Activez le compte d\'appel SimBridge pour que les appels sonnent ici. Absent de la liste ? Activez l\'écran d\'appel de SimBridge dans Paramètres &gt; Appels.</string>
     <string name="chk_open">Ouvrir</string>
     <string name="chk_battery">Fonctionne en arrière-plan</string>
     <string name="chk_battery_fix">Autorisez SimBridge à ignorer l\'optimisation de la batterie, sinon des appels peuvent être manqués.</string>
@@ -964,4 +964,7 @@
     <string name="onb_1">Installez SimBridge Gateway sur le téléphone qui contient la carte SIM.</string>
     <string name="onb_2">Mettez les deux téléphones sur le même Wi-Fi, ou rejoignez le partage de connexion du téléphone SIM.</string>
     <string name="onb_3">Sur le téléphone SIM, touchez « Appairer un téléphone », puis scannez son code ici.</string>
+    <string name="own_calls_title">Écran d\'appel de SimBridge</string>
+    <string name="own_calls_sub">Pour les tablettes et ROM qui n\'affichent pas SimBridge dans les comptes d\'appel. Les appels sonnent sans l\'appli Téléphone.</string>
+    <string name="own_calls_on">Activé. Les appels sonnent dans SimBridge ; composez depuis l\'onglet Appels.</string>
 </resources>

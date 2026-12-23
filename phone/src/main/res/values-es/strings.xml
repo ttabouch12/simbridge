@@ -380,7 +380,7 @@
     <string name="chk_link_fix">Sin conexión. Comprueba que ambos teléfonos están en el mismo Wi-Fi o en el punto de acceso.</string>
     <string name="chk_wifi">Wi-Fi de este teléfono</string>
     <string name="chk_account">Cuenta de llamadas</string>
-    <string name="chk_account_fix">Activa la cuenta de llamadas de SimBridge para que suenen aquí.</string>
+    <string name="chk_account_fix">Activa la cuenta de llamadas de SimBridge para que suenen aquí. ¿No aparece? Activa la pantalla de llamada propia de SimBridge en Ajustes &gt; Llamadas.</string>
     <string name="chk_open">Abrir</string>
     <string name="chk_battery">Funciona en segundo plano</string>
     <string name="chk_battery_fix">Permite que SimBridge ignore la optimización de batería o se pueden perder llamadas.</string>
@@ -964,4 +964,7 @@
     <string name="onb_1">Instala SimBridge Gateway en el teléfono que tiene la tarjeta SIM.</string>
     <string name="onb_2">Conecta ambos teléfonos a la misma Wi-Fi o únete al punto de acceso del teléfono SIM.</string>
     <string name="onb_3">En el teléfono SIM toca «Emparejar un teléfono» y escanea aquí su código.</string>
+    <string name="own_calls_title">Pantalla de llamada propia de SimBridge</string>
+    <string name="own_calls_sub">Para tabletas y ROM que no muestran SimBridge en las cuentas de llamada. Las llamadas suenan sin la app Teléfono.</string>
+    <string name="own_calls_on">Activada. Las llamadas suenan en SimBridge; marca desde su pestaña Llamadas.</string>
 </resources>

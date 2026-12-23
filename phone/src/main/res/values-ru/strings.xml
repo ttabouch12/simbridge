@@ -380,7 +380,7 @@
     <string name="chk_link_fix">Нет связи. Проверьте, что оба телефона в одной Wi-Fi сети или на точке доступа.</string>
     <string name="chk_wifi">Wi-Fi этого телефона</string>
     <string name="chk_account">Аккаунт для звонков</string>
-    <string name="chk_account_fix">Включите аккаунт SimBridge, чтобы звонки приходили сюда.</string>
+    <string name="chk_account_fix">Включите аккаунт SimBridge, чтобы звонки приходили сюда. Нет в списке? Включите собственный экран звонков SimBridge в разделе Настройки &gt; Звонки.</string>
     <string name="chk_open">Открыть</string>
     <string name="chk_battery">Работа в фоне</string>
     <string name="chk_battery_fix">Разрешите SimBridge игнорировать оптимизацию батареи, иначе звонки могут теряться.</string>
@@ -964,4 +964,7 @@
     <string name="onb_1">Установите SimBridge Gateway на телефон, в котором стоит SIM-карта.</string>
     <string name="onb_2">Подключите оба телефона к одной сети Wi-Fi или к точке доступа телефона с SIM.</string>
     <string name="onb_3">На телефоне с SIM нажмите «Подключить телефон» и отсканируйте код здесь.</string>
+    <string name="own_calls_title">Собственный экран звонков SimBridge</string>
+    <string name="own_calls_sub">Для планшетов и прошивок, где SimBridge нет в списке аккаунтов для звонков. Звонки приходят без приложения «Телефон».</string>
+    <string name="own_calls_on">Включён. Звонки приходят в SimBridge, набирайте на вкладке «Звонки».</string>
 </resources>

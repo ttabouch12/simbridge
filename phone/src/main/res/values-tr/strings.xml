@@ -412,7 +412,7 @@
     <string name="chk_link_fix">Bağlı değil. İki telefonun da aynı Wi-Fi\'da veya hotspot\'ta olduğunu kontrol edin.</string>
     <string name="chk_wifi">Bu telefonun Wi-Fi\'ı</string>
     <string name="chk_account">Arama hesabı</string>
-    <string name="chk_account_fix">Aramaların burada çalması için SimBridge arama hesabını açın.</string>
+    <string name="chk_account_fix">Aramaların burada çalması için SimBridge arama hesabını açın. Listede yok mu? Ayarlar &gt; Aramalar\'da SimBridge\'in kendi arama ekranını açın.</string>
     <string name="chk_open">Aç</string>
     <string name="chk_battery">Arka planda çalışma</string>
     <string name="chk_battery_fix">SimBridge\'in pil optimizasyonunu yok saymasına izin verin, yoksa aramalar kaçabilir.</string>
@@ -964,4 +964,7 @@
     <string name="onb_1">SIM kartının takılı olduğu telefona SimBridge Gateway\'i yükle.</string>
     <string name="onb_2">İki telefonu aynı Wi-Fi\'ye bağla ya da SIM telefonunun hotspot\'una katıl.</string>
     <string name="onb_3">SIM telefonunda “Telefon eşleştir” satırına dokun, sonra kodu burada tara.</string>
+    <string name="own_calls_title">SimBridge\'in kendi arama ekranı</string>
+    <string name="own_calls_sub">SimBridge\'i arama hesaplarında göstermeyen tabletler ve ROM\'lar için. Aramalar Telefon uygulaması olmadan çalar.</string>
+    <string name="own_calls_on">Açık. Aramalar SimBridge\'de çalar; Aramalar sekmesinden arayın.</string>
 </resources>

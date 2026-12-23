@@ -206,13 +206,17 @@ fun SettingsScreen(core: LinkCore, section: Int? = null, onSection: (Int?) -> Un
                     { GroupRow(Icons.Filled.Block, stringResource(R.string.blocked_title), stringResource(R.string.blocked_sub), Tint.Red, onBlocked) },
                 ))
                 QuietCard(core)
-                Card(Icons.Filled.Phone, stringResource(R.string.set_calls),
-                    if (accountOn) stringResource(R.string.set_calls_on)
-                    else stringResource(R.string.set_calls_off),
-                    ok = accountOn) {
-                    if (!accountOn) Button({
+                var own by remember { mutableStateOf(Telecom.selfManaged(ctx)) }
+                val ready = own || accountOn
+                Card(Icons.Filled.Phone, stringResource(if (own) R.string.own_calls_title else R.string.set_calls),
+                    stringResource(if (own) R.string.own_calls_on else if (ready) R.string.set_calls_on else R.string.set_calls_off), ok = ready) {
+                    if (!ready) Button({
                         runCatching { ctx.startActivity(Intent(TelecomManager.ACTION_CHANGE_PHONE_ACCOUNTS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                     }) { Text(stringResource(R.string.set_open_accounts)) }
+                    // Tablets without a Phone app have no other way.
+                    if (!Telecom.noPhoneApp(ctx)) SwitchLine(stringResource(R.string.own_calls_title), own, stringResource(R.string.own_calls_sub)) {
+                        Telecom.setOwnCallScreen(ctx, it); own = it
+                    }
                 }
                 Card(Icons.Filled.Mic, stringResource(R.string.set_audio),
                     if (LinkService.micReady) stringResource(R.string.ready) else stringResource(R.string.set_audio_off),
@@ -221,7 +225,7 @@ fun SettingsScreen(core: LinkCore, section: Int? = null, onSection: (Int?) -> Un
                     stringResource(R.string.set_recording_text), ok = true) {
                     SwitchLine(stringResource(R.string.set_record_all), autoRec, onChange = { autoRec = it; core.prefs.autoRecord = it })
                 }
-                if (Telecom.selfManaged(ctx)) {
+                if (own) {
                     var full by remember { mutableStateOf(core.prefs.fullScreenCalls) }
                     Card(Icons.Filled.Call, stringResource(R.string.call_alert_title), stringResource(R.string.call_alert_sub), ok = true) {
                         for ((value, title, sub) in listOf(Triple(true, R.string.call_alert_full, R.string.call_alert_full_sub),

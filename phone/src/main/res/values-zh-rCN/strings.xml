@@ -412,7 +412,7 @@
     <string name="chk_link_fix">"未连接。请确认两台手机接入同一 Wi-Fi，或主手机已连接 SIM 卡手机的热点。"</string>
     <string name="chk_wifi">"本机 Wi-Fi"</string>
     <string name="chk_account">"通话账户"</string>
-    <string name="chk_account_fix">"开启 SimBridge 通话账户，让本机收到来电提醒。"</string>
+    <string name="chk_account_fix">开启 SimBridge 通话账户，让本机收到来电提醒。列表中没有？请在“设置 &gt; 通话”中开启 SimBridge 自带通话界面。</string>
     <string name="chk_open">"打开"</string>
     <string name="chk_battery">"后台运行"</string>
     <string name="chk_battery_fix">"请允许 SimBridge 不受电池优化限制，以免错过来电。"</string>
@@ -964,4 +964,7 @@
     <string name="onb_1">在装有 SIM 卡的手机上安装 SimBridge Gateway。</string>
     <string name="onb_2">让两部手机连接同一 Wi-Fi，或加入 SIM 手机的热点。</string>
     <string name="onb_3">在 SIM 手机上点按“配对手机”，然后在此扫描其二维码。</string>
+    <string name="own_calls_title">SimBridge 自带通话界面</string>
+    <string name="own_calls_sub">适用于通话账户中不显示 SimBridge 的平板和 ROM。来电无需电话应用即可响铃。</string>
+    <string name="own_calls_on">已开启。来电在 SimBridge 中响铃；可从“通话”标签页拨号。</string>
 </resources>

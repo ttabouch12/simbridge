@@ -1,5 +1,10 @@
 # Changelog
 
+## SimBridge 2.13.0-beta2
+
+- Tablets and ROMs that don't list SimBridge under calling accounts: turn on *SimBridge's own call
+  screen* in Settings > Calls. Calls then ring in SimBridge, without the Phone app (#32).
+
 ## SimBridge 2.13.0-beta1
 
 **Switching between Wi-Fi and hotspot**
