@@ -19,6 +19,7 @@ import io.github.sparkcyf.voicesipagent.voice.EndpointStatusListener
 import io.github.sparkcyf.voicesipagent.voice.HangupCause
 import io.github.sparkcyf.voicesipagent.voice.IncomingCallHandler
 import io.github.sparkcyf.voicesipagent.voice.LegDirection
+import io.github.sparkcyf.voicesipagent.voice.LegState
 import io.github.sparkcyf.voicesipagent.voice.Party
 import io.github.sparkcyf.voicesipagent.voice.redactNumber
 import java.util.concurrent.CopyOnWriteArrayList
@@ -60,7 +61,10 @@ class CellularEndpoint(
     /** Outbound placements waiting for Telecom's onCallAdded. Main thread only. */
     private val pending = ArrayList<Pending>()
 
-    private class Pending(val leg: CellularLeg, val digits: String, val atMs: Long)
+    private class Pending(val leg: CellularLeg, val digits: String, val atMs: Long, val lineWasIdle: Boolean)
+
+    /** A call we placed runs, but no call service showed it to us: the app has to end it another way. */
+    @Volatile var onUnseenCall: (() -> Unit)? = null
 
     @Volatile override var status = EndpointStatus(false, "companion not configured")
         private set
@@ -83,8 +87,11 @@ class CellularEndpoint(
         if (s == status) return
         status = s
         statusListeners.forEach { it.onStatusChanged(this, s) }
-        if (!ready) main.post {
-            if (!status.ready) (legs.values + pending.map { it.leg }).distinct().forEach {
+        if (ready) main.post { if (status.ready) offerWaiting() }
+        else main.post {
+            // A call that is still ringing stays: the main phone is often back a second later. It
+            // ends by itself if no phone takes it.
+            if (!status.ready) (legs.values + pending.map { it.leg }).distinct().filterNot { it.direction == LegDirection.INBOUND && it.state < LegState.CONNECTED && it.call?.telecomState == Call.STATE_RINGING }.forEach {
                 it.abortAudio("gateway unavailable: $detail")
             }
         }
@@ -141,7 +148,8 @@ class CellularEndpoint(
             leg.failPlacement(HangupCause.BUSY)
             return
         }
-        val p = Pending(leg, digits, SystemClock.elapsedRealtime())
+        val idle = runCatching { @Suppress("DEPRECATION", "MissingPermission") (telephony.callState == TelephonyManager.CALL_STATE_IDLE) }.getOrDefault(false)
+        val p = Pending(leg, digits, SystemClock.elapsedRealtime(), idle)
         pending += p
         reportCalls()
         try {
@@ -168,7 +176,12 @@ class CellularEndpoint(
         main.postDelayed({
             if (pending.remove(p)) {
                 reportCalls()
-                log("leg ${leg.id}: Telecom never reported the call")
+                // Never leave a call running that nobody can hear or end from the main phone.
+                val ours = observed.keys.firstOrNull { it !in legs && it.telecomState != Call.STATE_DISCONNECTED &&
+                    it.details.callDirection == Call.Details.DIRECTION_OUTGOING && sameNumber(p.digits, it.details.handle?.schemeSpecificPart.orEmpty()) }
+                log("leg ${leg.id}: Telecom never reported the call (service bound=${service != null}, calls seen=${observed.size}, ours=${ours != null})")
+                if (ours != null) runCatching { ours.disconnect() }
+                else if (p.lineWasIdle) onUnseenCall?.invoke()
                 leg.failPlacement(HangupCause.NETWORK_ERROR)
             }
         }, PLACEMENT_TIMEOUT_MS)
@@ -190,8 +203,8 @@ class CellularEndpoint(
         if (source !== service || closed) return
         if (observed.containsKey(call)) return
         val watcher = object : Call.Callback() {
-            override fun onStateChanged(call: Call, state: Int) { reconcileCalls(); reportCalls() }
-            override fun onDetailsChanged(call: Call, details: Call.Details) { reconcileCalls(); reportCalls() }
+            override fun onStateChanged(call: Call, state: Int) { claimPlaced(call); reconcileCalls(); reportCalls() }
+            override fun onDetailsChanged(call: Call, details: Call.Details) { claimPlaced(call); reconcileCalls(); reportCalls() }
         }
         observed[call] = watcher
         call.registerCallback(watcher, main)
@@ -200,43 +213,77 @@ class CellularEndpoint(
         val number = details.handle?.schemeSpecificPart.orEmpty()
         when (details.callDirection) {
             Call.Details.DIRECTION_OUTGOING -> {
-                val match = pending.firstOrNull { sameNumber(it.digits, number) && isCellular(call) }
-                if (match == null) {
-                    log("ignoring user-placed outgoing call")
+                if (!claimPlaced(call)) {
+                    log(if (pending.isEmpty()) "ignoring user-placed outgoing call"
+                        else "outgoing call not matched yet (number=${number.isNotEmpty()}, account=${details.accountHandle != null})")
                     reconcileCalls(); reportCalls()
                     return
                 }
-                pending -= match
-                if (!match.leg.stopping) legs[call] = match.leg
-                match.leg.bind(call)
             }
             Call.Details.DIRECTION_INCOMING -> {
-                val h = handler
-                if (h == null || !status.ready || call.telecomState != Call.STATE_RINGING || legs.isNotEmpty() ||
-                    pending.isNotEmpty() || hasForeignCall(except = call) || !isCellular(call) ||
-                    (number.isNotEmpty() && isEmergencyNumber(number))) {
+                if (!takeIncoming(call)) {
+                    if (!status.ready) unoffered += call
                     log("leaving incoming call ${redactNumber(number)} to the phone app")
-                    reconcileCalls(); reportCalls()
-                    return
                 }
-                val shownName = details.callerDisplayName?.takeIf { it.isNotBlank() }
-                    ?: number.takeIf { it.isNotEmpty() }?.let { n -> runCatching { contactResolver?.invoke(n) }.getOrNull() }
-                val sim = runCatching { simResolver?.slotOf(details.accountHandle) }.getOrNull()
-                val leg = CellularLeg("c${ids.getAndIncrement()}", LegDirection.INBOUND, Party(number.ifEmpty { null }, shownName, sim), null, this, main)
-                legs[call] = leg
-                leg.bind(call)
-                log("incoming cellular call ${redactNumber(number)} -> gateway (leg ${leg.id})")
-                h.onIncomingCall(leg)
             }
             else -> log("ignoring call with unknown direction")
         }
         reconcileCalls(); reportCalls()
     }
 
+    /** Incoming calls that rang here while the main phone was not connected. Main thread only. */
+    private val unoffered = HashSet<Call>()
+
+    /** An incoming call ended unanswered without the main phone ever hearing of it. */
+    @Volatile var onUnofferedCall: ((number: String?, sim: Int?) -> Unit)? = null
+
+    private fun takeIncoming(call: Call): Boolean {
+        val h = handler ?: return false
+        val details = call.details
+        val number = details.handle?.schemeSpecificPart.orEmpty()
+        if (!status.ready || call.telecomState != Call.STATE_RINGING || legs.isNotEmpty() ||
+            pending.isNotEmpty() || hasForeignCall(except = call) || !isCellular(call) ||
+            (number.isNotEmpty() && isEmergencyNumber(number))) return false
+        val shownName = details.callerDisplayName?.takeIf { it.isNotBlank() }
+            ?: number.takeIf { it.isNotEmpty() }?.let { n -> runCatching { contactResolver?.invoke(n) }.getOrNull() }
+        val sim = runCatching { simResolver?.slotOf(details.accountHandle) }.getOrNull()
+        val leg = CellularLeg("c${ids.getAndIncrement()}", LegDirection.INBOUND, Party(number.ifEmpty { null }, shownName, sim), null, this, main)
+        legs[call] = leg
+        leg.bind(call)
+        log("incoming cellular call ${redactNumber(number)} -> gateway (leg ${leg.id})")
+        h.onIncomingCall(leg)
+        return true
+    }
+
+    /** The main phone is back: a call still ringing here goes to it. */
+    private fun offerWaiting() {
+        val call = unoffered.firstOrNull { it in observed && it.telecomState == Call.STATE_RINGING } ?: return
+        if (takeIncoming(call)) { unoffered -= call; reconcileCalls(); reportCalls() }
+    }
+
+    /**
+     * Takes over the call we placed. Tried again on every change: some phones report an outgoing
+     * call before its number or SIM is known, and it was then mistaken for a call dialed by hand.
+     */
+    private fun claimPlaced(call: Call): Boolean {
+        if (pending.isEmpty() || call in legs || call.telecomState == Call.STATE_DISCONNECTED) return false
+        val details = call.details
+        if (details.callDirection != Call.Details.DIRECTION_OUTGOING || !isCellular(call)) return false
+        val number = details.handle?.schemeSpecificPart.orEmpty()
+        val match = pending.firstOrNull { sameNumber(it.digits, number) } ?: return false
+        pending -= match
+        if (!match.leg.stopping) legs[call] = match.leg
+        match.leg.bind(call)
+        return true
+    }
+
     internal fun onCallRemoved(source: GatewayInCallService, call: Call) {
         if (source !== service) return
         observed.remove(call)?.let { runCatching { call.unregisterCallback(it) } }
         legs.remove(call)?.onRemoved()
+        // connectTimeMillis stays 0 for a call nobody answered on the SIM phone either.
+        if (unoffered.remove(call) && call.details.connectTimeMillis == 0L) onUnofferedCall?.invoke(
+            call.details.handle?.schemeSpecificPart?.ifEmpty { null }, runCatching { simResolver?.slotOf(call.details.accountHandle) }.getOrNull())
         reportCalls()
     }
 

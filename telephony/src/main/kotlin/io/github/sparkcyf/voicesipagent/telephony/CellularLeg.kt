@@ -33,6 +33,7 @@ class CellularLeg internal constructor(
     private val audio = AudioLease { endpoint.log("cell $id audio close failed: ${it.javaClass.simpleName}") }
     internal val stopping: Boolean get() = hangupRequested != null || state == LegState.ENDED
     private var audioAttempt = 0
+    private var answeredByUs = false
     private val dtmfQueue = ArrayDeque<Pair<Char, Int>>()
     private var dtmfPlaying = false
 
@@ -65,20 +66,21 @@ class CellularLeg internal constructor(
                 if (s == Call.STATE_DIALING) openEarly()
             }
             Call.STATE_ACTIVE -> {
+                if (direction == LegDirection.INBOUND && !answeredByUs) return releaseToUser()
                 if (transition(LegState.CONNECTED)) {
                     endpoint.log("cell $id active")
                     // The early (dialing) tap skipped the in-call checks: drop it and open the real one.
                     if (media != null) { audio.invalidate(); publishMedia(null) }
                     if (!endpoint.canTap(this)) return abortAudio("call no longer eligible")
                     try {
-                        check(endpoint.acquireMute(this)) { "microphone mute state unavailable" }
+                        if (!endpoint.audioOpener.mutesMicrophone) check(endpoint.acquireMute(this)) { "microphone mute state unavailable" }
                     } catch (e: Exception) {
                         return abortAudio("microphone mute failed: ${e.javaClass.simpleName}")
                     }
                     openAudio(audio.begin())
                 }
             }
-            Call.STATE_HOLDING -> if (state == LegState.CONNECTED) abortAudio("gateway call put on hold")
+            Call.STATE_HOLDING -> if (direction == LegDirection.INBOUND && !answeredByUs) releaseToUser() else if (state == LegState.CONNECTED) abortAudio("gateway call put on hold")
             Call.STATE_DISCONNECTING -> {
                 hangupRequested = HangupCause.NORMAL
                 stopMedia()
@@ -174,6 +176,12 @@ class CellularLeg internal constructor(
         finish(HangupCause.NETWORK_ERROR)
     }
 
+    /** Answered by hand on the SIM phone: that call is the user's now. Stop the bridge, leave the call alone. */
+    private fun releaseToUser() {
+        endpoint.log("cell $id answered on the SIM phone")
+        finish(HangupCause.ANSWERED_ELSEWHERE)
+    }
+
     internal fun onServiceLost(reason: String) {
         if (state == LegState.ENDED) return
         endpoint.log("cell $id stopping: $reason")
@@ -232,7 +240,10 @@ class CellularLeg internal constructor(
         main.post {
             if (stopping || !endpoint.owns(this)) return@post
             val c = call ?: return@post
-            if (c.telecomState == Call.STATE_RINGING) c.answer(VideoProfile.STATE_AUDIO_ONLY)
+            if (c.telecomState == Call.STATE_RINGING) {
+                answeredByUs = true
+                c.answer(VideoProfile.STATE_AUDIO_ONLY)
+            }
         }
     }
 

@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -50,10 +49,10 @@ internal fun AdbLocalDnsTab(api: AdblockApi) {
         runCatching { hosts = api.hosts(); cnames = api.cnames(); hostError = null; cnameError = null }
     }
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         // ---- Hosts section ----
         item {
-            ElevatedCard(Modifier.fillMaxWidth()) {
+            FlatCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(R.string.abd_ld_records), style = MaterialTheme.typography.titleSmall)
                     Text(stringResource(R.string.abd_ld_records_hint), style = MaterialTheme.typography.bodySmall,
@@ -101,7 +100,7 @@ internal fun AdbLocalDnsTab(api: AdblockApi) {
 
         // ---- CNAME section ----
         item {
-            ElevatedCard(Modifier.fillMaxWidth()) {
+            FlatCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(R.string.abd_ld_cnames), style = MaterialTheme.typography.titleSmall)
                     Text(stringResource(R.string.abd_ld_cnames_hint), style = MaterialTheme.typography.bodySmall,

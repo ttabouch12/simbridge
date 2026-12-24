@@ -1,5 +1,133 @@
 # Changelog
 
+## SimBridge 2.13.0
+
+The main changes since 2.12.0. Details are in the beta sections below. Update both apps.
+
+**Link between the phones**
+- Switching between Wi-Fi and hotspot was rebuilt. Old connections no longer block new ones, and
+  the main phone finds the SIM phone again faster.
+- The main phone reconnects right away when the link drops while it sleeps.
+
+**Calls**
+- A call that comes in while the main phone is reconnecting rings there as soon as it is back. If
+  it stays away, you get a missed call notification later (#29).
+- A call answered on the SIM phone stops ringing on the main phone and stays on the SIM phone (#33).
+- Calls that ring longer than 32 seconds are no longer cut off.
+- New audio method *Direct + in-call stream* for Snapdragon phones where the other person can't
+  hear you (#29).
+- *SimBridge's own call screen* in Settings > Calls, for tablets and ROMs that don't list SimBridge
+  under calling accounts (#32).
+
+**New layout for both apps**
+- One look for every page, fewer switches on the home screens, and settings grouped by topic.
+- The SIM phone app says what is wrong and shows the button that fixes it.
+- Better translations, above all Arabic, Persian and Russian.
+
+**Remote screen**
+- Pinch, rotation, live typing, screen recording, view-only mode, and less delay.
+
+**Good to know**
+- The main app's download is about twice as large, because it no longer unpacks libraries during
+  the install. That failed on some ROMs (#32).
+- If the first call after a quiet period doesn't arrive, turn off *Sleep between calls* on the SIM phone.
+- On some tablet ROMs Android still refuses SimBridge's calls (#32).
+
+## SimBridge 2.13.0-beta4
+
+- An incoming call answered on the SIM phone itself now stops ringing on the main phone and stays
+  on the SIM phone. Before, SimBridge took such a call over or ended it (#33).
+
+## SimBridge 2.13.0-beta3
+
+- The main app installs on ROMs that failed with "Failed to extract native libraries" (#32). The
+  download is larger, the installed size is not.
+- A call that arrives while the main phone is reconnecting now rings there as soon as it is back.
+  Before, that call was lost and only the next one came through (#29). If the main phone stays
+  away, it gets a missed call notification when it is back.
+- The main phone reconnects right away when the link drops while it sleeps, instead of waiting for
+  the next wake-up a few minutes later. A dead link is also noticed sooner.
+
+## SimBridge 2.13.0-beta2
+
+- Tablets and ROMs that don't list SimBridge under calling accounts: turn on *SimBridge's own call
+  screen* in Settings > Calls. Calls then ring in SimBridge, without the Phone app (#32).
+- Calls that ring longer than 32 seconds are no longer cut off. Before, the other phone could also
+  keep ringing and refuse the next call as busy.
+- A call that rang on the main phone is no longer reported as missed a second time.
+- Calls on SimBridge's own screen are listed under Calls, and missed ones show a notification.
+- SIM phone: a call it placed is still recognized when Android reports it before the SIM is known.
+  If it can't be recognized, the call is ended instead of staying open, and the main phone says
+  which setting to change (#29).
+
+## SimBridge 2.13.0-beta1
+
+**Switching between Wi-Fi and hotspot**
+- Fixed the main reason the link got stuck: when an app reconnected, the old connection often
+  stayed open, kept the port and the old key, and blocked the new one until a restart. This also
+  broke the first pairing on some phones.
+- The SIM phone checks every step of a switch. It joins the saved Wi-Fi first and only then turns
+  the hotspot off. If your phone can't do both at once, it tries without the hotspot. If joining
+  fails, the hotspot comes back and it tries again later instead of over and over.
+- Saved networks that only accept WPA3 work too.
+- The main phone notices within a few seconds that the SIM phone moved, asks every known address at
+  the same time, and connects to the one that answers. Before, this could take minutes.
+- Looking for a Wi-Fi Direct group no longer blocks a normal reconnect for 20 seconds.
+- IPv6 address changes no longer cut a working link.
+- Old Wi-Fi scan results and very weak signals no longer send the phones back to a place you left.
+- The app shows when the SIM phone is moving to another Wi-Fi.
+
+**New layout, main phone**
+- SIM phone: battery ring, internet and signal at the top, six controls, then everything else
+  grouped as Connection, Phone and Tools. New phones see the steps to pair instead of dead switches.
+- Everything about the link between the phones is on one page, *Hotspot and Wi-Fi*. SIMs, data use
+  and access points are on *Mobile network and data*.
+- Calls opens on your calls, with filters for missed calls and voicemails. Call features moved
+  behind the gear.
+- Settings has separate pages for translation, backup, updates, and display and privacy.
+- Back returns to the page you came from, at the place you had scrolled to.
+
+**New layout, SIM phone**
+- One status card says what is wrong, with the button that fixes it.
+- Battery options and the technical settings have their own pages.
+- Status bar icons are visible in light mode.
+
+**Both**
+- One look for every page: the same cards, switches and rows. Whole rows can be tapped, and choices
+  wrap instead of breaking words.
+- SIM phone app: stray quotation marks around about 150 texts are gone in Turkish, Spanish, French,
+  Arabic, Persian and Russian. Arabic is corrected and Persian is complete.
+
+## SimBridge 2.12.1-beta1
+
+**Remote screen**
+- New look: dark frame around the picture, a live status with delay and frame rate, large Back /
+  Home / Recents keys, and everything else in a *More* sheet.
+- Pinch with two or more fingers, mouse wheel, and right click for Back.
+- Turns with the SIM phone's apps. Full screen turns this phone too, and the controls hide
+  themselves after a few seconds.
+- Type live: letters appear on the SIM phone as you type, including ğ, ş, Arabic and emoji.
+- Record the screen to a video, open notifications or quick settings, or only watch.
+- Less delay: the picture was always one change behind. Reconnecting is cleaner, and this phone
+  stays awake while the remote screen is open.
+- Both apps need this version for pinch, rotation, recording and the status bar buttons.
+
+**Main phone**
+- The same text sent twice within 15 minutes is no longer dropped as a copy.
+- Texts cut off while sending are marked as failed, so they can be sent again.
+- Scheduled texts wake the phone when they are due.
+- Loading older texts no longer changes the preview or brings back archived chats.
+- "The SIM phone's key changed" no longer stays after one mismatch.
+- The lock for remote controls was missing a permission.
+- Connection messages are translated; brand names are no longer translated.
+
+**SIM phone**
+- New audio method *Direct + in-call stream* for Snapdragon phones where the other person can't
+  hear you (#29). Experimental.
+- Picture messages that fail to download are tried again after 1, 5 and 30 minutes; if that fails
+  too, the main phone is told.
+- Android 11: sending texts, picking the SIM, and vibration for *Find my phone*.
+
 ## SimBridge 2.12.0-beta9
 
 - SIM phone: with battery use set to *Restricted*, Android refuses to run SimBridge Gateway in the

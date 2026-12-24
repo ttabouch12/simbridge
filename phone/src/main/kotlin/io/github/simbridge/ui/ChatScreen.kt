@@ -312,7 +312,7 @@ fun ChatScreen(core: LinkCore, key: String, address: String, initialDraft: Strin
             confirmButton = {}, dismissButton = { TextButton({ react = null }) { Text(stringResource(R.string.cancel)) } })
     }
     if (scheduleAsk) ScheduleDialog(onPick = { t ->
-        core.store.schedule(address, draft.trim(), t, core.simFor(address)); draft = ""; scheduleAsk = false
+        core.store.schedule(address, draft.trim(), t, core.simFor(address)); io.github.simbridge.WakeKeeper.scheduleTexts(ctx, core.store); draft = ""; scheduleAsk = false
     }, onDismiss = { scheduleAsk = false })
 }
 

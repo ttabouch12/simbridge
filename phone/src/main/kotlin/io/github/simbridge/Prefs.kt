@@ -81,7 +81,11 @@ class Prefs(context: Context) {
         get() = p.getBoolean("mirror_system", true)
         set(v) = p.edit().putBoolean("mirror_system", v).apply()
 
-    /** Calls: record every call automatically (the record button works either way). */
+    /** Calls ring on SimBridge's own screen even though this device says it has a Phone app (see [Telecom.selfManaged]). */
+    var ownCallScreen: Boolean
+        get() = p.getBoolean("own_call_screen", false)
+        set(v) = p.edit().putBoolean("own_call_screen", v).apply()
+
     /** Tablets: a call opens the full call screen (true) or only shows a notification, like WhatsApp. */
     var fullScreenCalls: Boolean
         get() = p.getBoolean("full_screen_calls", true)
@@ -250,6 +254,9 @@ class Prefs(context: Context) {
     var remoteDark: Boolean
         get() = p.getBoolean("remote_dark", true)
         set(v) = p.edit().putBoolean("remote_dark", v).apply()
+    var remoteRotate: Boolean
+        get() = p.getBoolean("remote_rotate", true)
+        set(v) = p.edit().putBoolean("remote_rotate", v).apply()
     var remoteSound: Boolean
         get() = p.getBoolean("remote_sound", false)
         set(v) = p.edit().putBoolean("remote_sound", v).apply()

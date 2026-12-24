@@ -66,9 +66,7 @@ fun HomeScreen(
     onTool: (Tool) -> Unit,
     onRemote: () -> Unit,
     onSettingsSection: (Int) -> Unit,
-    onBlocked: () -> Unit,
     onDial: (String) -> Unit = {},
-    onTranscripts: () -> Unit = {},
 ) {
     val pager = rememberPagerState(tab) { DESTS.size }
     val scope = rememberCoroutineScope()
@@ -76,8 +74,12 @@ fun HomeScreen(
     val version by core.store.version.collectAsState()
     var unread by remember { mutableIntStateOf(0) }
     LaunchedEffect(version) { unread = withContext(Dispatchers.IO) { core.store.conversations().count { it.unread > 0 && !it.archived } } }
-    LaunchedEffect(tab) { if (pager.currentPage != tab) pager.scrollToPage(tab) }
-    LaunchedEffect(pager) { snapshotFlow { pager.currentPage }.collect { if (it != tab) onTab(it) } }
+    LaunchedEffect(tab) { if (pager.settledPage != tab) pager.scrollToPage(tab) }
+    // Compare with the tab as it is now, not as it was when this effect started: after Messages and
+    // back, the app still thought it was on Messages and Back returned there.
+    val shownTab by androidx.compose.runtime.rememberUpdatedState(tab)
+    val report by androidx.compose.runtime.rememberUpdatedState(onTab)
+    LaunchedEffect(pager) { snapshotFlow { pager.settledPage }.collect { if (it != shownTab) report(it) } }
 
     Scaffold(
         bottomBar = {
@@ -99,7 +101,7 @@ fun HomeScreen(
             userScrollEnabled = pager.currentPage != Tabs.MESSAGES) { page ->
             when (page) {
                 Tabs.MESSAGES -> ConversationsScreen(core, onOpenChat, onNewChat) { scope.launch { pager.animateScrollToPage(Tabs.SETTINGS) } }
-                Tabs.CALLS -> CallsScreen(core, onTool, onSettingsSection, onBlocked, onOpenChat, onDial = onDial, onTranscripts = onTranscripts)
+                Tabs.CALLS -> CallsScreen(core, onSettingsSection, onOpenChat, onDial = onDial)
                 Tabs.SIM -> SimPhoneScreen(core, null, { t -> t?.let(onTool) }, onRemote)
                 else -> SettingsScreen(core, null, { s -> s?.let(onSettingsSection) })
             }

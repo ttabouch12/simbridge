@@ -22,6 +22,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.PhoneCallback
+import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.filled.Block
+import androidx.compose.material.icons.filled.Subtitles
+import androidx.compose.material.icons.filled.Voicemail
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.BatteryChargingFull
 import androidx.compose.material.icons.filled.CheckCircle
@@ -95,7 +100,7 @@ import kotlinx.coroutines.delay
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(core: LinkCore, section: Int? = null, onSection: (Int?) -> Unit = {}, onSimPhone: () -> Unit = {},
-                   onBlocked: () -> Unit = {}, onRecordings: () -> Unit = {}) {
+                   onBlocked: () -> Unit = {}, onRecordings: () -> Unit = {}, onTool: (Tool) -> Unit = {}, onTranscripts: () -> Unit = {}) {
     if (section == null) { SettingsHub(core, onSection); return }
     if (section == ABOUT_SECTION) { AboutScreen { onSection(null) }; return }
     val ctx = LocalContext.current
@@ -111,19 +116,8 @@ fun SettingsScreen(core: LinkCore, section: Int? = null, onSection: (Int?) -> Un
     val smsRole = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { tick++ }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(SECTIONS[section].title)) },
-                navigationIcon = { IconButton({ onSection(null) }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) } },
-            )
-        },
-    ) { pad ->
-        val tab = section
-        Column(
-            Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
+    val tab = section
+    PageScaffold(stringResource(SECTIONS[section].title), onBack = { onSection(null) }) {
             val connected = status.state == LinkState.CONNECTED
             val mirrorOk = remember(tick) { SystemSms.permitted(ctx) }
             val smsDefault = remember(tick) { isDefaultSmsApp(ctx) }
@@ -161,8 +155,8 @@ fun SettingsScreen(core: LinkCore, section: Int? = null, onSection: (Int?) -> Un
                     ok = connected) {
                     FilledTonalButton({ core.reconnect() }) { Text(stringResource(R.string.reconnect)) }
                 }
-                BackupLinksCard(core)
-                Card(Icons.Filled.Sms, stringResource(R.string.wa_title), stringResource(R.string.wa_text), ok = true) {}
+                Group(null, listOf { GroupRow(Icons.Filled.Wifi, stringResource(R.string.tool_hotspot), stringResource(R.string.places_title) + " · " + stringResource(R.string.links_title),
+                    Tint.Teal, { onTool(Tool.HOTSPOT) }) })
                 Card(Icons.Filled.QrCodeScanner, stringResource(R.string.set_pair),
                     if (paired != null) stringResource(R.string.set_paired, paired.fingerprint.take(8))
                     else stringResource(R.string.set_pair_how),
@@ -192,10 +186,7 @@ fun SettingsScreen(core: LinkCore, section: Int? = null, onSection: (Int?) -> Un
                     }) { Text(stringResource(R.string.allow)) }
                 }
                 Card(Icons.Filled.Contacts, stringResource(R.string.set_more_title), stringResource(R.string.set_more_text), ok = true) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.set_share_contacts), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                        Switch(share, { share = it; core.prefs.shareContacts = it; if (it) core.control.syncContacts() })
-                    }
+                    SwitchLine(stringResource(R.string.set_share_contacts), share, onChange = { share = it; core.prefs.shareContacts = it; if (it) core.control.syncContacts() })
                     OutlinedTextField(remote, { remote = it.trim() }, singleLine = true, modifier = Modifier.fillMaxWidth(),
                         label = { Text(stringResource(R.string.set_remote)) }, supportingText = { Text(stringResource(R.string.set_remote_help)) })
                     TextButton({ core.prefs.remoteHost = remote; core.reconnect() }) { Text(stringResource(R.string.save)) }
@@ -205,27 +196,36 @@ fun SettingsScreen(core: LinkCore, section: Int? = null, onSection: (Int?) -> Un
                     modifier = Modifier.padding(horizontal = 8.dp))
             }
             if (tab == 1) {
+                val gwNow = core.control.status.collectAsState().value
+                Group(null, listOf(
+                    { GroupRow(Icons.Filled.Voicemail, stringResource(R.string.tool_calls),
+                        stringResource(if (gwNow?.vmOn == true) R.string.home_vm_on else R.string.home_vm_off), Tint.Green, { onTool(Tool.CALLS) }) },
+                    { GroupRow(Icons.Filled.Translate, stringResource(R.string.set_translate), stringResource(R.string.calls_translate_sub), Tint.Blue, { onSection(TRANSLATE_SECTION) }) },
+                    { GroupRow(Icons.Filled.Subtitles, stringResource(R.string.tx_title), stringResource(R.string.tx_row_sub), Tint.Teal, onTranscripts) },
+                    { GroupRow(Icons.Filled.Mic, stringResource(R.string.recordings), null, Tint.Purple, onRecordings) },
+                    { GroupRow(Icons.Filled.Block, stringResource(R.string.blocked_title), stringResource(R.string.blocked_sub), Tint.Red, onBlocked) },
+                ))
                 QuietCard(core)
-                Card(Icons.Filled.Phone, stringResource(R.string.set_calls),
-                    if (accountOn) stringResource(R.string.set_calls_on)
-                    else stringResource(R.string.set_calls_off),
-                    ok = accountOn) {
-                    if (!accountOn) Button({
+                var own by remember { mutableStateOf(Telecom.selfManaged(ctx)) }
+                val ready = own || accountOn
+                Card(Icons.Filled.Phone, stringResource(if (own) R.string.own_calls_title else R.string.set_calls),
+                    stringResource(if (own) R.string.own_calls_on else if (ready) R.string.set_calls_on else R.string.set_calls_off), ok = ready) {
+                    if (!ready) Button({
                         runCatching { ctx.startActivity(Intent(TelecomManager.ACTION_CHANGE_PHONE_ACCOUNTS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                     }) { Text(stringResource(R.string.set_open_accounts)) }
+                    // Tablets without a Phone app have no other way.
+                    if (!Telecom.noPhoneApp(ctx)) SwitchLine(stringResource(R.string.own_calls_title), own, stringResource(R.string.own_calls_sub)) {
+                        Telecom.setOwnCallScreen(ctx, it); own = it
+                    }
                 }
                 Card(Icons.Filled.Mic, stringResource(R.string.set_audio),
                     if (LinkService.micReady) stringResource(R.string.ready) else stringResource(R.string.set_audio_off),
                     ok = LinkService.micReady) {}
                 Card(Icons.Filled.Mic, stringResource(R.string.set_recording),
                     stringResource(R.string.set_recording_text), ok = true) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.set_record_all), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                        Switch(autoRec, { autoRec = it; core.prefs.autoRecord = it })
-                    }
-                    TextButton(onRecordings) { Text(stringResource(R.string.recordings)) }
+                    SwitchLine(stringResource(R.string.set_record_all), autoRec, onChange = { autoRec = it; core.prefs.autoRecord = it })
                 }
-                if (Telecom.selfManaged(ctx)) {
+                if (own) {
                     var full by remember { mutableStateOf(core.prefs.fullScreenCalls) }
                     Card(Icons.Filled.Call, stringResource(R.string.call_alert_title), stringResource(R.string.call_alert_sub), ok = true) {
                         for ((value, title, sub) in listOf(Triple(true, R.string.call_alert_full, R.string.call_alert_full_sub),
@@ -241,9 +241,12 @@ fun SettingsScreen(core: LinkCore, section: Int? = null, onSection: (Int?) -> Un
                         }
                     }
                 }
-                TranslationCard(core)
-                NavRow(Icons.Filled.Warning, stringResource(R.string.blocked_title), stringResource(R.string.blocked_sub), onBlocked)
+                LastCallCard(core)
+                var asked by remember { mutableStateOf(false) }
+                Group(null, listOf { GroupRow(Icons.AutoMirrored.Filled.PhoneCallback, stringResource(R.string.testcall_title),
+                    stringResource(if (asked) R.string.testcall_asked else R.string.testcall_sub), Tint.Teal, { asked = core.control.testCall(10) }, opens = false) })
             }
+            if (tab == TRANSLATE_SECTION) TranslationCard(core)
             val smsRoleOk = remember { io.github.simbridge.smsRoleAvailable(ctx) }
             if (tab == 2) {
                 if (smsRoleOk) Card(Icons.Filled.Sms, stringResource(R.string.set_sms),
@@ -259,17 +262,11 @@ fun SettingsScreen(core: LinkCore, section: Int? = null, onSection: (Int?) -> Un
                         mirrorOk -> stringResource(R.string.set_mirror_on)
                         else -> stringResource(R.string.set_mirror_adb) +
                             "adb shell appops set ${ctx.packageName} WRITE_SMS allow"
-                    }, ok = !mirrorOn || mirrorOk) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.set_mirror_switch), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                        Switch(mirrorOn, { mirrorOn = it; core.prefs.mirrorToSystem = it })
-                    }
+                    }, ok = true) {
+                    SwitchLine(stringResource(R.string.set_mirror_switch), mirrorOn, onChange = { mirrorOn = it; core.prefs.mirrorToSystem = it })
                 }
                 Card(Icons.Filled.Computer, stringResource(R.string.set_web_title), stringResource(R.string.set_web_text), ok = true) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.set_web_switch), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                        Switch(web, { on -> web = on; core.prefs.webTexts = on; if (on) { webCode = core.web.newCode(); core.web.start() } else core.web.stop() })
-                    }
+                    SwitchLine(stringResource(R.string.set_web_switch), web, onChange = { on -> web = on; core.prefs.webTexts = on; if (on) { webCode = core.web.newCode(); core.web.start() } else core.web.stop() })
                     if (web) {
                         val ip = remember { localIp() }
                         Text("https://${ip ?: "…"}:${core.web.port}", style = MaterialTheme.typography.titleMedium)
@@ -287,18 +284,30 @@ fun SettingsScreen(core: LinkCore, section: Int? = null, onSection: (Int?) -> Un
                 }
                 var otp by remember { mutableStateOf(core.prefs.otpCopy) }
                 Card(Icons.Filled.Sms, stringResource(R.string.set_otp), stringResource(R.string.set_otp_text), ok = true) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.set_otp_switch), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                        Switch(otp, { otp = it; core.prefs.otpCopy = it })
+                    SwitchLine(stringResource(R.string.set_otp_switch), otp, onChange = { otp = it; core.prefs.otpCopy = it })
+                }
+                // Texts on this phone: the SIM phone keeps them all, so older ones can live there.
+                var keep by remember { mutableStateOf(core.prefs.keepMessagesDays) }
+                Card(Icons.Filled.Inbox, stringResource(R.string.msg_keep_title), stringResource(R.string.msg_keep_text), ok = true) {
+                    ChipRow {
+                        listOf(0 to R.string.keep_all, 365 to R.string.keep_1y, 90 to R.string.keep_3m, 30 to R.string.keep_1m).forEach { (d, label) ->
+                            androidx.compose.material3.FilterChip(keep == d, {
+                                keep = d; core.prefs.keepMessagesDays = d; core.store.applyRetention(d)
+                            }, { Text(stringResource(label)) })
+                        }
                     }
                 }
-                Card(Icons.Filled.Sms, stringResource(R.string.set_backup),
+                Card(Icons.Filled.Sms, stringResource(R.string.wa_title), stringResource(R.string.wa_text), ok = true) {}
+            }
+            if (tab == BACKUP_SECTION) {
+                Card(Icons.Filled.Save, stringResource(R.string.set_backup),
                     stringResource(R.string.set_backup_text), ok = true) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         FilledTonalButton({ pwAsk = "export" to null }) { Text(stringResource(R.string.backup_export)) }
                         TextButton({ importLauncher.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }) { Text(stringResource(R.string.backup_import)) }
                     }
                 }
+                BackupCard()
                 pwAsk?.let { (mode, uri) ->
                     var pw by remember { mutableStateOf("") }
                     androidx.compose.material3.AlertDialog(
@@ -330,7 +339,6 @@ fun SettingsScreen(core: LinkCore, section: Int? = null, onSection: (Int?) -> Un
                 }
             }
             if (tab == 3) {
-                SecurityExtrasCard(core)
                 // Display options (applies instantly, no restart)
                 val dm = core.prefs.displayMode
                 Card(Icons.Filled.Visibility, stringResource(R.string.set_display_title), stringResource(R.string.set_display_text), ok = true) {
@@ -342,7 +350,7 @@ fun SettingsScreen(core: LinkCore, section: Int? = null, onSection: (Int?) -> Un
                         }
                     }
                 }
-                
+                SecurityExtrasCard(core)
                 var hideRecents by remember { mutableStateOf(core.prefs.hideFromRecents) }
                 Card(Icons.Filled.VisibilityOff, stringResource(R.string.recents_title), stringResource(R.string.recents_text), ok = true) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -354,26 +362,14 @@ fun SettingsScreen(core: LinkCore, section: Int? = null, onSection: (Int?) -> Un
                     }
                 }
 
-                // Texts on this phone: the SIM phone keeps them all, so older ones can live there.
-                var keep by remember { mutableStateOf(core.prefs.keepMessagesDays) }
-                Card(Icons.Filled.Inbox, stringResource(R.string.msg_keep_title), stringResource(R.string.msg_keep_text), ok = true) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf(0 to R.string.keep_all, 365 to R.string.keep_1y, 90 to R.string.keep_3m, 30 to R.string.keep_1m).forEach { (d, label) ->
-                            androidx.compose.material3.FilterChip(keep == d, {
-                                keep = d; core.prefs.keepMessagesDays = d; core.store.applyRetention(d)
-                            }, { Text(stringResource(label)) })
-                        }
-                    }
-                }
-
-                BackupCard()
-
                 val openUrl: (String) -> Unit = { u -> runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(u))) } }
                 var ownPihole by remember { mutableStateOf(core.prefs.piholeUrl.isNotBlank()) }
                 // Ad blocking on the SIM phone lives in the SIM phone tab; this is for a Pi-hole of your own.
                 if (ownPihole) PiholeCard(core.prefs, openUrl)
                 else TextButton({ ownPihole = true }) { Text(stringResource(R.string.ab_own_pihole)) }
 
+            }
+            if (tab == UPDATES_SECTION) {
                 val upState by io.github.simbridge.Updater.state.collectAsState()
                 var auto by remember { mutableStateOf(core.prefs.autoUpdate) }
                 val gw = core.control.status.collectAsState().value
@@ -383,19 +379,10 @@ fun SettingsScreen(core: LinkCore, section: Int? = null, onSection: (Int?) -> Un
                 Card(Icons.Filled.Refresh, stringResource(R.string.set_updates),
                     latest?.let { stringResource(R.string.set_update_available, it) } ?: stringResource(R.string.set_updates_text, io.github.simbridge.BuildConfig.VERSION_NAME),
                     ok = latest == null && !gwOld) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.set_update_daily), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                        Switch(upd, { upd = it; core.prefs.updateCheck = it })
-                    }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.upd_auto), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                        Switch(auto, { auto = it; core.prefs.autoUpdate = it })
-                    }
+                    SwitchLine(stringResource(R.string.set_update_daily), upd, onChange = { upd = it; core.prefs.updateCheck = it })
+                    SwitchLine(stringResource(R.string.upd_auto), auto, onChange = { auto = it; core.prefs.autoUpdate = it })
                     var wifiOnly by remember { mutableStateOf(core.prefs.updateWifiOnly) }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.upd_wifi), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                        Switch(wifiOnly, { wifiOnly = it; core.prefs.updateWifiOnly = it })
-                    }
+                    SwitchLine(stringResource(R.string.upd_wifi), wifiOnly, onChange = { wifiOnly = it; core.prefs.updateWifiOnly = it })
                     var beta by remember { mutableStateOf(core.prefs.updateBeta) }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
@@ -439,7 +426,6 @@ fun SettingsScreen(core: LinkCore, section: Int? = null, onSection: (Int?) -> Un
                     }
                 }
             }
-        }
     }
     ConfirmPairing(core, pending) { pending = null; pasting = false; link = ""; tick++ }
     if (confirmUnpair) AlertDialog(
@@ -483,39 +469,20 @@ fun ConfirmPairing(core: LinkCore, g: PairedGateway?, onDone: () -> Unit) {
 
 
 
+/** A settings card: heading, one line of explanation, then its controls. [ok] false shows what is wrong in red. */
 @Composable
-internal fun NavRow(icon: ImageVector, title: String, text: String, onClick: () -> Unit) {
-    ElevatedCard(onClick, Modifier.fillMaxWidth()) {
-        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, null, tint = MaterialTheme.colorScheme.primary)
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleMedium)
-                Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, null, Modifier.size(18.dp).graphicsLayer { rotationZ = 180f },
-                tint = MaterialTheme.colorScheme.onSurfaceVariant)
+internal fun Card(icon: ImageVector, title: String, text: String, ok: Boolean, tint: Color = MaterialTheme.colorScheme.primary, actions: @Composable () -> Unit) = Panel {
+    Row(verticalAlignment = if (text.length > 90) Alignment.Top else Alignment.CenterVertically) {
+        TintedIcon(if (ok) icon else Icons.Filled.Warning, if (ok) tint else Status.bad())
+        Spacer(Modifier.width(16.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            if (text.isNotBlank()) Text(text, style = MaterialTheme.typography.bodyMedium,
+                color = if (ok) MaterialTheme.colorScheme.onSurfaceVariant else Status.bad())
         }
     }
-}
-
-@Composable
-internal fun Card(icon: ImageVector, title: String, text: String, ok: Boolean, actions: @Composable () -> Unit) {
-    ElevatedCard(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(icon, null, tint = MaterialTheme.colorScheme.primary)
-                Spacer(Modifier.width(12.dp))
-                Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                Icon(if (ok) Icons.Filled.CheckCircle else Icons.Filled.Warning, null,
-                    tint = if (ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
-            }
-            Spacer(Modifier.size(8.dp))
-            Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(Modifier.size(8.dp))
-            actions()
-        }
-    }
+    Spacer(Modifier.size(8.dp))
+    actions()
 }
 
 /** This phone's Wi-Fi / LAN IPv4 address, for the browser link. */
@@ -548,7 +515,7 @@ private fun TranslationCard(core: LinkCore) {
 
     Card(Icons.Filled.Translate, stringResource(R.string.set_translate), stringResource(R.string.set_translate_text), ok = true) {
         Text(stringResource(R.string.set_tr_start), style = MaterialTheme.typography.labelLarge)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ChipRow {
             listOf(io.github.simbridge.TranslateMode.OFF to R.string.tr_off, io.github.simbridge.TranslateMode.CAPTIONS to R.string.tr_captions,
                 io.github.simbridge.TranslateMode.VOICE to R.string.tr_voice).forEach { (m, label) ->
                 androidx.compose.material3.FilterChip(mode == m, { mode = m; prefs.translateMode = m }, { Text(stringResource(label)) })
@@ -584,7 +551,7 @@ private fun TranslationCard(core: LinkCore) {
 
         Spacer(Modifier.size(8.dp))
         Text(stringResource(R.string.set_tr_pause), style = MaterialTheme.typography.labelLarge)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ChipRow {
             listOf(250 to R.string.set_tr_fast, 450 to R.string.set_tr_normal, 800 to R.string.set_tr_patient).forEach { (ms, label) ->
                 androidx.compose.material3.FilterChip(pause == ms, { pause = ms; prefs.pauseMs = ms }, { Text(stringResource(label)) })
             }
@@ -609,19 +576,14 @@ private fun TranslationCard(core: LinkCore) {
 }
 
 @Composable
-internal fun SwitchRow(text: String, on: Boolean, set: (Boolean) -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(text, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-        Switch(on, set)
-    }
-}
+internal fun SwitchRow(text: String, on: Boolean, set: (Boolean) -> Unit) = SwitchLine(text, on, onChange = set)
 
 @Composable
 internal fun KeyField(label: String, value: String, url: String, open: (String) -> Unit, set: (String) -> Unit) {
     var show by remember { mutableStateOf(false) }
     OutlinedTextField(value, set, Modifier.fillMaxWidth(), singleLine = true, label = { Text(label) },
         visualTransformation = if (show) VisualTransformation.None else PasswordVisualTransformation(),
-        trailingIcon = { IconButton({ show = !show }) { Icon(if (show) Icons.Filled.VisibilityOff else Icons.Filled.Visibility, null) } })
+        trailingIcon = { IconButton({ show = !show }) { Icon(if (show) Icons.Filled.VisibilityOff else Icons.Filled.Visibility, stringResource(if (show) R.string.pw_hide else R.string.pw_show)) } })
     TextButton({ open(url) }) { Text(stringResource(R.string.set_get_key, Uri.parse(url).host ?: url)) }
 }
 
@@ -670,10 +632,19 @@ internal val SECTIONS = listOf(
     SettingsSection(R.string.set_tab_connection, R.string.sec_connection_sub, Icons.Filled.Link, Tint.Blue),
     SettingsSection(R.string.set_tab_calls, R.string.sec_calls_sub, Icons.Filled.Call, Tint.Green),
     SettingsSection(R.string.set_tab_messages, R.string.sec_messages_sub, Icons.Filled.Sms, Tint.Purple),
-    SettingsSection(R.string.set_tab_app, R.string.sec_app_sub, Icons.Filled.Security, Tint.Orange),
+    SettingsSection(R.string.set_sec_display, R.string.sec_display_sub, Icons.Filled.Security, Tint.Orange),
     SettingsSection(R.string.about_title, R.string.about_sub, Icons.Filled.Info, Tint.Teal),
+    SettingsSection(R.string.set_translate, R.string.calls_translate_sub, Icons.Filled.Translate, Tint.Blue),
+    SettingsSection(R.string.set_backup, R.string.sec_backup_sub, Icons.Filled.Save, Tint.Teal),
+    SettingsSection(R.string.set_updates, R.string.sec_updates_sub, Icons.Filled.Refresh, Tint.Green),
 )
 internal const val ABOUT_SECTION = 4
+internal const val TRANSLATE_SECTION = 5
+internal const val BACKUP_SECTION = 6
+internal const val UPDATES_SECTION = 7
+
+/** The order on the Settings page (the numbers above are kept, other pages link to them). */
+private val HUB = listOf(listOf(0, 1, TRANSLATE_SECTION, 2), listOf(3, BACKUP_SECTION, UPDATES_SECTION, ABOUT_SECTION))
 
 /** Settings, top level: the connection state, then one row per section. */
 @Composable
@@ -692,8 +663,9 @@ private fun SettingsHub(core: LinkCore, onSection: (Int) -> Unit) {
                     if (connected) Status.ok() else Status.bad())
             }
         }
-        Group(null, SECTIONS.mapIndexed { i, sec ->
-            { GroupRow(sec.icon, stringResource(sec.title), stringResource(sec.summary), sec.tint, { onSection(i) }) }
-        })
+        HUB.forEach { part ->
+            VSpace(4.dp)
+            Group(null, part.map { i -> { val sec = SECTIONS[i]; GroupRow(sec.icon, stringResource(sec.title), stringResource(sec.summary), sec.tint, { onSection(i) }) } })
+        }
     }
 }

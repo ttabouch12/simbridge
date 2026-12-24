@@ -7,6 +7,7 @@ import io.github.sparkcyf.voicesipagent.voice.EndpointStatusListener
 import io.github.sparkcyf.voicesipagent.voice.HangupCause
 import io.github.sparkcyf.voicesipagent.voice.IncomingCallHandler
 import io.github.sparkcyf.voicesipagent.voice.LegDirection
+import io.github.sparkcyf.voicesipagent.voice.LegState
 import io.github.sparkcyf.voicesipagent.voice.Party
 import io.github.sparkcyf.voicesipagent.voice.redactNumber
 import java.net.DatagramSocket
@@ -184,11 +185,17 @@ class SipUserAgent(
             if (config.serverMode) done.countDown() else sendRegister(0, null) { done.countDown() }
         }
         done.await(timeoutMs, TimeUnit.MILLISECONDS)
+        // Wait for the close: shutdown() drops tasks that are still queued, and an agent that kept
+        // its sockets held the port (or stayed registered) next to the one that replaced it.
+        val closed = CountDownLatch(1)
         post {
-            if (::transport.isInitialized) transport.close()
-            started = false
-            setStatus(false, "stopped")
+            try {
+                if (::transport.isInitialized) transport.close()
+                started = false
+                setStatus(false, "stopped")
+            } finally { closed.countDown() }
         }
+        closed.await(3, TimeUnit.SECONDS)
         executor.shutdown()
     }
 
@@ -213,21 +220,34 @@ class SipUserAgent(
     }
 
     override fun dial(target: String, caller: Party): CallLeg {
-        val phones = if (config.serverMode) bindings.values.sortedByDescending { it.since } else emptyList()
-        if (phones.size > 1) {
-            // Several main phones: ring them all, first to answer gets the call (forking, RFC 3261 §16).
+        if (config.serverMode) {
+            // Rings every main phone, first to answer gets the call (forking, RFC 3261 §16). A phone
+            // that connects while the call is waiting still gets it: it may have been asleep.
             val fork = ForkedCall(newCallId().take(8), Party(target), target)
-            phones.forEach { b ->
-                val child = SipCall(this, LegDirection.OUTBOUND, Party(target), target, newCallId(), newTag(), b)
-                fork.add(child)
-                post { child.startOutbound(target, caller) }
+            post {
+                fork.waiting()
+                forks[fork] = target to caller
+                bindings.values.sortedByDescending { it.since }.forEach { offer(fork, it) }
+                if (bindings.isEmpty()) log.info("no phone connected: the call waits for one")
+                else if (bindings.size > 1) log.info("ringing ${bindings.size} phones")
+                schedule(TX_TIMEOUT) { fork.endIfUnclaimed() }
             }
-            log.info("ringing ${phones.size} phones")
             return fork
         }
-        val call = SipCall(this, LegDirection.OUTBOUND, Party(target), target, newCallId(), newTag(), phones.firstOrNull())
+        val call = SipCall(this, LegDirection.OUTBOUND, Party(target), target, newCallId(), newTag())
         post { call.startOutbound(target, caller) }
         return call
+    }
+
+    /** Server mode: calls still being offered, with what to dial. UA thread only. */
+    private val forks = LinkedHashMap<ForkedCall, Pair<String, Party>>()
+
+    private fun offer(fork: ForkedCall, b: PhoneBinding) {
+        val (target, caller) = forks[fork] ?: return
+        if (!fork.wants(b)) return
+        val child = SipCall(this, LegDirection.OUTBOUND, Party(target), target, newCallId(), newTag(), b)
+        fork.add(child)
+        child.startOutbound(target, caller)
     }
 
     /**
@@ -301,6 +321,8 @@ class SipUserAgent(
      */
     fun wake() = runCatching { executor.execute {
         (transport as? TlsClientTransport)?.keepAlive(20_000)
+        // Check the answer while still awake: the next wake-up is minutes away.
+        schedule(6_000) { (transport as? TlsClientTransport)?.closeIfSilent(5_000) }
         val age = System.currentTimeMillis() - registeredAtWall
         if (registeredAtWall > 0 && grantedSec > 0 && age > grantedSec * 1000L / 2) {
             log.info("woke up ${age / 1000}s after registering: refreshing now")
@@ -737,6 +759,9 @@ class SipUserAgent(
         b.expiry = schedule(holdMs) { expireBinding(ip, holdMs) }
         setStatus(true, if (bindings.size > 1) "${bindings.size} phones registered" else "phone registered: ${redactNumber(aorUser)}")
         log.info("phone registered: $contactUser @ ${from.address.hostAddress}:${from.port} lease=${granted}s hold=${holdMs / 1000}s (${bindings.size} total)")
+        // A call that is still looking for a phone goes to this one too (after our answer to its request).
+        forks.keys.removeAll { it.state >= LegState.CONNECTED }
+        if (forks.isNotEmpty()) post { forks.keys.toList().forEach { offer(it, b) } }
     }
 
     /**

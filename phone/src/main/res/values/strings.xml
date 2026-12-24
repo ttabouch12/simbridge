@@ -1,6 +1,6 @@
 <resources>
-    <string name="app_name">SimBridge</string>
-    <string name="account_label">SimBridge</string>
+    <string name="app_name" translatable="false">SimBridge</string>
+    <string name="account_label" translatable="false">SimBridge</string>
     <string name="add">Add</string>
     <string name="add_picture">Add picture</string>
     <string name="allow">Allow</string>
@@ -38,10 +38,8 @@
     <string name="dash_apn_sub">Pick or add the access point for mobile data and MMS. Experimental: some phones refuse changes.</string>
     <string name="dash_audio_test">Does it work on my phone?</string>
     <string name="dash_audio_test_sub">Calls a number (your voicemail by default) through the SIM phone for 15 seconds and checks that network audio comes through.</string>
-    <string name="dash_battery">Battery</string>
     <string name="dash_calls">Calls</string>
     <string name="dash_charging">Charging</string>
-    <string name="dash_code">Code</string>
     <string name="dash_connected">Connected</string>
     <string name="dash_data">Mobile data used</string>
     <string name="dash_data_unknown">Unknown: open SimBridge Gateway once with Shizuku running.</string>
@@ -49,30 +47,24 @@
     <string name="dash_hotspot">Hotspot (experimental)</string>
     <string name="dash_hotspot_clients">Hotspot devices (%1$d)</string>
     <string name="dash_hotspot_off">The hotspot is off.</string>
-    <string name="dash_hotspot_sub">Some phones don\'t allow this remotely</string>
     <string name="dash_locate">Find my SIM phone</string>
     <string name="dash_locate_failed">No location: the SIM phone couldn\'t get a fix.</string>
     <string name="dash_locate_now">Locate</string>
     <string name="dash_locate_sub">Gets one location fix from the SIM phone (location is turned on just for that).</string>
     <string name="dash_mobile_data">Mobile data</string>
-    <string name="dash_mobile_data_sub">Data for the hotspot and the SIM phone</string>
     <string name="dash_month">This month</string>
     <string name="dash_network_mode">Highest network</string>
     <string name="dash_no_clients">No devices connected.</string>
     <string name="dash_no_sim">No SIM reported (the gateway needs the Phone permission).</string>
     <string name="dash_offline">Not connected</string>
     <string name="dash_open_map">Open in Maps</string>
-    <string name="dash_remote">Remote control</string>
     <string name="dash_restart">Restart link</string>
     <string name="dash_ring">Ring it</string>
     <string name="dash_roaming">roaming</string>
     <string name="dash_run_test">Test</string>
-    <string name="dash_saver">Battery saver</string>
-    <string name="dash_saver_sub">Restricts other apps and quiets the SIM phone</string>
     <string name="dash_share_result">Share result (compatibility list)</string>
     <string name="dash_sim_phone">SIM phone</string>
     <string name="dash_sims">SIM cards</string>
-    <string name="dash_stop">Stop</string>
     <string name="dash_test_number">Number to call</string>
     <string name="dash_text_sim">New texts go out on</string>
     <string name="dash_today">Today</string>
@@ -87,8 +79,6 @@
     <string name="dash_waiting">Waiting for the SIM phone…</string>
     <string name="delete">Delete</string>
     <string name="delete_conv">Delete conversation</string>
-    <string name="delete_conv_q">Delete conversation?</string>
-    <string name="delete_conv_text">Messages with %1$s will be removed from SimBridge (and their copies from your Messages app). They stay on the SIM phone.</string>
     <string name="finish_setup">Finish setting up</string>
     <string name="looking">Looking for your SIM phone…</string>
     <string name="mark_read">Mark as read</string>
@@ -156,7 +146,6 @@
     <string name="set_check_now">Check now</string>
     <string name="set_connected_via">Connected via %1$s (%2$s)</string>
     <string name="set_connection">Connection</string>
-    <string name="set_download">Download</string>
     <string name="set_footer">The SIM phone is found automatically on your home Wi-Fi and on its own hotspot. No addresses to enter.</string>
     <string name="set_mirror">Show texts in your Messages app</string>
     <string name="set_mirror_adb">Android only lets the default Messages app add texts. Allow SimBridge once from a computer:\n</string>
@@ -167,7 +156,7 @@
     <string name="set_more_title">Contacts &amp; remote access</string>
     <string name="set_open_accounts">Open calling accounts</string>
     <string name="set_pair">Pair with SIM phone</string>
-    <string name="set_pair_how">On the SIM phone open SimBridge Gateway → Security → Pair a phone, then scan the code.</string>
+    <string name="set_pair_how">On the SIM phone tap “Pair a phone”, then scan its code here.</string>
     <string name="set_paired">Paired. Calls and texts are encrypted (TLS + SRTP) and only go to the SIM phone with key %1$s…</string>
     <string name="set_record_all">Record every call</string>
     <string name="set_recording">Call recording</string>
@@ -185,7 +174,7 @@
     <string name="set_updates_text">You have version %1$s.</string>
     <string name="set_web_code">Code: %1$s</string>
     <string name="set_web_switch">Allow on this Wi-Fi</string>
-    <string name="set_web_text">Read and send texts from a browser on the same Wi-Fi. For calls on a computer, use Linphone (SIM phone → Security → Use another SIP app).</string>
+    <string name="set_web_text">Read and send texts from a browser on the same Wi-Fi. For calls on a computer, use Linphone (SimBridge Gateway → Advanced → Another SIP app).</string>
     <string name="set_web_title">Texts on your computer</string>
     <string name="set_web_warning">Your browser will warn about the certificate once: it\'s this phone\'s own. Check the address matches before continuing.</string>
     <string name="share">Share</string>
@@ -193,7 +182,6 @@
     <string name="start_chat">Start chat</string>
     <string name="stop_recording">Stop recording</string>
     <string name="switch_keyboard">Switch keyboard</string>
-    <string name="tab_dashboard">Dashboard</string>
     <string name="tab_messages">Messages</string>
     <string name="tab_settings">Settings</string>
     <string name="text_hint">Text message</string>
@@ -234,11 +222,11 @@
     <string name="set_get_key">Get a free key at %1$s</string>
     <string name="eng_groq120">Groq · GPT-OSS 120B (recommended)</string>
     <string name="eng_groq120_n">Accurate and fast (about 0.3–0.6 s). Uses the Groq key.</string>
-    <string name="eng_groq20">Groq · GPT-OSS 20B</string>
+    <string name="eng_groq20" translatable="false">Groq · GPT-OSS 20B</string>
     <string name="eng_groq20_n">Fastest (about 0.2–0.4 s), a little less accurate. Uses the Groq key.</string>
-    <string name="eng_cerebras">Cerebras · GPT-OSS 120B</string>
+    <string name="eng_cerebras" translatable="false">Cerebras · GPT-OSS 120B</string>
     <string name="eng_cerebras_n">As accurate as Groq 120B, often faster. Needs a free Cerebras key.</string>
-    <string name="eng_gemini">Google Gemini 2.5 Flash-Lite</string>
+    <string name="eng_gemini" translatable="false">Google Gemini 2.5 Flash-Lite</string>
     <string name="eng_gemini_n">Most natural for less common languages, slower (about 0.6–1.2 s). Free Google key; Google may use free-tier data.</string>
     <string name="eng_device">On-device (Google ML Kit)</string>
     <string name="eng_device_n">Offline and private, least accurate. Not in the F-Droid build.</string>
@@ -256,16 +244,11 @@
     <string name="set_tab_connection">Connection</string>
     <string name="set_tab_calls">Calls</string>
     <string name="set_tab_messages">Messages</string>
-    <string name="set_tab_app">App</string>
     <string name="copy_code">Copy %1$s</string>
     <string name="set_otp">One-time codes</string>
     <string name="set_otp_text">Codes in incoming texts are copied so your keyboard can paste them.</string>
     <string name="set_otp_switch">Copy codes automatically</string>
     <string name="edit">Edit</string>
-    <string name="dash_tab_overview">Overview</string>
-    <string name="dash_tab_controls">Controls</string>
-    <string name="dash_tab_data">Data</string>
-    <string name="dash_tab_places">Places</string>
     <string name="dash_data_hide">Hide details</string>
     <string name="remote_unlock">Unlock</string>
     <string name="remote_unlock_text">The lock screen is hidden from screen sharing, so it looks black. Enter the PIN and it is typed on the SIM phone. It is not saved.</string>
@@ -297,10 +280,7 @@
     <string name="remote_sound">Play the SIM phone\'s sound here</string>
     <string name="remote_saved">Screenshot saved to Pictures/SimBridge</string>
     <string name="remote_save_failed">Could not save the screenshot</string>
-    <string name="missed_title">Missed calls</string>
-    <string name="missed_none">No missed calls.</string>
     <string name="missed_hidden">Private number</string>
-    <string name="missed_call_back">Call back</string>
     <string name="widget_desc">SimBridge link, SIM phone battery and signal</string>
     <string name="dash_time_left">About %1$s left</string>
     <string name="dash_full_in">Full in %1$s</string>
@@ -386,7 +366,6 @@
     <string name="screen_unclear">(Couldn\'t make out what they said)</string>
     <string name="tab_calls">Calls</string>
     <string name="tab_sim_phone">SIM phone</string>
-    <string name="tool_network">Network and SIMs</string>
     <string name="tool_hotspot">Hotspot and Wi-Fi</string>
     <string name="tool_battery">Battery</string>
     <string name="tool_calls">Voicemail and screening</string>
@@ -396,27 +375,21 @@
     <string name="home_remote">Screen</string>
     <string name="home_remote_sub">See and control it</string>
     <string name="home_ring_sub">Find it by sound</string>
-    <string name="home_restart_sub">Restart the phone</string>
     <string name="home_tools">Tools</string>
     <string name="home_ussd_sub">Balance, packages, carrier menus</string>
     <string name="home_data_sub">Today %1$s · this month %2$s</string>
     <string name="home_speed_sub">Between the phones and to the internet</string>
-    <string name="home_more">More</string>
     <string name="home_vm_on">SimBridge voicemail is on</string>
     <string name="home_vm_off">Carrier voicemail</string>
     <string name="home_limit">Stops charging at %1$s %%</string>
     <string name="calls_features">Call features</string>
-    <string name="calls_translate">Call translation</string>
     <string name="calls_translate_sub">Live captions and spoken translation</string>
-    <string name="calls_blocked">Blocked numbers</string>
     <string name="calls_voicemails">Voicemails</string>
-    <string name="calls_recent">Recent</string>
     <string name="calls_none">No calls yet.</string>
     <string name="calls_dial">Dial</string>
     <string name="sec_connection_sub">Pairing, link and battery use</string>
-    <string name="sec_calls_sub">Translation, quiet hours, recording, audio</string>
-    <string name="sec_messages_sub">Default app, rules, swipes, backup</string>
-    <string name="sec_app_sub">Lock, history, updates</string>
+    <string name="sec_calls_sub">Voicemail, quiet hours, blocked numbers, recording</string>
+    <string name="sec_messages_sub">Default app, rules, swipes, texts on a computer</string>
     <string name="hs_radio">Hotspot radio</string>
     <string name="hs_band">Band</string>
     <string name="hs_band_sub">5 GHz is much faster next to the phone; 2.4 GHz reaches further.</string>
@@ -443,7 +416,7 @@
     <string name="chk_link_fix">Not connected. Check both phones are on the same Wi-Fi or the hotspot.</string>
     <string name="chk_wifi">This phone\'s Wi-Fi</string>
     <string name="chk_account">Calling account</string>
-    <string name="chk_account_fix">Turn on the SimBridge calling account so calls ring here.</string>
+    <string name="chk_account_fix">Turn on the SimBridge calling account so calls ring here. Not in the list? Turn on SimBridge\'s own call screen in Settings &gt; Calls.</string>
     <string name="chk_open">Open</string>
     <string name="chk_battery">Runs in the background</string>
     <string name="chk_battery_fix">Allow SimBridge to ignore battery optimization, or calls can be missed.</string>
@@ -538,11 +511,6 @@
     <string name="dm_amoled_black">AMOLED Black</string>
     <string name="dm_dark">Dark</string>
     <string name="set_display_text">Choose how the app looks. Changes apply instantly.</string>
-    <string name="display_options">Display options</string>
-    <string name="mode_system_default">System Default</string>
-    <string name="mode_light">Light</string>
-    <string name="mode_dark">Dark</string>
-    <string name="mode_amoled_black">AMOLED Black</string>
     <string name="tx_title">Call transcripts</string>
     <string name="tx_row_sub">Read what was said in translated calls</string>
     <string name="tx_empty">No transcripts yet. Calls with translation on are saved here.</string>
@@ -629,8 +597,6 @@
     <string name="ab_battery_note">Uses extra battery on the SIM phone while the hotspot is on.</string>
     <string name="ab_turn_on">Turn on</string>
     <string name="ab_open">Open dashboard</string>
-    <string name="ab_password">Dashboard password: %1$s</string>
-    <string name="ab_address">Dashboard: %1$s (on the hotspot also http://pi.hole:8080)</string>
     <string name="ab_own_pihole">Use my own Pi-hole server</string>
     <string name="abd_row_sub">Pi-hole for every device on the hotspot</string>
     <string name="abd_tab_overview">Overview</string>
@@ -775,7 +741,6 @@
     <string name="abd_cl_last">Last seen</string>
     <string name="abd_cl_queries">Queries</string>
     <string name="abd_cl_rename">Rename</string>
-    <string name="abd_cl_name">Name</string>
     <string name="abd_save">Save</string>
     <string name="abd_cancel">Cancel</string>
     <string name="abd_add">Add</string>
@@ -865,13 +830,13 @@
     <string name="fwd_add">Add destination</string>
     <string name="fwd_add_title">Add destination</string>
     <string name="fwd_edit">Edit destination</string>
-    <string name="fwd_t_telegram">Telegram</string>
-    <string name="fwd_t_whatsapp">WhatsApp</string>
-    <string name="fwd_t_discord">Discord</string>
-    <string name="fwd_t_slack">Slack</string>
-    <string name="fwd_t_ntfy">ntfy</string>
-    <string name="fwd_t_gotify">Gotify</string>
-    <string name="fwd_t_pushbullet">Pushbullet</string>
+    <string name="fwd_t_telegram" translatable="false">Telegram</string>
+    <string name="fwd_t_whatsapp" translatable="false">WhatsApp</string>
+    <string name="fwd_t_discord" translatable="false">Discord</string>
+    <string name="fwd_t_slack" translatable="false">Slack</string>
+    <string name="fwd_t_ntfy" translatable="false">ntfy</string>
+    <string name="fwd_t_gotify" translatable="false">Gotify</string>
+    <string name="fwd_t_pushbullet" translatable="false">Pushbullet</string>
     <string name="fwd_t_matrix">Matrix</string>
     <string name="fwd_t_webhook">Webhook</string>
     <string name="fwd_f_name">Name</string>
@@ -950,8 +915,6 @@
     <string name="fwd_cmd_pin">PIN (4 to 8 digits)</string>
     <string name="fwd_cmd_numbers">Only from these numbers (optional)</string>
     <string name="bt_backup">Bluetooth backup</string>
-    <string name="bt_backup_on">On · long-press to pair</string>
-    <string name="bt_backup_calls">Calls &amp; texts · long-press to pair</string>
     <string name="wa_title">WhatsApp with the SIM number</string>
     <string name="wa_text">Keep WhatsApp registered on the SIM phone. On this phone install WhatsApp, choose Link as companion device and scan the code shown on the SIM phone under Settings, Linked devices. Chats then work here too; open WhatsApp on the SIM phone now and then so the link stays active.</string>
     <string name="bt_sim_phone">the SIM phone</string>
@@ -966,12 +929,55 @@
     <string name="links_title">Backup links</string>
     <string name="links_now">Now connected over %1$s. These links take over when the phones can\'t meet on normal Wi-Fi.</string>
     <string name="links_offline">Not connected to the SIM phone. These links take over when the phones can\'t meet on normal Wi-Fi.</string>
-    <string name="direct_title">Wi-Fi Direct</string>
+    <string name="direct_title" translatable="false">Wi-Fi Direct</string>
     <string name="direct_sub">Fast link straight to the SIM phone when this phone is on another Wi-Fi network. This phone keeps its own Wi-Fi for internet.</string>
     <string name="direct_error">SIM phone: %1$s</string>
     <string name="bt_sub">Last resort when there is no Wi-Fi at all. Calls and texts only: Bluetooth is slow (about 1–2 Mbit/s).</string>
-    <string name="bt_pair_how">Pair the phones and turn on \"Internet access\" for the SIM phone</string>
-    <string name="bt_backup_help">Bluetooth backup on. Once: pair the two phones in Bluetooth settings (long-press this tile) and turn on "Internet access" for the SIM phone. When Wi-Fi is down, calls, texts and controls then keep working over Bluetooth, just slower.</string>
     <string name="pair_replace_warning">This replaces the SIM phone you use now. Your calls and texts would go through the new one. If a link or a message asked you to tap this, cancel.</string>
     <string name="pair_replace">Replace</string>
+    <string name="link_repair">Update: scan your SIM phone\'s code once to turn on encryption</string>
+    <string name="link_pair">Pair with your SIM phone</string>
+    <string name="link_no_wifi">Connect to home Wi-Fi, the SIM phone\'s hotspot or its Bluetooth backup link</string>
+    <string name="link_looking">Looking for your SIM phone…</string>
+    <string name="link_rejected">The SIM phone rejected this phone. Scan its code again</string>
+    <string name="link_key_changed">The SIM phone\'s key changed. Scan its code again</string>
+    <string name="link_direct">Trying the Wi-Fi Direct link…</string>
+    <string name="pw_show">Show password</string>
+    <string name="pw_hide">Hide password</string>
+    <string name="remote_connecting">Connecting…</string>
+    <string name="remote_reconnecting">Reconnecting…</string>
+    <string name="remote_live">Live</string>
+    <string name="remote_live_ms">%1$d ms · %2$d fps</string>
+    <string name="remote_failed">Can\'t reach the SIM phone\'s screen</string>
+    <string name="remote_try_again">Try again</string>
+    <string name="remote_controls">Show controls</string>
+    <string name="remote_more">More</string>
+    <string name="remote_full_exit">Exit full screen</string>
+    <string name="remote_rec">Record the screen</string>
+    <string name="remote_rec_stop">Stop recording</string>
+    <string name="remote_rec_saved">Video saved to Movies/SimBridge</string>
+    <string name="remote_rec_failed">Nothing was recorded</string>
+    <string name="remote_notifications">Notifications</string>
+    <string name="remote_quick_settings">Quick settings</string>
+    <string name="remote_view_only">View only: tap to take control</string>
+    <string name="remote_view_only_opt">View only (no touches)</string>
+    <string name="remote_rotate">Turn with the SIM phone\'s apps</string>
+    <string name="remote_type_live">Typing on the SIM phone</string>
+    <string name="remote_type_close">Close the keyboard</string>
+    <string name="home_phone">Phone</string>
+    <string name="tool_mobile">Mobile network and data</string>
+    <string name="home_switching">The SIM phone is moving to %1$s…</string>
+    <string name="set_sec_display">Display and privacy</string>
+    <string name="sec_display_sub">Theme, lock, change history</string>
+    <string name="sec_backup_sub">Texts, settings, photos and files</string>
+    <string name="sec_updates_sub">Both phones, automatic or by hand</string>
+    <string name="calls_missed">Missed</string>
+    <string name="calls_no_voicemail">No voicemails.</string>
+    <string name="onb_title">Connect your SIM phone</string>
+    <string name="onb_1">Install SimBridge Gateway on the phone that holds your SIM card.</string>
+    <string name="onb_2">Put both phones on the same Wi-Fi, or join the SIM phone\'s hotspot.</string>
+    <string name="onb_3">On the SIM phone tap “Pair a phone”, then scan its code here.</string>
+    <string name="own_calls_title">SimBridge\'s own call screen</string>
+    <string name="own_calls_sub">For tablets and ROMs that don\'t list SimBridge under calling accounts. Calls ring without the Phone app.</string>
+    <string name="own_calls_on">On. Calls ring in SimBridge; dial from its Calls tab.</string>
 </resources>

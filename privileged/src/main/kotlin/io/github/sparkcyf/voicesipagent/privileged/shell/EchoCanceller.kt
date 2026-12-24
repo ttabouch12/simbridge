@@ -21,7 +21,7 @@ import kotlin.math.sqrt
  * Nothing is changed until a clear echo is measured, so phones without this problem pass
  * through untouched. Pure Kotlin, no Android types, so it is unit tested on the JVM.
  */
-class EchoCanceller(private val rate: Int) {
+class EchoCanceller(private val rate: Int, private val clock: () -> Long = System::nanoTime) {
     private val taps = rate / 1000 * 32                 // 32 ms filter
     private val lead = taps / 8                          // taps before the estimated delay
     private val maxLag = rate / 4                        // HAL delay searched: 0..250 ms
@@ -90,11 +90,11 @@ class EchoCanceller(private val rate: Int) {
     fun process(pcm: ByteArray, len: Int, playedFrames: Long) {
         if (disabled) return
         if (pendingReset) doReset()
-        val t0 = System.nanoTime()
+        val t0 = clock()
         work(pcm, len, playedFrames)
         // Safety net: if cancelling ever costs more than a quarter of the frame time on this
         // phone, stop for the rest of the call rather than slow the audio down.
-        val spent = System.nanoTime() - t0
+        val spent = clock() - t0
         cost += 0.05 * (spent - cost)
         if (++frames > 50 && cost > len / 2 * 1e9 / rate / 4) { disabled = true; active = false }
     }

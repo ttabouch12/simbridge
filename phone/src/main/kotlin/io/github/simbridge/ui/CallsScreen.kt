@@ -34,6 +34,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Call
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.ui.unit.dp
 import io.github.simbridge.LinkCore
 import io.github.simbridge.MessageStore
@@ -44,18 +51,25 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * Calls: recent calls (this phone's log, which every relayed call lands in), voicemails, and the
- * call features. Dialing opens the phone app with SimBridge's calling account.
+ * Calls: the call list first, with a filter for missed calls and voicemails. Everything that is
+ * set once (voicemail, translation, quiet hours, blocked numbers) is behind the gear.
  */
 @Composable
-fun CallsScreen(core: LinkCore, onTool: (Tool) -> Unit, onSettings: (Int) -> Unit, onBlocked: () -> Unit, onChat: (String, String) -> Unit,
-                onDial: (String) -> Unit = {}, onTranscripts: () -> Unit = {}) {
+fun CallsScreen(core: LinkCore, onSettings: (Int) -> Unit, onChat: (String, String) -> Unit, onDial: (String) -> Unit = {}) {
     val ctx = LocalContext.current
     val version by core.store.version.collectAsState()
-    val st by core.control.status.collectAsState()
+    var filter by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableIntStateOf(0) }
     var calls by remember { mutableStateOf(emptyList<MissedCallLog.Entry>()) }
     var voicemails by remember { mutableStateOf(emptyList<Msg>()) }
-    LaunchedEffect(version) {
+    var changed by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        val seen = object : android.database.ContentObserver(android.os.Handler(android.os.Looper.getMainLooper())) {
+            override fun onChange(selfChange: Boolean) { changed++ }
+        }
+        runCatching { ctx.contentResolver.registerContentObserver(CallLog.Calls.CONTENT_URI, true, seen) }
+        onDispose { ctx.contentResolver.unregisterContentObserver(seen) }
+    }
+    LaunchedEffect(version, changed) {
         withContext(Dispatchers.IO) {
             calls = MissedCallLog.all(ctx, 40)
             voicemails = core.store.voicemails(10)
@@ -69,34 +83,29 @@ fun CallsScreen(core: LinkCore, onTool: (Tool) -> Unit, onSettings: (Int) -> Uni
 
 
     Box(Modifier.fillMaxSize()) {
-        PageScaffold(stringResource(R.string.tab_calls), onBack = null) {
-            LastCallCard(core)
-            Group(stringResource(R.string.calls_features), listOf(
-                { GroupRow(Icons.Filled.Voicemail, stringResource(R.string.tool_calls),
-                    stringResource(if (st?.vmOn == true) R.string.home_vm_on else R.string.home_vm_off), Tint.Green, { onTool(Tool.CALLS) }) },
-                { GroupRow(Icons.Filled.Translate, stringResource(R.string.calls_translate), stringResource(R.string.calls_translate_sub), Tint.Blue, { onSettings(1) }) },
-                { GroupRow(Icons.Filled.Subtitles, stringResource(R.string.tx_title), stringResource(R.string.tx_row_sub), Tint.Green, onTranscripts) },
-                {
-                    var asked by remember { mutableStateOf(false) }
-                    GroupRow(Icons.AutoMirrored.Filled.PhoneCallback, stringResource(R.string.testcall_title),
-                        stringResource(if (asked) R.string.testcall_asked else R.string.testcall_sub), Tint.Teal,
-                        { asked = core.control.testCall(10) })
-                },
-                { GroupRow(Icons.Filled.NightsStay, stringResource(R.string.quiet_title),
-                    stringResource(if (core.prefs.quietOn) R.string.on else R.string.off), Tint.Purple, { onSettings(1) }) },
-                { GroupRow(Icons.Filled.Block, stringResource(R.string.calls_blocked), null, Tint.Red, onBlocked) },
-            ))
-            if (voicemails.isNotEmpty()) Group(stringResource(R.string.calls_voicemails), voicemails.map { m ->
+        PageScaffold(stringResource(R.string.tab_calls), onBack = null, actions = {
+            IconButton({ onSettings(1) }) { Icon(Icons.Filled.Settings, stringResource(R.string.calls_features)) }
+        }) {
+            ChipRow {
+                listOf(R.string.filter_all, R.string.calls_missed, R.string.calls_voicemails).forEachIndexed { i, l ->
+                    androidx.compose.material3.FilterChip(filter == i, { filter = i }, { Text(stringResource(l)) })
+                }
+            }
+            val shownCalls = if (filter == 1) calls.filter { it.type == CallLog.Calls.MISSED_TYPE || it.type == CallLog.Calls.REJECTED_TYPE } else calls
+            if (filter == 2 && voicemails.isNotEmpty()) Group(null, voicemails.map { m ->
                 {
                     GroupRow(Icons.Filled.Voicemail, core.contacts.lookup(m.address)?.name ?: m.address,
                         m.body.substringAfter('\n', "").ifBlank { m.body } + " · " + shortTime(m.time), Tint.Green,
                         { onChat(MessageStore.keyOf(m.address), m.address) })
                 }
             })
-            if (calls.isEmpty()) {
-                GroupLabel(stringResource(R.string.calls_recent))
-                Muted(stringResource(R.string.calls_none))
-            } else Group(stringResource(R.string.calls_recent), calls.map { c ->
+            if (if (filter == 2) voicemails.isEmpty() else shownCalls.isEmpty()) {
+                Column(Modifier.fillMaxWidth().padding(top = 96.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Icon(if (filter == 2) Icons.Filled.Voicemail else Icons.Filled.Call, null, Modifier.size(56.dp), tint = MaterialTheme.colorScheme.outlineVariant)
+                    VSpace(12.dp)
+                    Text(stringResource(if (filter == 2) R.string.calls_no_voicemail else R.string.calls_none), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            } else if (filter != 2) Group(null, shownCalls.map { c ->
                 {
                     val (icon, tint) = when (c.type) {
                         CallLog.Calls.MISSED_TYPE, CallLog.Calls.REJECTED_TYPE -> Icons.AutoMirrored.Filled.CallMissed to Status.bad()

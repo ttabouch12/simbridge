@@ -34,7 +34,7 @@ class SecureLinkTest {
 
     private fun gatewayKey(): KeyStore? {
         val f = File.createTempFile("gwkey", ".p12").apply { delete(); deleteOnExit() }
-        val keytool = File(System.getProperty("java.home"), "bin/keytool").takeIf { it.exists() } ?: return null
+        val keytool = listOf("keytool", "keytool.exe").map { File(System.getProperty("java.home"), "bin/$it") }.firstOrNull { it.exists() } ?: return null
         val p = ProcessBuilder(keytool.path, "-genkeypair", "-alias", "gw", "-keyalg", "EC", "-groupname", "secp256r1",
             "-dname", "CN=test", "-validity", "30", "-storetype", "PKCS12", "-keystore", f.path,
             "-storepass", "changeit", "-keypass", "changeit").redirectErrorStream(true).start()
@@ -355,5 +355,83 @@ class SecureLinkTest {
         } finally {
             a.stop(500); b.stop(500); gw.stop(500)
         }
+    }
+
+    /** A restarted gateway must take over its port: the old listener kept it, with the old key. */
+    @Test
+    fun restartReleasesThePortEveryTime() {
+        val ks = gatewayKey() ?: return
+        val kmf = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm()).apply { init(ks, "changeit".toCharArray()) }
+        val port = java.net.ServerSocket(0).use { it.localPort }
+        repeat(15) { i ->
+            val gw = SipUserAgent(SipConfig(SipAccount(server = "", username = "gateway", password = ""), localPort = 0, serverMode = true,
+                registrarPassword = "s3cret", tls = TlsSettings(TlsPinning.serverContext(kmf.keyManagers), port), udpEnabled = false), log)
+            gw.start()
+            repeat(100) { if (gw.tlsPort == null) Thread.sleep(20) }
+            assertEquals("start $i", port, gw.tlsPort)
+            gw.stop(500)
+            assertTrue("port still open after stop $i", runCatching { java.net.Socket("127.0.0.1", port).close() }.isFailure)
+        }
+    }
+
+    /** A call that rings longer than the 32 s "no reaction" limit keeps ringing, and hanging up reaches the other side. */
+    @Test
+    fun longRingingIsNotCut() {
+        val ks = gatewayKey() ?: return
+        val leg = AtomicReference<CallLeg>()
+        val gw = gateway(ks, CopyOnWriteArrayList(), leg)
+        gw.setIncomingCallHandler { l -> leg.set(l); l.ring() }
+        val ph = phone(gw.tlsPort!!, TlsPinning.fingerprint(ks.getCertificate("gw") as X509Certificate))
+        try {
+            ph.start()
+            assertTrue(awaitReady(ph, 5_000))
+            val out = ph.dial("5551234", Party(null))
+            Thread.sleep(TX_TIMEOUT + 1_500)
+            assertEquals(LegState.RINGING, out.state)
+            assertEquals(LegState.RINGING, leg.get().state)
+            out.hangup(io.github.sparkcyf.voicesipagent.voice.HangupCause.CANCELLED)
+            repeat(50) { if (leg.get().state != LegState.ENDED) Thread.sleep(20) }
+            assertEquals(LegState.ENDED, leg.get().state)
+        } finally { ph.stop(500); gw.stop(500) }
+    }
+
+    /** A call that comes in while the phone is away rings once the phone is back. */
+    @Test
+    fun ringingCallReachesAPhoneThatConnectsLate() {
+        val ks = gatewayKey() ?: return
+        val gw = gateway(ks, CopyOnWriteArrayList(), AtomicReference())
+        val ph = phone(gw.tlsPort!!, TlsPinning.fingerprint(ks.getCertificate("gw") as X509Certificate))
+        val got = CopyOnWriteArrayList<CallLeg>()
+        ph.setIncomingCallHandler { l -> got += l; l.ring() }
+        try {
+            val out = gw.dial("phone", Party("5551234"))
+            Thread.sleep(500)
+            assertEquals(LegState.PROCEEDING, out.state)
+            ph.start()
+            assertTrue(awaitReady(ph, 5_000))
+            repeat(100) { if (out.state != LegState.RINGING) Thread.sleep(20) }
+            assertEquals(LegState.RINGING, out.state)
+            assertEquals("5551234", got.single().remote.number)
+            ph.refreshRegistration()   // a refresh must not ring it twice
+            Thread.sleep(700)
+            assertEquals(1, got.size)
+            got.single().answer()
+            repeat(100) { if (out.state != LegState.CONNECTED) Thread.sleep(20) }
+            assertEquals(LegState.CONNECTED, out.state)
+            out.hangup()
+            repeat(100) { if (got.single().state != LegState.ENDED) Thread.sleep(20) }
+            assertEquals(LegState.ENDED, got.single().state)
+        } finally { ph.stop(500); gw.stop(500) }
+    }
+
+    @Test
+    fun callWithNoPhoneEnds() {
+        val ks = gatewayKey() ?: return
+        val gw = gateway(ks, CopyOnWriteArrayList(), AtomicReference())
+        try {
+            val out = gw.dial("phone", Party("5551234"))
+            Thread.sleep(TX_TIMEOUT + 1_000)
+            assertEquals(LegState.ENDED, out.state)
+        } finally { gw.stop(500) }
     }
 }

@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -82,7 +81,7 @@ internal fun AdbOverviewTab(api: AdblockApi) {
     }
     val grow by animateFloatAsState(if (hist.isEmpty()) 0f else 1f, tween(900), label = "grow")
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item(key = "stats") {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -100,7 +99,7 @@ internal fun AdbOverviewTab(api: AdblockApi) {
             }
         }
         item(key = "chart") {
-            ElevatedCard(Modifier.fillMaxWidth()) {
+            FlatCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(14.dp)) {
                     Text(stringResource(R.string.abd_ov_24h), style = MaterialTheme.typography.titleSmall)
                     Spacer(Modifier.height(10.dp))
@@ -118,7 +117,7 @@ internal fun AdbOverviewTab(api: AdblockApi) {
             }
         }
         if (s.types.isNotEmpty()) item(key = "types") {
-            ElevatedCard(Modifier.fillMaxWidth()) {
+            FlatCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(14.dp)) {
                     Text(stringResource(R.string.abd_ov_types), style = MaterialTheme.typography.titleSmall)
                     Spacer(Modifier.height(10.dp))
@@ -160,7 +159,7 @@ private fun StatPercent(label: String, value: Float, color: Color, modifier: Mod
 
 @Composable
 private fun StatBox(label: String, text: String, color: Color, modifier: Modifier) {
-    ElevatedCard(modifier) {
+    FlatCard(modifier) {
         Column(Modifier.padding(14.dp)) {
             Text(label, style = MaterialTheme.typography.labelMedium, color = color)
             Text(text, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold, maxLines = 1)
@@ -210,7 +209,7 @@ private fun Legend(color: Color, text: String) {
 
 @Composable
 private fun TopCard(title: String, rows: List<AdblockApi.Top>, color: Color, extra: Map<String, String> = emptyMap()) {
-    ElevatedCard(Modifier.fillMaxWidth()) {
+    FlatCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(title, style = MaterialTheme.typography.titleSmall)
             if (rows.isEmpty()) Text(stringResource(R.string.abd_ov_none), style = MaterialTheme.typography.bodySmall,

@@ -31,7 +31,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material3.Button
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -140,7 +139,7 @@ internal fun AboutScreen(onBack: () -> Unit) {
                 }
 
                 // Support
-                ElevatedCard(Modifier.fillMaxWidth()) {
+                FlatCard(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Filled.Favorite, null, tint = Color(0xFFE5534B))
@@ -153,7 +152,7 @@ internal fun AboutScreen(onBack: () -> Unit) {
                 }
 
                 // Source code
-                ElevatedCard(Modifier.fillMaxWidth()) {
+                FlatCard(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Filled.Code, null)
@@ -166,7 +165,7 @@ internal fun AboutScreen(onBack: () -> Unit) {
                 }
 
                 // Credits
-                ElevatedCard(Modifier.fillMaxWidth()) {
+                FlatCard(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(stringResource(R.string.about_credits_title), style = MaterialTheme.typography.titleMedium)
                         Text(stringResource(R.string.about_credits_text), style = MaterialTheme.typography.bodySmall,

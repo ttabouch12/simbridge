@@ -156,6 +156,9 @@ class PhoneControl(private val core: LinkCore) {
     private val _location = MutableStateFlow<GatewayLocation?>(null)
     val location: StateFlow<GatewayLocation?> = _location
     private val _notice = MutableStateFlow<String?>(null)
+    private val _movingTo = MutableStateFlow<String?>(null)
+    /** The Wi-Fi the SIM phone is joining right now; the link drops for some seconds meanwhile. */
+    val movingTo: StateFlow<String?> = _movingTo
     /** One-off text for the UI (a failed remote switch). */
     val notice: StateFlow<String?> = _notice
 
@@ -177,8 +180,10 @@ class PhoneControl(private val core: LinkCore) {
             }
             "control-result" -> {
                 clearPending(o.optString("action"))
-                if (!o.optBoolean("ok", true)) _notice.value = "${o.optString("action")}: ${o.optString("text")}"
+                if (!o.optBoolean("ok", true)) _notice.value = o.optString("text").let { if (o.optString("action") == "call") it else "${o.optString("action")}: $it" }
             }
+            "place-start" -> _movingTo.value = o.optString("name")
+            "place-result" -> { _movingTo.value = null; Places.result(o.optString("ssid"), o.optBoolean("ok")) }
             "sms-status" -> smsStatus(o.optString("ref"), o.optString("status"))
             "missed", "blocked" -> callEvent(o)
             "mms" -> core.onIncomingMms(o)
@@ -397,7 +402,7 @@ class PhoneControl(private val core: LinkCore) {
 
     private val _screen = MutableStateFlow<ScreenOffer?>(null)
     val screen: StateFlow<ScreenOffer?> = _screen
-    /** [flags]: 1 = keep the SIM phone's panel dark, 2 = forward its sound. */
+    /** [flags]: 1 = keep the SIM phone's panel dark, 2 = forward its sound, 4 = follow its rotation. */
     fun startScreen(maxWidth: Int, bitRate: Int, flags: Int): Boolean {
         _screen.value = null
         return send(JSONObject().put("op", "screen-start").put("w", maxWidth).put("bitrate", bitRate).put("flags", flags))
@@ -462,6 +467,7 @@ class PhoneControl(private val core: LinkCore) {
      * "Does it work on my phone?": calls [number] (the voicemail by default) through the SIM
      * phone, listens for 12 seconds, hangs up and reports whether network audio came through.
      */
+    @android.annotation.SuppressLint("MissingPermission")   // in runCatching
     fun runAudioTest(number: String) {
         _audioTest.value = "…"
         AudioMeter.reset()
@@ -520,7 +526,7 @@ class PhoneControl(private val core: LinkCore) {
     }.getOrDefault(emptyList())
 
     /** Called after every (re)registration. */
-    fun onConnected() {
+    fun onConnected() { _movingTo.value = null;
         pushBlockRules()
         refresh()
         syncContacts()
@@ -539,23 +545,23 @@ class PhoneControl(private val core: LinkCore) {
         val number = o.optString("from")
         val at = o.optLong("at", System.currentTimeMillis())
         val sim = o.optInt("sim", 0)
-        addToCallLog(number, at, blocked)
+        addToCallLog(number, at, if (blocked) CallLog.Calls.BLOCKED_TYPE else CallLog.Calls.MISSED_TYPE)
         if (!blocked) core.notifier.missedCall(number, core.contacts.lookup(number)?.name ?: o.optString("name").ifBlank { null }, at, sim)
         Log.i("${if (blocked) "blocked" else "missed"} call reported by the SIM phone")
     }
 
     /** Adds the call to the Phone app's history (needs the call log permission). */
-    private fun addToCallLog(number: String, at: Long, blocked: Boolean) {
+    fun addToCallLog(number: String, at: Long, type: Int, durationSec: Long = 0) {
         if (ctx.checkSelfPermission(Manifest.permission.WRITE_CALL_LOG) != PackageManager.PERMISSION_GRANTED) return
         val v = ContentValues().apply {
             put(CallLog.Calls.NUMBER, number.ifBlank { "" })
             put(CallLog.Calls.NUMBER_PRESENTATION,
                 if (number.isBlank()) CallLog.Calls.PRESENTATION_RESTRICTED else CallLog.Calls.PRESENTATION_ALLOWED)
             put(CallLog.Calls.DATE, at)
-            put(CallLog.Calls.DURATION, 0)
-            put(CallLog.Calls.TYPE, if (blocked) CallLog.Calls.BLOCKED_TYPE else CallLog.Calls.MISSED_TYPE)
-            put(CallLog.Calls.NEW, if (blocked) 0 else 1)
-            put(CallLog.Calls.IS_READ, if (blocked) 1 else 0)
+            put(CallLog.Calls.DURATION, durationSec)
+            put(CallLog.Calls.TYPE, type)
+            put(CallLog.Calls.NEW, if (type == CallLog.Calls.MISSED_TYPE) 1 else 0)
+            put(CallLog.Calls.IS_READ, if (type == CallLog.Calls.MISSED_TYPE) 0 else 1)
             Telecom.handle(ctx).let { h ->
                 put(CallLog.Calls.PHONE_ACCOUNT_COMPONENT_NAME, h.componentName.flattenToString())
                 put(CallLog.Calls.PHONE_ACCOUNT_ID, h.id)

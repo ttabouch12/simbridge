@@ -10,13 +10,14 @@ Four places sit in the bottom navigation bar, in this order:
 | Place | What it holds |
 | --- | --- |
 | **Messages** | Conversations: search, filters, swipe actions, multi-select. |
-| **Calls** | Recent calls, voicemails, and the call features (voicemail and screening, translation, quiet hours, blocked numbers). The dial button opens the phone app. |
-| **SIM phone** | The SIM phone at a glance (picture, battery, link), its switches as tiles, and its tools. |
-| **Settings** | The link state, then one row per section: Connection, Calls, Messages, App and security. |
+| **Calls** | The call list with filters (all, missed, voicemails). Call features are behind the gear, in Settings > Calls. |
+| **SIM phone** | The SIM phone at a glance (battery ring, link, signal), six controls as tiles, then Connection, Phone and Tools. |
+| **Settings** | The link state, then one row per section: Connection, Calls, Translation, Messages / Display and privacy, Backup, Updates, About. |
 
 The app opens on **SIM phone**. Back from another place returns there.
 
-Everything else is **one level down**: a page with a back arrow, opened from a list row. No page
+Everything else is **one level down**: a page with a back arrow, opened from a list row. Back returns to
+the page it was opened from, at the same scroll position. Each setting lives in one place; other pages link to it. No page
 has its own tab bar. Pages swipe sideways between places, except Messages, where a sideways swipe
 acts on a conversation.
 
@@ -31,6 +32,10 @@ acts on a conversation.
   on, plain when off, and shows a spinner while the SIM phone works on it. A long press opens the
   page with its details.
 - **StatusPill**: a dot and a word for a state (connected, offline).
+- **SwitchLine**: a switch with its text; the whole line can be tapped.
+- **Card** (settings): heading, one line of text, controls. The text turns red when something is wrong.
+- **ChipRow**: choices side by side that wrap.
+- **Notice**: something to do now, with the button that does it.
 - **Panel**: a rounded surface for free-form content (charts, maps, the dial pad).
 
 ## Colour
@@ -54,3 +59,8 @@ acts on a conversation.
   short message and the switch goes back.
 - Changes that can cut the connection (mobile data, hotspot) ask first.
 - With the fingerprint lock on, remote screen, USSD and switches ask for it (once per 2 minutes).
+
+## The SIM phone app
+
+Same building blocks (`app/.../ui/Design.kt`, a copy: change both). Home shows one status card with the
+fix for what is wrong, four tiles, pairing, and rows to the other pages. Technical settings are under Advanced.

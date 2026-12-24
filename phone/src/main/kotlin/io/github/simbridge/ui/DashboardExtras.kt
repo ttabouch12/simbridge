@@ -36,7 +36,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -141,10 +140,10 @@ fun PlacesSection(core: LinkCore, online: Boolean) {
         io.github.simbridge.Places.apply(ctx, core)
         core.control.pushPlaces()
     }
-    ElevatedCard(Modifier.fillMaxWidth()) {
+    FlatCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Filled.Wifi, null, tint = Tint.Green)
+                TintedIcon(Icons.Filled.Wifi, Tint.Green)
                 Text(stringResource(R.string.places_title), Modifier.weight(1f).padding(start = 12.dp), style = MaterialTheme.typography.titleMedium)
                 Switch(auto, { auto = it; core.prefs.placesAuto = it; io.github.simbridge.Places.apply(ctx, core); core.control.pushPlaces() },
                     enabled = places.isNotEmpty())
@@ -188,7 +187,7 @@ fun PlacesSection(core: LinkCore, online: Boolean) {
                     OutlinedTextField(pw, { pw = it }, label = { Text(stringResource(R.string.apn_password)) }, singleLine = true,
                         visualTransformation = if (showPw) VisualTransformation.None else PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                        trailingIcon = { IconButton({ showPw = !showPw }) { Icon(if (showPw) Icons.Filled.VisibilityOff else Icons.Filled.Visibility, null) } })
+                        trailingIcon = { IconButton({ showPw = !showPw }) { Icon(if (showPw) Icons.Filled.VisibilityOff else Icons.Filled.Visibility, stringResource(if (showPw) R.string.pw_hide else R.string.pw_show)) } })
                     Text(stringResource(R.string.places_pw_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             },
@@ -204,44 +203,13 @@ fun PlacesSection(core: LinkCore, online: Boolean) {
 
 }
 
-/** Recent missed calls (this phone's call log, which the SIM phone's reports fill in), with call back. */
-@Composable
-fun MissedCalls(core: LinkCore) {
-    val ctx = LocalContext.current
-    val version by core.store.version.collectAsState()
-    val calls = remember(version) { io.github.simbridge.MissedCallLog.recent(ctx, 6) }
-    ElevatedCard(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.AutoMirrored.Filled.PhoneMissed, null, tint = Tint.Red)
-                Text(stringResource(R.string.missed_title), Modifier.weight(1f).padding(start = 12.dp), style = MaterialTheme.typography.titleMedium)
-            }
-            if (calls.isEmpty()) Text(stringResource(R.string.missed_none), style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
-            calls.forEach { c ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(c.name ?: c.number.ifBlank { stringResource(R.string.missed_hidden) }, style = MaterialTheme.typography.bodyLarge)
-                        Text(android.text.format.DateUtils.getRelativeTimeSpanString(c.at).toString(),
-                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    if (c.number.isNotBlank()) IconButton({
-                        if (io.github.simbridge.Telecom.selfManaged(ctx)) io.github.simbridge.Telecom.call(ctx, c.number)
-                        else runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_DIAL, android.net.Uri.parse("tel:" + c.number))) }
-                    }) { Icon(Icons.Filled.Call, stringResource(R.string.missed_call_back), tint = Tint.Green) }
-                }
-            }
-        }
-    }
-}
-
 /** Pick apps on the SIM phone whose notifications come here as messages. */
 @Composable
 fun AppNotifSection(core: LinkCore, online: Boolean) {
     val apps by core.control.apps.collectAsState()
     var open by remember { mutableStateOf(false) }
     var picked by remember { mutableStateOf<Set<String>?>(null) }
-    Section(Icons.Filled.Notifications, stringResource(R.string.notif_title), Tint.Purple) {
+    Section(Icons.Filled.Notifications, null, Tint.Purple) {
         Muted(stringResource(R.string.notif_sub))
         TextButton({ core.control.loadApps(); picked = null; open = true }, enabled = online) { Text(stringResource(R.string.notif_choose)) }
     }

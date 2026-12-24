@@ -42,7 +42,6 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -119,7 +118,7 @@ internal fun DownloadsScreen(core: LinkCore) {
     LaunchedEffect(st) { if (err.isNotEmpty()) Toast.makeText(ctx, err, Toast.LENGTH_LONG).show() }
 
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        ElevatedCard(Modifier.fillMaxWidth()) {
+        FlatCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(src, { src = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.dl_add_hint)) },
                     singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
@@ -214,7 +213,7 @@ private fun DlCard(d: Dl, modifier: Modifier, onToggle: () -> Unit, onRetry: () 
         "error" -> stringResource(R.string.dl_s_error) to MaterialTheme.colorScheme.error
         else -> stringResource(R.string.dl_s_queued) to MaterialTheme.colorScheme.onSurfaceVariant
     }
-    ElevatedCard(modifier.fillMaxWidth()) {
+    FlatCard(modifier.fillMaxWidth()) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(if (d.torrent) Icons.Filled.Share else Icons.Filled.Language, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)

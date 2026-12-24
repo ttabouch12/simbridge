@@ -227,6 +227,13 @@ class GatewayRuntime private constructor(context: Context) {
             }
         }
         AppLog.i("runtime starting ($settings)")
+        cellular.onUnofferedCall = { number, sim ->
+            if (_health.value.takeover) {
+                control.callEvent("missed", number, sim)
+                runCatching { SmsForward.onMissedCall(app, number, sim) }
+            }
+        }
+        cellular.onUnseenCall = { control.callNotSeen() }
         cellular.contactResolver = { n -> ContactNames.lookup(app, n) }
         cellular.simResolver = object : io.github.sparkcyf.voicesipagent.telephony.CellularEndpoint.SimResolver {
             @android.annotation.SuppressLint("MissingPermission")
@@ -454,6 +461,7 @@ class GatewayRuntime private constructor(context: Context) {
         val audio = when (settings.audioMethod) {
             AudioMethod.OFFICIAL -> p?.get(HealthKeys.REDIRECT_AUDIO) == true
             AudioMethod.LEGACY -> p?.get(HealthKeys.DIRECT_AUDIO) == true
+            AudioMethod.INCALL_MUSIC -> p?.get(HealthKeys.DIRECT_AUDIO) == true && p[HealthKeys.REDIRECT_AUDIO] == true
             else -> p?.get(HealthKeys.DIRECT_AUDIO) == true || p?.get(HealthKeys.REDIRECT_AUDIO) == true
         }
         val detail = when {
@@ -710,6 +718,9 @@ class GatewayRuntime private constructor(context: Context) {
         (previous as? SipUserAgent)?.stop()
     }
 
+    /** After this phone changed networks: tell the new one where we are, without waiting for Android to. */
+    fun announceAgain() = advertiser.again()
+
     private fun refreshSipRegistration() {
         (sip as? SipUserAgent)?.refreshRegistration()
     }
@@ -719,14 +730,21 @@ class GatewayRuntime private constructor(context: Context) {
         val cm = app.getSystemService(ConnectivityManager::class.java)
         val callback = object : ConnectivityManager.NetworkCallback() {
             private var lastAddrs: String? = null
+            // Gone and back with the same address is a change too: every connection died in between.
+            override fun onLost(network: Network) { if (lastAddrs != null) lastAddrs = "" }
             override fun onLinkPropertiesChanged(network: Network, lp: LinkProperties) {
                 if (networkCallback !== this) return
-                val addrs = lp.linkAddresses.joinToString { it.address.hostAddress.orEmpty() }
+                val addrs = lp.linkAddresses.map { it.address }.filterIsInstance<java.net.Inet4Address>()
+                    .joinToString { it.hostAddress.orEmpty() }   // IPv6 addresses rotate by themselves
                 if (addrs != lastAddrs) {
                     if (lastAddrs != null) {
                         AppLog.i("network addresses changed; re-registering")
                         worker.execute {
-                            if (networkCallback === this && _health.value.takeover) refreshSipRegistration()
+                            if (networkCallback === this && _health.value.takeover) {
+                                refreshSipRegistration()
+                                // The main phone may still hold a connection that died with the old network.
+                                advertiser.again()
+                            }
                         }
                     }
                     lastAddrs = addrs
@@ -791,6 +809,8 @@ class GatewayRuntime private constructor(context: Context) {
             log = { AppLog.i("bridge: $it") },
         )
         b.addListener { session ->
+            // From the first moment: the service's own wake lock follows a little later.
+            if (session.endedAtMs == null && session.connectedAtMs == null) runCatching { callWake.acquire(60_000) }
             noteMissed(session)
             // The SIM phone's Wi-Fi radio stays awake while a call is bridged (no power-save bursts).
             if (session.connectedAtMs != null && session.endedAtMs == null && boostedSession != session) {
@@ -811,8 +831,15 @@ class GatewayRuntime private constructor(context: Context) {
         AppLog.i("bridge ready: cellular <-> ${sideB.name}")
     }
 
+    /** Keeps the CPU on while a call looks for the main phone; Android may let it sleep while ringing silently. */
+    private val callWake by lazy {
+        app.getSystemService(android.os.PowerManager::class.java)
+            .newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "simbridge:incoming").apply { setReferenceCounted(false) }
+    }
+
     /** Sessions whose call reached the main phone (it rang there); the rest are reported as missed. */
     private val reachedPhone = java.util.Collections.synchronizedSet(HashSet<Int>())
+    private val endedSessions = LinkedHashSet<Int>()
 
     private val noAnswer = java.util.concurrent.ConcurrentHashMap<Int, Runnable>()
     private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
@@ -849,10 +876,13 @@ class GatewayRuntime private constructor(context: Context) {
         if (s.endedAtMs != null || s.connectedAtMs != null) noAnswer.remove(s.id)?.let { mainHandler.removeCallbacks(it) }
         if (st == LegState.RINGING || st == LegState.CONNECTED || s.connectedAtMs != null) reachedPhone += s.id
         if (s.endedAtMs == null) return
+        // This runs once per leg; only the first time counts, or a call that rang is reported as missed.
+        if (!endedSessions.add(s.id)) return
+        if (endedSessions.size > 50) endedSessions.remove(endedSessions.first())
         val reached = reachedPhone.remove(s.id)
         // Rejected by a block rule: no outbound leg and already reported.
         if (s.outbound == null) return
-        if (!reached && s.connectedAtMs == null) {
+        if (!reached && s.connectedAtMs == null && s.inbound.endCause != io.github.sparkcyf.voicesipagent.voice.HangupCause.ANSWERED_ELSEWHERE) {
             control.callEvent("missed", s.inbound.remote.number, s.inbound.remote.sim)
             runCatching { SmsForward.onMissedCall(app, s.inbound.remote.number, s.inbound.remote.sim) }
         }
@@ -867,7 +897,7 @@ class GatewayRuntime private constructor(context: Context) {
     // ------------------------------------------------------------ external controls
 
     fun applySettings(new: GatewaySettings) = worker.execute {
-        require(new.audioMethod in 0..2 && new.callAccess in 0..2) { "unknown platform setting" }
+        require(new.audioMethod in AudioMethod.AUTO..AudioMethod.INCALL_MUSIC && new.callAccess in 0..2) { "unknown platform setting" }
         if (hasActiveWork()) {
             pendingSettings = new
             _health.update { it.copy(settingsPending = true) }

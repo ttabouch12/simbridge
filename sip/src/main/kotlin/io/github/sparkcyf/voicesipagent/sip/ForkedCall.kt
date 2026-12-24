@@ -28,6 +28,15 @@ internal class ForkedCall(id: String, remote: Party, target: String?) :
     @Volatile private var winner: SipCall? = null
     @Volatile private var hungUp = false
 
+    /** The call is on its way, even if no phone is connected yet. */
+    fun waiting() = transition(LegState.PROCEEDING)
+
+    /** Whether to ring [b]: not when it already heard of this call, or was asked over this same connection. */
+    fun wants(b: PhoneBinding): Boolean = winner == null && !hungUp && state < LegState.CONNECTED &&
+        children.none { it.peer?.ip == b.ip && (it.heard || it.sentTo == b.addr) }
+
+    fun endIfUnclaimed() { if (children.isEmpty()) transition(LegState.ENDED, HangupCause.UNAVAILABLE) }
+
     fun add(child: SipCall) {
         children += child
         child.addListener(object : CallLeg.Listener {

@@ -105,7 +105,7 @@ class CellularOwnershipTest {
     }
 
     private fun drainMain() { while (mainTasks.isNotEmpty()) mainTasks.removeFirst().run() }
-    private fun active() { endpoint.onCallAdded(service, call); state(call, Call.STATE_ACTIVE) }
+    private fun active() { endpoint.onCallAdded(service, call); leg.answer(); drainMain(); state(call, Call.STATE_ACTIVE) }
     private fun open() { audioTasks.removeFirst().run(); drainMain() }
 
     @Test fun hangupCancelsQueuedOpenBeforeTelecomDisconnects() {
@@ -213,6 +213,36 @@ class CellularOwnershipTest {
         verify(service).setMuted(false)
     }
 
+    @Test fun callAnsweredByHandOnTheSimPhoneIsLeftAlone() {
+        endpoint.onCallAdded(service, call)
+        state(call, Call.STATE_ACTIVE); drainMain()
+        assertEquals(LegState.ENDED, leg.state)
+        assertEquals(io.github.sparkcyf.voicesipagent.voice.HangupCause.ANSWERED_ELSEWHERE, leg.endCause)
+        leg.hangup(io.github.sparkcyf.voicesipagent.voice.HangupCause.NORMAL); drainMain()
+        endpoint.setReadiness(false, "phone disconnected"); drainMain()
+        verify(call, org.mockito.Mockito.never()).disconnect()
+        assertEquals(0, openCount)
+    }
+
+    @Test fun ringingCallSurvivesAShortLossOfTheMainPhone() {
+        endpoint.onCallAdded(service, call); drainMain()
+        endpoint.setReadiness(false, "phone disconnected"); drainMain()
+        assertEquals(LegState.PROCEEDING, leg.state)
+    }
+
+    @Test fun callThatStartsWhileThePhoneIsAwayIsOfferedWhenItReturns() {
+        var missed = 0
+        endpoint.onUnofferedCall = { _, _ -> missed++ }
+        endpoint.setReadiness(false, "phone disconnected"); drainMain()
+        endpoint.onCallAdded(service, call); drainMain()
+        assertTrue(endpoint.hasCalls)
+        var offered: io.github.sparkcyf.voicesipagent.voice.CallLeg? = null
+        endpoint.setIncomingCallHandler { offered = it }
+        endpoint.setReadiness(true, "ready"); drainMain()
+        assertEquals(LegState.PROCEEDING, offered?.state)
+        assertEquals(0, missed)
+    }
+
     @Test fun lossBeforeInstallationDiscardsTheReturningHandle() {
         earlyLoss = true
         active(); open()
@@ -245,6 +275,41 @@ class CellularOwnershipTest {
                 }
             }
         }
+    }
+
+    /** Places a call and runs [check] with it, reported by Telecom before its SIM account is known. */
+    private fun placedWithoutAccount(check: (outgoing: io.github.sparkcyf.voicesipagent.voice.CallLeg, late: Call) -> Unit) {
+        mockConstruction(Bundle::class.java).use { mockStatic(SystemClock::class.java).use { mockStatic(Uri::class.java).use { uris ->
+            val number = "5551234567"
+            val uri = mock(Uri::class.java)
+            doReturn(number).`when`(uri).schemeSpecificPart
+            uris.`when`<Uri> { Uri.fromParts("tel", number, null) }.thenReturn(uri)
+            val outgoing = endpoint.dial(number, Party(null))
+            drainMain()
+            val late = makeCall(Call.STATE_CONNECTING, Call.Details.DIRECTION_OUTGOING)
+            val details = late.details
+            doReturn(uri).`when`(details).handle
+            doReturn(null).`when`(details).accountHandle
+            endpoint.onCallAdded(service, late)
+            check(outgoing, late)
+        } } }
+    }
+
+    @Test fun placedCallIsClaimedOnceItsSimIsKnown() = placedWithoutAccount { outgoing, late ->
+        assertNotEquals(LegState.PROCEEDING, outgoing.state)
+        val details = late.details
+        doReturn(mock(PhoneAccountHandle::class.java)).`when`(details).accountHandle
+        state(late, Call.STATE_DIALING)
+        assertEquals(LegState.PROCEEDING, outgoing.state)
+        delayedTasks.toList().forEach { it.run() }; drainMain()   // the placement limit passes
+        assertNotEquals(LegState.ENDED, outgoing.state)
+        verify(late, never()).disconnect()
+    }
+
+    @Test fun placedCallThatIsNeverClaimedIsHungUp() = placedWithoutAccount { outgoing, late ->
+        delayedTasks.removeFirst().run(); drainMain()
+        assertEquals(LegState.ENDED, outgoing.state)
+        verify(late).disconnect()
     }
 
     @Test fun permissionRevocationBeforeQueuedPlacementRefusesCall() {

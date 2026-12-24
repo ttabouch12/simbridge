@@ -20,7 +20,6 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -98,7 +97,7 @@ internal fun ForwardScreen(core: LinkCore) {
     }
     val save: (JSONObject) -> Unit = { core.control.setForward(it) }
 
-    ElevatedCard(Modifier.fillMaxWidth()) {
+    FlatCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.fwd_enable), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
@@ -108,7 +107,7 @@ internal fun ForwardScreen(core: LinkCore) {
         }
     }
 
-    ElevatedCard(Modifier.fillMaxWidth()) {
+    FlatCard(Modifier.fillMaxWidth()) {
         var from by remember(c) { mutableStateOf(c.optString("from")) }
         var contains by remember(c) { mutableStateOf(c.optString("contains")) }
         val changed = from != c.optString("from") || contains != c.optString("contains")
@@ -138,7 +137,7 @@ internal fun ForwardScreen(core: LinkCore) {
     list.forEach { t ->
         val id = t.optString("id")
         val kind = kindOf(t.optString("type"))
-        ElevatedCard(Modifier.fillMaxWidth()) {
+        FlatCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
@@ -229,7 +228,7 @@ private fun CommandsCard(c: JSONObject, save: (JSONObject) -> Unit) {
     var numbers by remember(c) { mutableStateOf(cmd.optString("numbers")) }
     fun store(on: Boolean = cmd.optBoolean("on")) =
         save(JSONObject(c.toString()).put("commands", JSONObject().put("on", on).put("pin", pin).put("numbers", numbers.trim())))
-    ElevatedCard(Modifier.fillMaxWidth()) {
+    FlatCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.fwd_cmd_title), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)

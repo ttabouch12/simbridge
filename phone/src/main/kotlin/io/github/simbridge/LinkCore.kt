@@ -24,6 +24,8 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -64,7 +66,9 @@ class LinkCore(val context: Context) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val kicks = Channel<Unit>(Channel.CONFLATED)
     @Volatile private var networkChanged = false
-    private val discovery = Discovery(context) { kick() }
+    private val discovery = Discovery(context) { verify = true; kick() }
+    /** Something changed on the network: check that the SIM phone still answers where we think it is. */
+    @Volatile private var verify = false
     private val direct = DirectClient(context)
     @Volatile private var curHost: String? = null
     private var directNext = 0L
@@ -86,10 +90,42 @@ class LinkCore(val context: Context) {
         discovery.start()
         watchNetwork()
         WakeKeeper.start(context)
+        val startedAt = System.currentTimeMillis()
+        // Nothing is on its way right after a start: texts still "sending" were cut off, so offer a retry.
+        scope.launch(Dispatchers.IO) {
+            store.failInterrupted(startedAt)
+            WakeKeeper.scheduleTexts(context, store)
+        }
         scope.launch { connectLoop() }
     }
 
     fun kick() { kicks.trySend(Unit); ua?.wake() }
+
+    private val awake by lazy {
+        context.getSystemService(android.os.PowerManager::class.java)
+            .newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "simbridge:link").apply { setReferenceCounted(false) }
+    }
+
+    /**
+     * Keeps the CPU on for a moment. Timers stop while the phone sleeps, so without this a dropped
+     * link stayed down until the next wake-up alarm, and calls in between never showed up here.
+     */
+    fun stayAwake(ms: Long) { runCatching { awake.acquire(ms) } }
+
+    /** The app came to the front: check the link now instead of trusting the last known state. */
+    fun checkNow() { verify = true; kick() }
+
+    /** True when something answers at [host]:[port] within [ms]. */
+    private fun answers(host: String, port: Int, ms: Int): Boolean =
+        runCatching { java.net.Socket().use { it.connect(java.net.InetSocketAddress(host, port), ms) }; true }.getOrDefault(false)
+
+    /**
+     * The candidates that answer, in their order of preference. Asked all at once: one dead address
+     * (the previous network's) no longer costs 7 seconds before the right one is tried.
+     */
+    private suspend fun reachable(all: List<Candidate>): List<Candidate> = kotlinx.coroutines.coroutineScope {
+        all.map { c -> async(Dispatchers.IO) { c.takeIf { answers(c.host, c.port, 2_000) } } }.mapNotNull { it.await() }
+    }
 
     /** Stores a pairing scanned from the SIM phone's QR code and connects to it. */
     fun pair(g: PairedGateway) {
@@ -131,12 +167,13 @@ class LinkCore(val context: Context) {
 
     private suspend fun connectLoop() {
         var notReadySince = 0L
+        var searchingSince = 0L
         while (true) {
             val pg = prefs.paired
             if (pg == null) {
                 dropUa()
                 _status.value = LinkStatus(LinkState.NEEDS_PASSWORD, detail =
-                    if (prefs.needsRepair) "Update: scan your SIM phone's code once to turn on encryption" else "Pair with your SIM phone")
+                    context.getString(if (prefs.needsRepair) R.string.link_repair else R.string.link_pair))
                 waitKick(60_000); continue
             }
             val cur = ua
@@ -144,6 +181,15 @@ class LinkCore(val context: Context) {
                 networkChanged = false
                 if (cur != null) { Log.i("network changed: reconnecting"); dropUa() }
                 continue
+            }
+            if (cur != null && verify && activeCalls == 0) {
+                verify = false
+                val host = curHost
+                val port = pg.tlsPort
+                // The SIM phone moved (other Wi-Fi, hotspot, new address): the old connection only
+                // notices after minutes, so ask the address itself, twice, and search if it is silent.
+                val gone = host != null && kotlinx.coroutines.withContext(Dispatchers.IO) { !answers(host, port, 1_500) && !answers(host, port, 2_500) }
+                if (gone && ua === cur) { Log.i("the SIM phone no longer answers at $host: searching"); dropUa(); discovery.restart(); continue }
             }
             if (cur != null) {
                 if (cur.status.ready) {
@@ -153,7 +199,7 @@ class LinkCore(val context: Context) {
                 }
                 // Lost registration (SIM phone rebooted, moved address...). Give it a moment, then rediscover.
                 if (notReadySince == 0L) notReadySince = System.currentTimeMillis()
-                if (System.currentTimeMillis() - notReadySince < 25_000 || activeCalls > 0) { waitKick(5_000); continue }
+                if (System.currentTimeMillis() - notReadySince < 6_000 || activeCalls > 0) { waitKick(3_000); continue }
                 Log.i("registration lost: searching again")
                 dropUa()
                 notReadySince = 0
@@ -164,43 +210,60 @@ class LinkCore(val context: Context) {
             } else if (discovery.canReachOverVpn(remoteHost)) {
                 listOf(Candidate(remoteHost, pg.tlsPort, "remote"))
             } else {
-                _status.value = LinkStatus(LinkState.NO_WIFI, detail = "Connect to home Wi-Fi, the SIM phone's hotspot or its Bluetooth backup link")
+                _status.value = LinkStatus(LinkState.NO_WIFI, detail = context.getString(R.string.link_no_wifi))
                 waitKick(30_000); continue
             }
-            _status.value = LinkStatus(LinkState.SEARCHING, detail = "Looking for your SIM phone…")
+            _status.value = LinkStatus(LinkState.SEARCHING, detail = context.getString(R.string.link_looking))
             val gw = discovery.wifiGateway()
             // Already in the SIM phone's Wi-Fi Direct group: try it after the normal network, so the
             // phones move back to plain Wi-Fi (and the group can go) when they meet there again.
             val inGroup = if (prefs.directLink) direct.ownerAddress(pg) else null
-            for (c in (candidates + listOfNotNull(inGroup?.let { Candidate(it, pg.tlsPort, "direct") })).distinctBy { it.host }) {
+            if (searchingSince == 0L) searchingSince = System.currentTimeMillis()
+            val searchedMs = System.currentTimeMillis() - searchingSince
+            val answering = reachable((candidates + listOfNotNull(inGroup?.let { Candidate(it, pg.tlsPort, "direct") })).distinctBy { it.host })
+            for (c in answering) {
+                keyMismatch = false   // only this attempt's own answer counts
                 val u = newUa(c.host, c.port, pg)
                 if (awaitReady(u, 7_000)) {
                     ua = u
+                    searchingSince = 0
                     curHost = c.host
                     // lastHost is where everything else (speed test, screen, backups) reaches the SIM phone.
                     prefs.lastHost = c.host
                     if (!DirectLinkKeys.isDirectAddress(c.host)) direct.leave(pg)
                     directPause = 30_000L
                     control.onConnected()
+                    scope.launch(Dispatchers.IO) { sendDueScheduled() }
                     Log.i("connected to SIM phone at ${c.host}:${c.port} (${c.via})")
                     publishConnected(u, c.host == gw)
                     break
                 }
                 Log.i("no SIM phone at ${c.host}:${c.port} (${c.via}): ${u.status.detail}")
                 if (u.status.detail.contains("403") || u.status.detail.contains("401")) {
-                    _status.value = LinkStatus(LinkState.NEEDS_PASSWORD, c.host, detail = "The SIM phone rejected this phone. Scan its code again")
+                    _status.value = LinkStatus(LinkState.NEEDS_PASSWORD, c.host, detail = context.getString(R.string.link_rejected))
                 } else if (keyMismatch) {
-                    _status.value = LinkStatus(LinkState.NEEDS_PASSWORD, c.host, detail = "The SIM phone's key changed. Scan its code again")
+                    _status.value = LinkStatus(LinkState.NEEDS_PASSWORD, c.host, detail = context.getString(R.string.link_key_changed))
                 }
                 Thread { u.stop(500) }.start()
             }
             // Different networks (this phone on another Wi-Fi): join the SIM phone's Wi-Fi Direct
             // group. Only with a working Wi-Fi of our own, so this phone keeps its internet; with
             // no Wi-Fi at all the SIM phone's hotspot is the better link.
-            if (ua == null && prefs.directLink && inGroup == null && discovery.onWifi() && !discovery.onBluetooth()
+            // Not in the first seconds: the SIM phone is often just changing networks, and looking for
+            // a Wi-Fi Direct group keeps the radio busy.
+            if (ua == null && searchedMs > 20_000 && prefs.directLink && inGroup == null && discovery.onWifi() && !discovery.onBluetooth()
                 && System.currentTimeMillis() >= directNext) {
-                _status.value = LinkStatus(LinkState.SEARCHING, detail = "Trying the Wi-Fi Direct link…")
-                val host = direct.join(pg)
+                _status.value = LinkStatus(LinkState.SEARCHING, detail = context.getString(R.string.link_direct))
+                val tried = answering.map { it.host }
+                val host = kotlinx.coroutines.coroutineScope {
+                    val join = async { direct.join(pg) }
+                    // Stop looking as soon as the SIM phone shows up on the normal network.
+                    while (join.isActive) {
+                        delay(2_000)
+                        if (reachable(discovery.candidates(pg.id, pg.tlsPort, prefs.lastHost, remoteHost).filter { it.host !in tried }).isNotEmpty()) { join.cancel(); break }
+                    }
+                    if (join.isCancelled) null else join.await()
+                }
                 if (host != null) {
                     Log.i("direct link: joined, SIM phone at $host")
                     directPause = 30_000L
@@ -209,7 +272,8 @@ class LinkCore(val context: Context) {
                 directNext = System.currentTimeMillis() + directPause
                 directPause = minOf(directPause * 2, 5 * 60_000L)
             }
-            if (ua == null) waitKick(15_000)
+            // Quick retries at first (a restart or a network change), then calmer.
+            if (ua == null) waitKick(if (searchedMs < 60_000) 3_000 else 15_000)
         }
     }
 
@@ -266,7 +330,8 @@ class LinkCore(val context: Context) {
             true
         }
         controlHandler = { json, _ -> control.handle(json) }
-        addStatusListener { _, _ -> kick() }
+        // Only the agent in use: a failing attempt would wake the search again in a tight loop.
+        addStatusListener { u, st -> if (u === ua) { if (!st.ready) stayAwake(30_000); kick() } }
         start()
     }
 
@@ -281,16 +346,21 @@ class LinkCore(val context: Context) {
         cm.registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() {
             private var lastKey: String? = null
             override fun onLinkPropertiesChanged(network: Network, lp: LinkProperties) {
-                val key = network.toString() + lp.linkAddresses.joinToString { it.address.hostAddress ?: "" }
+                // IPv4 only: IPv6 adds and rotates addresses by itself, which cut a working link.
+                val v4 = lp.linkAddresses.map { it.address }.filterIsInstance<java.net.Inet4Address>()
+                if (v4.isEmpty() && lastKey?.startsWith(network.toString()) == true) return
+                val key = network.toString() + v4.joinToString { it.hostAddress ?: "" }
                 if (key != lastKey) {
                     if (lastKey != null) { networkChanged = true; discovery.restart() }
                     lastKey = key
+                    stayAwake(30_000)
                     kick()
                 }
             }
             override fun onLost(network: Network) {
                 lastKey = null
                 networkChanged = true
+                stayAwake(30_000)
                 kick()
             }
         })
@@ -299,6 +369,7 @@ class LinkCore(val context: Context) {
     // ------------------------------------------------------------------ calls
 
     private fun onIncomingCall(leg: CallLeg) {
+        stayAwake(10_000)   // until Android shows the call and keeps the phone awake itself
         legs[leg.id] = leg
         lastIncomingLeg = leg.id
         val number = leg.remote.number ?: ""
@@ -355,8 +426,8 @@ class LinkCore(val context: Context) {
             number == "gateway" -> GATEWAY_CONVERSATION
             else -> number
         }
-        // The SIM phone resends a text when it got no confirmation, even if the first copy arrived.
-        if (store.isRecentDuplicate(address, text)) { Log.i("duplicate text dropped"); return }
+        // Old gateways send no id: there, the same text again within minutes is taken for a resend.
+        if (id == null && store.isRecentDuplicate(address, text)) { Log.i("duplicate text dropped"); return }
         val rule = if (number == "gateway" || number == "app") null
             else Rules.decide(prefs, address, contacts.lookup(address)?.name, text, sim)
         if (rule?.action == Rules.Action.BLOCK) { Log.i("text dropped by a rule"); return }
@@ -419,7 +490,7 @@ class LinkCore(val context: Context) {
     }
 
     /** Sends the scheduled texts that are due. Waits while the SIM phone is out of reach. */
-    fun sendDueScheduled() {
+    @Synchronized fun sendDueScheduled() {
         if (status.value.state != LinkState.CONNECTED) return
         store.scheduled(System.currentTimeMillis()).forEach { s ->
             store.unschedule(s.id)

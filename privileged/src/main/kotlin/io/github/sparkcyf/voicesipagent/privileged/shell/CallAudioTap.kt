@@ -90,9 +90,14 @@ internal class CallAudioTap(
             check(track.playState == AudioTrack.PLAYSTATE_PLAYING) { "track did not start at $rate Hz" }
             downThread = Thread(::downLoop, "tap-down").apply { priority = Thread.MAX_PRIORITY; start() }
             upThread = Thread(::upLoop, "tap-up").apply { priority = Thread.MAX_PRIORITY; start() }
+            val halMute = method == AudioMethod.INCALL_MUSIC && !early
+            if (halMute) muteMicAtHal(true)
             modeThread = Thread({
+                var ticks = 0
                 while (running) {
                     SystemClock.sleep(200)
+                    // A route change re-opens the microphone unmuted.
+                    if (halMute && running && ++ticks % 5 == 0) muteMicAtHal(true)
                     if (running && !isCellularMode(audioManager.mode)) {
                         error = "cellular audio mode lost: ${audioManager.mode}"
                         close()
@@ -135,7 +140,7 @@ internal class CallAudioTap(
     }
 
     private fun openAudio() {
-        require(method in AudioMethod.AUTO..AudioMethod.LEGACY) { "unknown audio method $method" }
+        require(method in AudioMethod.AUTO..AudioMethod.INCALL_MUSIC) { "unknown audio method $method" }
         check(isCellularMode(audioManager.mode)) { "not in a cellular call: audio mode=${audioManager.mode}" }
         val capabilities = AudioCapabilities.inspect(ctx)
         val failures = ArrayList<String>()
@@ -162,8 +167,9 @@ internal class CallAudioTap(
         }
         try {
             check(capabilities.direct) { capabilities.detail }
+            if (method == AudioMethod.INCALL_MUSIC) check(capabilities.redirect) { capabilities.detail }
             openLegacy()
-            usedMethod = "direct"
+            usedMethod = if (method == AudioMethod.INCALL_MUSIC) "incall-music" else "direct"
             backendFailures = failures.joinToString("; ")
         } catch (t: Throwable) {
             failures += "legacy: ${describe(t)}"
@@ -233,7 +239,7 @@ internal class CallAudioTap(
     private fun openLegacy() {
         record = buildDirectRecord()
         try {
-            track = buildDirectTrack()
+            track = if (method == AudioMethod.INCALL_MUSIC) buildIncallMusicTrack() else buildDirectTrack()
         } catch (t: Throwable) {
             record.release()
             if (::track.isInitialized) track.release()
@@ -296,6 +302,38 @@ internal class CallAudioTap(
             }
         } catch (e: Throwable) { t.release(); throw e }
         return t
+    }
+
+    /**
+     * The uplink as the platform's own call-injection track. On Qualcomm the audio policy sends it to
+     * the "in-call music" stream, which the modem mixes into the call; a plain voice track can end up
+     * on an AFE proxy that nothing reads (Redmi K20 Pro, #29).
+     */
+    @SuppressLint("MissingPermission")
+    private fun buildIncallMusicTrack(): AudioTrack {
+        val int = Int::class.javaPrimitiveType
+        val pstn = runCatching { AudioManager::class.java.getField("CALL_REDIRECT_PSTN").getInt(null) }.getOrDefault(1)
+        val min = AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT)
+        check(min > 0) { "track buffer size $min at $rate Hz" }
+        val attr = AudioAttributes.Builder().setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).also {
+            AudioAttributes.Builder::class.java.getMethod("setSystemUsage", int).invoke(it, USAGE_CALL_ASSISTANT)
+        }.build()
+        val tb = AudioTrack.Builder().setAudioAttributes(attr).setAudioFormat(format(AudioFormat.CHANNEL_OUT_MONO))
+            .setBufferSizeInBytes(maxOf(min, frameBytes * 10)).setTransferMode(AudioTrack.MODE_STREAM)
+        setContext(tb)
+        AudioTrack.Builder::class.java.getMethod("setCallRedirectionMode", int).invoke(tb, pstn)
+        val t = tb.build()
+        if (t.state != AudioTrack.STATE_INITIALIZED) { t.release(); error("in-call music track not initialized at $rate Hz") }
+        return t
+    }
+
+    /**
+     * Silences only the microphone, before the modem mixes in the injected audio. Telecom's own mute
+     * can silence the whole uplink, injected audio included.
+     */
+    private fun muteMicAtHal(on: Boolean) {
+        runCatching { audioManager.setParameters("device_mute=$on;direction=tx") }
+            .onFailure { Log.w(TAG, "HAL microphone mute failed: ${describe(it)}") }
     }
 
     /**
@@ -427,6 +465,10 @@ internal class CallAudioTap(
         try { record.release() } catch (_: Throwable) {}
         try { track.release() } catch (_: Throwable) {}
         try { Os.close(local) } catch (_: Throwable) {}
+        if (method == AudioMethod.INCALL_MUSIC && !early) {
+            modeThread?.takeIf { it !== Thread.currentThread() }?.join(500)   // it must not mute again after this
+            muteMicAtHal(false)
+        }
         downThread = null
         upThread = null
         modeThread = null

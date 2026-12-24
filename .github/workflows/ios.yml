@@ -2,6 +2,7 @@ name: iOS (unsigned IPA)
 
 on:
   push:
+    branches: ["**"]   # path filters are ignored for tags: releases would build it every time
     paths: ["ios/**", ".github/workflows/ios.yml"]
   workflow_dispatch:
 

@@ -14,8 +14,8 @@ android {
         applicationId = "io.github.simbridge"
         minSdk = 34
         targetSdk = 36
-        versionCode = 329
-        versionName = "2.12.0"
+        versionCode = 339
+        versionName = "2.13.0"
     }
     // Same signing source as the gateway app: a git-ignored signing.properties in the project root.
     val localSigning = Properties().apply {
@@ -29,6 +29,9 @@ android {
             keyPassword = localSigning.getProperty("keyPassword")
         }
     } else null
+    // CI runs lint for the problems that crash or show the wrong language; everything else is taste.
+    lint { checkOnly += setOf("NewApi", "MissingPermission", "MissingTranslation", "ExtraTranslation", "StringFormatMatches", "StringFormatInvalid") }
+
     buildTypes {
         release {
             signingConfig = releaseSigning
@@ -70,9 +73,9 @@ android {
     testOptions { unitTests.isReturnDefaultValues = true }
     packaging {
         resources.excludes += "META-INF/*.kotlin_module"
-        // Store native libraries compressed: the APK downloads about half as big (ONNX Runtime and
-        // ML Kit libraries shrink ~60%); Android unpacks them once at install.
-        jniLibs.useLegacyPackaging = true
+        // Native libraries stay uncompressed and run from inside the APK. Compressed ones make the
+        // download smaller, but Android must unpack them at install, which fails on some ROMs (#32).
+        jniLibs.useLegacyPackaging = false
     }
 }
 
@@ -88,7 +91,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     testImplementation(libs.junit)
     // Voice filter: runs the Silero speech detector (MIT) on the phone.
-    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.20.0")
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.26.0")
     // WebSocket for Gemini Live Translate.
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     // QR scanning for pairing via Google Play services (no camera permission needed).

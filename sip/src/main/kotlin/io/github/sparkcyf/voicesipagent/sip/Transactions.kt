@@ -6,6 +6,8 @@ import java.util.concurrent.ScheduledFuture
 internal const val T1 = 500L
 internal const val T2 = 4000L
 internal const val TX_TIMEOUT = 64 * T1
+/** How long an INVITE may ring once the other side has answered with "ringing" (RFC 3261 timer C). */
+internal const val RING_TIMEOUT = 180_000L
 
 /** RFC 3261 §17.1 client transaction over UDP (all calls happen on the UA thread). */
 internal class ClientTransaction(
@@ -29,8 +31,15 @@ internal class ClientTransaction(
     fun start() {
         ua.transport.send(request, dest)
         if (!ua.transport.reliableFor(dest)) scheduleRetransmit()   // RFC 3261 §17.1: no retransmits on TCP/TLS
-        timeoutTask = ua.schedule(TX_TIMEOUT) {
-            if (!completed) {
+        scheduleTimeout(TX_TIMEOUT)
+    }
+
+    private fun scheduleTimeout(ms: Long) {
+        timeoutTask = ua.schedule(ms) {
+            // The short limit is for a peer that doesn't react at all. One that is ringing gets
+            // longer, or every call nobody answers within 32 seconds is cut.
+            if (!completed && isInvite && gotProvisional && ms == TX_TIMEOUT) scheduleTimeout(RING_TIMEOUT - TX_TIMEOUT)
+            else if (!completed) {
                 completed = true
                 retransmitTask?.cancel(false)
                 ua.removeClientTx(this)

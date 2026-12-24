@@ -62,7 +62,7 @@ internal fun BackupCard() {
         }
     }
 
-    Card(Icons.Filled.PhotoLibrary, stringResource(R.string.bk_title), stringResource(R.string.bk_text), ok = on && folders.isNotEmpty()) {
+    Card(Icons.Filled.PhotoLibrary, stringResource(R.string.bk_title), stringResource(R.string.bk_text), ok = !on || folders.isNotEmpty()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.bk_switch), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
             Switch(on, { on = it; prefs.backupOn = it; PhotoBackup.schedule(ctx) })
@@ -79,7 +79,7 @@ internal fun BackupCard() {
         }
         TextButton({ pick.launch(null) }) { Text(stringResource(R.string.bk_add_folder)) }
         // Where on the SIM phone: its storage, or the SD card when one is in.
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ChipRow {
             listOf("internal" to R.string.bk_to_phone, "sd" to R.string.bk_to_sd).forEach { (id, label) ->
                 if (id == "internal" || "sd" in roots) FilterChip(target == id, { target = id; prefs.backupTarget = id }, {
                     Text(stringResource(label) + (roots[id]?.let { " · " + ctx.getString(R.string.bk_free_gb, it / 1_073_741_824.0) } ?: ""))

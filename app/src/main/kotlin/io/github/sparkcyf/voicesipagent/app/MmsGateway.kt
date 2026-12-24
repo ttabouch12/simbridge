@@ -28,6 +28,8 @@ import java.io.File
 object MmsGateway {
     private const val ACTION_DOWNLOADED = "io.github.simbridge.gateway.MMS_DOWNLOADED"
     private const val ACTION_SENT = "io.github.simbridge.gateway.MMS_SENT"
+    const val ACTION_RETRY = "io.github.simbridge.gateway.MMS_RETRY"
+    private val RETRY_MIN = listOf(1, 5, 30)
     /** Largest MMS we try to send (most carriers accept 300 KB to 1 MB). */
     const val MAX_SEND_BYTES = 600 * 1024
 
@@ -36,10 +38,8 @@ object MmsGateway {
     private fun dir(ctx: Context) = File(ctx.cacheDir, "mms").apply { mkdirs() }
     private fun uriFor(ctx: Context, f: File) = FileProvider.getUriForFile(ctx, "${ctx.packageName}.mms", f)
 
-    private fun smsManager(ctx: Context, subId: Int?): SmsManager {
-        val base = ctx.getSystemService(SmsManager::class.java)
-        return if (subId != null && subId >= 0) runCatching { base.createForSubscriptionId(subId) }.getOrDefault(base) else base
-    }
+    private fun smsManager(ctx: Context, subId: Int?): SmsManager =
+        smsManagerFor(ctx, subId?.takeIf { it >= 0 }) ?: error("no SmsManager")
 
     // ------------------------------------------------------------ incoming
 
@@ -49,14 +49,37 @@ object MmsGateway {
         if (n.type == MmsPdu.DELIVERY_IND) { AppLog.i("MMS: delivery report"); return }
         if (n.type != MmsPdu.NOTIFICATION_IND || n.contentLocation.isNullOrBlank()) return
         val tid = n.transactionId ?: System.currentTimeMillis().toString()
-        val f = File(dir(ctx), "in-${tid.filter(Char::isLetterOrDigit).take(40)}.pdu")
-        val pi = PendingIntent.getBroadcast(ctx, tid.hashCode(),
-            Intent(ACTION_DOWNLOADED).setClass(ctx, MmsResultReceiver::class.java)
-                .putExtra("file", f.path).putExtra("tid", tid).putExtra("sub", subId ?: -1),
-            PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         AppLog.i("MMS: downloading (${n.messageSize ?: "?"} bytes)")
-        runCatching { smsManager(ctx, subId).downloadMultimediaMessage(ctx, n.contentLocation, uriFor(ctx, f), null, pi) }
-            .onFailure { AppLog.w("MMS: download refused", it) }
+        download(ctx, Intent().putExtra("url", n.contentLocation).putExtra("tid", tid).putExtra("sub", subId ?: -1).putExtra("from", n.from))
+    }
+
+    /** One download attempt; [job] carries url, tid, sub, from and the number of attempts so far. */
+    fun download(ctx: Context, job: Intent) {
+        val tid = job.getStringExtra("tid") ?: return
+        val f = File(dir(ctx), "in-${tid.filter(Char::isLetterOrDigit).take(40)}.pdu")
+        val result = Intent(ACTION_DOWNLOADED).setClass(ctx, MmsResultReceiver::class.java).putExtras(job).putExtra("file", f.path)
+        val pi = PendingIntent.getBroadcast(ctx, tid.hashCode(), result, PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        runCatching {
+            smsManager(ctx, job.getIntExtra("sub", -1)).downloadMultimediaMessage(ctx, job.getStringExtra("url"), uriFor(ctx, f), null, pi)
+        }.onFailure { AppLog.w("MMS: download refused", it); retryLater(ctx, job) }
+    }
+
+    /** No mobile data for a moment is normal: try again after 1, 5 and 30 minutes, then say so in the chat. */
+    private fun retryLater(ctx: Context, job: Intent) {
+        val tid = job.getStringExtra("tid") ?: return
+        val tries = job.getIntExtra("tries", 0)
+        val wait = RETRY_MIN.getOrNull(tries)
+        if (wait == null) {
+            AppLog.w("MMS: gave up after ${tries + 1} attempts")
+            GatewayRuntime.get(ctx).control.deliver(JSONObject().put("op", "mms").put("from", job.getStringExtra("from") ?: "")
+                .put("at", System.currentTimeMillis()).put("text", ctx.getString(R.string.mms_download_failed)))
+            return
+        }
+        AppLog.i("MMS: trying again in $wait min")
+        val next = Intent(ACTION_RETRY).setClass(ctx, MmsResultReceiver::class.java).putExtras(job).putExtra("tries", tries + 1)
+        ctx.getSystemService(android.app.AlarmManager::class.java).setAndAllowWhileIdle(android.app.AlarmManager.ELAPSED_REALTIME_WAKEUP,
+            android.os.SystemClock.elapsedRealtime() + wait * 60_000L,
+            PendingIntent.getBroadcast(ctx, tid.hashCode(), next, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
     }
 
     @SuppressLint("MissingPermission")
@@ -64,7 +87,7 @@ object MmsGateway {
         val f = File(intent.getStringExtra("file") ?: return)
         val subId = intent.getIntExtra("sub", -1).takeIf { it >= 0 }
         try {
-            if (!ok || !f.exists() || f.length() == 0L) { AppLog.w("MMS: download failed"); return }
+            if (!ok || !f.exists() || f.length() == 0L) { AppLog.w("MMS: download failed"); retryLater(ctx, intent); return }
             val m = MmsPdu.parse(f.readBytes())
             if (m.type != MmsPdu.RETRIEVE_CONF) { AppLog.w("MMS: unexpected PDU ${m.type}"); return }
             // Tell the carrier we have it, so it stops re-notifying.
@@ -132,8 +155,7 @@ object MmsGateway {
 
     @SuppressLint("MissingPermission")
     private fun ownNumbers(ctx: Context): List<String> = runCatching {
-        val sm = ctx.getSystemService(SubscriptionManager::class.java)
-        Sims.list(ctx).mapNotNull { s -> runCatching { sm.getPhoneNumber(s.subId) }.getOrNull()?.takeIf { it.isNotBlank() } }
+        Sims.list(ctx).mapNotNull { s -> ownNumber(ctx, s.subId) }
     }.getOrDefault(emptyList())
 
     private fun digits(a: String) = a.filter(Char::isDigit).takeLast(9)
@@ -159,6 +181,7 @@ class MmsResultReceiver : BroadcastReceiver() {
             try {
                 when (intent.action) {
                     "io.github.simbridge.gateway.MMS_DOWNLOADED" -> MmsGateway.onDownloaded(context, intent, ok)
+                    MmsGateway.ACTION_RETRY -> MmsGateway.download(context, intent)
                     "io.github.simbridge.gateway.MMS_SENT" -> MmsGateway.onSent(context, intent, ok, resultCode)
                 }
             } finally { pending.finish() }

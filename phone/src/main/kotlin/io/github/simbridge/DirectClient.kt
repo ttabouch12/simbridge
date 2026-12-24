@@ -73,13 +73,16 @@ class DirectClient(private val ctx: Context) {
         } ?: false
         if (!asked) return null
         val until = System.currentTimeMillis() + timeoutMs
-        while (System.currentTimeMillis() < until) {
-            delay(1_000)
-            ownerAddress(pg)?.let { return it }
+        try {
+            while (System.currentTimeMillis() < until) {
+                delay(1_000)
+                ownerAddress(pg)?.let { return it }
+            }
+            Log.i("direct link: the SIM phone's Wi-Fi Direct group is not in range")
+        } finally {
+            // Not found, or not needed any more: the radio stops looking for it.
+            if (ownerAddress(pg) == null) runCatching { p2p!!.cancelConnect(c, null) }
         }
-        // Not found: cancel, so the radio stops looking for it.
-        Log.i("direct link: the SIM phone's Wi-Fi Direct group is not in range")
-        runCatching { p2p!!.cancelConnect(c, null) }
         return null
     }
 

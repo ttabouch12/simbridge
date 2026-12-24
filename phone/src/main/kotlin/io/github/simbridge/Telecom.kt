@@ -17,9 +17,20 @@ object Telecom {
 
     /**
      * Tablets and other devices without Google's Phone app: SimBridge runs its own call screen
-     * (a self-managed account, like WhatsApp's). Phones keep the account in the Phone app.
+     * (a self-managed account, like WhatsApp's). Phones keep the account in the Phone app, unless
+     * the user chose otherwise: some tablet ROMs claim to be phones but offer no calling accounts.
      */
-    fun selfManaged(context: Context): Boolean {
+    fun selfManaged(context: Context): Boolean = LinkApp.core(context).prefs.ownCallScreen || noPhoneApp(context)
+
+    /** Switches between SimBridge's own call screen and the account in the Phone app. */
+    fun setOwnCallScreen(context: Context, on: Boolean) {
+        LinkApp.core(context).prefs.ownCallScreen = on
+        syncSims(context, emptyList())   // per-SIM accounts come back with the next status from the SIM phone
+        register(context)
+    }
+
+    /** This device can't ring through a Phone app at all. */
+    fun noPhoneApp(context: Context): Boolean {
         // Asked on every notification and screen: keep the answer for 30 s (the dialer rarely changes).
         val now = android.os.SystemClock.elapsedRealtime()
         cachedSelf?.let { if (now - cachedAt < 30_000) return it }

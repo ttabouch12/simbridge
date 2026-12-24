@@ -19,6 +19,8 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
@@ -50,6 +52,19 @@ class MainActivity : ComponentActivity() {
     private val screen = mutableStateOf<Screen>(Screen.Home(io.github.simbridge.ui.Tabs.SIM))
     /** The bottom-bar place to come back to. */
     private var lastTab = io.github.simbridge.ui.Tabs.SIM
+    private val stack = ArrayDeque<Screen>()
+
+    private fun open(next: Screen) {
+        if (next is Screen.Home) { lastTab = next.tab; stack.clear() }
+        else if (next != screen.value && screen.value != Screen.NewChat) stack.addLast(screen.value)
+        screen.value = next
+    }
+
+    private fun back() {
+        screen.value = stack.removeLastOrNull() ?: Screen.Home(if (screen.value is Screen.Home) io.github.simbridge.ui.Tabs.SIM else lastTab)
+        (screen.value as? Screen.Home)?.let { lastTab = it.tab }
+    }
+
     private val pendingPair = mutableStateOf<PairedGateway?>(null)
 
     private val permissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
@@ -69,25 +84,27 @@ class MainActivity : ComponentActivity() {
             LinkTheme {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
                     val s by screen
-                    val home = { t: Int -> lastTab = t; screen.value = Screen.Home(t) }
-                    // Back: deeper pages go up one level; on the home, other places go back to the SIM phone.
-                    BackHandler(enabled = (s as? Screen.Home)?.tab != io.github.simbridge.ui.Tabs.SIM) {
-                        screen.value = when (s) {
-                            Screen.Blocked -> Screen.Home(io.github.simbridge.ui.Tabs.CALLS)
-                            Screen.Transcripts -> Screen.Home(io.github.simbridge.ui.Tabs.CALLS)
-                            Screen.Recordings -> Screen.Settings(1)
-                            is Screen.Chat, Screen.NewChat -> Screen.Home(io.github.simbridge.ui.Tabs.MESSAGES)
-                            is Screen.Settings -> Screen.Home(io.github.simbridge.ui.Tabs.SETTINGS)
-                            is Screen.Home -> Screen.Home(io.github.simbridge.ui.Tabs.SIM)
-                            else -> Screen.Home(lastTab)
-                        }
-                    }
+                    // Back returns to the page this one was opened from; on the home, other places go back to the SIM phone.
+                    BackHandler(enabled = (s as? Screen.Home)?.tab != io.github.simbridge.ui.Tabs.SIM) { back() }
                     io.github.simbridge.ui.ConfirmPairing(core, pendingPair.value) { pendingPair.value = null }
                     // Big screens: rail + list + detail. Remote control stays full screen.
                     if (isWide() && s !is Screen.Remote && s !is Screen.Dialer) {
-                        WideHome(core, s) { next -> (next as? Screen.Home)?.let { lastTab = it.tab }; screen.value = next }
+                        WideHome(core, s) { next -> open(next) }
                         return@Surface
                     }
+                    // Keeps each place where it was scrolled to while a page is open over it.
+                    val places = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
+                    val notice by core.control.notice.collectAsState()
+                    // A toast shows two lines at most; longer hints say what to change, so they get a dialog.
+                    val long = notice?.takeIf { it.length > 80 }
+                    LaunchedEffect(notice) {
+                        if (long == null) notice?.let { android.widget.Toast.makeText(this@MainActivity, it, android.widget.Toast.LENGTH_LONG).show(); core.control.clearNotice() }
+                    }
+                    if (long != null) androidx.compose.material3.AlertDialog(
+                        onDismissRequest = { core.control.clearNotice() },
+                        confirmButton = { androidx.compose.material3.TextButton({ core.control.clearNotice() }) {
+                            androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(android.R.string.ok)) } },
+                        text = { androidx.compose.material3.Text(long) })
                     // Going deeper slides in from the side; changing place on the home only fades.
                     AnimatedContent(s, transitionSpec = {
                         val ed = io.github.simbridge.ui.Motion.emphasizedDecelerate
@@ -106,31 +123,30 @@ class MainActivity : ComponentActivity() {
                         }
                     }, contentKey = { if (it is Screen.Home) "home" else it.toString() }, label = "nav") { cur ->
                         when (cur) {
-                            is Screen.Home -> io.github.simbridge.ui.HomeScreen(core, cur.tab,
-                                onTab = { lastTab = it; screen.value = Screen.Home(it) },
-                                onOpenChat = { k, a -> screen.value = Screen.Chat(k, a) },
-                                onNewChat = { screen.value = Screen.NewChat },
-                                onTool = { screen.value = Screen.Tool(it) },
-                                onRemote = { screen.value = Screen.Remote },
-                                onSettingsSection = { screen.value = Screen.Settings(it) },
-                                onBlocked = { screen.value = Screen.Blocked },
-                                onDial = { screen.value = Screen.Dialer(it) },
-                                onTranscripts = { screen.value = Screen.Transcripts })
+                            is Screen.Home -> places.SaveableStateProvider("home") { io.github.simbridge.ui.HomeScreen(core, cur.tab,
+                                onTab = { open(Screen.Home(it)) },
+                                onOpenChat = { k, a -> open(Screen.Chat(k, a)) },
+                                onNewChat = { open(Screen.NewChat) },
+                                onTool = { open(Screen.Tool(it)) },
+                                onRemote = { open(Screen.Remote) },
+                                onSettingsSection = { open(Screen.Settings(it)) },
+                                onDial = { open(Screen.Dialer(it)) }) }
                             is Screen.Tool -> io.github.simbridge.ui.SimPhoneScreen(core, cur.tool,
-                                onTool = { t -> screen.value = if (t == null) Screen.Home(lastTab) else Screen.Tool(t) },
-                                onRemote = { screen.value = Screen.Remote })
-                            Screen.Remote -> io.github.simbridge.ui.RemoteScreen(core) { home(io.github.simbridge.ui.Tabs.SIM) }
-                            is Screen.Dialer -> io.github.simbridge.ui.DialerScreen(core, cur.number) { home(io.github.simbridge.ui.Tabs.CALLS) }
-                            is Screen.Chat -> ChatScreen(core, cur.key, cur.address, cur.draft) { home(io.github.simbridge.ui.Tabs.MESSAGES) }
-                            Screen.NewChat -> NewChatScreen(core, { home(io.github.simbridge.ui.Tabs.MESSAGES) }) { k, a -> screen.value = Screen.Chat(k, a) }
+                                onTool = { t -> if (t == null) back() else open(Screen.Tool(t)) },
+                                onRemote = { open(Screen.Remote) })
+                            Screen.Remote -> io.github.simbridge.ui.RemoteScreen(core) { back() }
+                            is Screen.Dialer -> io.github.simbridge.ui.DialerScreen(core, cur.number) { back() }
+                            is Screen.Chat -> ChatScreen(core, cur.key, cur.address, cur.draft) { back() }
+                            Screen.NewChat -> NewChatScreen(core, { back() }) { k, a -> open(Screen.Chat(k, a)) }
                             is Screen.Settings -> SettingsScreen(core, cur.section,
-                                onSection = { sec -> screen.value = if (sec == null) Screen.Home(io.github.simbridge.ui.Tabs.SETTINGS) else Screen.Settings(sec) },
-                                onSimPhone = { home(io.github.simbridge.ui.Tabs.SIM) },
-                                onBlocked = { screen.value = Screen.Blocked },
-                                onRecordings = { screen.value = Screen.Recordings })
-                            Screen.Recordings -> io.github.simbridge.ui.RecordingsScreen { screen.value = Screen.Settings(1) }
-                            Screen.Blocked -> io.github.simbridge.ui.BlockedScreen(core) { home(io.github.simbridge.ui.Tabs.CALLS) }
-                            Screen.Transcripts -> io.github.simbridge.ui.TranscriptsScreen(core) { home(io.github.simbridge.ui.Tabs.CALLS) }
+                                onSection = { sec -> if (sec == null) back() else open(Screen.Settings(sec)) },
+                                onTool = { open(Screen.Tool(it)) }, onTranscripts = { open(Screen.Transcripts) },
+                                onSimPhone = { open(Screen.Home(io.github.simbridge.ui.Tabs.SIM)) },
+                                onBlocked = { open(Screen.Blocked) },
+                                onRecordings = { open(Screen.Recordings) })
+                            Screen.Recordings -> io.github.simbridge.ui.RecordingsScreen { back() }
+                            Screen.Blocked -> io.github.simbridge.ui.BlockedScreen(core) { back() }
+                            Screen.Transcripts -> io.github.simbridge.ui.TranscriptsScreen(core) { back() }
                         }
                     }
                 }
@@ -142,7 +158,7 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         Recents.apply(this)
         if (!LinkService.micReady) LinkService.start(this, fromUi = true)
-        LinkApp.core(this).kick()
+        LinkApp.core(this).checkNow()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -152,19 +168,20 @@ class MainActivity : ComponentActivity() {
 
     private fun handle(intent: Intent?) {
         intent ?: return
+        fun show(next: Screen) { lastTab = io.github.simbridge.ui.Tabs.MESSAGES; stack.clear(); screen.value = next }
         if (intent.action == Intent.ACTION_VIEW && intent.data?.scheme == "simbridge") {
             pendingPair.value = PairedGateway.parse(intent.data.toString())
             return
         }
         intent.getStringExtra(EXTRA_KEY)?.let { key ->
             val address = LinkApp.core(this).store.thread(key).lastOrNull()?.address ?: return@let
-            screen.value = Screen.Chat(key, address)
+            show(Screen.Chat(key, address))
         }
         if (intent.action == Intent.ACTION_SENDTO || intent.action == Intent.ACTION_SEND) {
             val number = intent.data?.schemeSpecificPart?.substringBefore('?')?.trim()
                 ?.split(',', ';')?.firstOrNull()?.trim()
             val body = intent.getStringExtra("sms_body") ?: intent.getStringExtra(Intent.EXTRA_TEXT) ?: ""
-            screen.value = if (!number.isNullOrBlank()) Screen.Chat(MessageStore.keyOf(number), number, body) else Screen.NewChat
+            show(if (!number.isNullOrBlank()) Screen.Chat(MessageStore.keyOf(number), number, body) else Screen.NewChat)
         }
     }
 

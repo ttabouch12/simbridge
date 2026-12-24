@@ -34,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.unit.dp
 import io.github.simbridge.CallQuality
 import io.github.simbridge.GatewayStatus
@@ -59,7 +60,7 @@ fun LinkHealth(core: LinkCore, s: GatewayStatus?) {
     val weak = mine?.weak == true || theirs?.weak == true
     val rows = mutableListOf<@Composable () -> Unit>()
     rows += { GroupRow(Icons.Filled.Wifi, stringResource(R.string.health_this),
-            mine?.let { (it.ssid.ifBlank { "Wi-Fi" }) + " · " + linkText(it) } ?: stringResource(R.string.health_no_wifi),
+            mine?.let { (it.ssid.takeIf { n -> n.isNotBlank() && !n.startsWith("<") } ?: "Wi-Fi") + " · " + linkText(it) } ?: stringResource(R.string.health_no_wifi),
             if (mine?.weak == true) Status.warn() else Status.ok(), opens = false) }
     rows += {
             GroupRow(Icons.Filled.Wifi, stringResource(R.string.health_sim),
@@ -201,6 +202,9 @@ fun DiagnosticsPage(core: LinkCore, s: GatewayStatus?, online: Boolean, onTool: 
         }
     })
     if (!online) Muted(stringResource(R.string.chk_offline))
+    androidx.compose.material3.OutlinedButton({ if (online) core.control.control("restart", true) else core.reconnect() }, Modifier.fillMaxWidth()) {
+        Text(stringResource(if (online) R.string.dash_restart else R.string.reconnect))
+    }
 }
 
 /** Night mode on the SIM phone: mobile data off and battery saver on between two times. */
@@ -232,7 +236,7 @@ fun DataLimitCard(core: LinkCore, s: GatewayStatus?, online: Boolean) {
     Group(stringResource(R.string.limit_title), listOf {
         Column(Modifier.padding(16.dp)) {
             Muted(stringResource(R.string.limit_sub))
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 8.dp)) {
+            ChipRow(Modifier.padding(top = 8.dp)) {
                 listOf(0.0, 5.0, 10.0, 20.0, 50.0).forEach { gb ->
                     FilterChip(s?.dataLimitGb == gb, { core.control.setDataLimit(gb) }, enabled = online,
                         label = { Text(if (gb == 0.0) stringResource(R.string.off) else "${gb.toInt()} GB") })
@@ -279,7 +283,7 @@ fun SimSpeedCard(core: LinkCore, online: Boolean) {
             v < 0 -> LinearProgressIndicator(Modifier.padding(vertical = 8.dp))
             else -> Text("%.0f Mb/s".format(v), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(vertical = 8.dp))
         }
-        Button({ core.control.measureSimSpeed() }, enabled = online && v?.let { it >= 0 } != false) { Text(stringResource(R.string.speed_run)) }
+        Button({ core.control.measureSimSpeed() }, Modifier.fillMaxWidth(), enabled = online && v?.let { it >= 0 } != false) { Text(stringResource(R.string.speed_run)) }
     }
 }
 

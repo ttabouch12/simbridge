@@ -11,10 +11,19 @@ import android.net.wifi.WifiNetworkSuggestion
  * when one is in range it asks the SIM phone to join it and turn the hotspot off.
  */
 object Places {
+    private const val FRESH_US = 150_000_000L   // 2.5 minutes
     @Volatile private var lastAsk = 0L
+    private val notBefore = java.util.concurrent.ConcurrentHashMap<String, Long>()
+
+    /** The SIM phone's answer: a place it could not join is not asked for again for 10 minutes. */
+    fun result(ssid: String, ok: Boolean) {
+        if (ok) notBefore.remove(ssid) else notBefore[ssid] = System.currentTimeMillis() + 10 * 60_000
+        Log.i("places: the SIM phone ${if (ok) "joined" else "could not join"}")
+    }
 
     /** Registers (or clears) the saved places as Wi-Fi suggestions. Android asks once to allow them. */
     fun apply(ctx: Context, core: LinkCore) {
+        notBefore.clear(); lastAsk = 0
         val wm = ctx.getSystemService(WifiManager::class.java) ?: return
         runCatching { wm.removeNetworkSuggestions(emptyList()) }   // empty list = remove all of ours
         if (!core.prefs.placesAuto) return
@@ -47,13 +56,22 @@ object Places {
         val here = currentSsid(ctx)
         if (places.any { it.ssid == here }) return                 // already on a place's Wi-Fi
         if (System.currentTimeMillis() - lastAsk < 3 * 60_000) return
-        // Never during a call, and never a forced scan: a scan takes the radio off the hotspot's
-        // channel for seconds (voice gaps, slow internet). The system's own scans are enough.
+        // Never during a call: a scan takes the radio off the hotspot's channel for seconds (voice
+        // gaps). The system's own scans are used first; see below for when they stop coming.
         if (ActiveCall.current != null) return
         val wm = ctx.getSystemService(WifiManager::class.java) ?: return
-        @Suppress("DEPRECATION") val seen = runCatching { wm.scanResults.map { it.SSID } }.getOrDefault(emptyList()).toSet()
-        val p = places.firstOrNull { it.ssid in seen } ?: return
-        lastAsk = System.currentTimeMillis()
+        val results = runCatching { wm.scanResults }.getOrDefault(emptyList())
+        // Only what is really here now: Android keeps old results, and a place left minutes ago would
+        // send both phones back to it. Weak signals at the edge of a place flap the same way.
+        val nowUs = android.os.SystemClock.elapsedRealtimeNanos() / 1000
+        @Suppress("DEPRECATION") val seen = results.filter { nowUs - it.timestamp < FRESH_US && it.level > -78 }.map { it.SSID }.toSet()
+        if (results.none { nowUs - it.timestamp < 2 * FRESH_US }) {
+            // Nothing recent at all: one scan (no call is on), read at the next check.
+            @Suppress("DEPRECATION") runCatching { wm.startScan() }
+        }
+        val now = System.currentTimeMillis()
+        val p = places.firstOrNull { it.ssid in seen && now >= (notBefore[it.ssid] ?: 0) } ?: return
+        lastAsk = now
         Log.i("places: ${p.name.ifBlank { "a saved place" }} in range, asking the SIM phone to switch")
         core.control.atPlace(p)
     }
