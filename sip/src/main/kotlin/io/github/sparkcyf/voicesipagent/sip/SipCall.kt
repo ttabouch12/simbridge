@@ -35,6 +35,11 @@ internal class SipCall(
     private val config = ua.sipConfig
     /** Where this dialog's requests go (and where in-dialog requests must come from). */
     internal val peerAddr: InetSocketAddress? get() = peer?.addr
+    /** The connection the INVITE went out on, and whether the phone reacted to it at all. */
+    internal var sentTo: InetSocketAddress? = null
+        private set
+    @Volatile internal var heard = false
+        private set
 
     // Dialog state (RFC 3261 §12)
     private lateinit var localUri: NameAddr
@@ -130,6 +135,7 @@ internal class SipCall(
             remoteUri = NameAddr(null, "sip:$target@${acct.domain}")
         }
         remoteTarget = remoteUri.uri
+        sentTo = peerAddr
         ua.registerCall(this)
         try {
             rtpSocket = ua.newRtpSocket()
@@ -179,6 +185,7 @@ internal class SipCall(
             finish()
             return
         }
+        heard = true
         if (r.isProvisional) {
             if (r.code > 100) r.to?.tag?.let { remoteTag = it }
             if (cancelPending && !cancelSent) sendCancel()

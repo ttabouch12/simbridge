@@ -803,6 +803,8 @@ class GatewayRuntime private constructor(context: Context) {
             log = { AppLog.i("bridge: $it") },
         )
         b.addListener { session ->
+            // From the first moment: the service's own wake lock follows a little later.
+            if (session.endedAtMs == null && session.connectedAtMs == null) runCatching { callWake.acquire(60_000) }
             noteMissed(session)
             // The SIM phone's Wi-Fi radio stays awake while a call is bridged (no power-save bursts).
             if (session.connectedAtMs != null && session.endedAtMs == null && boostedSession != session) {
@@ -821,6 +823,12 @@ class GatewayRuntime private constructor(context: Context) {
         bridge = b
         b.start()
         AppLog.i("bridge ready: cellular <-> ${sideB.name}")
+    }
+
+    /** Keeps the CPU on while a call looks for the main phone; Android may let it sleep while ringing silently. */
+    private val callWake by lazy {
+        app.getSystemService(android.os.PowerManager::class.java)
+            .newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "simbridge:incoming").apply { setReferenceCounted(false) }
     }
 
     /** Sessions whose call reached the main phone (it rang there); the rest are reported as missed. */

@@ -413,6 +413,15 @@ internal class TlsClientTransport(
         if (c.pingSentAtMs == 0L) { c.pingSentAtMs = System.currentTimeMillis(); c.write(SipConnection.PING) }
     }
 
+    /** Closes the connection if a ping has been waiting for its answer for [ms] or longer. */
+    fun closeIfSilent(ms: Long) {
+        val c = conn ?: return
+        if (c.pingSentAtMs != 0L && System.currentTimeMillis() - c.pingSentAtMs >= ms) {
+            log.info("no answer to the wake-up ping; reconnecting")
+            c.close()
+        }
+    }
+
     override fun close() {
         closed = true
         conn?.close()

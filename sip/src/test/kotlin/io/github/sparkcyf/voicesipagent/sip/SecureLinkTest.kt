@@ -394,4 +394,44 @@ class SecureLinkTest {
             assertEquals(LegState.ENDED, leg.get().state)
         } finally { ph.stop(500); gw.stop(500) }
     }
+
+    /** A call that comes in while the phone is away rings once the phone is back. */
+    @Test
+    fun ringingCallReachesAPhoneThatConnectsLate() {
+        val ks = gatewayKey() ?: return
+        val gw = gateway(ks, CopyOnWriteArrayList(), AtomicReference())
+        val ph = phone(gw.tlsPort!!, TlsPinning.fingerprint(ks.getCertificate("gw") as X509Certificate))
+        val got = CopyOnWriteArrayList<CallLeg>()
+        ph.setIncomingCallHandler { l -> got += l; l.ring() }
+        try {
+            val out = gw.dial("phone", Party("5551234"))
+            Thread.sleep(500)
+            assertEquals(LegState.PROCEEDING, out.state)
+            ph.start()
+            assertTrue(awaitReady(ph, 5_000))
+            repeat(100) { if (out.state != LegState.RINGING) Thread.sleep(20) }
+            assertEquals(LegState.RINGING, out.state)
+            assertEquals("5551234", got.single().remote.number)
+            ph.refreshRegistration()   // a refresh must not ring it twice
+            Thread.sleep(700)
+            assertEquals(1, got.size)
+            got.single().answer()
+            repeat(100) { if (out.state != LegState.CONNECTED) Thread.sleep(20) }
+            assertEquals(LegState.CONNECTED, out.state)
+            out.hangup()
+            repeat(100) { if (got.single().state != LegState.ENDED) Thread.sleep(20) }
+            assertEquals(LegState.ENDED, got.single().state)
+        } finally { ph.stop(500); gw.stop(500) }
+    }
+
+    @Test
+    fun callWithNoPhoneEnds() {
+        val ks = gatewayKey() ?: return
+        val gw = gateway(ks, CopyOnWriteArrayList(), AtomicReference())
+        try {
+            val out = gw.dial("phone", Party("5551234"))
+            Thread.sleep(TX_TIMEOUT + 1_000)
+            assertEquals(LegState.ENDED, out.state)
+        } finally { gw.stop(500) }
+    }
 }

@@ -1,5 +1,14 @@
 # Changelog
 
+## SimBridge 2.13.0-beta3
+
+- The main app installs on ROMs that failed with "Failed to extract native libraries" (#32). The
+  download is larger, the installed size is not.
+- A call that arrives while the main phone is reconnecting now rings there as soon as it is back.
+  Before, that call was lost and only the next one came through (#29).
+- The main phone reconnects right away when the link drops while it sleeps, instead of waiting for
+  the next wake-up a few minutes later. A dead link is also noticed sooner.
+
 ## SimBridge 2.13.0-beta2
 
 - Tablets and ROMs that don't list SimBridge under calling accounts: turn on *SimBridge's own call

@@ -60,7 +60,8 @@ class WakeReceiver : BroadcastReceiver() {
         val done = goAsync()
         WakeKeeper.schedule(context)
         val core = LinkApp.core(context)
-        core.ua?.wake()
+        core.stayAwake(12_000)   // enough to notice a dead link and connect again
+        core.kick()
         Thread {
             Thread.sleep(1000)   // let the link settle first
             runCatching { core.sendDueScheduled(); WakeKeeper.scheduleTexts(context, core.store) }

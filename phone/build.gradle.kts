@@ -14,8 +14,8 @@ android {
         applicationId = "io.github.simbridge"
         minSdk = 34
         targetSdk = 36
-        versionCode = 336
-        versionName = "2.13.0-beta2"
+        versionCode = 337
+        versionName = "2.13.0-beta3"
     }
     // Same signing source as the gateway app: a git-ignored signing.properties in the project root.
     val localSigning = Properties().apply {
@@ -73,9 +73,9 @@ android {
     testOptions { unitTests.isReturnDefaultValues = true }
     packaging {
         resources.excludes += "META-INF/*.kotlin_module"
-        // Store native libraries compressed: the APK downloads about half as big (ONNX Runtime and
-        // ML Kit libraries shrink ~60%); Android unpacks them once at install.
-        jniLibs.useLegacyPackaging = true
+        // Native libraries stay uncompressed and run from inside the APK. Compressed ones make the
+        // download smaller, but Android must unpack them at install, which fails on some ROMs (#32).
+        jniLibs.useLegacyPackaging = false
     }
 }
 

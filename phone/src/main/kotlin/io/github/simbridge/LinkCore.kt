@@ -101,6 +101,17 @@ class LinkCore(val context: Context) {
 
     fun kick() { kicks.trySend(Unit); ua?.wake() }
 
+    private val awake by lazy {
+        context.getSystemService(android.os.PowerManager::class.java)
+            .newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "simbridge:link").apply { setReferenceCounted(false) }
+    }
+
+    /**
+     * Keeps the CPU on for a moment. Timers stop while the phone sleeps, so without this a dropped
+     * link stayed down until the next wake-up alarm, and calls in between never showed up here.
+     */
+    fun stayAwake(ms: Long) { runCatching { awake.acquire(ms) } }
+
     /** The app came to the front: check the link now instead of trusting the last known state. */
     fun checkNow() { verify = true; kick() }
 
@@ -320,7 +331,7 @@ class LinkCore(val context: Context) {
         }
         controlHandler = { json, _ -> control.handle(json) }
         // Only the agent in use: a failing attempt would wake the search again in a tight loop.
-        addStatusListener { u, _ -> if (u === ua) kick() }
+        addStatusListener { u, st -> if (u === ua) { if (!st.ready) stayAwake(30_000); kick() } }
         start()
     }
 
@@ -342,12 +353,14 @@ class LinkCore(val context: Context) {
                 if (key != lastKey) {
                     if (lastKey != null) { networkChanged = true; discovery.restart() }
                     lastKey = key
+                    stayAwake(30_000)
                     kick()
                 }
             }
             override fun onLost(network: Network) {
                 lastKey = null
                 networkChanged = true
+                stayAwake(30_000)
                 kick()
             }
         })
@@ -356,6 +369,7 @@ class LinkCore(val context: Context) {
     // ------------------------------------------------------------------ calls
 
     private fun onIncomingCall(leg: CallLeg) {
+        stayAwake(10_000)   // until Android shows the call and keeps the phone awake itself
         legs[leg.id] = leg
         lastIncomingLeg = leg.id
         val number = leg.remote.number ?: ""
