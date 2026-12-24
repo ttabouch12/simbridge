@@ -1,5 +1,10 @@
 # Changelog
 
+## SimBridge 2.13.0-beta4
+
+- An incoming call answered on the SIM phone itself now stops ringing on the main phone and stays
+  on the SIM phone. Before, SimBridge took such a call over or ended it (#33).
+
 ## SimBridge 2.13.0-beta3
 
 - The main app installs on ROMs that failed with "Failed to extract native libraries" (#32). The

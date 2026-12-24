@@ -882,7 +882,7 @@ class GatewayRuntime private constructor(context: Context) {
         val reached = reachedPhone.remove(s.id)
         // Rejected by a block rule: no outbound leg and already reported.
         if (s.outbound == null) return
-        if (!reached && s.connectedAtMs == null) {
+        if (!reached && s.connectedAtMs == null && s.inbound.endCause != io.github.sparkcyf.voicesipagent.voice.HangupCause.ANSWERED_ELSEWHERE) {
             control.callEvent("missed", s.inbound.remote.number, s.inbound.remote.sim)
             runCatching { SmsForward.onMissedCall(app, s.inbound.remote.number, s.inbound.remote.sim) }
         }

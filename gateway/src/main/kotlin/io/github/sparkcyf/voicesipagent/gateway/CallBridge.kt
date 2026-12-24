@@ -161,7 +161,8 @@ class CallBridge(
 
         if (a.state == LegState.ENDED || b.state == LegState.ENDED) {
             val cause = if (a.state == LegState.ENDED) {
-                if (s.connectedAtMs == null) HangupCause.CANCELLED else HangupCause.NORMAL
+                if (s.connectedAtMs != null) HangupCause.NORMAL
+                else if (a.endCause == HangupCause.ANSWERED_ELSEWHERE) HangupCause.ANSWERED_ELSEWHERE else HangupCause.CANCELLED
             } else {
                 if (s.connectedAtMs == null) b.endCause ?: HangupCause.UNAVAILABLE else HangupCause.NORMAL
             }

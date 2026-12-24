@@ -105,7 +105,7 @@ class CellularOwnershipTest {
     }
 
     private fun drainMain() { while (mainTasks.isNotEmpty()) mainTasks.removeFirst().run() }
-    private fun active() { endpoint.onCallAdded(service, call); state(call, Call.STATE_ACTIVE) }
+    private fun active() { endpoint.onCallAdded(service, call); leg.answer(); drainMain(); state(call, Call.STATE_ACTIVE) }
     private fun open() { audioTasks.removeFirst().run(); drainMain() }
 
     @Test fun hangupCancelsQueuedOpenBeforeTelecomDisconnects() {
@@ -211,6 +211,17 @@ class CellularOwnershipTest {
         assertNull(leg.media)
         assertEquals(1, opened!!.closes)
         verify(service).setMuted(false)
+    }
+
+    @Test fun callAnsweredByHandOnTheSimPhoneIsLeftAlone() {
+        endpoint.onCallAdded(service, call)
+        state(call, Call.STATE_ACTIVE); drainMain()
+        assertEquals(LegState.ENDED, leg.state)
+        assertEquals(io.github.sparkcyf.voicesipagent.voice.HangupCause.ANSWERED_ELSEWHERE, leg.endCause)
+        leg.hangup(io.github.sparkcyf.voicesipagent.voice.HangupCause.NORMAL); drainMain()
+        endpoint.setReadiness(false, "phone disconnected"); drainMain()
+        verify(call, org.mockito.Mockito.never()).disconnect()
+        assertEquals(0, openCount)
     }
 
     @Test fun ringingCallSurvivesAShortLossOfTheMainPhone() {
