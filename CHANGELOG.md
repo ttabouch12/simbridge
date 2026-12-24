@@ -1,5 +1,38 @@
 # Changelog
 
+## SimBridge 2.13.0
+
+The main changes since 2.12.0. Details are in the beta sections below. Update both apps.
+
+**Link between the phones**
+- Switching between Wi-Fi and hotspot was rebuilt. Old connections no longer block new ones, and
+  the main phone finds the SIM phone again faster.
+- The main phone reconnects right away when the link drops while it sleeps.
+
+**Calls**
+- A call that comes in while the main phone is reconnecting rings there as soon as it is back. If
+  it stays away, you get a missed call notification later (#29).
+- A call answered on the SIM phone stops ringing on the main phone and stays on the SIM phone (#33).
+- Calls that ring longer than 32 seconds are no longer cut off.
+- New audio method *Direct + in-call stream* for Snapdragon phones where the other person can't
+  hear you (#29).
+- *SimBridge's own call screen* in Settings > Calls, for tablets and ROMs that don't list SimBridge
+  under calling accounts (#32).
+
+**New layout for both apps**
+- One look for every page, fewer switches on the home screens, and settings grouped by topic.
+- The SIM phone app says what is wrong and shows the button that fixes it.
+- Better translations, above all Arabic, Persian and Russian.
+
+**Remote screen**
+- Pinch, rotation, live typing, screen recording, view-only mode, and less delay.
+
+**Good to know**
+- The main app's download is about twice as large, because it no longer unpacks libraries during
+  the install. That failed on some ROMs (#32).
+- If the first call after a quiet period doesn't arrive, turn off *Sleep between calls* on the SIM phone.
+- On some tablet ROMs Android still refuses SimBridge's calls (#32).
+
 ## SimBridge 2.13.0-beta4
 
 - An incoming call answered on the SIM phone itself now stops ringing on the main phone and stays
