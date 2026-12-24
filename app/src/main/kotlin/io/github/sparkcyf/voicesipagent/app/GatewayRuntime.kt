@@ -227,6 +227,12 @@ class GatewayRuntime private constructor(context: Context) {
             }
         }
         AppLog.i("runtime starting ($settings)")
+        cellular.onUnofferedCall = { number, sim ->
+            if (_health.value.takeover) {
+                control.callEvent("missed", number, sim)
+                runCatching { SmsForward.onMissedCall(app, number, sim) }
+            }
+        }
         cellular.onUnseenCall = { control.callNotSeen() }
         cellular.contactResolver = { n -> ContactNames.lookup(app, n) }
         cellular.simResolver = object : io.github.sparkcyf.voicesipagent.telephony.CellularEndpoint.SimResolver {

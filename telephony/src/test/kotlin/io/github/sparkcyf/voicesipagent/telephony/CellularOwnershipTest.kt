@@ -213,6 +213,25 @@ class CellularOwnershipTest {
         verify(service).setMuted(false)
     }
 
+    @Test fun ringingCallSurvivesAShortLossOfTheMainPhone() {
+        endpoint.onCallAdded(service, call); drainMain()
+        endpoint.setReadiness(false, "phone disconnected"); drainMain()
+        assertEquals(LegState.PROCEEDING, leg.state)
+    }
+
+    @Test fun callThatStartsWhileThePhoneIsAwayIsOfferedWhenItReturns() {
+        var missed = 0
+        endpoint.onUnofferedCall = { _, _ -> missed++ }
+        endpoint.setReadiness(false, "phone disconnected"); drainMain()
+        endpoint.onCallAdded(service, call); drainMain()
+        assertTrue(endpoint.hasCalls)
+        var offered: io.github.sparkcyf.voicesipagent.voice.CallLeg? = null
+        endpoint.setIncomingCallHandler { offered = it }
+        endpoint.setReadiness(true, "ready"); drainMain()
+        assertEquals(LegState.PROCEEDING, offered?.state)
+        assertEquals(0, missed)
+    }
+
     @Test fun lossBeforeInstallationDiscardsTheReturningHandle() {
         earlyLoss = true
         active(); open()
