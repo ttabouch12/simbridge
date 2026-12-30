@@ -984,4 +984,5 @@
     <string name="sg_test_ok">成功了</string>
     <string name="sg_test_again">再次呼叫</string>
     <string name="sg_ready_sub">现在，你 SIM 卡的来电和短信都会到这里。</string>
+    <string name="privacy_policy">隐私政策</string>
 </resources>

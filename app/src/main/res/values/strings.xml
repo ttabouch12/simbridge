@@ -330,4 +330,6 @@
     <string name="sg_batt">Let it run in the background</string>
     <string name="sg_batt_sub">Android stops apps to save battery, and then calls are missed. In the list choose SimBridge Gateway and turn the optimization off. Do the same for Shizuku.</string>
     <string name="sg_batt_btn">Battery settings</string>
+    <string name="privacy_policy">Privacy policy</string>
+    <string name="source_licenses">Source code and licenses</string>
 </resources>

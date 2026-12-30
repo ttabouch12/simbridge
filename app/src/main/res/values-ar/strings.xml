@@ -329,4 +329,6 @@
     <string name="sg_batt">السماح بالعمل في الخلفية</string>
     <string name="sg_batt_sub">يوقف أندرويد التطبيقات لتوفير البطارية فتفوتك المكالمات. اختر SimBridge Gateway من القائمة وأوقف التحسين. افعل الشيء نفسه مع Shizuku.</string>
     <string name="sg_batt_btn">إعدادات البطارية</string>
+    <string name="privacy_policy">سياسة الخصوصية</string>
+    <string name="source_licenses">الشيفرة المصدرية والتراخيص</string>
 </resources>

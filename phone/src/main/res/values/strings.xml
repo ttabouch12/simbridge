@@ -997,4 +997,5 @@
     <string name="sg_test_ok">It worked</string>
     <string name="sg_test_again">Call again</string>
     <string name="sg_ready_sub">Calls and texts to your SIM now arrive here.</string>
+    <string name="privacy_policy">Privacy policy</string>
 </resources>

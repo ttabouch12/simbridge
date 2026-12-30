@@ -329,4 +329,6 @@
     <string name="sg_batt">Permite que funcione en segundo plano</string>
     <string name="sg_batt_sub">Android detiene apps para ahorrar batería y entonces se pierden llamadas. En la lista elige SimBridge Gateway y desactiva la optimización. Haz lo mismo con Shizuku.</string>
     <string name="sg_batt_btn">Ajustes de batería</string>
+    <string name="privacy_policy">Política de privacidad</string>
+    <string name="source_licenses">Código fuente y licencias</string>
 </resources>

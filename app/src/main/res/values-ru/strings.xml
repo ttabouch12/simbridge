@@ -329,4 +329,6 @@
     <string name="sg_batt">Разрешите работу в фоне</string>
     <string name="sg_batt_sub">Android останавливает приложения ради экономии батареи, и звонки теряются. Выберите в списке SimBridge Gateway и отключите оптимизацию. То же сделайте для Shizuku.</string>
     <string name="sg_batt_btn">Настройки батареи</string>
+    <string name="privacy_policy">Политика конфиденциальности</string>
+    <string name="source_licenses">Исходный код и лицензии</string>
 </resources>

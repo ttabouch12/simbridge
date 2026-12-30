@@ -330,4 +330,6 @@ Metinler Linphone sohbetleri olarak gelir.</string>
     <string name="sg_batt">Arka planda çalışmasına izin ver</string>
     <string name="sg_batt_sub">Android pil tasarrufu için uygulamaları durdurur ve aramalar kaçar. Listede SimBridge Gateway\'i seç ve optimizasyonu kapat. Aynısını Shizuku için de yap.</string>
     <string name="sg_batt_btn">Pil ayarları</string>
+    <string name="privacy_policy">Gizlilik politikası</string>
+    <string name="source_licenses">Kaynak kodu ve lisanslar</string>
 </resources>

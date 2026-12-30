@@ -329,4 +329,6 @@
     <string name="sg_batt">允许后台运行</string>
     <string name="sg_batt_sub">Android 会为省电而停止应用，导致漏接来电。请在列表中选择 SimBridge Gateway 并关闭优化，对 Shizuku 也这样做。</string>
     <string name="sg_batt_btn">电池设置</string>
+    <string name="privacy_policy">隐私政策</string>
+    <string name="source_licenses">源代码与许可证</string>
 </resources>

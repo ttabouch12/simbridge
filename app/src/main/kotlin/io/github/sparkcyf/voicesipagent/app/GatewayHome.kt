@@ -19,6 +19,7 @@ import androidx.compose.material.icons.rounded.BatteryFull
 import androidx.compose.material.icons.rounded.BatterySaver
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.Checklist
+import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Language
@@ -152,6 +153,9 @@ fun HomeScreen(rt: GatewayRuntime, setTakeover: (Boolean) -> Unit, open: (GwPage
             { GroupRow(Icons.Rounded.Checklist, stringResource(R.string.sg_row), stringResource(R.string.sg_row_sub), Tint.Green, onClick = { open(GwPage.GUIDE) }) },
             { GroupRow(Icons.Rounded.Language, stringResource(R.string.gw_language), null, Tint.Purple, onClick = { openLanguageSettings(ctx) }) },
             { GroupRow(Icons.Rounded.History, stringResource(R.string.recent_activity), log.lastOrNull()?.substringAfter(' ')?.take(80), Tint.Orange, onClick = { showLog = true }) },
+            if (!BuildConfig.PLAY) null else { { GroupRow(Icons.Rounded.Lock, stringResource(R.string.privacy_policy), null, Tint.Blue, onClick = { web(ctx, "blob/main/docs/privacy.md") }) } },
+            // GPL: whoever has the app can get the source of exactly this version.
+            if (!BuildConfig.PLAY) null else { { GroupRow(Icons.Rounded.Code, stringResource(R.string.source_licenses), "GPL-2.0-or-later", Tint.Purple, onClick = { web(ctx, "tree/v${currentVersion(ctx)}") }) } },
             { GroupRow(Icons.Rounded.Tune, stringResource(R.string.advanced), stringResource(R.string.advanced_sub), Tint.Teal, onClick = { open(GwPage.ADVANCED) }) },
         ))
     }
@@ -259,6 +263,11 @@ private fun openSmsRole(ctx: Context, rt: GatewayRuntime) {
     val rm = ctx.getSystemService(android.app.role.RoleManager::class.java)
     val i = rm.createRequestRoleIntent(android.app.role.RoleManager.ROLE_SMS).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
     runCatching { ctx.startActivity(i) }.onFailure { rt.control.smsApp(true) }
+}
+
+private fun web(ctx: Context, path: String) = runCatching {
+    ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,
+        android.net.Uri.parse("https://github.com/${io.github.sparkcyf.voicesipagent.voice.GitHubRelease.REPO}/$path")))
 }
 
 internal fun currentVersion(ctx: Context) =

@@ -984,4 +984,5 @@
     <string name="sg_test_ok">Çalıştı</string>
     <string name="sg_test_again">Yeniden ara</string>
     <string name="sg_ready_sub">SIM\'ine gelen aramalar ve mesajlar artık buraya geliyor.</string>
+    <string name="privacy_policy">Gizlilik politikası</string>
 </resources>

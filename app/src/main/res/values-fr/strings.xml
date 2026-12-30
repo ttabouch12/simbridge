@@ -329,4 +329,6 @@
     <string name="sg_batt">Laisser tourner en arrière-plan</string>
     <string name="sg_batt_sub">Android arrête des applis pour économiser la batterie et des appels sont alors manqués. Dans la liste, choisissez SimBridge Gateway et désactivez l\'optimisation. Faites de même pour Shizuku.</string>
     <string name="sg_batt_btn">Réglages de batterie</string>
+    <string name="privacy_policy">Politique de confidentialité</string>
+    <string name="source_licenses">Code source et licences</string>
 </resources>

@@ -329,4 +329,6 @@
     <string name="sg_batt">اجازهٔ اجرا در پس‌زمینه</string>
     <string name="sg_batt_sub">اندروید برای صرفه‌جویی در باتری برنامه‌ها را متوقف می‌کند و تماس‌ها از دست می‌روند. در فهرست SimBridge Gateway را انتخاب و بهینه‌سازی را خاموش کنید. همین کار را برای Shizuku انجام دهید.</string>
     <string name="sg_batt_btn">تنظیمات باتری</string>
+    <string name="privacy_policy">سیاست حفظ حریم خصوصی</string>
+    <string name="source_licenses">کد منبع و مجوزها</string>
 </resources>

@@ -984,4 +984,5 @@
     <string name="sg_test_ok">Ha funcionado</string>
     <string name="sg_test_again">Llamar otra vez</string>
     <string name="sg_ready_sub">Las llamadas y los mensajes a tu SIM ya llegan aquí.</string>
+    <string name="privacy_policy">Política de privacidad</string>
 </resources>

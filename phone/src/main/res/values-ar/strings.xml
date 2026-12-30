@@ -984,4 +984,5 @@
     <string name="sg_test_ok">نجح الأمر</string>
     <string name="sg_test_again">اتصل مجددًا</string>
     <string name="sg_ready_sub">تصل الآن مكالمات ورسائل شريحتك إلى هنا.</string>
+    <string name="privacy_policy">سياسة الخصوصية</string>
 </resources>

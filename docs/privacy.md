@@ -30,7 +30,7 @@ time.
 ## How long it is kept
 
 Messages and the call list are stored on your phones until you delete them, choose a shorter period in the
-settings, or remove the app. Pairing keys are stored encrypted. Removing the apps deletes everything they
+settings, or remove the app. Removing the apps deletes everything they
 stored. Texts that Android itself saved on the SIM phone stay there.
 
 ## Shizuku

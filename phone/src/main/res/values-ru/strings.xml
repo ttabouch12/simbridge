@@ -984,4 +984,5 @@
     <string name="sg_test_ok">Всё работает</string>
     <string name="sg_test_again">Ещё раз</string>
     <string name="sg_ready_sub">Звонки и сообщения на вашу SIM-карту теперь приходят сюда.</string>
+    <string name="privacy_policy">Политика конфиденциальности</string>
 </resources>

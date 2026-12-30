@@ -171,6 +171,8 @@ internal fun AboutScreen(onBack: () -> Unit) {
                     }
                 }
 
+                if (BuildConfig.PLAY) OutlinedButton({ open("$REPO_URL/blob/main/docs/privacy.md") }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.privacy_policy)) }
+
                 // Credits
                 FlatCard(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
