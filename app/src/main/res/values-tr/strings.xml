@@ -319,4 +319,6 @@ Metinler Linphone sohbetleri olarak gelir.</string>
     <string name="sg_main_app_sub">Uygulamayı indirmek için bunu ana telefonunun kamerasıyla tara. Orada aç ve rehberini izle.</string>
     <string name="sg_pair_main_sub">Ana telefonundaki SimBridge\'de Kodu tara\'ya dokun ve buraya tut.</string>
     <string name="sg_ready_sub">Bu telefonu açık ve Wi-Fi ya da mobil veriye bağlı bırak. Rehberi ana ekrandan yeniden açabilirsin.</string>
+    <string name="upd_beta">Beta sürümler</string>
+    <string name="upd_beta_n">Test sürümlerini erken al. Hata içerebilirler.</string>
 </resources>

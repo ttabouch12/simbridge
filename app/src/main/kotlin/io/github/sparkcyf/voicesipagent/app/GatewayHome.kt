@@ -27,6 +27,7 @@ import androidx.compose.material.icons.rounded.MobileOff
 import androidx.compose.material.icons.rounded.NotificationsOff
 import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Science
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Smartphone
 import androidx.compose.material.icons.rounded.Sms
@@ -134,6 +135,9 @@ fun HomeScreen(rt: GatewayRuntime, setTakeover: (Boolean) -> Unit, open: (GwPage
 
         PairingGroup(rt, cur.registrarPassword) { showIphone = true }
 
+        // A main phone can change it too: read it again with every tick.
+        var beta by remember(tick) { mutableStateOf(GatewayUpdater.beta(ctx)) }
+        val setBeta = { on: Boolean -> beta = on; GatewayUpdater.setBeta(ctx, on); if (on) rt.control.updateNow() }
         val isSmsApp = remember(tick) { MmsGateway.isDefaultSmsApp(ctx) }
         Group(stringResource(R.string.more), listOf(
             { GroupRow(Icons.Rounded.BatteryFull, stringResource(R.string.gw_power), stringResource(R.string.gw_power_sub), Tint.Green, onClick = { open(GwPage.POWER) }) },
@@ -143,6 +147,8 @@ fun HomeScreen(rt: GatewayRuntime, setTakeover: (Boolean) -> Unit, open: (GwPage
             { GroupRow(Icons.Rounded.SystemUpdate, stringResource(R.string.updates_row),
                 stringResource(R.string.updates_row_sub, currentVersion(ctx)), Tint.Blue,
                 onClick = { rt.control.updateNow(); Toast.makeText(ctx, R.string.update_checking, Toast.LENGTH_SHORT).show() }) },
+            { GroupRow(Icons.Rounded.Science, stringResource(R.string.upd_beta), stringResource(R.string.upd_beta_n), Tint.Purple, opens = false,
+                onClick = { setBeta(!beta) }, trailing = { Switch(beta, setBeta) }) },
             { GroupRow(Icons.Rounded.Checklist, stringResource(R.string.sg_row), stringResource(R.string.sg_row_sub), Tint.Green, onClick = { open(GwPage.GUIDE) }) },
             { GroupRow(Icons.Rounded.Language, stringResource(R.string.gw_language), null, Tint.Purple, onClick = { openLanguageSettings(ctx) }) },
             { GroupRow(Icons.Rounded.History, stringResource(R.string.recent_activity), log.lastOrNull()?.substringAfter(' ')?.take(80), Tint.Orange, onClick = { showLog = true }) },

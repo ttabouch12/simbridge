@@ -318,4 +318,6 @@
     <string name="sg_main_app_sub">برای دانلود برنامه، این کد را با دوربین گوشی اصلی اسکن کنید. آنجا بازش کنید و راهنمایش را دنبال کنید.</string>
     <string name="sg_pair_main_sub">در SimBridge روی گوشی اصلی، اسکن کد را بزنید و به اینجا بگیرید.</string>
     <string name="sg_ready_sub">این گوشی را روشن و متصل به Wi-Fi یا دادهٔ همراه نگه دارید. راهنما را می‌توانید دوباره از صفحهٔ اصلی باز کنید.</string>
+    <string name="upd_beta">نسخه‌های بتا</string>
+    <string name="upd_beta_n">نسخه‌های آزمایشی را زودتر دریافت کنید. ممکن است اشکال داشته باشند.</string>
 </resources>

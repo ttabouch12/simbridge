@@ -318,4 +318,6 @@
     <string name="sg_main_app_sub">Scannez ceci avec l\'appareil photo de votre téléphone principal pour télécharger l\'appli. Ouvrez-la là-bas et suivez son guide.</string>
     <string name="sg_pair_main_sub">Dans SimBridge sur votre téléphone principal, touchez Scanner le code et visez ici.</string>
     <string name="sg_ready_sub">Laissez ce téléphone allumé, avec le Wi-Fi ou les données mobiles. Vous pouvez rouvrir ce guide depuis l\'écran d\'accueil.</string>
+    <string name="upd_beta">Versions bêta</string>
+    <string name="upd_beta_n">Recevez aussi les versions de test en avance. Elles peuvent contenir des bugs.</string>
 </resources>

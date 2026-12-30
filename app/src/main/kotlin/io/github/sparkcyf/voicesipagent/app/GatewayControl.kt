@@ -140,8 +140,17 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
             "test-call" -> android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(
                 { rt.testCall("+905550000002") }, o.optInt("delay", 10).coerceIn(0, 60) * 1000L)
             // A main phone asks the SIM phone to update SimBridge Gateway now.
-            "self-update" -> GatewayUpdater.check(app, force = true, privileged = { a, x -> rt.shizuku.service?.let { privilegedRaw(a, x) } },
-                beta = if (o.has("beta")) o.optBoolean("beta") else null) { rt.alerts.post(GatewayAlertKind.UPDATE, it) }
+            "self-update" -> {
+                // Only ever turns beta on: "off" here just means the main phone isn't a tester. "update-channel" turns it off.
+                if (o.optBoolean("beta")) GatewayUpdater.setBeta(app, true)
+                updateNow()
+            }
+            // The beta switch was changed on a main phone.
+            "update-channel" -> {
+                GatewayUpdater.setBeta(app, o.optBoolean("beta"))
+                send(status(), from)
+                if (o.optBoolean("beta")) updateNow()
+            }
             "contacts-get" -> rt.worker {
                 val all = ContactNames.everyNumber(app)
                 val parts = all.chunked(300).ifEmpty { listOf(emptyList()) }
@@ -396,6 +405,7 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
         o.put("offload", privilegedRaw("tether-offload-get", "") != "off")
         privilegedRaw("charge-limit-get", "").takeUnless { it.startsWith("error") }?.let { o.put("chargeLimit", it) }
         o.put("dailyReport", prefs.getBoolean("daily_report", true))
+        o.put("beta", GatewayUpdater.beta(app))
         o.put("smartHotspot", prefs.getBoolean("smart_hotspot", false))
         o.put("night", JSONObject().put("on", prefs.getBoolean("night_on", false)).put("start", prefs.getInt("night_start", 60))
             .put("end", prefs.getInt("night_end", 420)).put("data", prefs.getBoolean("night_data", true)).put("saver", prefs.getBoolean("night_saver", true)))

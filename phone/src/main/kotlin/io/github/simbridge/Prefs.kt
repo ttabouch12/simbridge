@@ -145,6 +145,11 @@ class Prefs(context: Context) {
         get() = p.getBoolean("update_beta", false)
         set(v) = p.edit().putBoolean("update_beta", v).apply()
 
+    /** The SIM phone hasn't confirmed the last change of [updateBeta] yet. */
+    var betaUnsent: Boolean
+        get() = p.getBoolean("update_beta_unsent", false)
+        set(v) = p.edit().putBoolean("update_beta_unsent", v).apply()
+
     /** Updates: download automatically only on Wi-Fi or another unmetered network. */
     var updateWifiOnly: Boolean
         get() = p.getBoolean("update_wifi_only", true)

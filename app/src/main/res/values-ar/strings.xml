@@ -318,4 +318,6 @@
     <string name="sg_main_app_sub">امسح هذا الرمز بكاميرا هاتفك الرئيسي لتنزيل التطبيق. افتحه هناك واتبع دليله.</string>
     <string name="sg_pair_main_sub">في SimBridge على هاتفك الرئيسي اضغط مسح الرمز ووجّهه إلى هنا.</string>
     <string name="sg_ready_sub">اترك هذا الهاتف قيد التشغيل مع Wi-Fi أو بيانات الهاتف. يمكنك فتح الدليل مجددًا من الشاشة الرئيسية.</string>
+    <string name="upd_beta">الإصدارات التجريبية</string>
+    <string name="upd_beta_n">احصل على الإصدارات التجريبية مبكرًا. قد تحتوي على أخطاء.</string>
 </resources>

@@ -39,6 +39,8 @@ data class GatewayStatus(
     /** Hotspot band: 2 (2.4 GHz), 5 (5 GHz), 0 both; null when unknown. Offload: tethering hardware acceleration. */
     val apBand: Int? = null,
     val smartHotspot: Boolean = false,
+    /** The SIM phone also takes beta versions; null: an app too old to say. */
+    val beta: Boolean? = null,
     val smartNet: Boolean = false,
     /** Night mode on the SIM phone: on, start/end (minutes of the day), data off, battery saver on. */
     val night: NightMode = NightMode(),
@@ -89,6 +91,7 @@ data class GatewayStatus(
             vmOn = o.optBoolean("vmOn"),
             apBand = if (o.has("apBand")) o.optInt("apBand") else null,
             smartHotspot = o.optBoolean("smartHotspot"),
+            beta = if (o.has("beta")) o.optBoolean("beta") else null,
             smartNet = o.optBoolean("smartNet"),
             night = o.optJSONObject("night")?.let { n -> NightMode(n.optBoolean("on"), n.optInt("start", 60), n.optInt("end", 420), n.optBoolean("data", true), n.optBoolean("saver", true)) } ?: NightMode(),
             dataLimitGb = o.optDouble("dataLimitGb", 0.0),
@@ -171,6 +174,7 @@ class PhoneControl(private val core: LinkCore) {
                 settle(it)
                 if (!contactsAsked) { contactsAsked = true; send(JSONObject().put("op", "contacts-get")) }
                 Telecom.syncSims(ctx, it.sims)
+                sendBeta(it.beta)
                 followUpdate(it.version)
                 Log.i("SIM phone: battery ${it.battery}% data=${it.dataOn} hotspot=${it.hotspot} saver=${it.powerSaver} " +
                     it.sims.joinToString { s -> "SIM${s.slot} ${s.network} level ${s.level}" })
@@ -286,6 +290,19 @@ class PhoneControl(private val core: LinkCore) {
 
     /** Asks the SIM phone to update now; [beta] lets it take a beta, like this phone. */
     fun updateGateway(beta: Boolean = false) = send(JSONObject().put("op", "self-update").put("beta", beta))
+
+    /** The beta switch counts for both phones. Changed while the SIM phone is away: sent with its next status. */
+    fun setBeta(on: Boolean) {
+        core.prefs.updateBeta = on
+        core.prefs.betaUnsent = true
+        sendBeta(null)
+    }
+
+    private fun sendBeta(theirs: Boolean?) {
+        if (!core.prefs.betaUnsent) return
+        if (theirs == core.prefs.updateBeta) core.prefs.betaUnsent = false
+        else send(JSONObject().put("op", "update-channel").put("beta", core.prefs.updateBeta))
+    }
 
     private var followAskedAt = 0L
 

@@ -318,4 +318,6 @@
     <string name="sg_main_app_sub">用主手机的相机扫描此码下载应用，然后在主手机上打开并按向导操作。</string>
     <string name="sg_pair_main_sub">在主手机的 SimBridge 中点“扫描二维码”，对准这里。</string>
     <string name="sg_ready_sub">请让这部手机保持开机并连接 Wi-Fi 或移动数据。可从主屏幕再次打开本向导。</string>
+    <string name="upd_beta">测试版</string>
+    <string name="upd_beta_n">提前获取测试版本，可能存在问题。</string>
 </resources>

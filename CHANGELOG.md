@@ -12,6 +12,11 @@
   asking for them, pairs the phones, sets up calls and battery, and ends with a free test call.
 - Phones that are already paired don't see the guide after the update.
 
+**Beta versions**
+- The SIM phone has its own *Beta versions* switch on its home screen.
+- The switch in the main app (*Settings > Updates*) now counts for both phones, also when it is turned
+  off. If the SIM phone is away, it gets the change when it is back.
+
 ## SimBridge 2.13.1
 
 - Fixed: the *Scan code* button closed the main app instead of opening the scanner (#35). Offline

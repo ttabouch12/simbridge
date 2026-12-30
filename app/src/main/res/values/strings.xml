@@ -319,4 +319,6 @@
     <string name="sg_main_app_sub">Scan this with your main phone\'s camera to download the app. Open it there and follow its guide.</string>
     <string name="sg_pair_main_sub">In SimBridge on your main phone tap Scan code and point it here.</string>
     <string name="sg_ready_sub">Leave this phone on, with Wi-Fi or mobile data. You can open this guide again from the home screen.</string>
+    <string name="upd_beta">Beta versions</string>
+    <string name="upd_beta_n">Also get test versions early. They may have bugs.</string>
 </resources>

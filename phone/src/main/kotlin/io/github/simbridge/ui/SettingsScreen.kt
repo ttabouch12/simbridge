@@ -389,7 +389,7 @@ fun SettingsScreen(core: LinkCore, section: Int? = null, onSection: (Int?) -> Un
                             Text(stringResource(R.string.upd_beta), style = MaterialTheme.typography.bodyLarge)
                             Text(stringResource(R.string.upd_beta_n), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        Switch(beta, { beta = it; core.prefs.updateBeta = it; io.github.simbridge.UpdateCheck.maybeCheck(ctx, force = true) })
+                        Switch(beta, { beta = it; core.control.setBeta(it); io.github.simbridge.UpdateCheck.maybeCheck(ctx, force = true) })
                     }
                     // What's new in the offered version, from its release notes.
                     val notes = io.github.simbridge.UpdateCheck.notes(ctx)

@@ -24,6 +24,10 @@ object GatewayUpdater {
 
     fun autoEnabled(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("auto", true)
 
+    /** Beta versions too? Set here or by a main phone (whichever changed it last), kept for the daily checks. */
+    fun beta(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("beta", false)
+    fun setBeta(ctx: Context, on: Boolean) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("beta", on).apply()
+
     private fun current(ctx: Context) =
         runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }.getOrNull() ?: "0"
 
@@ -32,17 +36,15 @@ object GatewayUpdater {
      * [privileged] runs a Shizuku action and returns its text, or null when Shizuku isn't running.
      * [say] tells the main phones what is happening.
      */
-    fun check(ctx: Context, force: Boolean, privileged: (String, String) -> String?, beta: Boolean? = null, say: (String) -> Unit = {}) {
+    fun check(ctx: Context, force: Boolean, privileged: (String, String) -> String?, say: (String) -> Unit = {}) {
         val p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        // A main phone on the beta channel brings the SIM phone along; remembered for daily checks.
-        if (beta != null) p.edit().putBoolean("beta", beta).apply()
         if (!force && (!autoEnabled(ctx) || System.currentTimeMillis() - p.getLong("at", 0) < 86_400_000L)) return
         if (running) return
         running = true
         Thread({
             try {
                 p.edit().putLong("at", System.currentTimeMillis()).apply()
-                val rel = GitHubRelease.newest(beta = p.getBoolean("beta", false))
+                val rel = GitHubRelease.newest(beta = beta(ctx))
                 val mine = current(ctx)
                 if (!GitHubRelease.newer(rel.version, mine)) { if (force) say("✅ SIM phone already has SimBridge Gateway $mine."); return@Thread }
                 // The main phone asks again every hour while the SIM phone is behind. After three

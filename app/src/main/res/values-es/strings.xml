@@ -318,4 +318,6 @@
     <string name="sg_main_app_sub">Escanea esto con la cámara de tu teléfono principal para descargar la app. Ábrela allí y sigue su guía.</string>
     <string name="sg_pair_main_sub">En SimBridge de tu teléfono principal toca Escanear código y apunta aquí.</string>
     <string name="sg_ready_sub">Deja este teléfono encendido, con Wi-Fi o datos móviles. Puedes volver a abrir la guía desde la pantalla de inicio.</string>
+    <string name="upd_beta">Versiones beta</string>
+    <string name="upd_beta_n">Recibe también versiones de prueba antes. Pueden tener errores.</string>
 </resources>
