@@ -72,13 +72,14 @@ class MainActivity : DialerRoleActivity() {
         setContent {
             GatewayTheme {
                 val message by roleMessage.collectAsState()
-                var page by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(GwPage.HOME) }
-                val back = { page = if (page == GwPage.POWER || page == GwPage.ADVANCED) GwPage.HOME else GwPage.ADVANCED }
+                var page by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(if (SetupGuide.wanted(runtime)) GwPage.GUIDE else GwPage.HOME) }
+                val back = { page = if (page == GwPage.POWER || page == GwPage.ADVANCED || page == GwPage.GUIDE) GwPage.HOME else GwPage.ADVANCED }
                 androidx.activity.compose.BackHandler(enabled = page != GwPage.HOME) { back() }
                 androidx.compose.material3.Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
                     androidx.compose.animation.Crossfade(page, label = "page") { p ->
                         when (p) {
                             GwPage.HOME -> HomeScreen(runtime, ::setTakeoverFromUi) { page = it }
+                            GwPage.GUIDE -> SetupGuidePage(runtime) { SetupGuide.close(runtime.app); page = GwPage.HOME }
                             GwPage.POWER -> PowerPage(runtime, back)
                             GwPage.ADVANCED -> AdvancedPage({ page = it }, back)
                             else -> AdvancedDetail(p, runtime, back, ::requestDialer, ::switchDialer,

@@ -14,8 +14,8 @@ android {
         applicationId = "io.github.simbridge"
         minSdk = 34
         targetSdk = 36
-        versionCode = 340
-        versionName = "2.13.1"
+        versionCode = 341
+        versionName = "2.14.0-beta1"
     }
     // Same signing source as the gateway app: a git-ignored signing.properties in the project root.
     val localSigning = Properties().apply {
@@ -92,6 +92,8 @@ dependencies {
     testImplementation(libs.junit)
     // Voice filter: runs the Silero speech detector (MIT) on the phone.
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.26.0")
+    // The setup guide's download code for the SIM phone (same library as the gateway's pairing code).
+    implementation("com.google.zxing:core:3.5.3")
     // WebSocket for Gemini Live Translate.
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     // QR scanning for pairing via Google Play services (no camera permission needed).

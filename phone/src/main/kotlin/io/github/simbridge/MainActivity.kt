@@ -78,7 +78,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val core = LinkApp.core(this)
         LinkService.start(this, fromUi = true)
-        askPermissions()
+        // Before pairing, the setup guide explains the permissions and asks for them itself.
+        if (core.prefs.paired != null) askPermissions()
         handle(intent)
         setContent {
             LinkTheme {
@@ -186,14 +187,18 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun askPermissions() {
-        val wanted = listOf(
+        val wanted = PERMISSIONS.filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
+        if (wanted.isNotEmpty()) permissions.launch(wanted.toTypedArray())
+    }
+
+    companion object {
+        const val EXTRA_KEY = "key"
+
+        val PERMISSIONS = listOf(
             Manifest.permission.RECORD_AUDIO, Manifest.permission.READ_CONTACTS, Manifest.permission.POST_NOTIFICATIONS,
             Manifest.permission.CALL_PHONE, Manifest.permission.READ_PHONE_STATE, Manifest.permission.NEARBY_WIFI_DEVICES,
             "android.permission.ACCESS_LOCAL_NETWORK", Manifest.permission.READ_CALL_LOG, Manifest.permission.WRITE_CALL_LOG,
             Manifest.permission.ACCESS_FINE_LOCATION,
-        ).filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
-        if (wanted.isNotEmpty()) permissions.launch(wanted.toTypedArray())
+        )
     }
-
-    companion object { const val EXTRA_KEY = "key" }
 }

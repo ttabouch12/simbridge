@@ -129,6 +129,7 @@ class LinkCore(val context: Context) {
 
     /** Stores a pairing scanned from the SIM phone's QR code and connects to it. */
     fun pair(g: PairedGateway) {
+        if (prefs.paired == null) prefs.setupOpen = true
         prefs.paired = g
         prefs.lastHost = null
         keyMismatch = false

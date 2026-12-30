@@ -129,8 +129,6 @@
     <string name="locked_alert">🔒 SimBridge: the SIM phone restarted and stays locked until you unlock it once. Until then calls and texts arrive only on the SIM phone, not on your main phone. Tip: turn off Inactivity restart in its Security settings.</string>
     <string name="save">Save</string>
     <string name="close">Close</string>
-    <string name="szs_title">Start Shizuku on this phone</string>
-    <string name="szs_intro">No computer needed. Shizuku pairs with this phone\'s own wireless debugging. Each step ticks itself when it is done.</string>
     <string name="szs_wifi">Connect to Wi-Fi</string>
     <string name="szs_wifi_sub">Wireless debugging only works on Wi-Fi (any network, even without internet).</string>
     <string name="szs_open_wifi">Wi-Fi settings</string>
@@ -138,20 +136,14 @@
     <string name="szs_dev_sub">Open Software information and tap Build number 7 times.</string>
     <string name="szs_open_about">About phone</string>
     <string name="szs_install">Install Shizuku</string>
-    <string name="szs_install_sub">Get the thedjchi version: it starts by itself after every restart.</string>
-    <string name="szs_download">Download</string>
-    <string name="szs_pair">Pair Shizuku</string>
-    <string name="szs_pair_sub">In Shizuku tap Pairing (wireless debugging). Then open Wireless debugging, tap Pair device with pairing code, and type the 6-digit code into Shizuku\'s notification.</string>
     <string name="szs_open_shizuku">Open Shizuku</string>
     <string name="szs_open_wd">Wireless debugging</string>
     <string name="szs_start">Start Shizuku</string>
-    <string name="szs_start_sub">In Shizuku tap Start.</string>
     <string name="szs_allow">Allow SimBridge</string>
     <string name="szs_allow_sub">Tap Allow when Shizuku asks.</string>
     <string name="szs_allow_btn">Ask now</string>
     <string name="szs_boot">Start by itself after a restart</string>
     <string name="szs_boot_sub">In Shizuku\'s settings turn on Start on boot and Watchdog (thedjchi version).</string>
-    <string name="szs_done">Done</string>
     <string name="iphone_title" translatable="false">iPhone</string>
     <string name="iphone_row_on">Rings your iPhone through Linphone</string>
     <string name="iphone_row_off">Set up calls on an iPhone (free Linphone app)</string>
@@ -306,4 +298,25 @@
     <string name="gw_page_diag">Status and log</string>
     <string name="gw_page_diag_sub">Health, setup, technical details</string>
     <string name="call_not_seen">Android on the SIM phone doesn\'t show SimBridge its own calls. There, open SimBridge Gateway &gt; Advanced &gt; Calls and audio and set Call access to Default dialer.</string>
+    <string name="sg_later">Later</string>
+    <string name="sg_ready">Everything is ready</string>
+    <string name="sg_installed">It\'s installed</string>
+    <string name="sg_intro">Follow the steps. Each one ticks itself when it is done.</string>
+    <string name="sg_title">Set up this phone</string>
+    <string name="sg_row">Setup guide</string>
+    <string name="sg_row_sub">Shizuku, the main phone app and pairing, step by step</string>
+    <string name="sg_install_sub">Shizuku lets SimBridge handle calls without root. We recommend the version by thedjchi, because it can start by itself after a restart. It is a free open-source project: take a look, and give it a star if it helps you.</string>
+    <string name="sg_install">Install</string>
+    <string name="sg_project">See the project</string>
+    <string name="sg_install_failed">The download didn\'t work. Try again, or get the APK from the project page.</string>
+    <string name="sg_wd">Turn on Wireless debugging</string>
+    <string name="sg_wd_sub">Open the page, turn the switch on and accept the question.</string>
+    <string name="sg_pair">Pair and start Shizuku</string>
+    <string name="sg_pair_sub">1. In Shizuku tap Pairing and allow notifications.\n2. In Wireless debugging tap “Pair device with pairing code”.\n3. Pull down the notifications and type the 6 digits into Shizuku\'s notification.\n4. Back in Shizuku tap Start.</string>
+    <string name="sg_boot_other">Your Shizuku may not start by itself after a restart. The version by thedjchi can. To switch, uninstall yours first, then come back here.</string>
+    <string name="sg_boot_done">Done</string>
+    <string name="sg_main_app">Install SimBridge on your main phone</string>
+    <string name="sg_main_app_sub">Scan this with your main phone\'s camera to download the app. Open it there and follow its guide.</string>
+    <string name="sg_pair_main_sub">In SimBridge on your main phone tap Scan code and point it here.</string>
+    <string name="sg_ready_sub">Leave this phone on, with Wi-Fi or mobile data. You can open this guide again from the home screen.</string>
 </resources>

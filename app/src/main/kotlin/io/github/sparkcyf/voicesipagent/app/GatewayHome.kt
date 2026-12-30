@@ -18,6 +18,7 @@ import androidx.compose.material.icons.rounded.PhoneIphone
 import androidx.compose.material.icons.rounded.BatteryFull
 import androidx.compose.material.icons.rounded.BatterySaver
 import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.Checklist
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Language
@@ -73,7 +74,7 @@ import io.github.sparkcyf.voicesipagent.privileged.ShizukuConnector
 import kotlinx.coroutines.delay
 
 /** The pages of this app. Everything is one tap from the home screen; Advanced holds the technical ones. */
-enum class GwPage { HOME, POWER, ADVANCED, CALLS, APPS, SERVER, DIAG }
+enum class GwPage { HOME, GUIDE, POWER, ADVANCED, CALLS, APPS, SERVER, DIAG }
 
 /**
  * The SIM phone's home screen, in the main phone app's design: is it working, what is left to do,
@@ -90,7 +91,6 @@ fun HomeScreen(rt: GatewayRuntime, setTakeover: (Boolean) -> Unit, open: (GwPage
     var sleep by remember { mutableStateOf(BatteryMode.sleepBetweenCalls(ctx)) }
     var showLog by remember { mutableStateOf(false) }
     var showIphone by remember { mutableStateOf(false) }
-    var showShizukuSetup by remember { mutableStateOf(false) }
     val shz = h.shizuku == ShizukuConnector.State.CONNECTED
     var tick by remember { mutableIntStateOf(0) }
     LaunchedEffect(Unit) { while (true) { delay(5000); tick++ } }
@@ -104,7 +104,7 @@ fun HomeScreen(rt: GatewayRuntime, setTakeover: (Boolean) -> Unit, open: (GwPage
             ShizukuConnector.State.CONNECTED -> null
             ShizukuConnector.State.PERMISSION_REQUIRED, ShizukuConnector.State.PERMISSION_DENIED ->
                 stringResource(R.string.szs_allow) to { rt.shizuku.requestPermission() }
-            else -> stringResource(R.string.szs_start) to { showShizukuSetup = true }
+            else -> stringResource(R.string.szs_start) to { open(GwPage.GUIDE) }
         }
         HeroCard(h, cur.takeover, fix) {
             StatusPill(stringResource(R.string.main_phone), if (h.sip.ready) Status.ok() else Status.bad())
@@ -143,6 +143,7 @@ fun HomeScreen(rt: GatewayRuntime, setTakeover: (Boolean) -> Unit, open: (GwPage
             { GroupRow(Icons.Rounded.SystemUpdate, stringResource(R.string.updates_row),
                 stringResource(R.string.updates_row_sub, currentVersion(ctx)), Tint.Blue,
                 onClick = { rt.control.updateNow(); Toast.makeText(ctx, R.string.update_checking, Toast.LENGTH_SHORT).show() }) },
+            { GroupRow(Icons.Rounded.Checklist, stringResource(R.string.sg_row), stringResource(R.string.sg_row_sub), Tint.Green, onClick = { open(GwPage.GUIDE) }) },
             { GroupRow(Icons.Rounded.Language, stringResource(R.string.gw_language), null, Tint.Purple, onClick = { openLanguageSettings(ctx) }) },
             { GroupRow(Icons.Rounded.History, stringResource(R.string.recent_activity), log.lastOrNull()?.substringAfter(' ')?.take(80), Tint.Orange, onClick = { showLog = true }) },
             { GroupRow(Icons.Rounded.Tune, stringResource(R.string.advanced), stringResource(R.string.advanced_sub), Tint.Teal, onClick = { open(GwPage.ADVANCED) }) },
@@ -150,7 +151,6 @@ fun HomeScreen(rt: GatewayRuntime, setTakeover: (Boolean) -> Unit, open: (GwPage
     }
 
     if (showIphone) IPhoneDialog(rt) { showIphone = false }
-    if (showShizukuSetup) ShizukuSetupDialog(rt) { showShizukuSetup = false }
     if (showLog) AlertDialog(onDismissRequest = { showLog = false },
         title = { Text(stringResource(R.string.recent_activity)) },
         text = { Column(Modifier.size(width = 320.dp, height = 420.dp).verticalScroll(rememberScrollState())) {
@@ -255,5 +255,5 @@ private fun openSmsRole(ctx: Context, rt: GatewayRuntime) {
     runCatching { ctx.startActivity(i) }.onFailure { rt.control.smsApp(true) }
 }
 
-private fun currentVersion(ctx: Context) =
+internal fun currentVersion(ctx: Context) =
     runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }.getOrNull() ?: "?"

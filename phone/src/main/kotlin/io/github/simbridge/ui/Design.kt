@@ -28,6 +28,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -321,3 +322,34 @@ fun SwitchLine(title: String, value: Boolean?, summary: String? = null, enabled:
 @Composable
 fun ChipRow(modifier: Modifier = Modifier, content: @Composable () -> Unit) =
     androidx.compose.foundation.layout.FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) { content() }
+
+/** One step of a setup guide. [content] (buttons, codes) shows only while it is the current step. */
+class GuideStep(val title: String, val text: String, val done: Boolean, val content: @Composable ColumnScope.() -> Unit)
+
+/** A setup guide: finished steps are ticked, the first open one is unfolded, later ones wait below it. */
+@Composable
+fun GuideSteps(steps: List<GuideStep>) {
+    val current = steps.indexOfFirst { !it.done }
+    androidx.compose.material3.LinearProgressIndicator({ steps.count { it.done } / steps.size.toFloat() }, Modifier.fillMaxWidth())
+    Group(null, steps.mapIndexed { i, s ->
+        {
+            Row(Modifier.padding(16.dp)) {
+                if (s.done) Icon(Icons.Filled.CheckCircle, stringResource(R.string.done), Modifier.size(28.dp), tint = Status.ok())
+                else Box(Modifier.size(28.dp).background(if (i == current) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest, CircleShape),
+                    contentAlignment = Alignment.Center) {
+                    Text("${i + 1}", style = MaterialTheme.typography.labelLarge,
+                        color = if (i == current) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Spacer(Modifier.width(16.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(s.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 2.dp),
+                        color = if (i == current) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (i == current) {
+                        Text(s.text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        s.content(this)
+                    }
+                }
+            }
+        }
+    })
+}

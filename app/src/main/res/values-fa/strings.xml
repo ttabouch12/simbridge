@@ -265,8 +265,6 @@
     <string name="iphone_texts">پیام‌ها را هم به آیفون ارسال کنید</string>
     <string name="iphone_dial_how">برای تماس از آیفون با این سیم‌کارت، در Linphone این را شماره‌گیری کنید: sip:%1$s@%2$s?X-VSA-Dial=05XXXXXXXXX (فقط تماس‌های حساب آیفون خودتان پذیرفته می‌شود).</string>
     <string name="close">بستن</string>
-    <string name="szs_title">شروع Shizuku روی این گوشی</string>
-    <string name="szs_intro">کامپیوتر نیازی نیست. Shizuku با دیباگ بی‌سیم این گوشی páired می‌شود. هر مرحله وقتی انجام شود علامت می‌زند.</string>
     <string name="szs_wifi">اتصال به Wi-Fi</string>
     <string name="szs_wifi_sub">دیباگ بی‌سیم فقط روی Wi-Fi کار می‌کند (هر شبکه‌ای، حتی بدون اینترنت).</string>
     <string name="szs_open_wifi">تنظیمات Wi-Fi</string>
@@ -274,20 +272,14 @@
     <string name="szs_dev_sub">به بخش اطلاعات نرم‌افزار بروید و شماره ساخت را ۷ بار بزنید.</string>
     <string name="szs_open_about">درباره گوشی</string>
     <string name="szs_install">نصب Shizuku</string>
-    <string name="szs_install_sub">نسخه thedjchi را دریافت کنید: خودکار پس از هر راه‌اندازی شروع می‌شود.</string>
-    <string name="szs_download">دانلود</string>
-    <string name="szs_pair"> páired کردن Shizuku</string>
-    <string name="szs_pair_sub">در Shizuku روی páired کردن (دیباگ بی‌سیم) بزنید. سپس به دیباگ بی‌سیم بروید، روی páired کردن دستگاه با کد páired کردن بزنید و کد شش رقمی را درNotification Shizuku بنویسید.</string>
     <string name="szs_open_shizuku">باز کردن Shizuku</string>
     <string name="szs_open_wd">دیباگ بی‌سیم</string>
     <string name="szs_start">شروع Shizuku</string>
-    <string name="szs_start_sub">در Shizuku روی Start بزنید.</string>
     <string name="szs_allow">مجاز کردن SimBridge</string>
     <string name="szs_allow_sub">وقتی Shizuku درخواست می‌دهد Allow بزنید.</string>
     <string name="szs_allow_btn">درخواست کن حالا</string>
     <string name="szs_boot">شروع خودکار پس از راه‌اندازی</string>
     <string name="szs_boot_sub">در تنظیمات Shizuku Start on boot و Watchdog (نسخه thedjchi) را فعال کنید.</string>
-    <string name="szs_done">انجام شد</string>
     <string name="sip_apps_remove">حذف برنامه‌های SIP متصل (%1$d)</string>
     <string name="sip_apps_removed">برنامه‌های SIP متصل حذف شدند. برای استفاده، مجدداً یک برنامه را متصل کنید.</string>
     <string name="restricted_channel">محدودیت‌های پس‌زمینه</string>
@@ -305,4 +297,25 @@
     <string name="gw_page_diag">وضعیت و گزارش</string>
     <string name="gw_page_diag_sub">سلامت، راه‌اندازی، جزئیات فنی</string>
     <string name="call_not_seen">اندروید در گوشی سیم‌کارت تماس‌های خود SimBridge را به آن نشان نمی‌دهد. در آن گوشی SimBridge Gateway &gt; پیشرفته &gt; تماس‌ها و صدا را باز کنید و دسترسی تماس را روی دایلر پیش‌فرض بگذارید.</string>
+    <string name="sg_later">بعداً</string>
+    <string name="sg_ready">همه چیز آماده است</string>
+    <string name="sg_installed">نصب شد</string>
+    <string name="sg_intro">مراحل را دنبال کنید. هر مرحله پس از انجام خودش تیک می‌خورد.</string>
+    <string name="sg_title">راه‌اندازی این گوشی</string>
+    <string name="sg_row">راهنمای راه‌اندازی</string>
+    <string name="sg_row_sub">Shizuku، برنامهٔ گوشی اصلی و جفت‌سازی، گام به گام</string>
+    <string name="sg_install_sub">Shizuku به SimBridge امکان می‌دهد بدون روت تماس‌ها را مدیریت کند. نسخهٔ thedjchi را پیشنهاد می‌کنیم، چون می‌تواند پس از راه‌اندازی مجدد خودش اجرا شود. این پروژه رایگان و متن‌باز است: نگاهی به آن بیندازید و اگر مفید بود به آن ستاره بدهید.</string>
+    <string name="sg_install">نصب</string>
+    <string name="sg_project">دیدن پروژه</string>
+    <string name="sg_install_failed">دانلود انجام نشد. دوباره امتحان کنید یا APK را از صفحهٔ پروژه بگیرید.</string>
+    <string name="sg_wd">روشن کردن اشکال‌زدایی بی‌سیم</string>
+    <string name="sg_wd_sub">صفحه را باز کنید، کلید را روشن کنید و پرسش را بپذیرید.</string>
+    <string name="sg_pair">جفت‌سازی و اجرای Shizuku</string>
+    <string name="sg_pair_sub">۱. در Shizuku روی جفت‌سازی (Pairing) بزنید و اعلان‌ها را مجاز کنید.\n۲. در اشکال‌زدایی بی‌سیم «جفت کردن دستگاه با کد» را بزنید.\n۳. اعلان‌ها را پایین بکشید و ۶ رقم را در اعلان Shizuku بنویسید.\n۴. به Shizuku برگردید و شروع (Start) را بزنید.</string>
+    <string name="sg_boot_other">Shizuku شما ممکن است پس از راه‌اندازی مجدد خودش اجرا نشود. نسخهٔ thedjchi می‌تواند. برای تعویض، اول نسخهٔ خود را حذف کنید و بعد به اینجا برگردید.</string>
+    <string name="sg_boot_done">انجام شد</string>
+    <string name="sg_main_app">SimBridge را روی گوشی اصلی نصب کنید</string>
+    <string name="sg_main_app_sub">برای دانلود برنامه، این کد را با دوربین گوشی اصلی اسکن کنید. آنجا بازش کنید و راهنمایش را دنبال کنید.</string>
+    <string name="sg_pair_main_sub">در SimBridge روی گوشی اصلی، اسکن کد را بزنید و به اینجا بگیرید.</string>
+    <string name="sg_ready_sub">این گوشی را روشن و متصل به Wi-Fi یا دادهٔ همراه نگه دارید. راهنما را می‌توانید دوباره از صفحهٔ اصلی باز کنید.</string>
 </resources>

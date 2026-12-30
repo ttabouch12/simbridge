@@ -140,8 +140,9 @@ fun SimPhoneScreen(core: LinkCore, tool: Tool? = null, onTool: (Tool?) -> Unit =
     if (tool == null) PageScaffold(stringResource(R.string.tab_sim_phone), onBack = null, actions = {
         IconButton({ core.control.refresh() }, enabled = online) { Icon(Icons.Filled.Refresh, stringResource(R.string.refresh)) }
     }) {
-        // Not paired yet: only the way in. A wall of dead switches explains nothing.
-        if (core.prefs.paired == null) { PairingGuide(core); return@PageScaffold }
+        // Not set up yet: only the way in. A wall of dead switches explains nothing.
+        var guide by remember { mutableStateOf(core.prefs.setupOpen) }
+        if (guide || core.prefs.paired == null || core.prefs.setupOpen) { SetupGuide(core) { core.prefs.setupOpen = false; guide = false }; return@PageScaffold }
         val moving by core.control.movingTo.collectAsState()
         Hero(core, s, online, moving?.takeIf { !online }?.let { stringResource(R.string.home_switching, it) } ?: link.detail)
         GroupLabel(stringResource(R.string.home_controls))
@@ -509,26 +510,6 @@ private fun Hero(core: LinkCore, s: GatewayStatus?, online: Boolean, detail: Str
             if (!online) Button({ core.reconnect() }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.reconnect)) }
         }
     }
-}
-
-/** First start: the three steps to connect, ending in the scanner. */
-@Composable
-private fun PairingGuide(core: LinkCore) {
-    val ctx = LocalContext.current
-    var found by remember { mutableStateOf<io.github.simbridge.PairedGateway?>(null) }
-    Panel {
-        Text(stringResource(R.string.onb_title), style = MaterialTheme.typography.headlineSmall)
-        listOf(R.string.onb_1, R.string.onb_2, R.string.onb_3).forEachIndexed { i, step ->
-            Row(Modifier.padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(32.dp).background(MaterialTheme.colorScheme.primaryContainer, androidx.compose.foundation.shape.CircleShape), contentAlignment = Alignment.Center) {
-                    Text("${i + 1}", color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.titleSmall)
-                }
-                Text(stringResource(step), Modifier.padding(start = 16.dp), style = MaterialTheme.typography.bodyLarge)
-            }
-        }
-        Button({ scanPairingCode(ctx) { found = it } }, Modifier.fillMaxWidth().padding(top = 24.dp).height(56.dp)) { Text(stringResource(R.string.scan_code)) }
-    }
-    ConfirmPairing(core, found) { found = null }
 }
 
 @Composable

@@ -265,8 +265,6 @@
     <string name="iphone_texts">也向iPhone发送短信</string>
     <string name="iphone_dial_how">从iPhone通过此SIM拨出时，在Linphone中拨号：sip:%1$s@%2$s?X-VSA-Dial=05XXXXXXXXX（仅接受来自您iPhone账户的来电）。</string>
     <string name="close">关闭</string>
-    <string name="szs_title">在本机启动Shizuku</string>
-    <string name="szs_intro">无需电脑。Shizuku通过本机无线调试配对。每一步完成后会自动标记。</string>
     <string name="szs_wifi">连接Wi-Fi</string>
     <string name="szs_wifi_sub">无线调试仅在Wi-Fi下工作（任何网络，即使无互联网）。</string>
     <string name="szs_open_wifi">Wi-Fi设置</string>
@@ -274,20 +272,14 @@
     <string name="szs_dev_sub">进入软件信息，连续点击版本号7次。</string>
     <string name="szs_open_about">关于手机</string>
     <string name="szs_install">安装Shizuku</string>
-    <string name="szs_install_sub">获取thetjchi版本：重启后自行启动。</string>
-    <string name="szs_download">下载</string>
-    <string name="szs_pair">配对Shizuku</string>
-    <string name="szs_pair_sub">在Shizuku中点击配对（无线调试）。然后打开无线调试，点击配对设备并输入配对码，将6位码码输入Shizuku的通知中。</string>
     <string name="szs_open_shizuku">打开Shizuku</string>
     <string name="szs_open_wd">无线调试</string>
     <string name="szs_start">启动Shizuku</string>
-    <string name="szs_start_sub">在Shizuku中点击启动。</string>
     <string name="szs_allow">允许SimBridge</string>
     <string name="szs_allow_sub">Shizuku询问时点击允许。</string>
     <string name="szs_allow_btn">现在询问</string>
     <string name="szs_boot">重启后自行启动</string>
     <string name="szs_boot_sub">在Shizuku设置中开启启动时启动和Watchdog（thetjchi版本）。</string>
-    <string name="szs_done">完成</string>
     <string name="sip_apps_remove">移除已链接的 SIP 应用 (%1$d)</string>
     <string name="sip_apps_removed">已移除已链接的 SIP 应用。请重新链接应用以使用。</string>
     <string name="restricted_channel">后台限制</string>
@@ -305,4 +297,25 @@
     <string name="gw_page_diag">状态与日志</string>
     <string name="gw_page_diag_sub">健康检查、设置、技术细节</string>
     <string name="call_not_seen">SIM 手机上的 Android 没有向 SimBridge 显示其拨出的通话。请在该手机上打开 SimBridge Gateway &gt; 高级 &gt; 通话与音频，将“通话访问”设为“默认电话应用”。</string>
+    <string name="sg_later">稍后</string>
+    <string name="sg_ready">一切就绪</string>
+    <string name="sg_installed">已安装</string>
+    <string name="sg_intro">按步骤操作，每一步完成后会自动打勾。</string>
+    <string name="sg_title">设置这部手机</string>
+    <string name="sg_row">设置向导</string>
+    <string name="sg_row_sub">逐步完成 Shizuku、主手机应用和配对</string>
+    <string name="sg_install_sub">Shizuku 让 SimBridge 无需 root 即可处理通话。推荐使用 thedjchi 的版本，它可以在重启后自动启动。这是一个免费的开源项目：欢迎去看看，如果有帮助就点个星。</string>
+    <string name="sg_install">安装</string>
+    <string name="sg_project">查看项目</string>
+    <string name="sg_install_failed">下载失败。请重试，或从项目页面获取 APK。</string>
+    <string name="sg_wd">开启无线调试</string>
+    <string name="sg_wd_sub">打开该页面，开启开关并确认提示。</string>
+    <string name="sg_pair">配对并启动 Shizuku</string>
+    <string name="sg_pair_sub">1. 在 Shizuku 中点“配对”，并允许通知。\n2. 在无线调试中点“使用配对码配对设备”。\n3. 下拉通知栏，在 Shizuku 的通知里输入 6 位数字。\n4. 回到 Shizuku，点“启动”。</string>
+    <string name="sg_boot_other">你的 Shizuku 可能不会在重启后自动启动，thedjchi 的版本可以。要更换，请先卸载现有版本，再回到这里。</string>
+    <string name="sg_boot_done">完成</string>
+    <string name="sg_main_app">在主手机上安装 SimBridge</string>
+    <string name="sg_main_app_sub">用主手机的相机扫描此码下载应用，然后在主手机上打开并按向导操作。</string>
+    <string name="sg_pair_main_sub">在主手机的 SimBridge 中点“扫描二维码”，对准这里。</string>
+    <string name="sg_ready_sub">请让这部手机保持开机并连接 Wi-Fi 或移动数据。可从主屏幕再次打开本向导。</string>
 </resources>

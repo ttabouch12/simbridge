@@ -266,8 +266,6 @@ Metinler Linphone sohbetleri olarak gelir.</string>
     <string name="iphone_texts">iPhone\'a da metin gönder</string>
     <string name="iphone_dial_how">iPhone\'dan bu SIM üzerinden aramak için Linphone\'da: sip:%1$s@%2$s?X-VSA-Dial=05XXXXXXXXX (sadece iPhone hesabından yapılan aralar kabul edilir).</string>
     <string name="close">Kapat</string>
-    <string name="szs_title">Bu telefonda Shizuku başlat</string>
-    <string name="szs_intro">Bilgisayar gerekmiyor. Shizuku bu telefonun kablosuz hata ayıklamasını çift yönlü olarak eşleştirir. Her adım tamamlandığında kendiliğinden işaretlenir.</string>
     <string name="szs_wifi">Wi-Fi\'ye bağlan</string>
     <string name="szs_wifi_sub">Kablosuz hata ayıklama sadece Wi-Fi üzerinde çalışır (herhangi bir ağ, internet olmadan bile).</string>
     <string name="szs_open_wifi">Wi-Fi ayarları</string>
@@ -275,20 +273,14 @@ Metinler Linphone sohbetleri olarak gelir.</string>
     <string name="szs_dev_sub">Yazılım bilgileri\'ni açın ve Yapım numarası\'na 7 kez dokunun.</string>
     <string name="szs_open_about">Hakkında telefon</string>
     <string name="szs_install">Shizuku yükle</string>
-    <string name="szs_install_sub">Başlangıçtan sonra her yeniden başlatmada kendiliğinden başlayan thedjchi sürümünü alın.</string>
-    <string name="szs_download">İndir</string>
-    <string name="szs_pair">Shizuku eşleştir</string>
-    <string name="szs_pair_sub">Shizuku\'da Eşleştir (kablosuz hata ayıklama) seçeneğine tıklayın. Kablosuz hata ayıklama\'yı açın, cihazı kodla eşleştir\'e tıklayın ve Shizuku bildirimine 6 haneli kodu girin.</string>
     <string name="szs_open_shizuku">Shizuku\'yu aç</string>
     <string name="szs_open_wd">Kablosuz hata ayıklama</string>
     <string name="szs_start">Shizuku\'yu başlat</string>
-    <string name="szs_start_sub">Shizuku\'da Başla\'ya tıklayın.</string>
     <string name="szs_allow">SimBridge\'i izin ver</string>
     <string name="szs_allow_sub">Shizuku izin istediğinde Izni\'ye dokun.</string>
     <string name="szs_allow_btn">Şimdi izin iste</string>
     <string name="szs_boot">Yeniden başlatmada kendiliğinden başla</string>
     <string name="szs_boot_sub">Shizuku ayarlarında Start on boot ve Watchdog seçeneklerini açın (thedjchi sürümü).</string>
-    <string name="szs_done">Tamam</string>
     <string name="sip_apps_remove">Bağlı SIP uygulamalarını kaldır (%1$d)</string>
     <string name="sip_apps_removed">Bağlı SIP uygulamaları kaldırıldı. Kullanmak için bir uygulamayı tekrar bağlayın.</string>
     <string name="restricted_channel">Arka plan kısıtlamaları</string>
@@ -306,4 +298,25 @@ Metinler Linphone sohbetleri olarak gelir.</string>
     <string name="gw_page_diag">Durum ve günlük</string>
     <string name="gw_page_diag_sub">Sağlık, kurulum, teknik ayrıntılar</string>
     <string name="call_not_seen">SIM telefonundaki Android, SimBridge\'e kendi aramalarını göstermiyor. O telefonda SimBridge Gateway &gt; Gelişmiş &gt; Aramalar ve ses bölümünü açıp Arama erişimi ayarını Varsayılan arama uygulaması yapın.</string>
+    <string name="sg_later">Sonra</string>
+    <string name="sg_ready">Her şey hazır</string>
+    <string name="sg_installed">Yüklendi</string>
+    <string name="sg_intro">Adımları izle. Her adım tamamlanınca kendiliğinden işaretlenir.</string>
+    <string name="sg_title">Bu telefonu kur</string>
+    <string name="sg_row">Kurulum rehberi</string>
+    <string name="sg_row_sub">Shizuku, ana telefon uygulaması ve eşleştirme, adım adım</string>
+    <string name="sg_install_sub">Shizuku, SimBridge\'in root olmadan aramaları yönetmesini sağlar. Yeniden başlatmadan sonra kendiliğinden açılabildiği için thedjchi sürümünü öneriyoruz. Ücretsiz, açık kaynaklı bir projedir: göz at, işine yararsa yıldız ver.</string>
+    <string name="sg_install">Yükle</string>
+    <string name="sg_project">Projeye bak</string>
+    <string name="sg_install_failed">İndirme başarısız oldu. Yeniden dene ya da APK\'yı proje sayfasından al.</string>
+    <string name="sg_wd">Kablosuz hata ayıklamayı aç</string>
+    <string name="sg_wd_sub">Sayfayı aç, anahtarı aç ve soruyu onayla.</string>
+    <string name="sg_pair">Shizuku\'yu eşleştir ve başlat</string>
+    <string name="sg_pair_sub">1. Shizuku\'da Eşleştirme\'ye dokun ve bildirimlere izin ver.\n2. Kablosuz hata ayıklamada “Cihazı eşleme koduyla eşle”ye dokun.\n3. Bildirimleri aşağı çek ve 6 haneyi Shizuku\'nun bildirimine yaz.\n4. Shizuku\'ya dönüp Başlat\'a dokun.</string>
+    <string name="sg_boot_other">Yüklü Shizuku yeniden başlatmadan sonra kendiliğinden açılmayabilir. thedjchi sürümü açılabilir. Geçmek için önce seninkini kaldır, sonra buraya dön.</string>
+    <string name="sg_boot_done">Tamam</string>
+    <string name="sg_main_app">Ana telefonuna SimBridge\'i yükle</string>
+    <string name="sg_main_app_sub">Uygulamayı indirmek için bunu ana telefonunun kamerasıyla tara. Orada aç ve rehberini izle.</string>
+    <string name="sg_pair_main_sub">Ana telefonundaki SimBridge\'de Kodu tara\'ya dokun ve buraya tut.</string>
+    <string name="sg_ready_sub">Bu telefonu açık ve Wi-Fi ya da mobil veriye bağlı bırak. Rehberi ana ekrandan yeniden açabilirsin.</string>
 </resources>

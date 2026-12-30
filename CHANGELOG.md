@@ -1,5 +1,17 @@
 # Changelog
 
+## SimBridge 2.14.0-beta1
+
+**First-time setup guide in both apps**
+- SIM phone: one screen takes you through Wi-Fi, installing Shizuku, Wireless debugging, pairing and
+  starting Shizuku, start after a restart, the app for your main phone, and pairing. Each step ticks
+  itself. Open it again from *Setup guide* on the home screen.
+- The guide downloads [thedjchi's Shizuku](https://github.com/thedjchi/Shizuku) for you, checks that it
+  is signed by its developer, and links to the project. A Shizuku you already have keeps working.
+- Main phone: the guide shows a code that installs the SIM phone's app, explains the permissions before
+  asking for them, pairs the phones, sets up calls and battery, and ends with a free test call.
+- Phones that are already paired don't see the guide after the update.
+
 ## SimBridge 2.13.1
 
 - Fixed: the *Scan code* button closed the main app instead of opening the scanner (#35). Offline

@@ -2,4 +2,6 @@
 <!-- MMS PDUs handed to the phone's MMS service for download / sending. -->
 <paths>
     <cache-path name="mms" path="mms/" />
+    <!-- Shizuku's APK, handed to the package installer by the setup guide. -->
+    <cache-path name="shizuku" path="shizuku/" />
 </paths>

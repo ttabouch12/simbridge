@@ -67,6 +67,11 @@ class Prefs(context: Context) {
     /** True if an older (unencrypted, password-only) setup is waiting to be re-paired. */
     val needsRepair: Boolean get() = p.contains("password") && !p.contains("pairing_sealed")
 
+    /** The setup guide is still open: set by the first pairing, cleared when the guide is finished. */
+    var setupOpen: Boolean
+        get() = p.getBoolean("setup_open", false)
+        set(v) = p.edit().putBoolean("setup_open", v).apply()
+
     /** Last address the SIM phone answered on, tried first after a restart. */
     var lastHost: String?
         get() = p.getString("last_host", null)
