@@ -73,6 +73,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -141,8 +142,9 @@ fun SimPhoneScreen(core: LinkCore, tool: Tool? = null, onTool: (Tool?) -> Unit =
         IconButton({ core.control.refresh() }, enabled = online) { Icon(Icons.Filled.Refresh, stringResource(R.string.refresh)) }
     }) {
         // Not set up yet: only the way in. A wall of dead switches explains nothing.
-        var guide by remember { mutableStateOf(core.prefs.setupOpen) }
-        if (guide || core.prefs.paired == null || core.prefs.setupOpen) { SetupGuide(core) { core.prefs.setupOpen = false; guide = false }; return@PageScaffold }
+        var closed by remember { mutableIntStateOf(0) }
+        val guide = remember(closed, link) { core.prefs.paired == null || core.prefs.setupOpen }
+        if (guide) { SetupGuide(core) { core.prefs.setupOpen = false; closed++ }; return@PageScaffold }
         val moving by core.control.movingTo.collectAsState()
         Hero(core, s, online, moving?.takeIf { !online }?.let { stringResource(R.string.home_switching, it) } ?: link.detail)
         GroupLabel(stringResource(R.string.home_controls))

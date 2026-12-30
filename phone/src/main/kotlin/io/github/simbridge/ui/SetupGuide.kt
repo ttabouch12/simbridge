@@ -134,6 +134,6 @@ fun SetupGuide(core: LinkCore, onDone: () -> Unit) {
         stringResource(R.string.done), Status.ok(), onDone)
     else Text(stringResource(R.string.sg_intro), style = MaterialTheme.typography.bodyLarge)
     GuideSteps(steps)
-    if (paired) TextButton(onDone, Modifier.fillMaxWidth()) { Text(stringResource(R.string.sg_later)) }
+    if (paired && !rang) TextButton(onDone, Modifier.fillMaxWidth()) { Text(stringResource(R.string.sg_later)) }
     ConfirmPairing(core, found) { found = null; pasting = false; pasted = "" }
 }
