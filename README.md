@@ -454,8 +454,8 @@ Requirements: JDK 17, Android SDK (platform 37), and an internet connection for 
 ```sh
 git clone https://github.com/ttabouch12/simbridge.git
 cd simbridge
-./gradlew :app:assembleDebug :phone:assembleDebug   # debug APKs
-./gradlew :app:assembleRelease :phone:assembleRelease  # release APKs (unsigned unless configured)
+./gradlew :app:assembleGithubDebug :phone:assembleFullDebug :phone:assembleFossDebug   # debug APKs
+./gradlew :app:assembleGithubRelease :phone:assembleFullRelease :phone:assembleFossRelease  # release APKs (unsigned unless configured)
 ```
 
 Modules: `app` (SimBridge Gateway), `phone` (SimBridge), `sip` (pure-Kotlin SIP/RTP stack, shared),

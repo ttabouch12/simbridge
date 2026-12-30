@@ -170,7 +170,7 @@ fun DiagnosticsPage(core: LinkCore, s: GatewayStatus?, online: Boolean, onTool: 
                     { core.control.control("open-security", true) }, ctx.getString(R.string.chk_open_there))
                 else Check(true, ctx.getString(R.string.chk_restart), ctx.getString(R.string.chk_restart_ok), fixText = true)
             },
-            s?.risks?.takeIf { it.shizukuVersion.isNotEmpty() }?.let { r ->
+            if (io.github.simbridge.BuildConfig.PLAY) null else s?.risks?.takeIf { it.shizukuVersion.isNotEmpty() }?.let { r ->
                 Check(if (r.shizukuAutostart) true else null, ctx.getString(R.string.chk_shizuku),
                     if (r.shizukuAutostart) ctx.getString(R.string.chk_shizuku_ok) else ctx.getString(R.string.chk_shizuku_fix),
                     open(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/thedjchi/Shizuku/releases"))), ctx.getString(R.string.chk_open))
