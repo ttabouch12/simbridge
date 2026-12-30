@@ -133,7 +133,7 @@
     <string name="szs_wifi_sub">Wireless debugging only works on Wi-Fi (any network, even without internet).</string>
     <string name="szs_open_wifi">Wi-Fi settings</string>
     <string name="szs_dev">Turn on Developer options</string>
-    <string name="szs_dev_sub">Open Software information and tap Build number 7 times.</string>
+    <string name="szs_dev_sub">Open About phone and tap Build number 7 times. On Samsung it is under Software information.</string>
     <string name="szs_open_about">About phone</string>
     <string name="szs_install">Install Shizuku</string>
     <string name="szs_open_shizuku">Open Shizuku</string>

@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -336,10 +337,13 @@ class GuideStep(val title: String, val text: String, val done: Boolean, val cont
 @Composable
 fun GuideSteps(steps: List<GuideStep>) {
     val current = steps.indexOfFirst { !it.done }
+    val view = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
+    // The next step's buttons can be below the screen edge: scroll to them once it has unfolded.
+    androidx.compose.runtime.LaunchedEffect(current) { kotlinx.coroutines.delay(300); view.bringIntoView() }
     androidx.compose.material3.LinearProgressIndicator({ steps.count { it.done } / steps.size.toFloat() }, Modifier.fillMaxWidth())
     Group(null, steps.mapIndexed { i, s ->
         {
-            Row(Modifier.padding(16.dp)) {
+            Row((if (i == current) Modifier.bringIntoViewRequester(view) else Modifier).padding(16.dp)) {
                 if (s.done) Icon(Icons.Rounded.CheckCircle, stringResource(R.string.done), Modifier.size(28.dp), tint = Status.ok())
                 else Box(Modifier.size(28.dp).background(if (i == current) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest, CircleShape),
                     contentAlignment = Alignment.Center) {

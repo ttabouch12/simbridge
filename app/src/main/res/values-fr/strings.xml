@@ -269,7 +269,7 @@
     <string name="szs_wifi_sub">Le débogage sans fil ne fonctionne que sur Wi-Fi (n\'importe quel réseau, même sans internet).</string>
     <string name="szs_open_wifi">Paramètres Wi-Fi</string>
     <string name="szs_dev">Activer les options développeur</string>
-    <string name="szs_dev_sub">Dans Informations logiciel, appuyez sur Numéro de build 7 fois.</string>
+    <string name="szs_dev_sub">Ouvrez À propos du téléphone et touchez 7 fois Numéro de build. Sur Samsung, il est dans Informations sur le logiciel.</string>
     <string name="szs_open_about">À propos du téléphone</string>
     <string name="szs_install">Installer Shizuku</string>
     <string name="szs_open_shizuku">Ouvrir Shizuku</string>

@@ -269,7 +269,7 @@
     <string name="szs_wifi_sub">无线调试仅在Wi-Fi下工作（任何网络，即使无互联网）。</string>
     <string name="szs_open_wifi">Wi-Fi设置</string>
     <string name="szs_dev">打开开发者选项</string>
-    <string name="szs_dev_sub">进入软件信息，连续点击版本号7次。</string>
+    <string name="szs_dev_sub">打开“关于手机”，连续点击“版本号”7 次。三星手机在“软件信息”里（编译编号）。</string>
     <string name="szs_open_about">关于手机</string>
     <string name="szs_install">安装Shizuku</string>
     <string name="szs_open_shizuku">打开Shizuku</string>

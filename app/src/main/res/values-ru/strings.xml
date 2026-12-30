@@ -269,7 +269,7 @@
     <string name="szs_wifi_sub">Беспроводная отладка работает только на Wi-Fi (любая сеть, даже без интернета).</string>
     <string name="szs_open_wifi">Настройки Wi-Fi</string>
     <string name="szs_dev">Включить опции разработчика</string>
-    <string name="szs_dev_sub">Откройте Сведения о программном обеспечении и нажмите номер сборки 7 раз.</string>
+    <string name="szs_dev_sub">Откройте «О телефоне» и нажмите «Номер сборки» 7 раз. На Samsung он в разделе «Сведения о ПО».</string>
     <string name="szs_open_about">О телефоне</string>
     <string name="szs_install">Установить Shizuku</string>
     <string name="szs_open_shizuku">Открыть Shizuku</string>

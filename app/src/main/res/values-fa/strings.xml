@@ -269,7 +269,7 @@
     <string name="szs_wifi_sub">دیباگ بی‌سیم فقط روی Wi-Fi کار می‌کند (هر شبکه‌ای، حتی بدون اینترنت).</string>
     <string name="szs_open_wifi">تنظیمات Wi-Fi</string>
     <string name="szs_dev">فعال کردن گزینه‌های توسعه‌دهنده</string>
-    <string name="szs_dev_sub">به بخش اطلاعات نرم‌افزار بروید و شماره ساخت را ۷ بار بزنید.</string>
+    <string name="szs_dev_sub">«درباره تلفن» را باز کنید و ۷ بار روی شماره ساخت بزنید. در سامسونگ در بخش اطلاعات نرم‌افزار است.</string>
     <string name="szs_open_about">درباره گوشی</string>
     <string name="szs_install">نصب Shizuku</string>
     <string name="szs_open_shizuku">باز کردن Shizuku</string>

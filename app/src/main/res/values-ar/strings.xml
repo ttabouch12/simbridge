@@ -269,7 +269,7 @@
     <string name="szs_wifi_sub">يعمل تصحيح الأخطاء اللاسلكي فقط على Wi-Fi (أي شبكة، حتى بدون إنترنت).</string>
     <string name="szs_open_wifi">إعدادات Wi-Fi</string>
     <string name="szs_dev">تفعيل خيارات المطور</string>
-    <string name="szs_dev_sub">اذهب إلى معلومات البرنامج واضغط على رقم الإصدار 7 مرات.</string>
+    <string name="szs_dev_sub">افتح «حول الهاتف» واضغط على رقم الإصدار 7 مرات. في هواتف سامسونج تجده ضمن معلومات البرنامج.</string>
     <string name="szs_open_about">حول الهاتف</string>
     <string name="szs_install">تثبيت Shizuku</string>
     <string name="szs_open_shizuku">فتح Shizuku</string>
