@@ -1,5 +1,6 @@
 package io.github.sparkcyf.voicesipagent.app
 
+import android.Manifest
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -7,7 +8,11 @@ import android.content.pm.PackageManager
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Uri
+import android.os.Build
+import android.os.PowerManager
 import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -81,6 +86,17 @@ private const val SHIZUKU_REPO = "thedjchi/Shizuku"
 /** SHA-256 of the certificate every thedjchi release is signed with. */
 private const val SHIZUKU_CERT = "947e81ed49d6cde4006bd64b94ab69e63f50074ce01451d1bf30acb14e591f37"
 
+/** Everything from Google Play in the Play edition, everything from GitHub in the other. */
+private const val PLAY_PAGE = "https://play.google.com/store/apps/details?id="
+
+/** The Play edition asks for these itself; in the GitHub edition Shizuku grants them. */
+private val PERMISSIONS = listOf(
+    Manifest.permission.POST_NOTIFICATIONS, Manifest.permission.READ_PHONE_STATE, Manifest.permission.READ_PHONE_NUMBERS,
+    Manifest.permission.CALL_PHONE, Manifest.permission.READ_CONTACTS, Manifest.permission.RECEIVE_SMS,
+    Manifest.permission.SEND_SMS, Manifest.permission.READ_SMS, Manifest.permission.RECEIVE_MMS,
+    Manifest.permission.RECEIVE_WAP_PUSH,
+).filter { it != Manifest.permission.POST_NOTIFICATIONS || Build.VERSION.SDK_INT >= 33 }
+
 /** Downloads the latest thedjchi Shizuku and opens the package installer. Throws when it isn't really theirs. */
 private fun installShizuku(ctx: Context, onProgress: (Int) -> Unit) {
     val rel = GitHubRelease.latest(SHIZUKU_REPO)
@@ -130,6 +146,12 @@ fun SetupGuidePage(rt: GatewayRuntime, onDone: () -> Unit) {
     val scope = rememberCoroutineScope()
     var download by remember { mutableStateOf<Int?>(null) }
     var failed by remember { mutableStateOf(false) }
+    fun allowed() = PERMISSIONS.all { ctx.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        // Android stops showing the question after two refusals: only the settings page is left.
+        if (!allowed()) ctx.open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + ctx.packageName)))
+        rt.runSetup(); tick++
+    }
 
     PageScaffold(stringResource(R.string.sg_title), onBack = null, actions = {
         TextButton(onDone) { Text(stringResource(R.string.sg_later)) }
@@ -144,14 +166,18 @@ fun SetupGuidePage(rt: GatewayRuntime, onDone: () -> Unit) {
         val project = { ctx.open(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/$SHIZUKU_REPO"))); Unit }
         fun confirm(name: String) = { SetupGuide.set(ctx, name); tick++; Unit }
 
-        val steps = listOf(
+        val steps = listOfNotNull(
+            if (!BuildConfig.PLAY) null else GuideStep(stringResource(R.string.sg_perms), stringResource(R.string.sg_perms_sub), allowed()) {
+                Buttons(R.string.sg_perms_btn to { ask.launch(PERMISSIONS.toTypedArray()) })
+            },
             GuideStep(stringResource(R.string.szs_wifi), stringResource(R.string.szs_wifi_sub), running || ctx.wifiUp()) {
                 Buttons(R.string.szs_open_wifi to { ctx.open(Intent(Settings.ACTION_WIFI_SETTINGS)) })
             },
-            GuideStep(stringResource(R.string.szs_install), stringResource(R.string.sg_install_sub), version != null) {
+            GuideStep(stringResource(R.string.szs_install), stringResource(if (BuildConfig.PLAY) R.string.sg_play_shizuku else R.string.sg_install_sub), version != null) {
                 val pct = download
                 if (failed) Text(stringResource(R.string.sg_install_failed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
                 if (pct != null) LinearProgressIndicator({ pct / 100f }, Modifier.fillMaxWidth())
+                else if (BuildConfig.PLAY) Buttons(R.string.sg_open_play to { ctx.open(Intent(Intent.ACTION_VIEW, Uri.parse(PLAY_PAGE + SHIZUKU))); Unit })
                 else Buttons(R.string.sg_install to {
                     download = 0; failed = false
                     scope.launch {
@@ -173,12 +199,16 @@ fun SetupGuidePage(rt: GatewayRuntime, onDone: () -> Unit) {
             GuideStep(stringResource(R.string.szs_allow), stringResource(R.string.szs_allow_sub), allowed) {
                 Buttons(R.string.szs_allow_btn to { rt.shizuku.requestPermission() })
             },
-            GuideStep(stringResource(R.string.szs_boot), stringResource(if (fork) R.string.szs_boot_sub else R.string.sg_boot_other), SetupGuide.flag(ctx, "boot")) {
+            GuideStep(stringResource(R.string.szs_boot), stringResource(if (fork) R.string.szs_boot_sub else if (BuildConfig.PLAY) R.string.sg_play_boot else R.string.sg_boot_other), SetupGuide.flag(ctx, "boot")) {
                 Buttons(*listOfNotNull(R.string.sg_boot_done to confirm("boot"), R.string.szs_open_shizuku to openShizuku,
-                    if (fork) null else R.string.sg_project to project).toTypedArray())
+                    if (fork || BuildConfig.PLAY) null else R.string.sg_project to project).toTypedArray())
+            },
+            if (!BuildConfig.PLAY) null else GuideStep(stringResource(R.string.sg_batt), stringResource(R.string.sg_batt_sub),
+                ctx.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(ctx.packageName)) {
+                Buttons(R.string.sg_batt_btn to { ctx.open(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) })
             },
             GuideStep(stringResource(R.string.sg_main_app), stringResource(R.string.sg_main_app_sub), phone || SetupGuide.flag(ctx, "main_app")) {
-                Code(GitHubRelease.apkUrl("SimBridge", currentVersion(ctx)))
+                Code(if (BuildConfig.PLAY) PLAY_PAGE + "io.github.simbridge.play" else GitHubRelease.apkUrl("SimBridge", currentVersion(ctx)))
                 Buttons(R.string.sg_installed to confirm("main_app"))
             },
             GuideStep(stringResource(R.string.pair_phone), stringResource(R.string.sg_pair_main_sub) + " " + stringResource(R.string.pairing_password), phone) {

@@ -320,4 +320,13 @@
     <string name="sg_ready_sub">Deja este teléfono encendido, con Wi-Fi o datos móviles. Puedes volver a abrir la guía desde la pantalla de inicio.</string>
     <string name="upd_beta">Versiones beta</string>
     <string name="upd_beta_n">Recibe también versiones de prueba antes. Pueden tener errores.</string>
+    <string name="sg_perms">Conceder permisos</string>
+    <string name="sg_perms_sub">SimBridge envía las llamadas y los mensajes de esta SIM, con los nombres de los contactos, a tu propio teléfono principal emparejado, también con la app cerrada. Van directamente de un teléfono a otro, cifrados. Nosotros nunca los recibimos. Para ello necesita teléfono, SMS, contactos y notificaciones.</string>
+    <string name="sg_perms_btn">Permitir</string>
+    <string name="sg_open_play">Abrir Google Play</string>
+    <string name="sg_play_shizuku">Shizuku es otra app gratuita, de RikkaApps. Permite que SimBridge transmita las llamadas sin root. Instálala desde Google Play y vuelve aquí.</string>
+    <string name="sg_play_boot">En los ajustes de Shizuku activa Iniciar al arrancar. Cuando Android pregunte por la depuración inalámbrica en tu Wi-Fi, marca «Permitir siempre en esta red». Si Shizuku se detiene tras un reinicio, ábrelo y toca Iniciar.</string>
+    <string name="sg_batt">Permite que funcione en segundo plano</string>
+    <string name="sg_batt_sub">Android detiene apps para ahorrar batería y entonces se pierden llamadas. En la lista elige SimBridge Gateway y desactiva la optimización. Haz lo mismo con Shizuku.</string>
+    <string name="sg_batt_btn">Ajustes de batería</string>
 </resources>

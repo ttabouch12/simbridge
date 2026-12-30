@@ -321,4 +321,13 @@
     <string name="sg_ready_sub">Leave this phone on, with Wi-Fi or mobile data. You can open this guide again from the home screen.</string>
     <string name="upd_beta">Beta versions</string>
     <string name="upd_beta_n">Also get test versions early. They may have bugs.</string>
+    <string name="sg_perms">Allow permissions</string>
+    <string name="sg_perms_sub">SimBridge sends the calls and texts of this SIM, with contact names, to your own paired main phone, also when the app is closed. They go directly from phone to phone, encrypted. We never receive them. For this it needs phone, SMS, contacts and notifications.</string>
+    <string name="sg_perms_btn">Allow</string>
+    <string name="sg_open_play">Open Google Play</string>
+    <string name="sg_play_shizuku">Shizuku is a separate free app by RikkaApps. It lets SimBridge carry calls without root. Install it from Google Play, then come back here.</string>
+    <string name="sg_play_boot">In Shizuku\'s settings turn on Start on boot. The next time Android asks about wireless debugging on your Wi-Fi, tick “Always allow on this network”. If Shizuku still stops after a restart, open it and tap Start.</string>
+    <string name="sg_batt">Let it run in the background</string>
+    <string name="sg_batt_sub">Android stops apps to save battery, and then calls are missed. In the list choose SimBridge Gateway and turn the optimization off. Do the same for Shizuku.</string>
+    <string name="sg_batt_btn">Battery settings</string>
 </resources>

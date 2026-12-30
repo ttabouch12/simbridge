@@ -320,4 +320,13 @@
     <string name="sg_ready_sub">Оставьте телефон включённым, с Wi-Fi или мобильными данными. Руководство можно снова открыть с главного экрана.</string>
     <string name="upd_beta">Бета-версии</string>
     <string name="upd_beta_n">Получать и тестовые версии раньше. В них могут быть ошибки.</string>
+    <string name="sg_perms">Выдайте разрешения</string>
+    <string name="sg_perms_sub">SimBridge передаёт звонки и сообщения этой SIM-карты с именами контактов на ваш собственный сопряжённый телефон, в том числе когда приложение закрыто. Они идут напрямую с телефона на телефон в зашифрованном виде. К нам они не попадают. Для этого нужны телефон, SMS, контакты и уведомления.</string>
+    <string name="sg_perms_btn">Разрешить</string>
+    <string name="sg_open_play">Открыть Google Play</string>
+    <string name="sg_play_shizuku">Shizuku — отдельное бесплатное приложение от RikkaApps. Оно позволяет SimBridge передавать звонки без root. Установите его из Google Play и вернитесь сюда.</string>
+    <string name="sg_play_boot">В настройках Shizuku включите запуск при загрузке. Когда Android спросит об отладке по Wi-Fi в вашей сети, отметьте «Всегда разрешать в этой сети». Если Shizuku после перезагрузки не запустился, откройте его и нажмите «Запустить».</string>
+    <string name="sg_batt">Разрешите работу в фоне</string>
+    <string name="sg_batt_sub">Android останавливает приложения ради экономии батареи, и звонки теряются. Выберите в списке SimBridge Gateway и отключите оптимизацию. То же сделайте для Shizuku.</string>
+    <string name="sg_batt_btn">Настройки батареи</string>
 </resources>

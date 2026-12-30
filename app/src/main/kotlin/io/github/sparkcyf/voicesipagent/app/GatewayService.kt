@@ -86,7 +86,7 @@ class GatewayService : Service() {
                 while (true) {
                     val h = runtime.health.value
                     val busy = !BatteryMode.sleepBetweenCalls(this@GatewayService) || h.session != null ||
-                        io.github.sparkcyf.voicesipagent.app.router.AdblockRouter.state != io.github.sparkcyf.voicesipagent.app.router.AdblockRouter.State.OFF
+                        !BuildConfig.PLAY && io.github.sparkcyf.voicesipagent.app.router.AdblockRouter.state != io.github.sparkcyf.voicesipagent.app.router.AdblockRouter.State.OFF
                     if (busy && foreground) acquireWakeLock() else if (!busy) releaseWakeLock()
                     kotlinx.coroutines.delay(if (busy) 5_000 else 2_000)
                 }

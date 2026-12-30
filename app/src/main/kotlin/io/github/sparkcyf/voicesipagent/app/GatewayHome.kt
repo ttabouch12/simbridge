@@ -116,14 +116,14 @@ fun HomeScreen(rt: GatewayRuntime, setTakeover: (Boolean) -> Unit, open: (GwPage
             else addresses.forEach { (label, _) -> StatusPill(stringResource(label), Status.ok()) }
         }
         GroupLabel(stringResource(R.string.controls))
-        TileGrid(listOf(
+        TileGrid(listOfNotNull(
             { m -> Tile(Icons.AutoMirrored.Rounded.PhoneForwarded, stringResource(R.string.forward_calls),
                 when { h.takeoverOffPending -> stringResource(R.string.turning_off); h.takeoverOnPending -> stringResource(R.string.turning_on)
                     cur.takeover -> stringResource(R.string.on); else -> stringResource(R.string.off) },
                 cur.takeover, m, busy = h.takeoverOffPending || h.takeoverOnPending) { setTakeover(!cur.takeover) } },
             { m -> Tile(Icons.AutoMirrored.Rounded.VolumeOff, stringResource(R.string.silent_in_call),
                 if (cur.muteEarpiece) stringResource(R.string.on) else stringResource(R.string.off), cur.muteEarpiece, m) { rt.setMuteEarpiece(!cur.muteEarpiece) } },
-            { m -> Tile(Icons.Rounded.BatterySaver, stringResource(R.string.companion_saver),
+            if (BuildConfig.PLAY) null else { m -> Tile(Icons.Rounded.BatterySaver, stringResource(R.string.companion_saver),
                 if (power) stringResource(R.string.on) else stringResource(R.string.off), power, m, enabled = shz,
                 onLongClick = { open(GwPage.POWER) }) { rt.setCompanionPower(!power) } },
             { m -> Tile(Icons.Rounded.Bedtime, stringResource(R.string.sleep_between_calls),
@@ -139,16 +139,16 @@ fun HomeScreen(rt: GatewayRuntime, setTakeover: (Boolean) -> Unit, open: (GwPage
         var beta by remember(tick) { mutableStateOf(GatewayUpdater.beta(ctx)) }
         val setBeta = { on: Boolean -> beta = on; GatewayUpdater.setBeta(ctx, on); if (on) rt.control.updateNow() }
         val isSmsApp = remember(tick) { MmsGateway.isDefaultSmsApp(ctx) }
-        Group(stringResource(R.string.more), listOf(
-            { GroupRow(Icons.Rounded.BatteryFull, stringResource(R.string.gw_power), stringResource(R.string.gw_power_sub), Tint.Green, onClick = { open(GwPage.POWER) }) },
+        Group(stringResource(R.string.more), listOfNotNull(
+            if (BuildConfig.PLAY) null else { { GroupRow(Icons.Rounded.BatteryFull, stringResource(R.string.gw_power), stringResource(R.string.gw_power_sub), Tint.Green, onClick = { open(GwPage.POWER) }) } },
             { GroupRow(Icons.Rounded.Sms, stringResource(R.string.mms_group),
                 if (isSmsApp) stringResource(R.string.mms_enabled) else stringResource(R.string.mms_disabled),
                 if (isSmsApp) Tint.Green else Tint.Orange, onClick = { openSmsRole(ctx, rt) }) },
-            { GroupRow(Icons.Rounded.SystemUpdate, stringResource(R.string.updates_row),
+            if (BuildConfig.PLAY) null else { { GroupRow(Icons.Rounded.SystemUpdate, stringResource(R.string.updates_row),
                 stringResource(R.string.updates_row_sub, currentVersion(ctx)), Tint.Blue,
-                onClick = { rt.control.updateNow(); Toast.makeText(ctx, R.string.update_checking, Toast.LENGTH_SHORT).show() }) },
-            { GroupRow(Icons.Rounded.Science, stringResource(R.string.upd_beta), stringResource(R.string.upd_beta_n), Tint.Purple, opens = false,
-                onClick = { setBeta(!beta) }, trailing = { Switch(beta, setBeta) }) },
+                onClick = { rt.control.updateNow(); Toast.makeText(ctx, R.string.update_checking, Toast.LENGTH_SHORT).show() }) } },
+            if (BuildConfig.PLAY) null else { { GroupRow(Icons.Rounded.Science, stringResource(R.string.upd_beta), stringResource(R.string.upd_beta_n), Tint.Purple, opens = false,
+                onClick = { setBeta(!beta) }, trailing = { Switch(beta, setBeta) }) } },
             { GroupRow(Icons.Rounded.Checklist, stringResource(R.string.sg_row), stringResource(R.string.sg_row_sub), Tint.Green, onClick = { open(GwPage.GUIDE) }) },
             { GroupRow(Icons.Rounded.Language, stringResource(R.string.gw_language), null, Tint.Purple, onClick = { openLanguageSettings(ctx) }) },
             { GroupRow(Icons.Rounded.History, stringResource(R.string.recent_activity), log.lastOrNull()?.substringAfter(' ')?.take(80), Tint.Orange, onClick = { showLog = true }) },
@@ -223,8 +223,8 @@ private fun PairingGroup(rt: GatewayRuntime, current: String, onIphone: () -> Un
             onClick = { qrPassword = if (current.isEmpty()) rt.resetPairing() else current; showQr = true }) } },
         if (!paired) null else { { GroupRow(Icons.Rounded.Lock, stringResource(R.string.new_key), stringResource(R.string.new_key_details), Tint.Red,
             onClick = { confirmReset = true }) } },
-        { GroupRow(Icons.Rounded.PhoneIphone, stringResource(R.string.iphone_title),
-            if (IPhoneLink.config(ctx).ready) stringResource(R.string.iphone_row_on) else stringResource(R.string.iphone_row_off), Tint.Blue, onClick = onIphone) },
+        if (BuildConfig.PLAY) null else { { GroupRow(Icons.Rounded.PhoneIphone, stringResource(R.string.iphone_title),
+            if (IPhoneLink.config(ctx).ready) stringResource(R.string.iphone_row_on) else stringResource(R.string.iphone_row_off), Tint.Blue, onClick = onIphone) } },
     ))
     if (showQr) {
         val uri = remember(qrPassword) { rt.pairing.pairingUri(qrPassword) }

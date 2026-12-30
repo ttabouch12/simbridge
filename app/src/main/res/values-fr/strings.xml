@@ -320,4 +320,13 @@
     <string name="sg_ready_sub">Laissez ce téléphone allumé, avec le Wi-Fi ou les données mobiles. Vous pouvez rouvrir ce guide depuis l\'écran d\'accueil.</string>
     <string name="upd_beta">Versions bêta</string>
     <string name="upd_beta_n">Recevez aussi les versions de test en avance. Elles peuvent contenir des bugs.</string>
+    <string name="sg_perms">Accorder les autorisations</string>
+    <string name="sg_perms_sub">SimBridge envoie les appels et SMS de cette SIM, avec les noms des contacts, à votre propre téléphone principal associé, même quand l\'appli est fermée. Ils vont directement d\'un téléphone à l\'autre, chiffrés. Nous ne les recevons jamais. Il lui faut pour cela le téléphone, les SMS, les contacts et les notifications.</string>
+    <string name="sg_perms_btn">Autoriser</string>
+    <string name="sg_open_play">Ouvrir Google Play</string>
+    <string name="sg_play_shizuku">Shizuku est une autre appli gratuite, de RikkaApps. Elle permet à SimBridge de transmettre les appels sans root. Installez-la depuis Google Play, puis revenez ici.</string>
+    <string name="sg_play_boot">Dans les réglages de Shizuku, activez le démarrage automatique. Quand Android demande d\'autoriser le débogage sans fil sur votre Wi-Fi, cochez « Toujours autoriser sur ce réseau ». Si Shizuku s\'arrête après un redémarrage, ouvrez-le et touchez Démarrer.</string>
+    <string name="sg_batt">Laisser tourner en arrière-plan</string>
+    <string name="sg_batt_sub">Android arrête des applis pour économiser la batterie et des appels sont alors manqués. Dans la liste, choisissez SimBridge Gateway et désactivez l\'optimisation. Faites de même pour Shizuku.</string>
+    <string name="sg_batt_btn">Réglages de batterie</string>
 </resources>

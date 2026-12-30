@@ -37,6 +37,22 @@ android {
         }
     }
 
+    // github: everything. play: the Google Play edition, calls and texts only. Code behind
+    // `if (!BuildConfig.PLAY)` and its libraries are not in that APK (docs/play-edition.md).
+    flavorDimensions += "store"
+    productFlavors {
+        create("github") {
+            dimension = "store"
+            buildConfigField("boolean", "PLAY", "false")
+            proguardFile("proguard-github.pro")
+        }
+        create("play") {
+            dimension = "store"
+            applicationIdSuffix = ".play"
+            buildConfigField("boolean", "PLAY", "true")
+        }
+    }
+
     // Release signing comes from ~/.gradle/gradle.properties (vsa.signing.*) or a git-ignored
     // signing.properties in the project root (never from the repo); without it the release APK is
     // built unsigned.
@@ -72,6 +88,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     lint {
         checkReleaseBuilds = false
@@ -79,6 +96,11 @@ android {
     packaging {
         resources.excludes += "META-INF/*.kotlin_module"
     }
+}
+
+androidComponents {
+    // The ad blocker's tunnel is built for every flavor; the Play edition doesn't ship it.
+    onVariants(selector().withFlavor("store" to "play")) { it.packaging.jniLibs.excludes.add("**/libhev-socks5-tunnel.so") }
 }
 
 dependencies {
@@ -99,8 +121,9 @@ dependencies {
     // QR code for pairing (Apache-2.0)
     implementation("com.google.zxing:core:3.5.3")
     // Torrent engine for the download manager (MIT); arm64 native library only, like the rest of the app.
-    implementation("org.libtorrent4j:libtorrent4j:2.1.0-39")
-    implementation("org.libtorrent4j:libtorrent4j-android-arm64:2.1.0-39")
+    "githubImplementation"("org.libtorrent4j:libtorrent4j:2.1.0-39")
+    "githubImplementation"("org.libtorrent4j:libtorrent4j-android-arm64:2.1.0-39")
+    "playCompileOnly"("org.libtorrent4j:libtorrent4j:2.1.0-39")
     implementation(libs.kotlinx.coroutines.android)
     testImplementation(libs.junit)
     testImplementation(libs.mockito.core)

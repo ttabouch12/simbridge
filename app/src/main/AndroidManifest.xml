@@ -3,13 +3,8 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Self-update from GitHub releases (Shizuku installs silently; otherwise one tap the first time). -->
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
-    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
-    <uses-permission android:name="android.permission.NEARBY_WIFI_DEVICES" android:usesPermissionFlags="neverForLocation" />
     <uses-permission android:name="android.permission.READ_PHONE_NUMBERS" />
     <uses-permission android:name="android.permission.RECEIVE_SMS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
@@ -23,19 +18,10 @@
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
     <uses-permission android:name="android.permission.CALL_PHONE" />
     <uses-permission android:name="android.permission.VIBRATE" />
-    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
-    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.RECEIVE_MMS" />
     <uses-permission android:name="android.permission.RECEIVE_WAP_PUSH" />
     <uses-permission android:name="android.permission.READ_SMS" />
-    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" tools:ignore="ScopedStorage" />
 
-    <!-- App names in the data usage breakdown. -->
-    <queries>
-        <intent><action android:name="android.intent.action.MAIN" /></intent>
-    </queries>
 
     <application
         android:name=".GatewayApp"
@@ -81,11 +67,6 @@
             </intent-filter>
         </service>
 
-        <service android:name=".DirectPcmService" android:exported="false"
-            android:foregroundServiceType="specialUse">
-            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="USB ADB call audio test transport" />
-        </service>
 
         <service
             android:name=".GatewayService"
@@ -147,15 +128,6 @@
         <receiver android:name=".MmsResultReceiver" android:exported="false" />
         <receiver android:name=".GatewayWatchdog" android:exported="false" />
         <service
-            android:name=".AppNotifications"
-            android:exported="true"
-            android:label="SimBridge"
-            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
-            <intent-filter>
-                <action android:name="android.service.notification.NotificationListenerService" />
-            </intent-filter>
-        </service>
-        <service
             android:name=".RespondViaMessageService"
             android:exported="true"
             android:permission="android.permission.SEND_RESPOND_VIA_MESSAGE">
@@ -191,11 +163,6 @@
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/mms_paths" />
         </provider>
 
-        <!-- adb-only control channel: DUMP is held by the shell user but not by ordinary apps. -->
-        <receiver
-            android:name=".AdbControlReceiver"
-            android:exported="true"
-            android:permission="android.permission.DUMP" />
 
         <provider
             android:name="rikka.shizuku.ShizukuProvider"
@@ -208,6 +175,5 @@
         <meta-data
             android:name="moe.shizuku.client.V3_SUPPORT"
             android:value="true" />
-        <receiver android:name=".GatewayUpdateReceiver" android:exported="false" />
     </application>
 </manifest>

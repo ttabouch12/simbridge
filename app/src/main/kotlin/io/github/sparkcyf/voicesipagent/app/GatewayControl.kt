@@ -54,11 +54,49 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
 
     // ------------------------------------------------------------ incoming from the phone
 
+    /** Calls and texts: what every edition does. Everything else in [handle] is not in the Play edition. */
+    private fun handleCore(op: String, o: JSONObject, from: java.net.InetSocketAddress?): Boolean {
+        when (op) {
+            "block-rules" -> saveRules(o)
+            "mms-send" -> MmsGateway.sendFromPhone(app, o) { st, detail -> o.optString("ref").ifBlank { null }?.let { smsStatus(it, st, detail) } }
+            "contacts" -> ContactNames.importFromPhone(app, o.optJSONArray("list"))
+            // A main phone asks for a test call (rings all main phones, echoes the mic) after a delay,
+            // so its owner can lock the screen first. No second SIM needed.
+            "test-call" -> android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(
+                { rt.testCall("+905550000002") }, o.optInt("delay", 10).coerceIn(0, 60) * 1000L)
+            "contacts-get" -> rt.worker {
+                val all = ContactNames.everyNumber(app)
+                val parts = all.chunked(300).ifEmpty { listOf(emptyList()) }
+                parts.forEachIndexed { i, part ->
+                    send(JSONObject().put("op", "contacts-list").put("part", i).put("of", parts.size)
+                        .put("list", JSONArray(part.map { (name, n) -> JSONObject().put("name", name).put("n", n) })), from)
+                }
+            }
+            // A main phone asks for older texts of one conversation (it keeps only recent ones).
+            "history" -> rt.worker {
+                val limit = o.optInt("limit", 40).coerceIn(1, 100)
+                val items = smsHistory(o.optString("addr"), o.optLong("before", Long.MAX_VALUE), limit)
+                val parts = items.chunked(20).ifEmpty { listOf(emptyList()) }
+                parts.forEachIndexed { i, part ->
+                    send(JSONObject().put("op", "history-part").put("addr", o.optString("addr")).put("part", i).put("of", parts.size)
+                        .put("more", items.size >= limit).put("items", JSONArray(part)), from)
+                }
+            }
+            "status" -> send(status(), from)
+            // A main phone read a conversation: tell every main phone, so the others drop its notification.
+            "read" -> send(JSONObject().put("op", "read").put("key", o.optString("key").take(200)))
+            "audit" -> send(JSONObject().put("op", "audit").put("list", Audit.recent(app)), from)
+            else -> return false
+        }
+        return true
+    }
+
     fun handle(json: String, from: java.net.InetSocketAddress? = null) {
         val o = runCatching { JSONObject(json) }.getOrNull() ?: return
         val op = o.optString("op")
         if (op in AUDITED) Audit.note(app, op + (o.optString("action").ifBlank { "" }.let { if (it.isEmpty()) "" else " $it" }) +
             (if (o.has("on")) (if (o.optBoolean("on")) " on" else " off") else ""), from?.address?.hostAddress)
+        if (handleCore(op, o, from) || BuildConfig.PLAY) return
         when (op) {
             "apps" -> rt.worker { send(JSONObject().put("op", "apps").put("list", launchableApps()).put("chosen", JSONArray(AppNotifications.chosen(app).toList())), from) }
             "notif-apps" -> rt.worker {
@@ -97,15 +135,11 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
             }
             "data-limit" -> { prefs.edit().putFloat("data_limit_gb", o.optDouble("gb", 0.0).toFloat()).putInt("data_warned", 0).apply(); send(status(), from) }
             "proxy" -> { prefs.edit().putBoolean("proxy_on", o.optBoolean("on")).apply(); applyProxy(); send(status(), from) }
-            "audit" -> send(JSONObject().put("op", "audit").put("list", Audit.recent(app)), from)
             "charge-limit" -> rt.worker {
                 privileged("charge-limit", o.optString("value", "off"))
                 send(status(), from)
             }
             "report" -> prefs.edit().putBoolean("daily_report", o.optBoolean("on", true)).apply()
-            "status" -> send(status(), from)
-            // A main phone read a conversation: tell every main phone, so the others drop its notification.
-            "read" -> send(JSONObject().put("op", "read").put("key", o.optString("key").take(200)))
             "ussd" -> ussd(o.optString("code"), o.optInt("sim", 0).takeIf { it > 0 }, from)
             "ussd-reply" -> rt.worker { ussdReply("", privilegedRaw("ussd-reply", o.optString("text").take(40)), from) }
             "ussd-cancel" -> rt.worker { privilegedRaw("ussd-cancel", "") }
@@ -116,8 +150,6 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
                 }.onFailure { AppLog.w("speed test: ${it.message}") }
             }
             "control" -> control(o.optString("action"), o.optBoolean("on", true), from)
-            "block-rules" -> saveRules(o)
-            "mms-send" -> MmsGateway.sendFromPhone(app, o) { st, detail -> o.optString("ref").ifBlank { null }?.let { smsStatus(it, st, detail) } }
             "sms-app" -> smsApp(o.optBoolean("on", true))
             "network-mode" -> {
                 val slot = o.optInt("sim", 1)
@@ -134,11 +166,6 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
             }
             "locate" -> locate(from)
             "voicemail" -> { prefs.edit().putInt("no_answer_sec", o.optInt("seconds").coerceIn(0, 120)).apply(); send(status(), from) }
-            "contacts" -> ContactNames.importFromPhone(app, o.optJSONArray("list"))
-            // A main phone asks for a test call (rings all main phones, echoes the mic) after a delay,
-            // so its owner can lock the screen first. No second SIM needed.
-            "test-call" -> android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(
-                { rt.testCall("+905550000002") }, o.optInt("delay", 10).coerceIn(0, 60) * 1000L)
             // A main phone asks the SIM phone to update SimBridge Gateway now.
             "self-update" -> {
                 // Only ever turns beta on: "off" here just means the main phone isn't a tester. "update-channel" turns it off.
@@ -150,24 +177,6 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
                 GatewayUpdater.setBeta(app, o.optBoolean("beta"))
                 send(status(), from)
                 if (o.optBoolean("beta")) updateNow()
-            }
-            "contacts-get" -> rt.worker {
-                val all = ContactNames.everyNumber(app)
-                val parts = all.chunked(300).ifEmpty { listOf(emptyList()) }
-                parts.forEachIndexed { i, part ->
-                    send(JSONObject().put("op", "contacts-list").put("part", i).put("of", parts.size)
-                        .put("list", JSONArray(part.map { (name, n) -> JSONObject().put("name", name).put("n", n) })), from)
-                }
-            }
-            // A main phone asks for older texts of one conversation (it keeps only recent ones).
-            "history" -> rt.worker {
-                val limit = o.optInt("limit", 40).coerceIn(1, 100)
-                val items = smsHistory(o.optString("addr"), o.optLong("before", Long.MAX_VALUE), limit)
-                val parts = items.chunked(20).ifEmpty { listOf(emptyList()) }
-                parts.forEachIndexed { i, part ->
-                    send(JSONObject().put("op", "history-part").put("addr", o.optString("addr")).put("part", i).put("of", parts.size)
-                        .put("more", items.size >= limit).put("items", JSONArray(part)), from)
-                }
             }
             // A main phone starts a photo / file backup to this phone (Wi-Fi, charging).
             "backup-start" -> rt.worker {
@@ -398,36 +407,15 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
         o.put("powerSaver", rt.companionPower.value).put("quiet", rt.quietFlags.value)
         o.put("uptimeMin", SystemClock.elapsedRealtime() / 60_000)
         o.put("version", runCatching { app.packageManager.getPackageInfo(app.packageName, 0).versionName }.getOrNull() ?: "")
-        o.put("hotspot", hotspotOn())
-        privilegedRaw("softap-info", "").takeUnless { it.startsWith("error") }?.split(',')?.let {
-            o.put("apBand", it[0].toIntOrNull() ?: 0).put("apChannel", it.getOrNull(1)?.toIntOrNull() ?: 0)
-        }
-        o.put("offload", privilegedRaw("tether-offload-get", "") != "off")
-        privilegedRaw("charge-limit-get", "").takeUnless { it.startsWith("error") }?.let { o.put("chargeLimit", it) }
-        o.put("dailyReport", prefs.getBoolean("daily_report", true))
-        o.put("beta", GatewayUpdater.beta(app))
-        o.put("smartHotspot", prefs.getBoolean("smart_hotspot", false))
-        o.put("night", JSONObject().put("on", prefs.getBoolean("night_on", false)).put("start", prefs.getInt("night_start", 60))
-            .put("end", prefs.getInt("night_end", 420)).put("data", prefs.getBoolean("night_data", true)).put("saver", prefs.getBoolean("night_saver", true)))
-        o.put("dataLimitGb", prefs.getFloat("data_limit_gb", 0f).toDouble())
-        o.put("proxy", HttpProxy.running).put("proxyPort", HttpProxy.PORT)
         o.put("phones", JSONArray(rt.sipAgent?.phoneAddresses ?: emptyList<String>()))
         ownWifi()?.let { o.put("wifi", it) }
-        o.put("vmOn", voicemailOn).put("screenMode", screenMode).put("greeting", greeting).put("screenPrompt", screenPrompt)
         o.put("smsApp", MmsGateway.isDefaultSmsApp(app))
-        o.put("noAnswerSec", noAnswerSec)
-        o.put("btBackup", prefs.getBoolean("bt_backup", false))
-        o.put("wifiDirect", directEnabled()).put("directUp", directOurs())
-        o.put("risks", risks)
-        o.put("smartNet", prefs.getBoolean("smart_net", false))
-        direct.lastError?.let { o.put("directError", it) }
         if (hasPhoneState()) runCatching { app.getSystemService(TelephonyManager::class.java).voiceMailNumber }.getOrNull()?.let { o.put("voicemail", it) }
         o.put("model", "${android.os.Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${android.os.Build.MODEL}")
         // Marketing name ("Galaxy A56 5G") for the phone picture on the dashboard.
         runCatching { android.provider.Settings.Global.getString(app.contentResolver, "device_name") }.getOrNull()?.let { o.put("deviceName", it) }
         o.put("android", android.os.Build.VERSION.RELEASE)
-        dataUsage()?.let { (today, month) -> o.put("dataToday", today).put("dataMonth", month) }
-        o.put("clients", hotspotClients())
+        if (!BuildConfig.PLAY) putExtras(o)
         val tm = app.getSystemService(TelephonyManager::class.java)
         o.put("dataOn", runCatching { tm.isDataEnabled }.getOrDefault(false))
         o.put("sims", JSONArray().apply { Sims.list(app).forEach { s ->
@@ -441,9 +429,35 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
                 .put("roaming", runCatching { t.isNetworkRoaming }.getOrDefault(false))
                 .put("number", ownNumber(app, s.subId) ?: "")
                 .put("esim", s.esim)
-                .put("mode", rt.shizuku.service?.let { svc -> runCatching { svc.remoteAction("network-mode-get", "${s.slot - 1}") }.getOrNull() } ?: ""))
+                .put("mode", if (BuildConfig.PLAY) "" else rt.shizuku.service?.let { svc -> runCatching { svc.remoteAction("network-mode-get", "${s.slot - 1}") }.getOrNull() } ?: ""))
         } })
         return o
+    }
+
+    /** State of everything the Play edition doesn't have. */
+    private fun putExtras(o: JSONObject) {
+        o.put("hotspot", hotspotOn())
+        privilegedRaw("softap-info", "").takeUnless { it.startsWith("error") }?.split(',')?.let {
+            o.put("apBand", it[0].toIntOrNull() ?: 0).put("apChannel", it.getOrNull(1)?.toIntOrNull() ?: 0)
+        }
+        o.put("offload", privilegedRaw("tether-offload-get", "") != "off")
+        privilegedRaw("charge-limit-get", "").takeUnless { it.startsWith("error") }?.let { o.put("chargeLimit", it) }
+        o.put("dailyReport", prefs.getBoolean("daily_report", true))
+        o.put("beta", GatewayUpdater.beta(app))
+        o.put("smartHotspot", prefs.getBoolean("smart_hotspot", false))
+        o.put("night", JSONObject().put("on", prefs.getBoolean("night_on", false)).put("start", prefs.getInt("night_start", 60))
+            .put("end", prefs.getInt("night_end", 420)).put("data", prefs.getBoolean("night_data", true)).put("saver", prefs.getBoolean("night_saver", true)))
+        o.put("dataLimitGb", prefs.getFloat("data_limit_gb", 0f).toDouble())
+        o.put("proxy", HttpProxy.running).put("proxyPort", HttpProxy.PORT)
+        o.put("vmOn", voicemailOn).put("screenMode", screenMode).put("greeting", greeting).put("screenPrompt", screenPrompt)
+        o.put("noAnswerSec", noAnswerSec)
+        o.put("btBackup", prefs.getBoolean("bt_backup", false))
+        o.put("wifiDirect", directEnabled()).put("directUp", directOurs())
+        o.put("risks", risks)
+        o.put("smartNet", prefs.getBoolean("smart_net", false))
+        direct.lastError?.let { o.put("directError", it) }
+        dataUsage()?.let { (today, month) -> o.put("dataToday", today).put("dataMonth", month) }
+        o.put("clients", hotspotClients())
     }
 
     /** Mobile data used today and this month (bytes), or null without usage access. */
@@ -670,7 +684,7 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
     }
 
     /** "Check for updates" on the SIM phone itself. */
-    fun updateNow() = GatewayUpdater.check(app, force = true, privileged = { a, x -> rt.shizuku.service?.let { privilegedRaw(a, x) } }) { rt.alerts.post(GatewayAlertKind.UPDATE, it) }
+    fun updateNow() = if (BuildConfig.PLAY) Unit else GatewayUpdater.check(app, force = true, privileged = { a, x -> rt.shizuku.service?.let { privilegedRaw(a, x) } }) { rt.alerts.post(GatewayAlertKind.UPDATE, it) }
 
     /** The same switches the main phone has (hotspot, mobile-data, find, restart), for text commands. */
     fun remoteSwitch(action: String, on: Boolean) = rt.worker { control(action, on) }
@@ -752,9 +766,9 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
     // ------------------------------------------------------------ voicemail and call screening
 
     val prompts = Prompts(app)
-    val voicemailOn: Boolean get() = prefs.getBoolean("vm_on", false)
+    val voicemailOn: Boolean get() = !BuildConfig.PLAY && prefs.getBoolean("vm_on", false)
     /** 0 off, 1 numbers not in contacts (and hidden ones), 2 hidden numbers only. */
-    val screenMode: Int get() = prefs.getInt("screen_mode", 0)
+    val screenMode: Int get() = if (BuildConfig.PLAY) 0 else prefs.getInt("screen_mode", 0)
     val greeting: String get() = prefs.getString("vm_greeting", null)
         ?: "Hello. I can't take your call right now. Please leave a message after the tone."
     val screenPrompt: String get() = prefs.getString("screen_prompt", null)
@@ -874,6 +888,7 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
     fun housekeepingNow() = rt.worker { runCatching { housekeeping() }.onFailure { AppLog.w("housekeeping: ${it.message}") } }
 
     private fun housekeeping() {
+        if (BuildConfig.PLAY) { BatteryInfo.read(app)?.let { BatteryMeter.sample(app, it.charging) }; checkInternet(); return }
         directTick()
         runCatching { checkRisks() }
         runCatching { smartNet() }
@@ -1006,7 +1021,7 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
     private fun directActive() = directOurs() || System.currentTimeMillis() - directStarting < 20_000
 
     /** Every 20 s (and from housekeeping): reads the group state, then decides on the worker. */
-    fun directTick() = main.post { direct.refresh { rt.worker { runCatching { directDecide() }.onFailure { AppLog.w("direct link: ${it.message}") } } } }
+    fun directTick(): Any = if (BuildConfig.PLAY) Unit else main.post { direct.refresh { rt.worker { runCatching { directDecide() }.onFailure { AppLog.w("direct link: ${it.message}") } } } }
 
     private fun directLoop() {
         main.postDelayed({ directTick(); directLoop() }, 20_000)
@@ -1089,16 +1104,16 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
 
     /** Called once when the gateway starts. */
     fun start() {
-        applyProxy()
         loop()
-        directLoop()
+        if (!BuildConfig.PLAY) { applyProxy(); directLoop() }
         GatewayWake.schedule(app)
-        prompts.prepare(greeting); prompts.prepare(screenPrompt)
+        if (!BuildConfig.PLAY) { prompts.prepare(greeting); prompts.prepare(screenPrompt) }
         scheduleReport()
         if (prefs.getBoolean("crashed", false)) {
             prefs.edit().putBoolean("crashed", false).apply()
             rt.alerts.post(GatewayAlertKind.RESTART, "♻️ SimBridge on the SIM phone stopped unexpectedly and restarted itself.")
         }
+        if (BuildConfig.PLAY) return
         watchWifiLoss()
         // After a restart away from every saved place: make sure the main phone can reach us.
         main.postDelayed({ rt.worker { hotspotIfNoWifi("started without Wi-Fi") } }, 45_000)

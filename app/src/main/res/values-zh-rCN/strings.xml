@@ -320,4 +320,13 @@
     <string name="sg_ready_sub">请让这部手机保持开机并连接 Wi-Fi 或移动数据。可从主屏幕再次打开本向导。</string>
     <string name="upd_beta">测试版</string>
     <string name="upd_beta_n">提前获取测试版本，可能存在问题。</string>
+    <string name="sg_perms">授予权限</string>
+    <string name="sg_perms_sub">SimBridge 会把这张 SIM 卡的来电和短信（含联系人姓名）发送到你自己配对的主手机，应用关闭时也会发送。数据加密后直接在两部手机之间传输，我们永远收不到。为此需要电话、短信、通讯录和通知权限。</string>
+    <string name="sg_perms_btn">允许</string>
+    <string name="sg_open_play">打开 Google Play</string>
+    <string name="sg_play_shizuku">Shizuku 是 RikkaApps 的另一款免费应用，让 SimBridge 无需 root 即可传送通话。请从 Google Play 安装，然后回到这里。</string>
+    <string name="sg_play_boot">在 Shizuku 设置中开启“开机启动”。当系统询问是否在你的 Wi-Fi 上允许无线调试时，勾选“在此网络上始终允许”。如果重启后 Shizuku 仍停止，请打开它并点“启动”。</string>
+    <string name="sg_batt">允许后台运行</string>
+    <string name="sg_batt_sub">Android 会为省电而停止应用，导致漏接来电。请在列表中选择 SimBridge Gateway 并关闭优化，对 Shizuku 也这样做。</string>
+    <string name="sg_batt_btn">电池设置</string>
 </resources>

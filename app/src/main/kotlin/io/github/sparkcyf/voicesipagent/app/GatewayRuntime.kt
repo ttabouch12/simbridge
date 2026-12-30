@@ -132,10 +132,10 @@ class GatewayRuntime private constructor(context: Context) {
 
     val shizuku = ShizukuConnector(app) { AppLog.i(it) }
     /** Ad blocking for hotspot devices: idle unless switched on from the main phone. */
-    private val adblock = runCatching { io.github.sparkcyf.voicesipagent.app.router.AdblockRouter.init(app) { shizuku.service } }
+    private val adblock = runCatching { if (!BuildConfig.PLAY) io.github.sparkcyf.voicesipagent.app.router.AdblockRouter.init(app) { shizuku.service } }
         .onFailure { AppLog.w("adblock init: ${it.message}") }
     /** Download manager and SMS forwarding: idle until used from the main phone. */
-    private val extras = runCatching { io.github.sparkcyf.voicesipagent.app.dl.Downloads.init(app); SmsForward.start(app) }
+    private val extras = runCatching { if (!BuildConfig.PLAY) { io.github.sparkcyf.voicesipagent.app.dl.Downloads.init(app); SmsForward.start(app) } }
         .onFailure { AppLog.w("downloads init: ${it.message}") }
     // Cellular audio opens at the rate the phone link negotiated: 16 kHz for HD voice (L16), else 8 kHz.
     private fun audioFormat() = when {
@@ -230,7 +230,7 @@ class GatewayRuntime private constructor(context: Context) {
         cellular.onUnofferedCall = { number, sim ->
             if (_health.value.takeover) {
                 control.callEvent("missed", number, sim)
-                runCatching { SmsForward.onMissedCall(app, number, sim) }
+                if (!BuildConfig.PLAY) runCatching { SmsForward.onMissedCall(app, number, sim) }
             }
         }
         cellular.onUnseenCall = { control.callNotSeen() }
@@ -670,6 +670,7 @@ class GatewayRuntime private constructor(context: Context) {
     }
 
     private fun startIphone(local: SipUserAgent) {
+        if (BuildConfig.PLAY) return
         val c = IPhoneLink.config(app)
         if (!c.ready) return
         runCatching {
@@ -884,7 +885,7 @@ class GatewayRuntime private constructor(context: Context) {
         if (s.outbound == null) return
         if (!reached && s.connectedAtMs == null && s.inbound.endCause != io.github.sparkcyf.voicesipagent.voice.HangupCause.ANSWERED_ELSEWHERE) {
             control.callEvent("missed", s.inbound.remote.number, s.inbound.remote.sim)
-            runCatching { SmsForward.onMissedCall(app, s.inbound.remote.number, s.inbound.remote.sim) }
+            if (!BuildConfig.PLAY) runCatching { SmsForward.onMissedCall(app, s.inbound.remote.number, s.inbound.remote.sim) }
         }
     }
 
@@ -1060,13 +1061,13 @@ class GatewayRuntime private constructor(context: Context) {
 
     fun forwardSms(from: String?, text: String, subId: Int? = null) = worker.execute {
         // "SB <PIN> …" texts control this phone and are not relayed.
-        if (runCatching { SmsCommands.handle(app, from, text, control) }.getOrDefault(false)) return@execute
+        if (!BuildConfig.PLAY && runCatching { SmsCommands.handle(app, from, text, control) }.getOrDefault(false)) return@execute
         val s = sip
         val sim = if (subId != null && Sims.dual(app)) Sims.slotForSubId(app, subId) else null
         // One id per received text, kept on every resend: the main phone drops copies it already has
         // (a reply lost on the Wi-Fi made the old gateway resend texts that had arrived).
         val id = "g" + java.util.UUID.randomUUID().toString().replace("-", "").take(20)
-        runCatching { SmsForward.onSms(app, from, text, sim) }
+        if (!BuildConfig.PLAY) runCatching { SmsForward.onSms(app, from, text, sim) }
         runCatching { textToIphone(from ?: "", text) }
         // Kept and resent on the next registration unless a phone confirms it.
         val sent = s is SipUserAgent && s.sendMessage(from, text, ContactNames.lookup(app, from), TextMeta(ref = id, sim = sim)) { ok ->
