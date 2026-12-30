@@ -1094,8 +1094,8 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
         main.postDelayed({ rt.worker { hotspotIfNoWifi("started without Wi-Fi") } }, 45_000)
     }
 
-    /** "Hotspot when Wi-Fi is lost" is on (the Places switch) and at least one place is saved. */
-    private fun autoHotspot(): Boolean = runCatching {
+    /** "Hotspot only when needed" is on, or the Places switch with at least one place saved. */
+    private fun autoHotspot(): Boolean = prefs.getBoolean("smart_hotspot", false) || runCatching {
         val p = JSONObject(prefs.getString("places", "{}")!!)
         p.optBoolean("auto", true) && (p.optJSONArray("list")?.length() ?: 0) > 0
     }.getOrDefault(false)

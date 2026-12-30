@@ -1,5 +1,12 @@
 # Changelog
 
+## SimBridge 2.13.1
+
+- Fixed: the *Scan code* button closed the main app instead of opening the scanner (#35). Offline
+  translation and suggested replies had the same problem.
+- *Hotspot only when needed* now also turns the SIM phone's hotspot on when Wi-Fi is gone if you
+  haven't saved a home or work Wi-Fi (#34).
+
 ## SimBridge 2.13.0
 
 The main changes since 2.12.0. Details are in the beta sections below. Update both apps.
