@@ -34,6 +34,6 @@ sip-pjsua2/src/.generated-stage.*/
 .DS_Store
 .kotlin/
 
-# Signed APKs live only on publish/* branches.
+# Signed APKs are attached to releases, never committed.
 release-files/
 gradle.log

@@ -18,21 +18,17 @@ is **encrypted** (TLS + SRTP) and locked to the phones you paired with a QR code
 
 It also works beyond one Android phone: **iPhones and computers** can use the SIM through Linphone or
 any SIP app, texts open in a **browser on your computer**, several main phones can ring at once, and
-a VPN (Tailscale / WireGuard) makes it work **away from home**. Available in English, Arabic, Farsi,
-French, Russian, Spanish and Turkish.
-
-**New in 2.1:** tabs and the SIM phone dashboard, SIP apps (iPhone, PC), texts in a browser, carrier
-voicemail, an audio self-test, 7 languages, a Google-free build, and no more lost texts while the main
-phone is away. See the [changelog](CHANGELOG.md).
+a VPN (Tailscale / WireGuard) makes it work **away from home**. Available in English, Arabic,
+Chinese, Farsi, French, Russian, Spanish and Turkish.
 
 Talking to someone in another language? **Live call translation** shows the caller's words in your
 language in a floating window during the call, and can speak your words to them in theirs: 19
 languages, free cloud engines or fully on-device.
 
 [**⬇ Download the latest release**](../../releases/latest) ·
-[Get it with Obtainium](docs/stores/README.md#obtainium-works-now) ·
+[Get it with Obtainium](docs/stores/README.md#obtainium) ·
 [Compatibility list](docs/COMPATIBILITY.md) ·
-[How it works](#how-it-works) · [Setup](#setup) · [Tablets](#tablets) · [Call translation](#call-translation) · [FAQ & troubleshooting](#troubleshooting) ·
+[How it works](#how-it-works) · [Setup](#setup) · [Changelog](CHANGELOG.md) · [Tablets](#tablets) · [Call translation](#call-translation) · [FAQ & troubleshooting](#troubleshooting) ·
 [Disclaimer](DISCLAIMER.md)
 
 <p align="center">
@@ -173,7 +169,7 @@ From the [latest release](../../releases/latest):
 | `SimBridge-<version>.apk` | the **main phone** |
 | `SimBridge-FOSS-<version>.apk` | the **main phone**, without any Google code (pair with the camera app) |
 
-Also on [Obtainium, IzzyOnDroid, F-Droid, Yuki and Orion Store](docs/stores/README.md).
+To get updates automatically, add the repository to [Obtainium](docs/stores/README.md#obtainium).
 
 Also needed on the **SIM phone**: **Shizuku**, either of:
 - [Shizuku by thedjchi](https://github.com/thedjchi/Shizuku/releases) (**recommended**: adds *start on
@@ -500,8 +496,8 @@ SimBridge stands on the work of others. Thank you to:
 - **[fast.com](https://fast.com)** by Netflix, used by the speed test.
 - Android Jetpack (Compose, Material 3, Material Icons) and Kotlin coroutines.
 
-The full upstream commit history is kept in this repository. Upstream READMEs and docs are in
-[`docs/upstream/`](docs/upstream) and [`docs/`](docs). See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
+The full upstream commit history is kept in this repository. The upstream READMEs and docs are still in the
+[2.13.1 source](https://github.com/ttabouch12/simbridge/tree/v2.13.1/docs). See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
 for licenses.
 
 ## AI use
