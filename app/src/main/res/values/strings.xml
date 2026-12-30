@@ -312,7 +312,7 @@
     <string name="sg_wd">Turn on Wireless debugging</string>
     <string name="sg_wd_sub">Open the page, turn the switch on and accept the question.</string>
     <string name="sg_pair">Pair and start Shizuku</string>
-    <string name="sg_pair_sub">1. In Shizuku tap Pairing and allow notifications.\n2. In Wireless debugging tap “Pair device with pairing code”.\n3. Pull down the notifications and type the 6 digits into Shizuku\'s notification.\n4. Back in Shizuku tap Start.</string>
+    <string name="sg_pair_sub">1. In Shizuku tap Pairing and allow notifications and nearby devices.\n2. In Wireless debugging tap “Pair device with pairing code”.\n3. Pull down the notifications and type the 6 digits into Shizuku\'s notification.\n4. Back in Shizuku tap Start.</string>
     <string name="sg_boot_other">Your Shizuku may not start by itself after a restart. The version by thedjchi can. To switch, uninstall yours first, then come back here.</string>
     <string name="sg_boot_done">Done</string>
     <string name="sg_main_app">Install SimBridge on your main phone</string>

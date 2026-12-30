@@ -311,7 +311,7 @@
     <string name="sg_wd">Activa la depuración inalámbrica</string>
     <string name="sg_wd_sub">Abre la página, activa el interruptor y acepta la pregunta.</string>
     <string name="sg_pair">Empareja e inicia Shizuku</string>
-    <string name="sg_pair_sub">1. En Shizuku toca Emparejamiento y permite las notificaciones.\n2. En Depuración inalámbrica toca «Vincular dispositivo con código».\n3. Baja las notificaciones y escribe los 6 dígitos en la notificación de Shizuku.\n4. Vuelve a Shizuku y toca Iniciar.</string>
+    <string name="sg_pair_sub">1. En Shizuku toca Emparejamiento y permite las notificaciones y los dispositivos cercanos.\n2. En Depuración inalámbrica toca «Vincular dispositivo con código».\n3. Baja las notificaciones y escribe los 6 dígitos en la notificación de Shizuku.\n4. Vuelve a Shizuku y toca Iniciar.</string>
     <string name="sg_boot_other">Tu Shizuku puede no arrancar solo tras un reinicio. La versión de thedjchi sí puede. Para cambiar, desinstala primero la tuya y vuelve aquí.</string>
     <string name="sg_boot_done">Hecho</string>
     <string name="sg_main_app">Instala SimBridge en tu teléfono principal</string>

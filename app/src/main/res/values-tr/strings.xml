@@ -312,7 +312,7 @@ Metinler Linphone sohbetleri olarak gelir.</string>
     <string name="sg_wd">Kablosuz hata ayıklamayı aç</string>
     <string name="sg_wd_sub">Sayfayı aç, anahtarı aç ve soruyu onayla.</string>
     <string name="sg_pair">Shizuku\'yu eşleştir ve başlat</string>
-    <string name="sg_pair_sub">1. Shizuku\'da Eşleştirme\'ye dokun ve bildirimlere izin ver.\n2. Kablosuz hata ayıklamada “Cihazı eşleme koduyla eşle”ye dokun.\n3. Bildirimleri aşağı çek ve 6 haneyi Shizuku\'nun bildirimine yaz.\n4. Shizuku\'ya dönüp Başlat\'a dokun.</string>
+    <string name="sg_pair_sub">1. Shizuku\'da Eşleştirme\'ye dokun ve bildirimlere ve yakındaki cihazlara izin ver.\n2. Kablosuz hata ayıklamada “Cihazı eşleme koduyla eşle”ye dokun.\n3. Bildirimleri aşağı çek ve 6 haneyi Shizuku\'nun bildirimine yaz.\n4. Shizuku\'ya dönüp Başlat\'a dokun.</string>
     <string name="sg_boot_other">Yüklü Shizuku yeniden başlatmadan sonra kendiliğinden açılmayabilir. thedjchi sürümü açılabilir. Geçmek için önce seninkini kaldır, sonra buraya dön.</string>
     <string name="sg_boot_done">Tamam</string>
     <string name="sg_main_app">Ana telefonuna SimBridge\'i yükle</string>

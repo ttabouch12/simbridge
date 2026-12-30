@@ -311,7 +311,7 @@
     <string name="sg_wd">Activer le débogage sans fil</string>
     <string name="sg_wd_sub">Ouvrez la page, activez l\'interrupteur et acceptez la question.</string>
     <string name="sg_pair">Associer et démarrer Shizuku</string>
-    <string name="sg_pair_sub">1. Dans Shizuku, touchez Association et autorisez les notifications.\n2. Dans Débogage sans fil, touchez « Associer l\'appareil avec un code ».\n3. Déroulez les notifications et saisissez les 6 chiffres dans celle de Shizuku.\n4. De retour dans Shizuku, touchez Démarrer.</string>
+    <string name="sg_pair_sub">1. Dans Shizuku, touchez Association et autorisez les notifications et les appareils à proximité.\n2. Dans Débogage sans fil, touchez « Associer l\'appareil avec un code ».\n3. Déroulez les notifications et saisissez les 6 chiffres dans celle de Shizuku.\n4. De retour dans Shizuku, touchez Démarrer.</string>
     <string name="sg_boot_other">Votre Shizuku ne démarre peut-être pas tout seul après un redémarrage. La version de thedjchi le peut. Pour changer, désinstallez d\'abord la vôtre, puis revenez ici.</string>
     <string name="sg_boot_done">Fait</string>
     <string name="sg_main_app">Installer SimBridge sur votre téléphone principal</string>

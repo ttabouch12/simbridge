@@ -311,7 +311,7 @@
     <string name="sg_wd">开启无线调试</string>
     <string name="sg_wd_sub">打开该页面，开启开关并确认提示。</string>
     <string name="sg_pair">配对并启动 Shizuku</string>
-    <string name="sg_pair_sub">1. 在 Shizuku 中点“配对”，并允许通知。\n2. 在无线调试中点“使用配对码配对设备”。\n3. 下拉通知栏，在 Shizuku 的通知里输入 6 位数字。\n4. 回到 Shizuku，点“启动”。</string>
+    <string name="sg_pair_sub">1. 在 Shizuku 中点“配对”，并允许通知和附近设备。\n2. 在无线调试中点“使用配对码配对设备”。\n3. 下拉通知栏，在 Shizuku 的通知里输入 6 位数字。\n4. 回到 Shizuku，点“启动”。</string>
     <string name="sg_boot_other">你的 Shizuku 可能不会在重启后自动启动，thedjchi 的版本可以。要更换，请先卸载现有版本，再回到这里。</string>
     <string name="sg_boot_done">完成</string>
     <string name="sg_main_app">在主手机上安装 SimBridge</string>

@@ -311,7 +311,7 @@
     <string name="sg_wd">تفعيل تصحيح الأخطاء اللاسلكي</string>
     <string name="sg_wd_sub">افتح الصفحة وشغّل المفتاح ووافق على السؤال.</string>
     <string name="sg_pair">إقران Shizuku وتشغيله</string>
-    <string name="sg_pair_sub">1. في Shizuku اضغط على الاقتران (Pairing) واسمح بالإشعارات.\n2. في تصحيح الأخطاء اللاسلكي اضغط «إقران الجهاز باستخدام رمز الإقران».\n3. اسحب الإشعارات واكتب الأرقام الستة في إشعار Shizuku.\n4. ارجع إلى Shizuku واضغط بدء (Start).</string>
+    <string name="sg_pair_sub">1. في Shizuku اضغط على الاقتران (Pairing) واسمح بالإشعارات والأجهزة القريبة.\n2. في تصحيح الأخطاء اللاسلكي اضغط «إقران الجهاز باستخدام رمز الإقران».\n3. اسحب الإشعارات واكتب الأرقام الستة في إشعار Shizuku.\n4. ارجع إلى Shizuku واضغط بدء (Start).</string>
     <string name="sg_boot_other">قد لا تعمل نسخة Shizuku لديك تلقائيًا بعد إعادة التشغيل، بينما تستطيع نسخة thedjchi ذلك. للتبديل أزل نسختك أولًا ثم عد إلى هنا.</string>
     <string name="sg_boot_done">تم</string>
     <string name="sg_main_app">ثبّت SimBridge على هاتفك الرئيسي</string>

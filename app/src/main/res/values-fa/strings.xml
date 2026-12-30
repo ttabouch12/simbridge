@@ -311,7 +311,7 @@
     <string name="sg_wd">روشن کردن اشکال‌زدایی بی‌سیم</string>
     <string name="sg_wd_sub">صفحه را باز کنید، کلید را روشن کنید و پرسش را بپذیرید.</string>
     <string name="sg_pair">جفت‌سازی و اجرای Shizuku</string>
-    <string name="sg_pair_sub">۱. در Shizuku روی جفت‌سازی (Pairing) بزنید و اعلان‌ها را مجاز کنید.\n۲. در اشکال‌زدایی بی‌سیم «جفت کردن دستگاه با کد» را بزنید.\n۳. اعلان‌ها را پایین بکشید و ۶ رقم را در اعلان Shizuku بنویسید.\n۴. به Shizuku برگردید و شروع (Start) را بزنید.</string>
+    <string name="sg_pair_sub">۱. در Shizuku روی جفت‌سازی (Pairing) بزنید و اعلان‌ها و دستگاه‌های نزدیک را مجاز کنید.\n۲. در اشکال‌زدایی بی‌سیم «جفت کردن دستگاه با کد» را بزنید.\n۳. اعلان‌ها را پایین بکشید و ۶ رقم را در اعلان Shizuku بنویسید.\n۴. به Shizuku برگردید و شروع (Start) را بزنید.</string>
     <string name="sg_boot_other">Shizuku شما ممکن است پس از راه‌اندازی مجدد خودش اجرا نشود. نسخهٔ thedjchi می‌تواند. برای تعویض، اول نسخهٔ خود را حذف کنید و بعد به اینجا برگردید.</string>
     <string name="sg_boot_done">انجام شد</string>
     <string name="sg_main_app">SimBridge را روی گوشی اصلی نصب کنید</string>
