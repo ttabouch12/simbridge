@@ -504,6 +504,10 @@ The full upstream commit history is kept in this repository. Upstream READMEs an
 [`docs/upstream/`](docs/upstream) and [`docs/`](docs). See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
 for licenses.
 
+## AI use
+
+Built with AI tools, reviewed and maintained by me.
+
 ## License
 
 **GPL-2.0-or-later** with the upstream Apache-2.0 linking exception, the same as the project it's
