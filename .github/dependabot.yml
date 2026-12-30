@@ -8,3 +8,7 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+    ignore:
+      # From version 6 its caching part is proprietary.
+      - dependency-name: "gradle/actions*"
+        versions: [">=6"]
