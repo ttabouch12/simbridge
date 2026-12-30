@@ -97,6 +97,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import io.github.simbridge.BuildConfig
 import io.github.simbridge.GatewayStatus
 import io.github.simbridge.LinkCore
 import io.github.simbridge.LinkState
@@ -147,6 +148,11 @@ fun SimPhoneScreen(core: LinkCore, tool: Tool? = null, onTool: (Tool?) -> Unit =
         if (guide) { SetupGuide(core) { core.prefs.setupOpen = false; closed++ }; return@PageScaffold }
         val moving by core.control.movingTo.collectAsState()
         Hero(core, s, online, moving?.takeIf { !online }?.let { stringResource(R.string.home_switching, it) } ?: link.detail)
+        if (BuildConfig.PLAY) {
+            Group(null, listOf { GroupRow(Icons.Filled.HealthAndSafety, stringResource(R.string.chk_title), stringResource(R.string.chk_sub), Tint.Green, { onTool(Tool.CHECK) }) })
+            LinkHealth(core, s)
+            return@PageScaffold
+        }
         GroupLabel(stringResource(R.string.home_controls))
         TileGrid(listOf(
             { m -> Tile(Icons.AutoMirrored.Filled.ScreenShare, stringResource(R.string.home_remote), stringResource(R.string.home_remote_sub), false, m,
@@ -188,7 +194,8 @@ fun SimPhoneScreen(core: LinkCore, tool: Tool? = null, onTool: (Tool?) -> Unit =
             { GroupRow(Icons.AutoMirrored.Filled.Forward, stringResource(R.string.fwd_title), stringResource(R.string.fwd_row_sub), Tint.Green, { onTool(Tool.FORWARD) }) },
         ))
     } else PageScaffold(stringResource(tool.title), onBack = { onTool(null) }, scroll = tool != Tool.SPEED && tool != Tool.ADBLOCK && tool != Tool.DOWNLOADS) {
-        when (tool) {
+        if (BuildConfig.PLAY) DiagnosticsPage(core, s, online, onTool)
+        else when (tool) {
             Tool.USSD -> {
         Section(Icons.Filled.Dialpad, null, Tint.Teal) {
             Muted(stringResource(R.string.dash_ussd_sub))

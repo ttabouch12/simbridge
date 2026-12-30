@@ -18,10 +18,10 @@ import android.provider.Telephony
 object SystemSms {
     // WRITE_SMS has no public OPSTR constant, so the string form (deprecated) is the only way to ask.
     @Suppress("DEPRECATION")
-    fun permitted(context: Context): Boolean = isDefaultSmsApp(context) || runCatching {
+    fun permitted(context: Context): Boolean = !BuildConfig.PLAY && (isDefaultSmsApp(context) || runCatching {
         context.getSystemService(AppOpsManager::class.java)
             .unsafeCheckOpNoThrow("android:write_sms", Process.myUid(), context.packageName) == AppOpsManager.MODE_ALLOWED
-    }.getOrDefault(false)
+    }.getOrDefault(false))
 
     /** Returns the system row id, or null if Android refused (or silently ignored) the write. */
     fun insert(context: Context, address: String, body: String, time: Long, outgoing: Boolean): Long? {

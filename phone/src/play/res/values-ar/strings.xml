@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sg_perms_sub">يحتاج SimBridge إلى الميكروفون والإشعارات للمكالمات، وإلى إذن الهاتف لعرضها في تطبيق الهاتف. تُظهر جهات الاتصال الأسماء، وتعثر الأجهزة القريبة على هاتف الشريحة عبر Wi-Fi.</string>
+    <string name="sg_scan_sub">ينتهي الدليل على هاتف الشريحة برمز اقتران. اضغط مسح الرمز لفتح الكاميرا ووجّهها إلى الرمز وافتح الرابط الذي يظهر.</string>
+    <string name="sec_calls_sub">ساعات الهدوء والأرقام المحظورة وشاشة المكالمة</string>
+    <string name="sec_messages_sub">القواعد والسحب ومدة الاحتفاظ بالرسائل</string>
+    <string name="sec_backup_sub">الرسائل والإعدادات</string>
+</resources>

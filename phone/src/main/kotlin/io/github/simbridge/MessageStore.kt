@@ -94,6 +94,9 @@ class MessageStore(context: Context) : SQLiteOpenHelper(context, "messages.db", 
 
     private fun changed() { _version.value = _version.value + 1 }
 
+    /** Lists that show calls look again (the Play edition keeps its own call list). */
+    fun touch() = changed()
+
     fun add(address: String, body: String, outgoing: Boolean, status: Int, time: Long = System.currentTimeMillis(),
             sim: Int = 0, att: String = "", read: Boolean = outgoing, gatewayAlert: GatewayAlertKind? = null): Long {
         val id = writableDatabase.insert("m", null, ContentValues().apply {

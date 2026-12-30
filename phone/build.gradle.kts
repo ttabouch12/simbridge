@@ -52,6 +52,7 @@ android {
         compose = true
         buildConfig = true
     }
+    // play: the Google Play edition, calls and texts only (docs/play-edition.md); no Google code either.
     // full: Google's code scanner for pairing, update check on. foss: no Google code (F-Droid);
     // pair with the camera app (it opens the simbridge://pair link) or paste the link.
     flavorDimensions += "store"
@@ -59,15 +60,28 @@ android {
         create("full") {
             dimension = "store"
             buildConfigField("boolean", "UPDATE_CHECK_DEFAULT", "true")
+            buildConfigField("boolean", "PLAY", "false")
             // ML Kit translation ships a ~16 MB native lib per ABI; Android 14+ phones are arm64.
             ndk { abiFilters += "arm64-v8a" }
         }
         create("foss") {
             dimension = "store"
             buildConfigField("boolean", "UPDATE_CHECK_DEFAULT", "false")
+            buildConfigField("boolean", "PLAY", "false")
             // The voice filter's ONNX runtime ships a native lib per ABI: keep only phones and tablets.
             ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
         }
+        create("play") {
+            dimension = "store"
+            applicationIdSuffix = ".play"
+            buildConfigField("boolean", "UPDATE_CHECK_DEFAULT", "false")
+            buildConfigField("boolean", "PLAY", "true")
+        }
+    }
+    sourceSets {
+        getByName("play").kotlin.directories.add("src/foss/kotlin")
+        // The voice filter's model: only where call translation is.
+        for (f in listOf("full", "foss")) getByName(f).assets.directories.add("src/translate/assets")
     }
     // JVM unit tests for the translation logic; android.util.Log calls return defaults there.
     testOptions { unitTests.isReturnDefaultValues = true }
@@ -91,11 +105,13 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     testImplementation(libs.junit)
     // Voice filter: runs the Silero speech detector (MIT) on the phone.
-    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.26.0")
+    for (f in listOf("full", "foss")) "${f}Implementation"("com.microsoft.onnxruntime:onnxruntime-android:1.26.0")
+    "playCompileOnly"("com.microsoft.onnxruntime:onnxruntime-android:1.26.0")
     // The setup guide's download code for the SIM phone (same library as the gateway's pairing code).
     implementation("com.google.zxing:core:3.5.3")
     // WebSocket for Gemini Live Translate.
-    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    for (f in listOf("full", "foss")) "${f}Implementation"("com.squareup.okhttp3:okhttp:4.12.0")
+    "playCompileOnly"("com.squareup.okhttp3:okhttp:4.12.0")
     // QR scanning for pairing via Google Play services (no camera permission needed).
     "fullImplementation"("com.google.android.gms:play-services-code-scanner:16.1.0")
     // On-device Turkish/English translation for call captions (offline fallback).

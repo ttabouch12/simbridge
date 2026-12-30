@@ -174,8 +174,8 @@ class PhoneControl(private val core: LinkCore) {
                 settle(it)
                 if (!contactsAsked) { contactsAsked = true; send(JSONObject().put("op", "contacts-get")) }
                 Telecom.syncSims(ctx, it.sims)
-                sendBeta(it.beta)
-                followUpdate(it.version)
+                if (!BuildConfig.PLAY) sendBeta(it.beta)
+                if (!BuildConfig.PLAY) followUpdate(it.version)
                 Log.i("SIM phone: battery ${it.battery}% data=${it.dataOn} hotspot=${it.hotspot} saver=${it.powerSaver} " +
                     it.sims.joinToString { s -> "SIM${s.slot} ${s.network} level ${s.level}" })
             }
@@ -187,7 +187,7 @@ class PhoneControl(private val core: LinkCore) {
                 if (!o.optBoolean("ok", true)) _notice.value = o.optString("text").let { if (o.optString("action") == "call") it else "${o.optString("action")}: $it" }
             }
             "place-start" -> _movingTo.value = o.optString("name")
-            "place-result" -> { _movingTo.value = null; Places.result(o.optString("ssid"), o.optBoolean("ok")) }
+            "place-result" -> if (!BuildConfig.PLAY) { _movingTo.value = null; Places.result(o.optString("ssid"), o.optBoolean("ok")) }
             "sms-status" -> smsStatus(o.optString("ref"), o.optString("status"))
             "missed", "blocked" -> callEvent(o)
             "mms" -> core.onIncomingMms(o)
@@ -569,6 +569,7 @@ class PhoneControl(private val core: LinkCore) {
 
     /** Adds the call to the Phone app's history (needs the call log permission). */
     fun addToCallLog(number: String, at: Long, type: Int, durationSec: Long = 0) {
+        if (BuildConfig.PLAY) { MissedCallLog.add(ctx, number, core.contacts.lookup(number)?.name, at, type, durationSec); core.store.touch(); return }
         if (ctx.checkSelfPermission(Manifest.permission.WRITE_CALL_LOG) != PackageManager.PERMISSION_GRANTED) return
         val v = ContentValues().apply {
             put(CallLog.Calls.NUMBER, number.ifBlank { "" })

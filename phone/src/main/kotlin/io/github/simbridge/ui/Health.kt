@@ -129,7 +129,7 @@ fun DiagnosticsPage(core: LinkCore, s: GatewayStatus?, online: Boolean, onTool: 
                 open(Intent(android.telecom.TelecomManager.ACTION_CHANGE_PHONE_ACCOUNTS)), ctx.getString(R.string.chk_open)),
             Check(ctx.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(ctx.packageName), ctx.getString(R.string.chk_battery),
                 ctx.getString(R.string.chk_battery_fix),
-                open(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, android.net.Uri.parse("package:" + ctx.packageName))), ctx.getString(R.string.chk_allow)),
+                open(batterySettings(ctx)), ctx.getString(R.string.chk_allow)),
             Check(if (micRunning) null else mic?.first, ctx.getString(R.string.chk_mic),
                 if (micRunning) ctx.getString(R.string.chk_mic_running) else mic?.second ?: ctx.getString(R.string.chk_mic_sub),
                 fix = {
@@ -202,8 +202,8 @@ fun DiagnosticsPage(core: LinkCore, s: GatewayStatus?, online: Boolean, onTool: 
         }
     })
     if (!online) Muted(stringResource(R.string.chk_offline))
-    androidx.compose.material3.OutlinedButton({ if (online) core.control.control("restart", true) else core.reconnect() }, Modifier.fillMaxWidth()) {
-        Text(stringResource(if (online) R.string.dash_restart else R.string.reconnect))
+    androidx.compose.material3.OutlinedButton({ if (online && !io.github.simbridge.BuildConfig.PLAY) core.control.control("restart", true) else core.reconnect() }, Modifier.fillMaxWidth()) {
+        Text(stringResource(if (online && !io.github.simbridge.BuildConfig.PLAY) R.string.dash_restart else R.string.reconnect))
     }
 }
 

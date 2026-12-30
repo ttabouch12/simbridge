@@ -4,12 +4,15 @@ import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
 import android.provider.CallLog
+import org.json.JSONArray
+import org.json.JSONObject
 
 /** Recent missed calls from this phone's call log (every call here comes through the SIM phone). */
 object MissedCallLog {
     data class Call(val number: String, val name: String?, val at: Long)
 
     fun recent(ctx: Context, limit: Int): List<Call> {
+        if (BuildConfig.PLAY) return own(ctx).filter { it.type == CallLog.Calls.MISSED_TYPE }.take(limit).map { Call(it.number, it.name, it.at) }
         if (ctx.checkSelfPermission(Manifest.permission.READ_CALL_LOG) != PackageManager.PERMISSION_GRANTED) return emptyList()
         return runCatching {
             ctx.contentResolver.query(CallLog.Calls.CONTENT_URI,
@@ -26,7 +29,26 @@ object MissedCallLog {
     /** A call in this phone's log; [type] is a CallLog.Calls type (incoming, outgoing, missed…). */
     data class Entry(val number: String, val name: String?, val at: Long, val type: Int, val durationSec: Long)
 
+    // The Play edition doesn't touch Android's call log: it keeps the last 200 calls itself.
+    private const val KEEP = 200
+    private fun file(ctx: Context) = ctx.getSharedPreferences("calls", Context.MODE_PRIVATE)
+
+    @Synchronized fun add(ctx: Context, number: String, name: String?, at: Long, type: Int, durationSec: Long) {
+        val old = JSONArray(file(ctx).getString("log", "[]"))
+        val new = JSONArray().put(JSONObject().put("n", number).put("name", name ?: "").put("at", at).put("t", type).put("d", durationSec))
+        for (i in 0 until minOf(old.length(), KEEP - 1)) new.put(old.get(i))
+        file(ctx).edit().putString("log", new.toString()).apply()
+    }
+
+    @Synchronized private fun own(ctx: Context): List<Entry> {
+        val a = JSONArray(file(ctx).getString("log", "[]"))
+        return (0 until a.length()).map { a.getJSONObject(it) }
+            .map { Entry(it.getString("n"), it.getString("name").ifBlank { null }, it.getLong("at"), it.getInt("t"), it.getLong("d")) }
+            .sortedByDescending { it.at }
+    }
+
     fun all(ctx: Context, limit: Int): List<Entry> {
+        if (BuildConfig.PLAY) return own(ctx).take(limit)
         if (ctx.checkSelfPermission(Manifest.permission.READ_CALL_LOG) != PackageManager.PERMISSION_GRANTED) return emptyList()
         return runCatching {
             ctx.contentResolver.query(CallLog.Calls.CONTENT_URI,

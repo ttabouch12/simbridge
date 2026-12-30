@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sg_perms_sub">SimBridge needs the microphone and notifications for calls, and the phone permission to show them in your Phone app. Contacts show names. Nearby devices finds the SIM phone on your Wi-Fi.</string>
+    <string name="sg_scan_sub">The guide on the SIM phone ends with a pairing code. Tap Scan code to open your camera, point it at the code and open the link it shows.</string>
+    <string name="sec_calls_sub">Quiet hours, blocked numbers, call screen</string>
+    <string name="sec_messages_sub">Rules, swipes, how long to keep texts</string>
+    <string name="sec_backup_sub">Texts and settings</string>
+</resources>

@@ -274,7 +274,7 @@ class Prefs(context: Context) {
     /** The SIM phone's VPN address for use away from home (Tailscale/WireGuard), or blank. */
     /** Wi-Fi Direct backup link to the SIM phone (when the two phones are on different networks). */
     var directLink: Boolean
-        get() = p.getBoolean("direct_link", true)
+        get() = !BuildConfig.PLAY && p.getBoolean("direct_link", true)
         set(v) = p.edit().putBoolean("direct_link", v).apply()
 
     var remoteHost: String

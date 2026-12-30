@@ -183,6 +183,7 @@ class Notifier(private val context: Context, private val core: LinkCore) {
     /** Shown during a SimBridge call: Record / Stop recording. Wear OS and cars show the action too. */
     /** [caption]: the latest translated line, shown in the notification so it reads on the lock screen too. */
     fun inCall(who: String, recording: Boolean, caption: String? = null) {
+        if (BuildConfig.PLAY) { inCallPlain(who); return }
         val name = core.contacts.lookup(who)?.name ?: who.ifBlank { "Call" }
         val action = if (recording) RecordReceiver.STOP else RecordReceiver.START
         val pi = PendingIntent.getBroadcast(context, 11, Intent(context, RecordReceiver::class.java).setAction(action),
@@ -208,6 +209,18 @@ class Notifier(private val context: Context, private val core: LinkCore) {
             .addAction(Notification.Action.Builder(null, if (recording) context.getString(R.string.stop_recording) else context.getString(R.string.record), pi).build())
             .addAction(Notification.Action.Builder(null, context.getString(R.string.translate), captions).build())
             .build()
+        runCatching { nm.notify(ID_CALL, n) }
+    }
+
+    /** No recording or translation in the Play edition: only the way back to our own call screen. */
+    private fun inCallPlain(who: String) {
+        if (!Telecom.selfManaged(context)) return   // Android's Phone app shows its own
+        val name = core.contacts.lookup(who)?.name ?: who.ifBlank { "Call" }
+        val n = Notification.Builder(context, CH_CALL).setSmallIcon(R.drawable.ic_link)
+            .setContentTitle(context.getString(R.string.n_call_with, name))
+            .setOngoing(true).setUsesChronometer(true).setShowWhen(true).setCategory(Notification.CATEGORY_CALL)
+            .setContentIntent(PendingIntent.getActivity(context, 12, Intent(context, CallActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE)).build()
         runCatching { nm.notify(ID_CALL, n) }
     }
 

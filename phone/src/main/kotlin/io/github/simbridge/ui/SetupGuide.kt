@@ -96,7 +96,7 @@ fun SetupGuide(core: LinkCore, onDone: () -> Unit) {
     val online = link.state == LinkState.CONNECTED
     val steps = listOf(
         GuideStep(stringResource(R.string.sg_gateway), stringResource(R.string.sg_gateway_sub), paired || installed) {
-            val url = remember { GitHubRelease.apkUrl("SimBridge-Gateway", BuildConfig.VERSION_NAME) }
+            val url = remember { if (BuildConfig.PLAY) "https://play.google.com/store/apps/details?id=io.github.simbridge.gateway.play" else GitHubRelease.apkUrl("SimBridge-Gateway", BuildConfig.VERSION_NAME) }
             val bmp = remember { qrBitmap(url, 720) }
             Image(bmp.asImageBitmap(), url, Modifier.size(220.dp).clip(RoundedCornerShape(12.dp)))
             Buttons(R.string.sg_installed to { installed = true }, R.string.sg_send to {
@@ -123,7 +123,7 @@ fun SetupGuide(core: LinkCore, onDone: () -> Unit) {
         },
         GuideStep(stringResource(R.string.chk_battery), stringResource(R.string.chk_battery_fix),
             ctx.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(ctx.packageName)) {
-            Buttons(R.string.chk_allow to { appPage(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS) })
+            Buttons(R.string.chk_allow to { open(batterySettings(ctx)) })
         },
         GuideStep(stringResource(R.string.sg_test), stringResource(if (tested) R.string.testcall_asked else R.string.sg_test_sub), rang) {
             if (tested) Buttons(R.string.sg_test_ok to { rang = true }, R.string.sg_test_again to { core.control.testCall(10) })
