@@ -129,7 +129,7 @@ fun DiagnosticsPage(core: LinkCore, s: GatewayStatus?, online: Boolean, onTool: 
                 open(Intent(android.telecom.TelecomManager.ACTION_CHANGE_PHONE_ACCOUNTS)), ctx.getString(R.string.chk_open)),
             Check(ctx.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(ctx.packageName), ctx.getString(R.string.chk_battery),
                 ctx.getString(R.string.chk_battery_fix),
-                open(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, android.net.Uri.parse("package:" + ctx.packageName))), ctx.getString(R.string.chk_allow)),
+                open(batterySettings(ctx)), ctx.getString(R.string.chk_allow)),
             Check(if (micRunning) null else mic?.first, ctx.getString(R.string.chk_mic),
                 if (micRunning) ctx.getString(R.string.chk_mic_running) else mic?.second ?: ctx.getString(R.string.chk_mic_sub),
                 fix = {
@@ -170,7 +170,7 @@ fun DiagnosticsPage(core: LinkCore, s: GatewayStatus?, online: Boolean, onTool: 
                     { core.control.control("open-security", true) }, ctx.getString(R.string.chk_open_there))
                 else Check(true, ctx.getString(R.string.chk_restart), ctx.getString(R.string.chk_restart_ok), fixText = true)
             },
-            s?.risks?.takeIf { it.shizukuVersion.isNotEmpty() }?.let { r ->
+            if (io.github.simbridge.BuildConfig.PLAY) null else s?.risks?.takeIf { it.shizukuVersion.isNotEmpty() }?.let { r ->
                 Check(if (r.shizukuAutostart) true else null, ctx.getString(R.string.chk_shizuku),
                     if (r.shizukuAutostart) ctx.getString(R.string.chk_shizuku_ok) else ctx.getString(R.string.chk_shizuku_fix),
                     open(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/thedjchi/Shizuku/releases"))), ctx.getString(R.string.chk_open))
@@ -202,8 +202,8 @@ fun DiagnosticsPage(core: LinkCore, s: GatewayStatus?, online: Boolean, onTool: 
         }
     })
     if (!online) Muted(stringResource(R.string.chk_offline))
-    androidx.compose.material3.OutlinedButton({ if (online) core.control.control("restart", true) else core.reconnect() }, Modifier.fillMaxWidth()) {
-        Text(stringResource(if (online) R.string.dash_restart else R.string.reconnect))
+    androidx.compose.material3.OutlinedButton({ if (online && !io.github.simbridge.BuildConfig.PLAY) core.control.control("restart", true) else core.reconnect() }, Modifier.fillMaxWidth()) {
+        Text(stringResource(if (online && !io.github.simbridge.BuildConfig.PLAY) R.string.dash_restart else R.string.reconnect))
     }
 }
 

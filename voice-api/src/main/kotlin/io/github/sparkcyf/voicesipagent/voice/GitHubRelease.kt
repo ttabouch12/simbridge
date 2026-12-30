@@ -13,6 +13,9 @@ import java.security.MessageDigest
 object GitHubRelease {
     const val REPO = "ttabouch12/simbridge"
 
+    /** Direct download of one of our apps ("SimBridge", "SimBridge-Gateway") in [version], for the setup guides. */
+    fun apkUrl(app: String, version: String) = "https://github.com/$REPO/releases/download/v$version/$app-$version.apk"
+
     /** [notes]: the release's changelog text (markdown as written on GitHub). */
     data class Release(val version: String, val assets: Map<String, String>, val notes: String = "", val prerelease: Boolean = false)
 

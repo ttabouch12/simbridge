@@ -25,11 +25,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -326,4 +328,38 @@ fun SwitchLine(title: String, value: Boolean?, summary: String? = null, enabled:
         if (busy) { Spinner(); Spacer(Modifier.width(8.dp)) }
         androidx.compose.material3.Switch(value == true, null, enabled = active)
     }
+}
+
+/** One step of a setup guide. [content] (buttons, codes) shows only while it is the current step. */
+class GuideStep(val title: String, val text: String, val done: Boolean, val content: @Composable ColumnScope.() -> Unit)
+
+/** A setup guide: finished steps are ticked, the first open one is unfolded, later ones wait below it. */
+@Composable
+fun GuideSteps(steps: List<GuideStep>) {
+    val current = steps.indexOfFirst { !it.done }
+    val view = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
+    // The next step's buttons can be below the screen edge: scroll to them once it has unfolded.
+    androidx.compose.runtime.LaunchedEffect(current) { kotlinx.coroutines.delay(300); view.bringIntoView() }
+    androidx.compose.material3.LinearProgressIndicator({ steps.count { it.done } / steps.size.toFloat() }, Modifier.fillMaxWidth())
+    Group(null, steps.mapIndexed { i, s ->
+        {
+            Row((if (i == current) Modifier.bringIntoViewRequester(view) else Modifier).padding(16.dp)) {
+                if (s.done) Icon(Icons.Rounded.CheckCircle, stringResource(R.string.done), Modifier.size(28.dp), tint = Status.ok())
+                else Box(Modifier.size(28.dp).background(if (i == current) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest, CircleShape),
+                    contentAlignment = Alignment.Center) {
+                    Text("${i + 1}", style = MaterialTheme.typography.labelLarge,
+                        color = if (i == current) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Spacer(Modifier.width(16.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(s.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 2.dp),
+                        color = if (i == current) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (i == current) {
+                        Text(s.text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        s.content(this)
+                    }
+                }
+            }
+        }
+    })
 }

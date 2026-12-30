@@ -18,6 +18,8 @@ import androidx.compose.material.icons.rounded.PhoneIphone
 import androidx.compose.material.icons.rounded.BatteryFull
 import androidx.compose.material.icons.rounded.BatterySaver
 import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.Checklist
+import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Language
@@ -26,6 +28,7 @@ import androidx.compose.material.icons.rounded.MobileOff
 import androidx.compose.material.icons.rounded.NotificationsOff
 import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Science
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Smartphone
 import androidx.compose.material.icons.rounded.Sms
@@ -73,7 +76,7 @@ import io.github.sparkcyf.voicesipagent.privileged.ShizukuConnector
 import kotlinx.coroutines.delay
 
 /** The pages of this app. Everything is one tap from the home screen; Advanced holds the technical ones. */
-enum class GwPage { HOME, POWER, ADVANCED, CALLS, APPS, SERVER, DIAG }
+enum class GwPage { HOME, GUIDE, POWER, ADVANCED, CALLS, APPS, SERVER, DIAG }
 
 /**
  * The SIM phone's home screen, in the main phone app's design: is it working, what is left to do,
@@ -90,7 +93,6 @@ fun HomeScreen(rt: GatewayRuntime, setTakeover: (Boolean) -> Unit, open: (GwPage
     var sleep by remember { mutableStateOf(BatteryMode.sleepBetweenCalls(ctx)) }
     var showLog by remember { mutableStateOf(false) }
     var showIphone by remember { mutableStateOf(false) }
-    var showShizukuSetup by remember { mutableStateOf(false) }
     val shz = h.shizuku == ShizukuConnector.State.CONNECTED
     var tick by remember { mutableIntStateOf(0) }
     LaunchedEffect(Unit) { while (true) { delay(5000); tick++ } }
@@ -104,7 +106,7 @@ fun HomeScreen(rt: GatewayRuntime, setTakeover: (Boolean) -> Unit, open: (GwPage
             ShizukuConnector.State.CONNECTED -> null
             ShizukuConnector.State.PERMISSION_REQUIRED, ShizukuConnector.State.PERMISSION_DENIED ->
                 stringResource(R.string.szs_allow) to { rt.shizuku.requestPermission() }
-            else -> stringResource(R.string.szs_start) to { showShizukuSetup = true }
+            else -> stringResource(R.string.szs_start) to { open(GwPage.GUIDE) }
         }
         HeroCard(h, cur.takeover, fix) {
             StatusPill(stringResource(R.string.main_phone), if (h.sip.ready) Status.ok() else Status.bad())
@@ -115,14 +117,14 @@ fun HomeScreen(rt: GatewayRuntime, setTakeover: (Boolean) -> Unit, open: (GwPage
             else addresses.forEach { (label, _) -> StatusPill(stringResource(label), Status.ok()) }
         }
         GroupLabel(stringResource(R.string.controls))
-        TileGrid(listOf(
+        TileGrid(listOfNotNull(
             { m -> Tile(Icons.AutoMirrored.Rounded.PhoneForwarded, stringResource(R.string.forward_calls),
                 when { h.takeoverOffPending -> stringResource(R.string.turning_off); h.takeoverOnPending -> stringResource(R.string.turning_on)
                     cur.takeover -> stringResource(R.string.on); else -> stringResource(R.string.off) },
                 cur.takeover, m, busy = h.takeoverOffPending || h.takeoverOnPending) { setTakeover(!cur.takeover) } },
             { m -> Tile(Icons.AutoMirrored.Rounded.VolumeOff, stringResource(R.string.silent_in_call),
                 if (cur.muteEarpiece) stringResource(R.string.on) else stringResource(R.string.off), cur.muteEarpiece, m) { rt.setMuteEarpiece(!cur.muteEarpiece) } },
-            { m -> Tile(Icons.Rounded.BatterySaver, stringResource(R.string.companion_saver),
+            if (BuildConfig.PLAY) null else { m -> Tile(Icons.Rounded.BatterySaver, stringResource(R.string.companion_saver),
                 if (power) stringResource(R.string.on) else stringResource(R.string.off), power, m, enabled = shz,
                 onLongClick = { open(GwPage.POWER) }) { rt.setCompanionPower(!power) } },
             { m -> Tile(Icons.Rounded.Bedtime, stringResource(R.string.sleep_between_calls),
@@ -134,23 +136,31 @@ fun HomeScreen(rt: GatewayRuntime, setTakeover: (Boolean) -> Unit, open: (GwPage
 
         PairingGroup(rt, cur.registrarPassword) { showIphone = true }
 
+        // A main phone can change it too: read it again with every tick.
+        var beta by remember(tick) { mutableStateOf(GatewayUpdater.beta(ctx)) }
+        val setBeta = { on: Boolean -> beta = on; GatewayUpdater.setBeta(ctx, on); if (on) rt.control.updateNow() }
         val isSmsApp = remember(tick) { MmsGateway.isDefaultSmsApp(ctx) }
-        Group(stringResource(R.string.more), listOf(
-            { GroupRow(Icons.Rounded.BatteryFull, stringResource(R.string.gw_power), stringResource(R.string.gw_power_sub), Tint.Green, onClick = { open(GwPage.POWER) }) },
+        Group(stringResource(R.string.more), listOfNotNull(
+            if (BuildConfig.PLAY) null else { { GroupRow(Icons.Rounded.BatteryFull, stringResource(R.string.gw_power), stringResource(R.string.gw_power_sub), Tint.Green, onClick = { open(GwPage.POWER) }) } },
             { GroupRow(Icons.Rounded.Sms, stringResource(R.string.mms_group),
                 if (isSmsApp) stringResource(R.string.mms_enabled) else stringResource(R.string.mms_disabled),
                 if (isSmsApp) Tint.Green else Tint.Orange, onClick = { openSmsRole(ctx, rt) }) },
-            { GroupRow(Icons.Rounded.SystemUpdate, stringResource(R.string.updates_row),
+            if (BuildConfig.PLAY) null else { { GroupRow(Icons.Rounded.SystemUpdate, stringResource(R.string.updates_row),
                 stringResource(R.string.updates_row_sub, currentVersion(ctx)), Tint.Blue,
-                onClick = { rt.control.updateNow(); Toast.makeText(ctx, R.string.update_checking, Toast.LENGTH_SHORT).show() }) },
+                onClick = { rt.control.updateNow(); Toast.makeText(ctx, R.string.update_checking, Toast.LENGTH_SHORT).show() }) } },
+            if (BuildConfig.PLAY) null else { { GroupRow(Icons.Rounded.Science, stringResource(R.string.upd_beta), stringResource(R.string.upd_beta_n), Tint.Purple, opens = false,
+                onClick = { setBeta(!beta) }, trailing = { Switch(beta, setBeta) }) } },
+            { GroupRow(Icons.Rounded.Checklist, stringResource(R.string.sg_row), stringResource(R.string.sg_row_sub), Tint.Green, onClick = { open(GwPage.GUIDE) }) },
             { GroupRow(Icons.Rounded.Language, stringResource(R.string.gw_language), null, Tint.Purple, onClick = { openLanguageSettings(ctx) }) },
             { GroupRow(Icons.Rounded.History, stringResource(R.string.recent_activity), log.lastOrNull()?.substringAfter(' ')?.take(80), Tint.Orange, onClick = { showLog = true }) },
+            if (!BuildConfig.PLAY) null else { { GroupRow(Icons.Rounded.Lock, stringResource(R.string.privacy_policy), null, Tint.Blue, onClick = { web(ctx, "blob/main/docs/privacy.md") }) } },
+            // GPL: whoever has the app can get the source of exactly this version.
+            if (!BuildConfig.PLAY) null else { { GroupRow(Icons.Rounded.Code, stringResource(R.string.source_licenses), "GPL-2.0-or-later", Tint.Purple, onClick = { web(ctx, "tree/v${currentVersion(ctx)}") }) } },
             { GroupRow(Icons.Rounded.Tune, stringResource(R.string.advanced), stringResource(R.string.advanced_sub), Tint.Teal, onClick = { open(GwPage.ADVANCED) }) },
         ))
     }
 
     if (showIphone) IPhoneDialog(rt) { showIphone = false }
-    if (showShizukuSetup) ShizukuSetupDialog(rt) { showShizukuSetup = false }
     if (showLog) AlertDialog(onDismissRequest = { showLog = false },
         title = { Text(stringResource(R.string.recent_activity)) },
         text = { Column(Modifier.size(width = 320.dp, height = 420.dp).verticalScroll(rememberScrollState())) {
@@ -217,8 +227,8 @@ private fun PairingGroup(rt: GatewayRuntime, current: String, onIphone: () -> Un
             onClick = { qrPassword = if (current.isEmpty()) rt.resetPairing() else current; showQr = true }) } },
         if (!paired) null else { { GroupRow(Icons.Rounded.Lock, stringResource(R.string.new_key), stringResource(R.string.new_key_details), Tint.Red,
             onClick = { confirmReset = true }) } },
-        { GroupRow(Icons.Rounded.PhoneIphone, stringResource(R.string.iphone_title),
-            if (IPhoneLink.config(ctx).ready) stringResource(R.string.iphone_row_on) else stringResource(R.string.iphone_row_off), Tint.Blue, onClick = onIphone) },
+        if (BuildConfig.PLAY) null else { { GroupRow(Icons.Rounded.PhoneIphone, stringResource(R.string.iphone_title),
+            if (IPhoneLink.config(ctx).ready) stringResource(R.string.iphone_row_on) else stringResource(R.string.iphone_row_off), Tint.Blue, onClick = onIphone) } },
     ))
     if (showQr) {
         val uri = remember(qrPassword) { rt.pairing.pairingUri(qrPassword) }
@@ -255,5 +265,10 @@ private fun openSmsRole(ctx: Context, rt: GatewayRuntime) {
     runCatching { ctx.startActivity(i) }.onFailure { rt.control.smsApp(true) }
 }
 
-private fun currentVersion(ctx: Context) =
+private fun web(ctx: Context, path: String) = runCatching {
+    ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,
+        android.net.Uri.parse("https://github.com/${io.github.sparkcyf.voicesipagent.voice.GitHubRelease.REPO}/$path")))
+}
+
+internal fun currentVersion(ctx: Context) =
     runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }.getOrNull() ?: "?"

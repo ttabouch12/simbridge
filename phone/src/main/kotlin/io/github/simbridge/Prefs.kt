@@ -67,6 +67,11 @@ class Prefs(context: Context) {
     /** True if an older (unencrypted, password-only) setup is waiting to be re-paired. */
     val needsRepair: Boolean get() = p.contains("password") && !p.contains("pairing_sealed")
 
+    /** The setup guide is still open: set by the first pairing, cleared when the guide is finished. */
+    var setupOpen: Boolean
+        get() = p.getBoolean("setup_open", false)
+        set(v) = p.edit().putBoolean("setup_open", v).apply()
+
     /** Last address the SIM phone answered on, tried first after a restart. */
     var lastHost: String?
         get() = p.getString("last_host", null)
@@ -139,6 +144,11 @@ class Prefs(context: Context) {
     var updateBeta: Boolean
         get() = p.getBoolean("update_beta", false)
         set(v) = p.edit().putBoolean("update_beta", v).apply()
+
+    /** The SIM phone hasn't confirmed the last change of [updateBeta] yet. */
+    var betaUnsent: Boolean
+        get() = p.getBoolean("update_beta_unsent", false)
+        set(v) = p.edit().putBoolean("update_beta_unsent", v).apply()
 
     /** Updates: download automatically only on Wi-Fi or another unmetered network. */
     var updateWifiOnly: Boolean
@@ -264,7 +274,7 @@ class Prefs(context: Context) {
     /** The SIM phone's VPN address for use away from home (Tailscale/WireGuard), or blank. */
     /** Wi-Fi Direct backup link to the SIM phone (when the two phones are on different networks). */
     var directLink: Boolean
-        get() = p.getBoolean("direct_link", true)
+        get() = !BuildConfig.PLAY && p.getBoolean("direct_link", true)
         set(v) = p.edit().putBoolean("direct_link", v).apply()
 
     var remoteHost: String

@@ -127,7 +127,7 @@ private fun CallScreen(ui: CallUi) {
                     Toggle(Icons.AutoMirrored.Filled.VolumeUp, R.string.call_speaker, ui.speaker) { call?.setSpeaker(!ui.speaker) }
                     Toggle(Icons.Filled.Dialpad, R.string.call_keypad, keypad) { keypad = !keypad }
                     val ctx = androidx.compose.ui.platform.LocalContext.current
-                    Toggle(Icons.Filled.Translate, R.string.translate, false) {
+                    if (!BuildConfig.PLAY) Toggle(Icons.Filled.Translate, R.string.translate, false) {
                         ctx.startActivity(Intent(ctx, CaptionActivity::class.java))
                     }
                 }

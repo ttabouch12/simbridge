@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sg_perms_sub">SimBridge\'in aramalar için mikrofona ve bildirimlere, onları Telefon uygulamanda göstermek için telefon iznine ihtiyacı var. Kişiler adları gösterir. Yakındaki cihazlar SIM telefonunu Wi-Fi\'da bulur.</string>
+    <string name="sg_scan_sub">SIM telefonundaki rehber bir eşleştirme koduyla biter. Kameranı açmak için Kodu tara\'ya dokun, koda tut ve gösterdiği bağlantıyı aç.</string>
+    <string name="sec_calls_sub">Sessiz saatler, engelli numaralar, arama ekranı</string>
+    <string name="sec_messages_sub">Kurallar, kaydırmalar, mesajları saklama süresi</string>
+    <string name="sec_backup_sub">Mesajlar ve ayarlar</string>
+</resources>

@@ -84,6 +84,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import io.github.simbridge.BuildConfig
 import io.github.simbridge.DisplayMode
 import io.github.simbridge.LinkCore
 import io.github.simbridge.PairedGateway
@@ -155,7 +156,7 @@ fun SettingsScreen(core: LinkCore, section: Int? = null, onSection: (Int?) -> Un
                     ok = connected) {
                     FilledTonalButton({ core.reconnect() }) { Text(stringResource(R.string.reconnect)) }
                 }
-                Group(null, listOf { GroupRow(Icons.Filled.Wifi, stringResource(R.string.tool_hotspot), stringResource(R.string.places_title) + " · " + stringResource(R.string.links_title),
+                if (!BuildConfig.PLAY) Group(null, listOf { GroupRow(Icons.Filled.Wifi, stringResource(R.string.tool_hotspot), stringResource(R.string.places_title) + " · " + stringResource(R.string.links_title),
                     Tint.Teal, { onTool(Tool.HOTSPOT) }) })
                 Card(Icons.Filled.QrCodeScanner, stringResource(R.string.set_pair),
                     if (paired != null) stringResource(R.string.set_paired, paired.fingerprint.take(8))
@@ -180,8 +181,7 @@ fun SettingsScreen(core: LinkCore, section: Int? = null, onSection: (Int?) -> Un
                     ok = batteryOk) {
                     if (!batteryOk) Button({
                         runCatching {
-                            ctx.startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-                                Uri.parse("package:${ctx.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                            ctx.startActivity(batterySettings(ctx).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                         }
                     }) { Text(stringResource(R.string.allow)) }
                 }
@@ -197,7 +197,8 @@ fun SettingsScreen(core: LinkCore, section: Int? = null, onSection: (Int?) -> Un
             }
             if (tab == 1) {
                 val gwNow = core.control.status.collectAsState().value
-                Group(null, listOf(
+                if (BuildConfig.PLAY) Group(null, listOf { GroupRow(Icons.Filled.Block, stringResource(R.string.blocked_title), stringResource(R.string.blocked_sub), Tint.Red, onBlocked) })
+                else Group(null, listOf(
                     { GroupRow(Icons.Filled.Voicemail, stringResource(R.string.tool_calls),
                         stringResource(if (gwNow?.vmOn == true) R.string.home_vm_on else R.string.home_vm_off), Tint.Green, { onTool(Tool.CALLS) }) },
                     { GroupRow(Icons.Filled.Translate, stringResource(R.string.set_translate), stringResource(R.string.calls_translate_sub), Tint.Blue, { onSection(TRANSLATE_SECTION) }) },
@@ -221,7 +222,7 @@ fun SettingsScreen(core: LinkCore, section: Int? = null, onSection: (Int?) -> Un
                 Card(Icons.Filled.Mic, stringResource(R.string.set_audio),
                     if (LinkService.micReady) stringResource(R.string.ready) else stringResource(R.string.set_audio_off),
                     ok = LinkService.micReady) {}
-                Card(Icons.Filled.Mic, stringResource(R.string.set_recording),
+                if (!BuildConfig.PLAY) Card(Icons.Filled.Mic, stringResource(R.string.set_recording),
                     stringResource(R.string.set_recording_text), ok = true) {
                     SwitchLine(stringResource(R.string.set_record_all), autoRec, onChange = { autoRec = it; core.prefs.autoRecord = it })
                 }
@@ -246,7 +247,7 @@ fun SettingsScreen(core: LinkCore, section: Int? = null, onSection: (Int?) -> Un
                 Group(null, listOf { GroupRow(Icons.AutoMirrored.Filled.PhoneCallback, stringResource(R.string.testcall_title),
                     stringResource(if (asked) R.string.testcall_asked else R.string.testcall_sub), Tint.Teal, { asked = core.control.testCall(10) }, opens = false) })
             }
-            if (tab == TRANSLATE_SECTION) TranslationCard(core)
+            if (!BuildConfig.PLAY && tab == TRANSLATE_SECTION) TranslationCard(core)
             val smsRoleOk = remember { io.github.simbridge.smsRoleAvailable(ctx) }
             if (tab == 2) {
                 if (smsRoleOk) Card(Icons.Filled.Sms, stringResource(R.string.set_sms),
@@ -256,7 +257,7 @@ fun SettingsScreen(core: LinkCore, section: Int? = null, onSection: (Int?) -> Un
                     if (!smsDefault) FilledTonalButton({ smsRole.launch(ctx.getSystemService(android.app.role.RoleManager::class.java)
                         .createRequestRoleIntent(android.app.role.RoleManager.ROLE_SMS)) }) { Text(stringResource(R.string.set_sms_make)) }
                 }
-                if (smsRoleOk && !smsDefault) Card(Icons.Filled.Sms, stringResource(R.string.set_mirror),
+                if (!BuildConfig.PLAY && smsRoleOk && !smsDefault) Card(Icons.Filled.Sms, stringResource(R.string.set_mirror),
                     when {
                         !mirrorOn -> stringResource(R.string.set_mirror_off)
                         mirrorOk -> stringResource(R.string.set_mirror_on)
@@ -265,7 +266,7 @@ fun SettingsScreen(core: LinkCore, section: Int? = null, onSection: (Int?) -> Un
                     }, ok = true) {
                     SwitchLine(stringResource(R.string.set_mirror_switch), mirrorOn, onChange = { mirrorOn = it; core.prefs.mirrorToSystem = it })
                 }
-                Card(Icons.Filled.Computer, stringResource(R.string.set_web_title), stringResource(R.string.set_web_text), ok = true) {
+                if (!BuildConfig.PLAY) Card(Icons.Filled.Computer, stringResource(R.string.set_web_title), stringResource(R.string.set_web_text), ok = true) {
                     SwitchLine(stringResource(R.string.set_web_switch), web, onChange = { on -> web = on; core.prefs.webTexts = on; if (on) { webCode = core.web.newCode(); core.web.start() } else core.web.stop() })
                     if (web) {
                         val ip = remember { localIp() }
@@ -297,7 +298,7 @@ fun SettingsScreen(core: LinkCore, section: Int? = null, onSection: (Int?) -> Un
                         }
                     }
                 }
-                Card(Icons.Filled.Sms, stringResource(R.string.wa_title), stringResource(R.string.wa_text), ok = true) {}
+                if (!BuildConfig.PLAY) Card(Icons.Filled.Sms, stringResource(R.string.wa_title), stringResource(R.string.wa_text), ok = true) {}
             }
             if (tab == BACKUP_SECTION) {
                 Card(Icons.Filled.Save, stringResource(R.string.set_backup),
@@ -307,7 +308,7 @@ fun SettingsScreen(core: LinkCore, section: Int? = null, onSection: (Int?) -> Un
                         TextButton({ importLauncher.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }) { Text(stringResource(R.string.backup_import)) }
                     }
                 }
-                BackupCard()
+                if (!BuildConfig.PLAY) BackupCard()
                 pwAsk?.let { (mode, uri) ->
                     var pw by remember { mutableStateOf("") }
                     androidx.compose.material3.AlertDialog(
@@ -365,11 +366,12 @@ fun SettingsScreen(core: LinkCore, section: Int? = null, onSection: (Int?) -> Un
                 val openUrl: (String) -> Unit = { u -> runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(u))) } }
                 var ownPihole by remember { mutableStateOf(core.prefs.piholeUrl.isNotBlank()) }
                 // Ad blocking on the SIM phone lives in the SIM phone tab; this is for a Pi-hole of your own.
-                if (ownPihole) PiholeCard(core.prefs, openUrl)
+                if (BuildConfig.PLAY) Unit
+                else if (ownPihole) PiholeCard(core.prefs, openUrl)
                 else TextButton({ ownPihole = true }) { Text(stringResource(R.string.ab_own_pihole)) }
 
             }
-            if (tab == UPDATES_SECTION) {
+            if (!BuildConfig.PLAY && tab == UPDATES_SECTION) {
                 val upState by io.github.simbridge.Updater.state.collectAsState()
                 var auto by remember { mutableStateOf(core.prefs.autoUpdate) }
                 val gw = core.control.status.collectAsState().value
@@ -389,7 +391,7 @@ fun SettingsScreen(core: LinkCore, section: Int? = null, onSection: (Int?) -> Un
                             Text(stringResource(R.string.upd_beta), style = MaterialTheme.typography.bodyLarge)
                             Text(stringResource(R.string.upd_beta_n), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        Switch(beta, { beta = it; core.prefs.updateBeta = it; io.github.simbridge.UpdateCheck.maybeCheck(ctx, force = true) })
+                        Switch(beta, { beta = it; core.control.setBeta(it); io.github.simbridge.UpdateCheck.maybeCheck(ctx, force = true) })
                     }
                     // What's new in the offered version, from its release notes.
                     val notes = io.github.simbridge.UpdateCheck.notes(ctx)
@@ -484,6 +486,10 @@ internal fun Card(icon: ImageVector, title: String, text: String, ok: Boolean, t
     Spacer(Modifier.size(8.dp))
     actions()
 }
+
+/** Where battery optimization is turned off: a direct question, or (Play edition) Android's own list. */
+internal fun batterySettings(ctx: android.content.Context) = if (BuildConfig.PLAY) Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+    else Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${ctx.packageName}"))
 
 /** This phone's Wi-Fi / LAN IPv4 address, for the browser link. */
 private fun localIp(): String? = runCatching {
@@ -644,7 +650,7 @@ internal const val BACKUP_SECTION = 6
 internal const val UPDATES_SECTION = 7
 
 /** The order on the Settings page (the numbers above are kept, other pages link to them). */
-private val HUB = listOf(listOf(0, 1, TRANSLATE_SECTION, 2), listOf(3, BACKUP_SECTION, UPDATES_SECTION, ABOUT_SECTION))
+private val HUB = if (BuildConfig.PLAY) listOf(listOf(0, 1, 2), listOf(3, BACKUP_SECTION, ABOUT_SECTION)) else listOf(listOf(0, 1, TRANSLATE_SECTION, 2), listOf(3, BACKUP_SECTION, UPDATES_SECTION, ABOUT_SECTION))
 
 /** Settings, top level: the connection state, then one row per section. */
 @Composable

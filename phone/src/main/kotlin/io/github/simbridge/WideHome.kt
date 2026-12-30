@@ -131,9 +131,9 @@ fun WideHome(core: LinkCore, s: Screen, go: (Screen) -> Unit) {
                         onSimPhone = { go(Screen.Home(Tabs.SIM)) },
                         onBlocked = { go(Screen.Blocked) },
                         onRecordings = { go(Screen.Recordings) })
-                    Screen.Recordings -> RecordingsScreen { go(Screen.Settings(1)) }
+                    Screen.Recordings -> if (!BuildConfig.PLAY) RecordingsScreen { go(Screen.Settings(1)) }
                     Screen.Blocked -> BlockedScreen(core, back)
-                    Screen.Transcripts -> io.github.simbridge.ui.TranscriptsScreen(core, back)
+                    Screen.Transcripts -> if (!BuildConfig.PLAY) io.github.simbridge.ui.TranscriptsScreen(core, back)
                     else -> EmptyPane()
                 }
             }

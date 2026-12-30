@@ -9,12 +9,12 @@ import android.provider.Telephony
 
 /** Whether SimBridge is the phone's default SMS app (then it owns the system message store). */
 /** False on tablets without texting: there is no default texting app to be, and no system inbox to mirror to. */
-fun smsRoleAvailable(context: Context): Boolean = runCatching {
+fun smsRoleAvailable(context: Context): Boolean = !BuildConfig.PLAY && runCatching {
     context.getSystemService(android.app.role.RoleManager::class.java).isRoleAvailable(android.app.role.RoleManager.ROLE_SMS)
 }.getOrDefault(false)
 
 /** Asks the role system first: on recent Android, getDefaultSmsPackage can answer for another user or profile. */
-fun isDefaultSmsApp(context: Context): Boolean =
+fun isDefaultSmsApp(context: Context): Boolean = !BuildConfig.PLAY &&
     runCatching { context.getSystemService(android.app.role.RoleManager::class.java).isRoleHeld(android.app.role.RoleManager.ROLE_SMS) }.getOrDefault(false) ||
         runCatching { Telephony.Sms.getDefaultSmsPackage(context) == context.packageName }.getOrDefault(false)
 

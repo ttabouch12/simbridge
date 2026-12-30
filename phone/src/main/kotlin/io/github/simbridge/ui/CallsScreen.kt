@@ -87,7 +87,7 @@ fun CallsScreen(core: LinkCore, onSettings: (Int) -> Unit, onChat: (String, Stri
             IconButton({ onSettings(1) }) { Icon(Icons.Filled.Settings, stringResource(R.string.calls_features)) }
         }) {
             ChipRow {
-                listOf(R.string.filter_all, R.string.calls_missed, R.string.calls_voicemails).forEachIndexed { i, l ->
+                listOfNotNull(R.string.filter_all, R.string.calls_missed, if (io.github.simbridge.BuildConfig.PLAY) null else R.string.calls_voicemails).forEachIndexed { i, l ->
                     androidx.compose.material3.FilterChip(filter == i, { filter = i }, { Text(stringResource(l)) })
                 }
             }

@@ -73,6 +73,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -96,6 +97,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import io.github.simbridge.BuildConfig
 import io.github.simbridge.GatewayStatus
 import io.github.simbridge.LinkCore
 import io.github.simbridge.LinkState
@@ -140,10 +142,17 @@ fun SimPhoneScreen(core: LinkCore, tool: Tool? = null, onTool: (Tool?) -> Unit =
     if (tool == null) PageScaffold(stringResource(R.string.tab_sim_phone), onBack = null, actions = {
         IconButton({ core.control.refresh() }, enabled = online) { Icon(Icons.Filled.Refresh, stringResource(R.string.refresh)) }
     }) {
-        // Not paired yet: only the way in. A wall of dead switches explains nothing.
-        if (core.prefs.paired == null) { PairingGuide(core); return@PageScaffold }
+        // Not set up yet: only the way in. A wall of dead switches explains nothing.
+        var closed by remember { mutableIntStateOf(0) }
+        val guide = remember(closed, link) { core.prefs.paired == null || core.prefs.setupOpen }
+        if (guide) { SetupGuide(core) { core.prefs.setupOpen = false; closed++ }; return@PageScaffold }
         val moving by core.control.movingTo.collectAsState()
         Hero(core, s, online, moving?.takeIf { !online }?.let { stringResource(R.string.home_switching, it) } ?: link.detail)
+        if (BuildConfig.PLAY) {
+            Group(null, listOf { GroupRow(Icons.Filled.HealthAndSafety, stringResource(R.string.chk_title), stringResource(R.string.chk_sub), Tint.Green, { onTool(Tool.CHECK) }) })
+            LinkHealth(core, s)
+            return@PageScaffold
+        }
         GroupLabel(stringResource(R.string.home_controls))
         TileGrid(listOf(
             { m -> Tile(Icons.AutoMirrored.Filled.ScreenShare, stringResource(R.string.home_remote), stringResource(R.string.home_remote_sub), false, m,
@@ -185,7 +194,8 @@ fun SimPhoneScreen(core: LinkCore, tool: Tool? = null, onTool: (Tool?) -> Unit =
             { GroupRow(Icons.AutoMirrored.Filled.Forward, stringResource(R.string.fwd_title), stringResource(R.string.fwd_row_sub), Tint.Green, { onTool(Tool.FORWARD) }) },
         ))
     } else PageScaffold(stringResource(tool.title), onBack = { onTool(null) }, scroll = tool != Tool.SPEED && tool != Tool.ADBLOCK && tool != Tool.DOWNLOADS) {
-        when (tool) {
+        if (BuildConfig.PLAY) DiagnosticsPage(core, s, online, onTool)
+        else when (tool) {
             Tool.USSD -> {
         Section(Icons.Filled.Dialpad, null, Tint.Teal) {
             Muted(stringResource(R.string.dash_ussd_sub))
@@ -509,26 +519,6 @@ private fun Hero(core: LinkCore, s: GatewayStatus?, online: Boolean, detail: Str
             if (!online) Button({ core.reconnect() }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.reconnect)) }
         }
     }
-}
-
-/** First start: the three steps to connect, ending in the scanner. */
-@Composable
-private fun PairingGuide(core: LinkCore) {
-    val ctx = LocalContext.current
-    var found by remember { mutableStateOf<io.github.simbridge.PairedGateway?>(null) }
-    Panel {
-        Text(stringResource(R.string.onb_title), style = MaterialTheme.typography.headlineSmall)
-        listOf(R.string.onb_1, R.string.onb_2, R.string.onb_3).forEachIndexed { i, step ->
-            Row(Modifier.padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(32.dp).background(MaterialTheme.colorScheme.primaryContainer, androidx.compose.foundation.shape.CircleShape), contentAlignment = Alignment.Center) {
-                    Text("${i + 1}", color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.titleSmall)
-                }
-                Text(stringResource(step), Modifier.padding(start = 16.dp), style = MaterialTheme.typography.bodyLarge)
-            }
-        }
-        Button({ scanPairingCode(ctx) { found = it } }, Modifier.fillMaxWidth().padding(top = 24.dp).height(56.dp)) { Text(stringResource(R.string.scan_code)) }
-    }
-    ConfirmPairing(core, found) { found = null }
 }
 
 @Composable

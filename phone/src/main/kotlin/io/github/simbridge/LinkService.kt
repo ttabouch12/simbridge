@@ -31,10 +31,12 @@ class LinkService : Service() {
         val n = core.notifier.statusNotification(core.status.value)
         val full = ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
         instance = this
-        if (LinkApp.core(this).prefs.webTexts) LinkApp.core(this).web.start()
-        UpdateCheck.maybeCheck(this)
+        if (!BuildConfig.PLAY) {
+            if (LinkApp.core(this).prefs.webTexts) LinkApp.core(this).web.start()
+            UpdateCheck.maybeCheck(this)
+        }
         LinkApp.core(this).let { it.store.applyRetention(it.prefs.keepMessagesDays) }
-        if (placesJob == null) placesJob = scope.launch {
+        if (!BuildConfig.PLAY && placesJob == null) placesJob = scope.launch {
             while (true) { kotlinx.coroutines.delay(60_000); runCatching { Places.check(this@LinkService, LinkApp.core(this@LinkService)) } }
         }
         val fromUi = intent?.getBooleanExtra(EXTRA_UI, false) == true
@@ -60,7 +62,7 @@ class LinkService : Service() {
         if (schedJob == null) schedJob = scope.launch {
             while (true) { runCatching { core.sendDueScheduled() }; kotlinx.coroutines.delay(20_000) }
         }
-        if (widgetJob == null) widgetJob = scope.launch {
+        if (!BuildConfig.PLAY && widgetJob == null) widgetJob = scope.launch {
             kotlinx.coroutines.flow.combine(core.status, core.control.status) { _, _ -> }.collect { LinkWidget.update(this@LinkService) }
         }
         return START_STICKY

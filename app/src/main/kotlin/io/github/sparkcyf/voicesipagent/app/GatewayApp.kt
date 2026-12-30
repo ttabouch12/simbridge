@@ -76,7 +76,7 @@ class LockedBootReceiver : android.content.BroadcastReceiver() {
                     if (caps?.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true) break
                     Thread.sleep(5000)
                 }
-                SmsForward.lockedAlert(de)
+                if (!BuildConfig.PLAY) SmsForward.lockedAlert(de)
             } catch (_: Throwable) {
             } finally { pending.finish() }
         }.start()

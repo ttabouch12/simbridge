@@ -71,7 +71,14 @@ private const val NOTICES_URL = "$REPO_URL/blob/main/THIRD_PARTY_NOTICES.md"
 private const val TAPS_FOR_POPCORN = 7
 
 /** Open-source projects, models, lists and services SimBridge builds on. Names are not translated. */
-private val CREDITS = listOf(
+private val CREDITS = if (BuildConfig.PLAY) listOf(
+    "android-voice-sip-agent (sparkcyf, csalinezh)" to "GPL-2.0+",
+    "voice-sip-agent-selfhost (YANO Yasuhiro, Hndcdr)" to "GPL-2.0+",
+    "ZXing" to "Apache-2.0",
+    "Jetpack Compose, Material 3, AndroidX" to "Apache-2.0",
+    "Kotlin coroutines" to "Apache-2.0",
+    "Shizuku API (RikkaApps)" to "Apache-2.0",
+) else listOf(
     "android-voice-sip-agent (sparkcyf, csalinezh)" to "GPL-2.0+",
     "voice-sip-agent-selfhost (YANO Yasuhiro, Hndcdr)" to "GPL-2.0+",
     "ZXing" to "Apache-2.0",
@@ -138,8 +145,8 @@ internal fun AboutScreen(onBack: () -> Unit) {
                     }
                 }
 
-                // Support
-                FlatCard(Modifier.fillMaxWidth()) {
+                // Support (donation links outside Play billing are not for the Play edition)
+                if (!BuildConfig.PLAY) FlatCard(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Filled.Favorite, null, tint = Color(0xFFE5534B))
@@ -160,9 +167,11 @@ internal fun AboutScreen(onBack: () -> Unit) {
                             Text(stringResource(R.string.about_source_title), style = MaterialTheme.typography.titleMedium)
                         }
                         Text(stringResource(R.string.about_source_text), style = MaterialTheme.typography.bodyMedium)
-                        OutlinedButton({ open(REPO_URL) }, Modifier.fillMaxWidth()) { Text("GitHub") }
+                        OutlinedButton({ open(if (BuildConfig.PLAY) "$REPO_URL/tree/v${BuildConfig.VERSION_NAME}" else REPO_URL) }, Modifier.fillMaxWidth()) { Text("GitHub") }
                     }
                 }
+
+                if (BuildConfig.PLAY) OutlinedButton({ open("$REPO_URL/blob/main/docs/privacy.md") }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.privacy_policy)) }
 
                 // Credits
                 FlatCard(Modifier.fillMaxWidth()) {

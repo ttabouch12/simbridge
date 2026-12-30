@@ -1,5 +1,6 @@
 package io.github.sparkcyf.voicesipagent.privileged.shell
 
+import io.github.sparkcyf.voicesipagent.privileged.BuildConfig
 import android.content.Context
 import android.annotation.SuppressLint
 import android.media.AudioManager
@@ -119,6 +120,8 @@ class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
         } else if (!takeover || !companion) {
             repeat(entries) { step("companion-remove", "cmd", "telecom", "add-or-remove-call-companion-app", packageName, "0") }
         }
+        // Play edition: the user gives the permissions and the battery exception in Android's own dialogs.
+        if (BuildConfig.PLAY) return health(packageName).apply { putString("setup_log", log.toString()) }
         if (!dozeAllowlisted(packageName)) step("deviceidle", "cmd", "deviceidle", "whitelist", "+$packageName")
         // The runtime passes effective takeover, keeping grants enabled until deferred shutdown ends.
         if (takeover) {
@@ -264,26 +267,35 @@ class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
 
     override fun setQuietMode(on: Boolean, flags: Int, savedState: String): String {
         enforceCaller()
+        if (BuildConfig.PLAY) return ""
         return asHelper { QuietProfile.apply(audioManager, on, flags, savedState) }
     }
 
     override fun setCompanionPowerMode(on: Boolean, packageName: String, savedState: String): String {
         enforceCaller(packageName)
+        if (BuildConfig.PLAY) return ""
         return PowerProfile.apply(on, packageName, savedState)
     }
 
     override fun openRouterTunnel(lifeline: android.os.IBinder): ParcelFileDescriptor {
         enforceCaller()
+        check(!BuildConfig.PLAY) { "not in this edition" }
         return RouterTunnel.open(shellCtx, lifeline)
     }
 
     override fun closeRouterTunnel() {
         enforceCaller()
-        RouterTunnel.close()
+        if (!BuildConfig.PLAY) RouterTunnel.close()
     }
 
     override fun remoteAction(action: String, arg: String): String {
         enforceCaller()
+        if (BuildConfig.PLAY) {
+            // The one action calls need: ending a call Android didn't show to the gateway.
+            if (action != "end-call") return "error: not in this edition"
+            ShellEnv.run("input", "keyevent", "KEYCODE_ENDCALL")
+            return "call ended"
+        }
         return runCatching { RemoteActions.run(shellCtx, appPackage, action, arg) }
             .getOrElse { Log.w(TAG, "remote action $action failed", it); "error: ${it.message}" }
     }

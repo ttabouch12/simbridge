@@ -114,7 +114,7 @@ class GatewayConnection(private val core: LinkCore, private val leg: CallLeg, pr
 
     /** Main thread. Safe to call again: does nothing once translation runs for this call. */
     private fun startTranslator() {
-        if (audio.translator != null) return
+        if (BuildConfig.PLAY || audio.translator != null) return
         val f = leg.media?.format ?: return Log.i("translate: waiting for call audio before starting")
         Captions.clear()
         audio.translator = CallTranslator(core.context, core.prefs, f.sampleRate, f.frameSamples)
@@ -138,7 +138,7 @@ class GatewayConnection(private val core: LinkCore, private val leg: CallLeg, pr
 
     /** Starts recording both sides to Recordings/SimBridge (Record button or auto-record). */
     @Synchronized fun startRecording() {
-        if (recorder != null || done || leg.state != LegState.CONNECTED) return
+        if (BuildConfig.PLAY || recorder != null || done || leg.state != LegState.CONNECTED) return
         val rate = leg.media?.format?.sampleRate ?: 8000
         recorder = CallRecorder(core.context, rate, label).also { audio.recorder = it }
         core.notifier.inCall(label, recording = true)
@@ -222,7 +222,7 @@ class GatewayConnection(private val core: LinkCore, private val leg: CallLeg, pr
                             // Answered on the lock screen with translation on: the bubble sits under the
                             // lock screen, so open the captions page, which shows over it.
                             val km = core.context.getSystemService(android.app.KeyguardManager::class.java)
-                            if (km.isKeyguardLocked && core.prefs.translateMode != TranslateMode.OFF && !Telecom.selfManaged(core.context))
+                            if (!BuildConfig.PLAY && km.isKeyguardLocked && core.prefs.translateMode != TranslateMode.OFF && !Telecom.selfManaged(core.context))
                                 runCatching { core.context.startActivity(android.content.Intent(core.context, CaptionActivity::class.java)
                                     .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
                         }
@@ -300,16 +300,17 @@ class GatewayConnection(private val core: LinkCore, private val leg: CallLeg, pr
             dc.code == DisconnectCause.ANSWERED_ELSEWHERE -> CallLog.Calls.ANSWERED_EXTERNALLY_TYPE
             else -> CallLog.Calls.REJECTED_TYPE
         }
+        if (!ownScreen && !BuildConfig.PLAY) return   // Android logs calls of its own Phone app
         val sec = if (activeAt > 0) (System.currentTimeMillis() - activeAt).coerceAtLeast(0) / 1000 else 0
         kotlin.concurrent.thread {
             core.control.addToCallLog(number, createdAt, type, sec)
-            if (missed) core.notifier.missedCall(number, core.contacts.lookup(number)?.name ?: leg.remote.displayName?.ifBlank { null },
+            if (missed && ownScreen) core.notifier.missedCall(number, core.contacts.lookup(number)?.name ?: leg.remote.displayName?.ifBlank { null },
                 createdAt, leg.remote.sim ?: 0, offline = false)
         }
     }
 
     private fun finish(dc: DisconnectCause) {
-        if (ownScreen) logCall(dc)
+        logCall(dc)
         stopRecording()
         if (ActiveCall.current === this) { ActiveCall.current = null; core.notifier.cancelInCall() }
         if (ActiveCall.shown === this) {
@@ -325,7 +326,7 @@ class GatewayConnection(private val core: LinkCore, private val leg: CallLeg, pr
         audio.quality(core.context)?.takeIf { it.seconds >= 5 }?.let { q -> core.prefs.lastCall = q.json(); Log.i("call quality: ${q.seconds}s gaps=${q.gaps} late=${q.late}") }
         Captions.onChange = null
         // Keep the call's captions to read later (Calls > Call transcripts).
-        if (audio.translator != null && core.prefs.saveTranscripts) {
+        if (!BuildConfig.PLAY && audio.translator != null && core.prefs.saveTranscripts) {
             val who = label; val num = leg.remote.number.orEmpty(); val start = audio.startedAt
             android.os.Handler(android.os.Looper.getMainLooper()).post {
                 val snap = Captions.lines.toList()
@@ -370,8 +371,8 @@ class RecordReceiver : android.content.BroadcastReceiver() {
             ANSWER -> { ActiveCall.shown?.answerFromScreen(); CallActivity.open(context) }
             DECLINE, HANG_UP -> ActiveCall.shown?.endFromScreen()
             CALL -> intent.getStringExtra("number")?.let { Telecom.call(context, it) }
-            START -> ActiveCall.current?.startRecording()
-            STOP -> ActiveCall.current?.stopRecording()
+            START -> if (!BuildConfig.PLAY) ActiveCall.current?.startRecording()
+            STOP -> if (!BuildConfig.PLAY) ActiveCall.current?.stopRecording()
         }
     }
 
