@@ -2,6 +2,23 @@
 
 ## SimBridge 2.14.0-beta3
 
+**Our own and open code instead of Google's**
+- The main app has no closed Google code any more, in any edition, so all of it can be read and checked. It went from 65 MB to about 10 MB.
+- *Pairing code:* SimBridge reads it itself. It asks for the camera when you scan; pasting the link still works.
+- *Offline translation* uses the open models of Firefox, for all 19 languages. You download a language once
+  (15 to 40 MB for each direction) under *Call translation*. Languages downloaded before are not used any more.
+- *Suggested replies* are made by simple rules on the phone, in the app's 8 languages. A tap now puts the reply
+  in the text field and doesn't send it right away.
+- The voice filter of call translation runs on SimBridge's own code instead of a 26 MB library.
+
+**Calls**
+- *Choose the SIM in your Phone app:* with two SIMs, each has its own entry, such as "Turkcell SB". You can change
+  the names. Turn the second one on once under *Calling accounts*; SimBridge shows you where.
+- Fixed: the SIMs in the Phone app turned themselves off after a restart, and the SIM choice on SimBridge's own
+  keypad was ignored for calls.
+- *Calls over Bluetooth* use Opus: the same HD sound with about a third of the data. Both apps need this version.
+
+**More**
 - *Never use 2G:* a switch for each SIM under *SIM phone > Mobile network and data*. Fake cell towers use 2G to
   listen in. Off by default: calls and texts can fail where only 2G reaches.
 - *App notifications from the SIM phone* can now cover all apps at once, not only the ones you pick (*SIM phone >

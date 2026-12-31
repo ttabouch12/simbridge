@@ -32,7 +32,7 @@ second phone, so your main phone doesn't need one. This page says how to set tha
    - choose how long to keep things under **Auto-delete**;
    - set a **wipe PIN** if someone could make you unlock the app.
 6. Install the **FOSS** main app if SimBridge should never look for updates by itself. Private mode turns that off
-   in the normal app too. Neither has Google code.
+   in the normal app too. Both are fully open source.
 
 ## The wipe PIN
 

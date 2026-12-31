@@ -54,7 +54,7 @@ android {
         buildConfig = true
     }
     // play: the Google Play edition, calls and texts only (docs/play-edition.md); no Google code either.
-    // full and foss are the same app without any Google code; foss doesn't look for updates (F-Droid).
+    // full and foss are the same app, all open source; foss doesn't look for updates (F-Droid).
     flavorDimensions += "store"
     productFlavors {
         create("full") {

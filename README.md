@@ -482,7 +482,7 @@ with a key in Android's Keystore. Pictures in messages and call recordings are n
 - *Offline translation languages* are downloaded once from Mozilla's server when you turn offline translation on,
   and checked against checksums inside the app. In private mode only when you tap *Download*.
 
-None of the apps contains Google code or any statistics or advertising library.
+All code in the apps is open source. There is no closed Google code, and no statistics or advertising library.
 
 **Is the APK really built from this code?** GitHub builds each release again and compares it with the
 published files: [how to check](docs/verify.md).
