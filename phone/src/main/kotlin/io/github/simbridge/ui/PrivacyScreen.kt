@@ -188,103 +188,81 @@ private fun NewPin(title: String, text: String, min: Int, refuse: (String) -> In
     }, dismissButton = { TextButton(onClose) { Text(stringResource(R.string.cancel)) } })
 }
 
-/** Settings > Privacy and security. */
+/** Settings > Privacy > App lock: who can open SimBridge and change things on the SIM phone. */
 @Composable
-fun PrivacyCards(core: LinkCore) {
+internal fun LockPage(core: LinkCore) {
     val a = Guard.activity(LocalContext.current) ?: return
     val prefs = core.prefs
     val scope = rememberCoroutineScope()
     var lock by remember { mutableStateOf(prefs.appLock) }
     var after by remember { mutableStateOf(prefs.lockAfterSec) }
-    var preview by remember { mutableStateOf(prefs.lockPreview) }
     var erase by remember { mutableStateOf(prefs.eraseAfterWrong) }
     var pinSet by remember { mutableStateOf(prefs.lockPin.isNotBlank()) }
-    var wipeSet by remember { mutableStateOf(prefs.wipePin.isNotBlank()) }
-    var ask by remember { mutableStateOf("") }   // which dialog is open
-    fun turnOn() { lock = true; prefs.appLock = true; AppLock.shield(a) }
-    fun hash(pin: String, done: (String) -> Unit) = scope.launch { done(withContext(Dispatchers.Default) { PinHash.make(pin) }) }
-
-    Card(Icons.Filled.Lock, stringResource(R.string.lock_card), stringResource(R.string.lock_card_text), ok = true) {
-        Column {
-            SwitchLine(stringResource(R.string.lock_switch), lock) { on ->
-                when {
-                    !on -> { lock = false; prefs.appLock = false; AppLock.shield(a) }
-                    pinSet || canAsk(a, prefs) -> turnOn()
-                    else -> ask = "pin"          // no screen lock on this phone: SimBridge needs its own PIN
-                }
-            }
-            if (lock) {
-                Text(stringResource(R.string.lock_after), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 6.dp))
-                ChipRow {
-                    listOf(0 to R.string.lock_now, 60 to R.string.lock_1m, 1800 to R.string.lock_30m).forEach { (s, label) ->
-                        FilterChip(after == s, { after = s; prefs.lockAfterSec = s }, { Text(stringResource(label)) })
-                    }
-                }
-                SwitchLine(stringResource(R.string.lock_preview), preview, stringResource(R.string.lock_preview_n)) { preview = it; prefs.lockPreview = it }
-                if (pinSet) SwitchLine(stringResource(R.string.lock_erase), erase, stringResource(R.string.lock_erase_n)) { erase = it; prefs.eraseAfterWrong = it }
-                Row {
-                    TextButton({ ask = "pin" }) { Text(stringResource(if (pinSet) R.string.lock_change_pin else R.string.lock_add_pin)) }
-                    // The wipe PIN is typed where the PIN is, so it needs one.
-                    if (pinSet && !wipeSet) TextButton({ prefs.lockPin = ""; if (canAsk(a, prefs)) pinSet = false else { lock = false; prefs.appLock = false; pinSet = false } }) { Text(stringResource(R.string.remove)) }
-                }
-            }
-        }
-    }
+    var ask by remember { mutableStateOf(false) }
     var hide by remember { mutableStateOf(prefs.hideScreen) }
     var recents by remember { mutableStateOf(prefs.hideFromRecents) }
-    Card(Icons.Filled.VisibilityOff, stringResource(R.string.hide_title), stringResource(R.string.hide_text), ok = true) {
-        Column {
-            SwitchLine(stringResource(R.string.hide_switch), hide) { hide = it; prefs.hideScreen = it; AppLock.shield(a) }
-            SwitchLine(stringResource(R.string.recents_switch), recents, stringResource(R.string.recents_text)) { recents = it; prefs.hideFromRecents = it; Recents.apply(a) }
-        }
-    }
-    if (!BuildConfig.PLAY) {
-        var priv by remember { mutableStateOf(prefs.privateMode) }
-        Card(Icons.Filled.CloudOff, stringResource(R.string.priv_title), stringResource(R.string.priv_text), ok = true) {
-            SwitchLine(stringResource(R.string.priv_switch), priv, stringResource(R.string.priv_note)) { priv = it; core.control.setPrivate(it) }
-        }
-    }
-    var days by remember { mutableStateOf(prefs.autoDeleteDays) }
-    var pick by remember { mutableStateOf<Int?>(null) }
-    fun apply(d: Int) { days = d; prefs.autoDeleteDays = d; io.github.simbridge.AutoDelete.run(core) }
-    Card(Icons.Filled.AutoDelete, stringResource(R.string.auto_title), stringResource(R.string.auto_text), ok = true) {
-        ChipRow {
-            listOf(0 to R.string.auto_never, 1 to R.string.auto_1d, 7 to R.string.auto_1w, 30 to R.string.keep_1m, 90 to R.string.keep_3m).forEach { (d, label) ->
-                FilterChip(days == d, { if (d == 0) apply(0) else if (d != days) pick = d }, { Text(stringResource(label)) })
+    var controls by remember { mutableStateOf(prefs.lockControls) }
+    val wipeSet = prefs.wipePin.isNotBlank()
+    fun turnOn() { lock = true; prefs.appLock = true; AppLock.shield(a) }
+    Group(null, rows(
+        { GroupSwitch(stringResource(R.string.lock_switch), lock, stringResource(R.string.lock_card_text)) { on ->
+            when {
+                !on -> { lock = false; prefs.appLock = false; AppLock.shield(a) }
+                pinSet || canAsk(a, prefs) -> turnOn()
+                else -> ask = true    // no screen lock on this phone: SimBridge needs its own PIN
             }
-        }
+        } },
+        if (!lock) null else ({ GroupChoice(stringResource(R.string.lock_after)) { ChipRow {
+            listOf(0 to R.string.lock_now, 60 to R.string.lock_1m, 1800 to R.string.lock_30m).forEach { (s, label) ->
+                FilterChip(after == s, { after = s; prefs.lockAfterSec = s }, { Text(stringResource(label)) })
+            }
+        } } }),
+        if (!lock) null else ({ GroupRow(null, stringResource(if (pinSet) R.string.lock_change_pin else R.string.lock_add_pin), onClick = { ask = true }, opens = false,
+            // The wipe PIN is typed where the PIN is, so it needs one.
+            trailing = if (!pinSet || wipeSet) null else ({ TextButton({
+                prefs.lockPin = ""; pinSet = false
+                if (!canAsk(a, prefs)) { lock = false; prefs.appLock = false }
+            }) { Text(stringResource(R.string.remove)) } })) }),
+        if (!lock || !pinSet) null else ({ GroupSwitch(stringResource(R.string.lock_erase), erase, stringResource(R.string.lock_erase_n), lines = 6) { erase = it; prefs.eraseAfterWrong = it } }),
+    ))
+    Group(null, rows(
+        { GroupSwitch(stringResource(R.string.hide_switch), hide, stringResource(R.string.hide_text)) { hide = it; prefs.hideScreen = it; AppLock.shield(a) } },
+        { GroupSwitch(stringResource(R.string.recents_switch), recents, stringResource(R.string.recents_text)) { recents = it; prefs.hideFromRecents = it; Recents.apply(a) } },
+        if (BuildConfig.PLAY) null else ({ GroupSwitch(stringResource(R.string.guard_switch), controls, stringResource(R.string.guard_card_text)) { controls = it; prefs.lockControls = it } }),
+    ))
+    if (ask) NewPin(stringResource(R.string.lock_add_pin), stringResource(R.string.lock_pin_text), 4,
+        { if (PinHash.matches(it, prefs.wipePin)) R.string.lock_same else null }, { ask = false }) { p ->
+        scope.launch { prefs.lockPin = withContext(Dispatchers.Default) { PinHash.make(p) }; prefs.lockState = PinGuard.State(); pinSet = true; turnOn() }
     }
-    Card(Icons.Filled.DeleteForever, stringResource(R.string.wipe_title), stringResource(R.string.wipe_text), ok = true) {
-        Column {
-            Text(stringResource(R.string.wipe_all_texts), style = MaterialTheme.typography.bodyMedium)
-            if (wipeSet) {
-                val seen by core.control.status.collectAsState()   // looks again when the SIM phone answers
-                if (seen.let { prefs.wipeUnsent }) Text(stringResource(R.string.wipe_pending), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
-                var byText by remember { mutableStateOf(prefs.wipeByText) }
-                if (!BuildConfig.PLAY) SwitchLine(stringResource(R.string.wipe_sms), byText, stringResource(R.string.wipe_sms_n)) { byText = it; prefs.wipeByText = it; core.control.setWipePin() }
-                Row {
-                    TextButton({ ask = "wipe" }) { Text(stringResource(R.string.wipe_change)) }
-                    TextButton({ prefs.wipePin = ""; wipeSet = false; core.control.setWipePin() }) { Text(stringResource(R.string.remove)) }
-                }
-            } else TextButton({ ask = if (pinSet && lock) "wipe" else "needpin" }) { Text(stringResource(R.string.wipe_set)) }
-            TextButton({ ask = "now" }) { Text(stringResource(R.string.wipe_now), color = MaterialTheme.colorScheme.error) }
-        }
-    }
-    if (!BuildConfig.PLAY) SecurityExtrasCard(core)
+}
 
-    pick?.let { d ->
-        AlertDialog({ pick = null }, title = { Text(stringResource(R.string.auto_q)) }, text = { Text(stringResource(R.string.auto_q_text)) },
-            confirmButton = { TextButton({ apply(d); pick = null }) { Text(stringResource(R.string.auto_yes)) } },
-            dismissButton = { TextButton({ pick = null }) { Text(stringResource(R.string.cancel)) } })
-    }
+/** Settings > Privacy > Erase: the wipe PIN, wiping by text, and erasing now. */
+@Composable
+internal fun WipePage(core: LinkCore) {
+    val prefs = core.prefs
+    val scope = rememberCoroutineScope()
+    var wipeSet by remember { mutableStateOf(prefs.wipePin.isNotBlank()) }
+    var byText by remember { mutableStateOf(prefs.wipeByText) }
+    var ask by remember { mutableStateOf("") }   // which dialog is open
+    val seen by core.control.status.collectAsState()   // looks again when the SIM phone answers
+    val unsent = remember(seen, wipeSet, byText) { wipeSet && prefs.wipeUnsent }
+    Text(stringResource(R.string.wipe_text) + " " + stringResource(R.string.wipe_all_texts), Modifier.padding(horizontal = 4.dp), style = MaterialTheme.typography.bodyMedium)
+    if (unsent) Notice(Icons.Filled.DeleteForever, stringResource(R.string.wipe_title), stringResource(R.string.wipe_pending))
+    Group(null, rows(
+        { GroupRow(Icons.Filled.Lock, stringResource(if (wipeSet) R.string.wipe_change else R.string.wipe_set), stringResource(R.string.wipe_pin_sub), Tint.Amber,
+            { ask = if (wipeSet || (prefs.lockPin.isNotBlank() && prefs.appLock)) "wipe" else "needpin" }, opens = false,
+            trailing = if (!wipeSet) null else ({ TextButton({ prefs.wipePin = ""; wipeSet = false; core.control.setWipePin() }) { Text(stringResource(R.string.remove)) } })) },
+        if (!wipeSet || BuildConfig.PLAY) null else ({ GroupSwitch(stringResource(R.string.wipe_sms), byText, stringResource(R.string.wipe_sms_n), lines = 6) {
+            byText = it; prefs.wipeByText = it; core.control.setWipePin() } }),
+        { GroupRow(Icons.Filled.DeleteForever, stringResource(R.string.wipe_now), null, Status.bad(), { ask = "now" }, opens = false) },
+    ))
     when (ask) {
-        "pin" -> NewPin(stringResource(R.string.lock_add_pin), stringResource(R.string.lock_pin_text), 4,
-            { if (PinHash.matches(it, prefs.wipePin)) R.string.lock_same else null }, { ask = "" }) { p -> hash(p) { prefs.lockPin = it; prefs.lockState = PinGuard.State(); pinSet = true; turnOn() } }
         "wipe" -> NewPin(stringResource(R.string.wipe_set), stringResource(R.string.wipe_pin_text), 6,
-            { if (PinHash.matches(it, prefs.lockPin)) R.string.lock_same else null }, { ask = "" }) { p -> hash(p) { prefs.wipePin = it; wipeSet = true; core.control.setWipePin() } }
+            { if (PinHash.matches(it, prefs.lockPin)) R.string.lock_same else null }, { ask = "" }) { p ->
+            scope.launch { prefs.wipePin = withContext(Dispatchers.Default) { PinHash.make(p) }; wipeSet = true; core.control.setWipePin() }
+        }
         "needpin" -> AlertDialog({ ask = "" }, title = { Text(stringResource(R.string.wipe_set)) }, text = { Text(stringResource(R.string.wipe_need_pin)) },
-            confirmButton = { TextButton({ ask = "pin" }) { Text(stringResource(R.string.lock_add_pin)) } },
-            dismissButton = { TextButton({ ask = "" }) { Text(stringResource(R.string.cancel)) } })
+            confirmButton = { TextButton({ ask = "" }) { Text(stringResource(R.string.ok)) } })
         "now" -> {
             var both by remember { mutableStateOf(true) }
             AlertDialog({ ask = "" }, title = { Text(stringResource(R.string.wipe_now_q)) }, text = {
@@ -292,5 +270,39 @@ fun PrivacyCards(core: LinkCore) {
             }, confirmButton = { TextButton({ ask = ""; Wipe.run(core, both) }) { Text(stringResource(R.string.wipe_now), color = MaterialTheme.colorScheme.error) } },
                 dismissButton = { TextButton({ ask = "" }) { Text(stringResource(R.string.cancel)) } })
         }
+    }
+}
+
+/**
+ * Settings > Privacy > Old texts and calls. Two settings that look alike but aren't: texts can live on
+ * the SIM phone only and come back from there; auto-delete also takes transcripts and recordings.
+ */
+@Composable
+internal fun OldPage(core: LinkCore) {
+    val prefs = core.prefs
+    var keep by remember { mutableStateOf(prefs.keepMessagesDays) }
+    var days by remember { mutableStateOf(prefs.autoDeleteDays) }
+    var pick by remember { mutableStateOf<Int?>(null) }
+    fun apply(d: Int) { days = d; prefs.autoDeleteDays = d; io.github.simbridge.AutoDelete.run(core) }
+    Group(null, rows(
+        { GroupChoice(stringResource(R.string.msg_keep_title), stringResource(R.string.msg_keep_text)) {
+            ChipRow(Modifier.padding(top = 8.dp)) {
+                listOf(0 to R.string.keep_all, 365 to R.string.keep_1y, 90 to R.string.keep_3m, 30 to R.string.keep_1m).forEach { (d, label) ->
+                    FilterChip(keep == d, { keep = d; prefs.keepMessagesDays = d; core.store.applyRetention(d) }, { Text(stringResource(label)) })
+                }
+            }
+        } },
+        { GroupChoice(stringResource(R.string.auto_title), stringResource(R.string.auto_text)) {
+            ChipRow(Modifier.padding(top = 8.dp)) {
+                listOf(0 to R.string.auto_never, 1 to R.string.auto_1d, 7 to R.string.auto_1w, 30 to R.string.keep_1m, 90 to R.string.keep_3m).forEach { (d, label) ->
+                    FilterChip(days == d, { if (d == 0) apply(0) else if (d != days) pick = d }, { Text(stringResource(label)) })
+                }
+            }
+        } },
+    ))
+    pick?.let { d ->
+        AlertDialog({ pick = null }, title = { Text(stringResource(R.string.auto_q)) }, text = { Text(stringResource(R.string.auto_q_text)) },
+            confirmButton = { TextButton({ apply(d); pick = null }) { Text(stringResource(R.string.auto_yes)) } },
+            dismissButton = { TextButton({ pick = null }) { Text(stringResource(R.string.cancel)) } })
     }
 }

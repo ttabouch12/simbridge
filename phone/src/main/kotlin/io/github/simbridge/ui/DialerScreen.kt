@@ -1,5 +1,10 @@
 package io.github.simbridge.ui
 
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.automirrored.filled.ExitToApp
+import android.net.Uri
+import android.content.Intent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -108,9 +113,11 @@ fun DialerScreen(core: LinkCore, initial: String = "", onBack: () -> Unit) {
     }
 
     fun press(c: Char) { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); number += c }
+    val guard = rememberGuard(core)
     fun go() {
         if (number.isBlank()) return
-        if (isUssd(number)) { asked = true; ussdBusy = core.control.ussd(number, sim.takeIf { it > 0 }); return }
+        // Codes change things on the SIM phone (forwarding, packages): behind the same lock as its switches.
+        if (isUssd(number)) { val code = number; guard { asked = true; ussdBusy = core.control.ussd(code, sim.takeIf { it > 0 }) }; return }
         Telecom.call(ctx, number, sim)
         onBack()
     }
@@ -119,18 +126,17 @@ fun DialerScreen(core: LinkCore, initial: String = "", onBack: () -> Unit) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
             Row(Modifier.fillMaxWidth().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) }
-                Text(stringResource(R.string.dial_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.call_keypad), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                // This keypad is an extra: the phone's own app is one tap away, with the number.
+                if (!Telecom.selfManaged(ctx)) IconButton({ runCatching { ctx.startActivity(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", number, null))) } }) {
+                    Icon(Icons.AutoMirrored.Filled.ExitToApp, stringResource(R.string.dial_phone_app)) }
             }
             // Contacts that match the digits (number or letters on the keys), like the Phone app.
             LazyColumn(Modifier.weight(1f).fillMaxWidth().widthIn(max = 560.dp)) {
                 items(matches, key = { it.name + it.number }) { c ->
                     Row(Modifier.fillMaxWidth().combinedClickable(onClick = { number = c.number }).padding(horizontal = 24.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
-                            Surface(shape = CircleShape, color = Color(io.github.simbridge.Notifier.avatarColor(c.name)), modifier = Modifier.size(40.dp)) {
-                                Box(contentAlignment = Alignment.Center) { Text(c.name.take(1).uppercase(), color = Color.White) }
-                            }
-                        }
+                        Avatar(c.name, c.photo, 40.dp)
                         Column(Modifier.weight(1f).padding(start = 16.dp)) {
                             Text(c.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text("${c.label} · ${c.number}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -150,7 +156,7 @@ fun DialerScreen(core: LinkCore, initial: String = "", onBack: () -> Unit) {
                     for (k in row) Key(k, LETTERS[k], Modifier.weight(1f), onLong = if (k == '0') ({ number += '+' }) else null) { press(k) }
                 }
             }
-            if (sims.size > 1) Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (sims.size > 1) Row(Modifier.padding(top = 8.dp).horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 sims.forEach { s -> FilterChip(sim == s.slot, { sim = if (sim == s.slot) 0 else s.slot }, { Text(s.label) }) }
             }
             Row(Modifier.fillMaxWidth().widthIn(max = 420.dp).padding(vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {

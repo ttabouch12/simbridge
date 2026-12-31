@@ -41,18 +41,19 @@ sealed interface Screen {
     data class Settings(val section: Int) : Screen
     data class Tool(val tool: io.github.simbridge.ui.Tool) : Screen
     data object Blocked : Screen
-    /** Saved call transcripts. */
-    data object Transcripts : Screen
-    data object Recordings : Screen
+    /** One saved call transcript, by its file name. */
+    data class Transcript(val name: String) : Screen
     data object Remote : Screen
-    /** The full-page keypad (devices without a Phone app). */
+    /** The full-page keypad. */
     data class Dialer(val number: String = "") : Screen
 }
 
 class MainActivity : ComponentActivity() {
-    private val screen = mutableStateOf<Screen>(Screen.Home(io.github.simbridge.ui.Tabs.SIM))
+    private val screen = mutableStateOf<Screen>(Screen.Home(io.github.simbridge.ui.Tabs.MESSAGES))
+    /** The place the app opens on: Messages, or the setup guide on the SIM phone's place until it is done. */
+    private var firstTab = io.github.simbridge.ui.Tabs.MESSAGES
     /** The bottom-bar place to come back to. */
-    private var lastTab = io.github.simbridge.ui.Tabs.SIM
+    private var lastTab = io.github.simbridge.ui.Tabs.MESSAGES
     private val stack = ArrayDeque<Screen>()
 
     private fun open(next: Screen) {
@@ -62,7 +63,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun back() {
-        screen.value = stack.removeLastOrNull() ?: Screen.Home(if (screen.value is Screen.Home) io.github.simbridge.ui.Tabs.SIM else lastTab)
+        screen.value = stack.removeLastOrNull() ?: Screen.Home(if (screen.value is Screen.Home) firstTab else lastTab)
         (screen.value as? Screen.Home)?.let { lastTab = it.tab }
     }
 
@@ -81,6 +82,7 @@ class MainActivity : ComponentActivity() {
         LinkService.start(this, fromUi = true)
         // Before pairing, the setup guide explains the permissions and asks for them itself.
         if (core.prefs.paired != null) askPermissions()
+        if (core.prefs.paired == null || core.prefs.setupOpen) { firstTab = io.github.simbridge.ui.Tabs.SIM; lastTab = firstTab; screen.value = Screen.Home(firstTab) }
         handle(intent)
         setContent {
             LinkTheme {
@@ -88,8 +90,9 @@ class MainActivity : ComponentActivity() {
                 Surface(Modifier.fillMaxSize().alpha(if (AppLock.locked) 0f else 1f), color = MaterialTheme.colorScheme.surface) {
                     if (!AppLock.openedOnce) return@Surface
                     val s by screen
-                    // Back returns to the page this one was opened from; on the home, other places go back to the SIM phone.
-                    BackHandler(enabled = (s as? Screen.Home)?.tab != io.github.simbridge.ui.Tabs.SIM) { back() }
+                    io.github.simbridge.ui.KeepFresh(core)
+                    // Back returns to the page this one was opened from; on the home, other places go back to the first one.
+                    BackHandler(enabled = (s as? Screen.Home)?.tab != firstTab) { back() }
                     if (!AppLock.locked) io.github.simbridge.ui.ConfirmPairing(core, pendingPair.value) { pendingPair.value = null }
                     // Big screens: rail + list + detail. Remote control stays full screen.
                     if (isWide() && s !is Screen.Remote && s !is Screen.Dialer) {
@@ -134,23 +137,22 @@ class MainActivity : ComponentActivity() {
                                 onTool = { open(Screen.Tool(it)) },
                                 onRemote = { open(Screen.Remote) },
                                 onSettingsSection = { open(Screen.Settings(it)) },
-                                onDial = { open(Screen.Dialer(it)) }) }
+                                onDial = { open(Screen.Dialer(it)) },
+                                onBlocked = { open(Screen.Blocked) },
+                                onRecorded = { open(Screen.Transcript(it)) }) }
                             is Screen.Tool -> io.github.simbridge.ui.SimPhoneScreen(core, cur.tool,
                                 onTool = { t -> if (t == null) back() else open(Screen.Tool(t)) },
+                                onDial = { open(Screen.Dialer(it)) },
                                 onRemote = { open(Screen.Remote) })
                             Screen.Remote -> if (!BuildConfig.PLAY) io.github.simbridge.ui.RemoteScreen(core) { back() }
                             is Screen.Dialer -> io.github.simbridge.ui.DialerScreen(core, cur.number) { back() }
-                            is Screen.Chat -> ChatScreen(core, cur.key, cur.address, cur.draft) { back() }
+                            is Screen.Chat -> ChatScreen(core, cur.key, cur.address, cur.draft, { open(Screen.Settings(io.github.simbridge.ui.Sections.ALERTS)) }) { back() }
                             Screen.NewChat -> NewChatScreen(core, { back() }) { k, a -> open(Screen.Chat(k, a)) }
                             is Screen.Settings -> SettingsScreen(core, cur.section,
                                 onSection = { sec -> if (sec == null) back() else open(Screen.Settings(sec)) },
-                                onTool = { open(Screen.Tool(it)) }, onTranscripts = { open(Screen.Transcripts) },
-                                onSimPhone = { open(Screen.Home(io.github.simbridge.ui.Tabs.SIM)) },
-                                onBlocked = { open(Screen.Blocked) },
-                                onRecordings = { open(Screen.Recordings) })
-                            Screen.Recordings -> if (!BuildConfig.PLAY) io.github.simbridge.ui.RecordingsScreen { back() }
+                                onTool = { open(Screen.Tool(it)) }, onBlocked = { open(Screen.Blocked) })
                             Screen.Blocked -> io.github.simbridge.ui.BlockedScreen(core) { back() }
-                            Screen.Transcripts -> if (!BuildConfig.PLAY) io.github.simbridge.ui.TranscriptsScreen(core) { back() }
+                            is Screen.Transcript -> if (!BuildConfig.PLAY) io.github.simbridge.ui.TranscriptScreen(cur.name) { back() }
                         }
                     }
                 }

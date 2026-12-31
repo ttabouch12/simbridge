@@ -53,7 +53,8 @@ internal val DESTS = listOf(
 )
 
 /**
- * Home: a navigation bar with Messages, Calls, SIM phone and Settings. Pages also swipe, except
+ * Home: a navigation bar with Messages, Calls, SIM phone and Settings. The app opens on Messages; the
+ * SIM phone's state is on every tab. Pages also swipe, except
  * Messages, where a swipe acts on a conversation. Everything deeper opens over this screen.
  */
 @Composable
@@ -67,6 +68,8 @@ fun HomeScreen(
     onRemote: () -> Unit,
     onSettingsSection: (Int) -> Unit,
     onDial: (String) -> Unit = {},
+    onBlocked: () -> Unit = {},
+    onRecorded: (String) -> Unit = {},
 ) {
     val pager = rememberPagerState(tab) { DESTS.size }
     val scope = rememberCoroutineScope()
@@ -99,11 +102,12 @@ fun HomeScreen(
     ) { pad ->
         HorizontalPager(pager, Modifier.fillMaxSize().padding(pad), beyondViewportPageCount = 1,
             userScrollEnabled = pager.currentPage != Tabs.MESSAGES) { page ->
+            val go = { t: Int -> scope.launch { pager.animateScrollToPage(t) }; Unit }
             when (page) {
-                Tabs.MESSAGES -> ConversationsScreen(core, onOpenChat, onNewChat) { scope.launch { pager.animateScrollToPage(Tabs.SETTINGS) } }
-                Tabs.CALLS -> CallsScreen(core, onSettingsSection, onOpenChat, onDial = onDial)
-                Tabs.SIM -> SimPhoneScreen(core, null, { t -> t?.let(onTool) }, onRemote)
-                else -> SettingsScreen(core, null, { s -> s?.let(onSettingsSection) })
+                Tabs.MESSAGES -> ConversationsScreen(core, onOpenChat, onNewChat) { go(Tabs.SIM) }
+                Tabs.CALLS -> CallsScreen(core, { go(Tabs.SIM) }, onOpenChat, onRecorded, onDial)
+                Tabs.SIM -> SimPhoneScreen(core, null, { t -> t?.let(onTool) }, onDial, { onSettingsSection(Sections.CONNECTION) }, onRemote)
+                else -> SettingsScreen(core, null, { s -> s?.let(onSettingsSection) }, { go(Tabs.SIM) }, onBlocked, { go(Tabs.CALLS) }, onTool)
             }
         }
     }

@@ -107,7 +107,12 @@ class LinkCore(val context: Context) {
             WakeKeeper.scheduleTexts(context, store)
         }
         scope.launch { connectLoop() }
+        scope.launch { status.collect { offlineSince = if (it.state == LinkState.CONNECTED) 0 else offlineSince.takeIf { t -> t > 0 } ?: System.currentTimeMillis() } }
     }
+
+    /** When the link was lost (0 = connected), so a short search doesn't look like a problem. */
+    @Volatile var offlineSince = System.currentTimeMillis()
+        private set
 
     private val power by lazy { context.getSystemService(android.os.PowerManager::class.java) }
 

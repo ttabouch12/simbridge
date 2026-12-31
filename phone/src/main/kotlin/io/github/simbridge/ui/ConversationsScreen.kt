@@ -1,5 +1,6 @@
 package io.github.simbridge.ui
 
+import androidx.compose.foundation.layout.heightIn
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -100,6 +101,7 @@ import kotlinx.coroutines.withContext
 
 private data class ConvRow(val conv: Conversation, val name: String, val photo: Uri?)
 private data class Hit(val msg: Msg, val name: String)
+/** The first two are chips; the others are in the menu, and show as a chip while they are on. */
 private enum class Filter(val label: Int) {
     ALL(R.string.filter_all), UNREAD(R.string.filter_unread), ARCHIVED(R.string.filter_archived), STARRED(R.string.filter_starred)
 }
@@ -120,10 +122,9 @@ internal object ConvAction {
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable
-fun ConversationsScreen(core: LinkCore, onOpen: (String, String) -> Unit, onNew: () -> Unit, onSettings: () -> Unit) {
+fun ConversationsScreen(core: LinkCore, onOpen: (String, String) -> Unit, onNew: () -> Unit, onSimPhone: () -> Unit) {
     val ctx = LocalContext.current
     val version by core.store.version.collectAsState()
-    val status by core.status.collectAsState()
     var rows by remember { mutableStateOf(emptyList<ConvRow>()) }
     var loaded by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
@@ -196,16 +197,19 @@ fun ConversationsScreen(core: LinkCore, onOpen: (String, String) -> Unit, onNew:
         selected = emptySet()
     }
 
-    BackHandler(enabled = selected.isNotEmpty()) { selected = emptySet() }
+    BackHandler(enabled = selected.isNotEmpty() || filter > Filter.UNREAD) { if (selected.isNotEmpty()) selected = emptySet() else filter = Filter.ALL }
     val listState = rememberLazyListState()
     val expanded by remember { derivedStateOf { listState.firstVisibleItemIndex == 0 } }
 
     Scaffold(
         topBar = {
             if (selected.isEmpty()) Column(Modifier.background(MaterialTheme.colorScheme.surface)) {
-                SearchBar(query, { query = it }, onSettings)
+                SearchBar(core, query, { query = it }, onSimPhone) { filter = it }
                 Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Filter.entries.forEach { f -> FilterChip(filter == f, { filter = f }, label = { Text(stringResource(f.label)) }) }
+                    Filter.entries.filter { it <= Filter.UNREAD || it == filter }.forEach { f ->
+                        FilterChip(filter == f, { filter = if (filter == f) Filter.ALL else f }, label = { Text(stringResource(f.label)) },
+                            trailingIcon = if (f <= Filter.UNREAD) null else ({ Icon(Icons.Filled.Close, null, Modifier.size(18.dp)) }))
+                    }
                 }
             } else TopAppBar(
                 navigationIcon = { IconButton({ selected = emptySet() }) { Icon(Icons.Filled.Close, stringResource(R.string.cancel)) } },
@@ -232,13 +236,13 @@ fun ConversationsScreen(core: LinkCore, onOpen: (String, String) -> Unit, onNew:
         floatingActionButton = {
             if (selected.isEmpty()) ExtendedFloatingActionButton(
                 onClick = onNew, expanded = expanded,
-                icon = { Icon(Icons.AutoMirrored.Filled.Chat, null) },
+                icon = { Icon(Icons.AutoMirrored.Filled.Chat, stringResource(R.string.start_chat)) },   // the button hides its text from TalkBack
                 text = { Text(stringResource(R.string.start_chat)) },
             )
         },
     ) { pad ->
         LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(top = pad.calculateTopPadding(), bottom = 96.dp)) {
-            item { StatusBanner(status, onSettings) }
+            item { LinkBanner(core, onSimPhone) }
             if (loaded && shown.isEmpty() && hits.isEmpty()) item { EmptyState(query.isNotBlank() || filter != Filter.ALL) }
             items(shown, key = { it.conv.key }) { r ->
                 val picked = r.conv.key in selected
@@ -333,49 +337,33 @@ private fun SwipeRow(right: String, left: String, enabled: Boolean, unread: Bool
 }
 
 @Composable
-private fun SearchBar(query: String, onQuery: (String) -> Unit, onSettings: () -> Unit) {
-    Surface(color = MaterialTheme.colorScheme.surface) {
-        Surface(
-            shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            modifier = Modifier.statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth().height(56.dp),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Spacer(Modifier.width(16.dp))
-                Icon(Icons.Filled.Search, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                TextField(
-                    value = query, onValueChange = onQuery, singleLine = true,
-                    placeholder = { Text(stringResource(R.string.search)) },
-                    colors = TextFieldDefaults.colors(
-                        focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent,
-                        focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent),
-                    modifier = Modifier.weight(1f),
-                )
-                if (query.isNotEmpty()) IconButton({ onQuery("") }) { Icon(Icons.Filled.Close, stringResource(R.string.clear)) }
-                IconButton(onSettings) { Icon(Icons.Filled.Settings, stringResource(R.string.tab_settings)) }
-                Spacer(Modifier.width(4.dp))
+private fun SearchBar(core: LinkCore, query: String, onQuery: (String) -> Unit, onSimPhone: () -> Unit, onFilter: (Filter) -> Unit) {
+    var menu by remember { mutableStateOf(false) }
+    Surface(
+        shape = RoundedCornerShape(28.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        modifier = Modifier.statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth().heightIn(min = 56.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Spacer(Modifier.width(16.dp))
+            Icon(Icons.Filled.Search, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            TextField(
+                value = query, onValueChange = onQuery, singleLine = true,
+                placeholder = { Text(stringResource(R.string.search_short), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                colors = TextFieldDefaults.colors(
+                    focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent,
+                    focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent),
+                modifier = Modifier.weight(1f),
+            )
+            if (query.isNotEmpty()) IconButton({ onQuery("") }) { Icon(Icons.Filled.Close, stringResource(R.string.clear)) }
+            else StatusChip(core, onSimPhone)
+            Box {
+                IconButton({ menu = true }) { Icon(Icons.Filled.MoreVert, stringResource(R.string.more)) }
+                DropdownMenu(menu, { menu = false }) {
+                    listOf(Filter.ARCHIVED, Filter.STARRED).forEach { f -> DropdownMenuItem({ Text(stringResource(f.label)) }, { menu = false; onFilter(f) }) }
+                }
             }
-        }
-    }
-}
-
-@Composable
-private fun StatusBanner(s: LinkStatus, onSettings: () -> Unit) {
-    val (icon, text, problem) = when (s.state) {
-        LinkState.CONNECTED -> Triple(Icons.Filled.Wifi, "Connected via ${s.network}", false)
-        LinkState.SEARCHING -> Triple(Icons.Filled.Sync, stringResource(R.string.looking), true)
-        LinkState.NO_WIFI -> Triple(Icons.Filled.WifiOff, s.detail, true)
-        LinkState.NEEDS_PASSWORD -> Triple(Icons.Filled.Key, s.detail.ifBlank { stringResource(R.string.finish_setup) }, true)
-    }
-    val bg = if (problem) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer
-    val fg = if (problem) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSecondaryContainer
-    Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
-        Surface(shape = CircleShape, color = bg, contentColor = fg, modifier = Modifier.clickable(onClick = onSettings)) {
-            Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(icon, null, Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(text, style = MaterialTheme.typography.labelLarge)
-            }
+            Spacer(Modifier.width(4.dp))
         }
     }
 }
@@ -399,7 +387,7 @@ private fun ConversationRow(r: ConvRow, picked: Boolean, modifier: Modifier) {
                 m.status == Msg.FAILED -> stringResource(R.string.not_sent_prefix)
                 else -> stringResource(R.string.you_prefix)
             }
-            Text(prefix + m.body.ifBlank { if (m.att.isNotBlank()) "📷 Photo" else "" }, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            Text((if (prefix.isEmpty()) "" else prefix.trim() + " ") + m.body.ifBlank { if (m.att.isNotBlank()) "📷 Photo" else "" }, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 fontWeight = if (unread) FontWeight.SemiBold else FontWeight.Normal,
                 color = when {
                     m.outgoing && m.status == Msg.FAILED -> MaterialTheme.colorScheme.error

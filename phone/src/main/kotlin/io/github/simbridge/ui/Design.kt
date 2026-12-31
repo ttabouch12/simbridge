@@ -1,5 +1,22 @@
 package io.github.simbridge.ui
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.expand
+import androidx.compose.ui.semantics.collapse
+import kotlinx.coroutines.delay
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
+import androidx.compose.ui.semantics.Role
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.ui.draw.alpha
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -56,15 +73,15 @@ import io.github.simbridge.R
 
 /*
  * SimBridge design language (see docs/DESIGN.md):
- * - Material 3 with the phone's own colours (Material You); status colours only for state.
- * - Four places at the bottom: Messages, Calls, SIM phone, Settings. Everything else is one level
- *   down, opened from a list row, with a back arrow that returns to where you came from.
- * - Lists are grouped: rows of one topic sit together in one rounded container (as in Android's
- *   own Settings), 2 dp apart, with a short label above the group.
- * - Things you switch are tiles (like Quick Settings): filled when on, plain when off, a spinner
- *   while the SIM phone is working on it.
+ * - Material 3 with the phone's own colours (Material You); strong colours only for what is selected,
+ *   switched on, or the main button. Red only when the user must act.
+ * - Four places at the bottom: Messages, Calls, SIM phone, Settings. Everything else is a page
+ *   opened from a row, with a back arrow that returns to where you came from.
+ * - Every list is a Group of rows: icon, title, one short line with the current value, then a switch
+ *   or an arrow. Rare things are on a page behind one "Advanced" row.
  * - Spacing: 16 dp page margins, 8 dp inside groups, 24 dp between groups.
  */
+
 object Space {
     val page = 16.dp
     val group = 24.dp
@@ -78,9 +95,18 @@ object Status {
     @Composable fun bad(): Color = MaterialTheme.colorScheme.error
 }
 
-private fun androidx.compose.material3.ColorScheme.isDark() = (surface.red + surface.green + surface.blue) / 3 < 0.5f
+internal fun androidx.compose.material3.ColorScheme.isDark() = (surface.red + surface.green + surface.blue) / 3 < 0.5f
 
-/** A second-level page: title, back arrow, optional actions, scrolling content with page margins. */
+/** Counts up every [ms] while the app is in front, and at once when it comes back. For states Android doesn't report. */
+@Composable
+fun rememberTick(ms: Long): Int {
+    var t by remember { mutableIntStateOf(0) }
+    val owner = LocalLifecycleOwner.current
+    LaunchedEffect(owner, ms) { owner.repeatOnLifecycle(Lifecycle.State.RESUMED) { while (true) { t++; delay(ms) } } }
+    return t
+}
+
+/** A page: title, back arrow, optional actions, scrolling content with page margins. [onRefresh]: pull down to run it. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PageScaffold(
@@ -88,6 +114,7 @@ fun PageScaffold(
     onBack: (() -> Unit)?,
     actions: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {},
     scroll: Boolean = true,
+    onRefresh: (suspend () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Scaffold(
@@ -101,12 +128,20 @@ fun PageScaffold(
         },
         containerColor = MaterialTheme.colorScheme.surface,
     ) { pad ->
-        Column(
-            Modifier.fillMaxSize().padding(pad).let { if (scroll) it.verticalScroll(rememberScrollState()) else it }
-                .padding(horizontal = Space.page).padding(bottom = Space.page),
-            verticalArrangement = Arrangement.spacedBy(Space.item),
-            content = content,
-        )
+        val page = @Composable { m: Modifier ->
+            Column(
+                m.fillMaxSize().let { if (scroll) it.verticalScroll(rememberScrollState()) else it }
+                    .padding(horizontal = Space.page).padding(bottom = Space.page),
+                verticalArrangement = Arrangement.spacedBy(Space.item),
+                content = content,
+            )
+        }
+        if (onRefresh == null) page(Modifier.padding(pad))
+        else {
+            var pulled by remember { mutableStateOf(false) }
+            LaunchedEffect(pulled) { if (pulled) { onRefresh(); pulled = false } }
+            PullToRefreshBox(pulled, { pulled = true }, Modifier.fillMaxSize().padding(pad)) { page(Modifier) }
+        }
     }
 }
 
@@ -134,6 +169,9 @@ fun Group(label: String? = null, rows: List<@Composable () -> Unit>) {
     }
 }
 
+/** Rows for a [Group]; the ones that don't apply right now are null. */
+fun rows(vararg r: (@Composable () -> Unit)?): List<@Composable () -> Unit> = r.filterNotNull()
+
 /** Material motion: emphasized easing curves (M3 motion tokens). */
 object Motion {
     val emphasizedDecelerate = androidx.compose.animation.core.CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
@@ -160,6 +198,8 @@ fun GroupRow(
     onClick: (() -> Unit)? = null,
     enabled: Boolean = true,
     opens: Boolean = onClick != null,
+    /** Lines of the summary: more only where it says how to fix something. */
+    lines: Int = 2,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val alpha = if (enabled) 1f else 0.45f
@@ -171,17 +211,58 @@ fun GroupRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
-            TintedIcon(icon, tint.copy(alpha = alpha))
+            Box(Modifier.alpha(alpha)) { TintedIcon(icon, tint) }
             Spacer(Modifier.width(16.dp))
         }
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha))
-            if (!summary.isNullOrBlank()) Text(summary, style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = alpha), maxLines = 3, overflow = TextOverflow.Ellipsis)
-        }
+        RowText(title, summary, Modifier.weight(1f), alpha, lines)
         if (trailing != null) { Spacer(Modifier.width(12.dp)); trailing() }
         else if (opens) Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
+}
+
+@Composable
+private fun RowText(title: String, summary: String?, modifier: Modifier, alpha: Float, lines: Int) = Column(modifier) {
+    Text(title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha))
+    if (!summary.isNullOrBlank()) Text(summary, style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = alpha), maxLines = lines, overflow = TextOverflow.Ellipsis)
+}
+
+/** A row with a switch; the whole row can be tapped. [value] null: not known yet. */
+@Composable
+fun GroupSwitch(title: String, value: Boolean?, summary: String? = null, icon: ImageVector? = null, tint: Color = MaterialTheme.colorScheme.primary,
+                enabled: Boolean = true, busy: Boolean = false, lines: Int = 4, onChange: (Boolean) -> Unit) {
+    val active = enabled && value != null && !busy
+    Row(Modifier.fillMaxWidth().toggleable(value == true, enabled = active, role = Role.Switch, onValueChange = onChange)
+        .heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        val alpha = if (enabled) 1f else 0.45f
+        if (icon != null) {
+            Box(Modifier.alpha(alpha)) { TintedIcon(icon, tint) }
+            Spacer(Modifier.width(16.dp))
+        }
+        RowText(title, summary, Modifier.weight(1f), alpha, lines)
+        Spacer(Modifier.width(12.dp))
+        if (busy) { Spinner(); Spacer(Modifier.width(8.dp)) }
+        androidx.compose.material3.Switch(value == true, null, enabled = active)
+    }
+}
+
+/** A row with choices or other controls under its title. */
+@Composable
+fun GroupChoice(title: String?, summary: String? = null, content: @Composable ColumnScope.() -> Unit) = Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 10.dp)) {
+    if (title != null) RowText(title, summary, Modifier, 1f, 6)
+    else if (summary != null) Muted(summary)
+    content()
+}
+
+/** A row that opens and closes what is under it. */
+@Composable
+fun Fold(title: String, content: @Composable ColumnScope.() -> Unit) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    Box(Modifier.semantics(mergeDescendants = true) { if (open) collapse { open = false; true } else expand { open = true; true } }) {
+        GroupRow(null, title, onClick = { open = !open }, opens = false, trailing = {
+            Icon(if (open) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) })
+    }
+    if (open) Column(content = content)
 }
 
 /**
@@ -276,12 +357,14 @@ fun VSpace(h: androidx.compose.ui.unit.Dp = Space.item) = Spacer(Modifier.height
 fun FlatCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) =
     Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = modifier) { Column(content = content) }
 
-/** Icon on a tinted disc, as on every row and card. */
+/** Icon on a soft disc, as on every row. A [Tint] is a topic; any other colour is a state and is used as it is. */
 @Composable
-fun TintedIcon(icon: ImageVector, tint: Color) =
-    Box(Modifier.size(40.dp).clip(CircleShape).background(tint.copy(alpha = 0.14f * tint.alpha)), contentAlignment = Alignment.Center) {
-        Icon(icon, null, tint = tint, modifier = Modifier.size(22.dp))
+fun TintedIcon(icon: ImageVector, tint: Color) {
+    val t = Tint.hue(tint)?.let { tone(it) } ?: Tone(tint.copy(alpha = 0.14f), tint)
+    Box(Modifier.size(40.dp).clip(CircleShape).background(t.disc), contentAlignment = Alignment.Center) {
+        Icon(icon, null, tint = t.icon, modifier = Modifier.size(22.dp))
     }
+}
 
 /** Something the user should do now: what is wrong, and the button that fixes it. */
 @Composable

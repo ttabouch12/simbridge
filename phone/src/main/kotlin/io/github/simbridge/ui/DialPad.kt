@@ -40,29 +40,3 @@ fun DialPad(modifier: Modifier = Modifier, onKey: (Char) -> Unit) {
     }
 }
 
-/** Number pad that calls through the SIM phone, for devices without a Phone app. */
-@Composable
-fun DialDialog(initial: String = "", onCall: (String) -> Unit, onDismiss: () -> Unit) {
-    var number by remember { mutableStateOf(initial) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.dial_title)) },
-        text = {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(number.ifEmpty { " " }, Modifier.weight(1f), style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
-                    IconButton({ number = number.dropLast(1) }, enabled = number.isNotEmpty()) {
-                        Icon(Icons.AutoMirrored.Filled.Backspace, stringResource(R.string.delete))
-                    }
-                }
-                DialPad(Modifier.fillMaxWidth()) { number += it }
-            }
-        },
-        confirmButton = {
-            FilledTonalButton({ onCall(number); onDismiss() }, enabled = number.isNotBlank()) {
-                Icon(Icons.Filled.Call, null); Text(stringResource(R.string.dial_call))
-            }
-        },
-        dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.cancel)) } },
-    )
-}

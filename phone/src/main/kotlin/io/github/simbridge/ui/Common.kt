@@ -1,5 +1,6 @@
 package io.github.simbridge.ui
 
+import androidx.compose.material.icons.filled.PhoneAndroid
 import android.net.Uri
 import android.os.Build
 import android.text.format.DateUtils
@@ -81,15 +82,15 @@ fun Avatar(name: String, photo: Uri?, size: Dp = 48.dp, gateway: Boolean = false
         Image(b, null, Modifier.size(size).clip(CircleShape), contentScale = ContentScale.Crop)
         return
     }
-    val bg = if (gateway) MaterialTheme.colorScheme.secondaryContainer else Color(Notifier.avatarColor(name))
-    Box(Modifier.size(size).clip(CircleShape).background(bg), contentAlignment = Alignment.Center) {
+    val t = if (gateway) tone(Hues.BLUE) else personTone(name)
+    Box(Modifier.size(size).clip(CircleShape).background(t.disc), contentAlignment = Alignment.Center) {
         val letter = name.firstOrNull { it.isLetter() }?.uppercaseChar()
         when {
-            gateway -> Icon(Icons.Filled.Router, null, tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                modifier = Modifier.size(size * 0.5f))
-            letter != null -> Text(letter.toString(), color = Color.White, fontWeight = FontWeight.Medium,
-                fontSize = (size.value * 0.42f).sp)
-            else -> Icon(Icons.Filled.Person, null, tint = Color.White, modifier = Modifier.size(size * 0.55f))
+            gateway -> Icon(Icons.Filled.PhoneAndroid, null, tint = t.icon, modifier = Modifier.size(size * 0.5f))
+            // The letter keeps its size: with large system text it would not fit the circle.
+            letter != null -> Text(letter.toString(), color = t.icon, fontWeight = FontWeight.Medium,
+                fontSize = with(androidx.compose.ui.platform.LocalDensity.current) { (size * 0.42f).toSp() })
+            else -> Icon(Icons.Filled.Person, null, tint = t.icon, modifier = Modifier.size(size * 0.55f))
         }
     }
 }
