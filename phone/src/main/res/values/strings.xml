@@ -228,8 +228,6 @@
     <string name="eng_cerebras_n">As accurate as Groq 120B, often faster. Needs a free Cerebras key.</string>
     <string name="eng_gemini" translatable="false">Google Gemini 2.5 Flash-Lite</string>
     <string name="eng_gemini_n">Most natural for less common languages, slower (about 0.6–1.2 s). Free Google key; Google may use free-tier data.</string>
-    <string name="eng_device">On-device (Google ML Kit)</string>
-    <string name="eng_device_n">Offline and private, least accurate. Not in the F-Droid build.</string>
     <string name="on">On</string>
     <string name="dash_data_details">Data usage details</string>
     <string name="dash_data_30">Last 30 days</string>
@@ -1045,4 +1043,11 @@
     <string name="scan_camera_blocked">The camera is turned off for SimBridge. Allow it under Permissions in the app settings, or paste the pairing link instead.</string>
     <string name="scan_open_settings">Open app settings</string>
     <string name="scan_camera_failed">The camera doesn\'t work right now. Another app may be using it, or this device has none. Try again, or paste the pairing link instead.</string>
+    <string name="eng_device">On this phone, offline</string>
+    <string name="eng_device_n">Fast and private: nothing leaves the phone. Uses the open models of Firefox. Less accurate than the cloud.</string>
+    <string name="offline_get">Download the languages (%1$s)</string>
+    <string name="offline_progress">Downloading: %1$s of %2$s</string>
+    <string name="offline_failed">The download stopped: %1$s</string>
+    <string name="offline_delete">Delete</string>
+    <string name="offline_unsupported">Offline translation needs a 64-bit phone.</string>
 </resources>

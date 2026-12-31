@@ -1,0 +1,3 @@
+[submodule "phone/third_party/slimt"]
+	path = phone/third_party/slimt
+	url = https://github.com/DavidVentura/slimt.git

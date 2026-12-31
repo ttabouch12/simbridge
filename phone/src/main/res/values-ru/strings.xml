@@ -501,8 +501,6 @@
     <string name="upd_gw_now">Обновить SIM-телефон</string>
     <string name="upd_gw_asked">SIM-телефон обновляется…</string>
     <string name="eng_cerebras_n">Так же точен, как Groq 120B, часто быстрее. Нужен бесплатный ключ Cerebras.</string>
-    <string name="eng_device">На устройстве (Google ML Kit)</string>
-    <string name="eng_device_n">Офлайн и конфиденциально, наименее точно. Нет в сборке F-Droid.</string>
     <string name="eng_gemini_n">Самый естественный для редких языков, медленнее (около 0,6–1,2 с). Бесплатный ключ Google; Google может использовать данные бесплатного тарифа.</string>
     <string name="eng_groq120">Groq · GPT-OSS 120B (рекомендуется)</string>
     <string name="eng_groq120_n">Точно и быстро (около 0,3–0,6 с). Использует ключ Groq.</string>
@@ -1025,4 +1023,18 @@
     <string name="about_thanks">Спасибо всем, кто сделал пожертвование!</string>
     <string name="notif_all">Все приложения</string>
     <string name="notif_all_sub">Кроме звонков, SMS, системных сообщений и тихих уведомлений</string>
+    <string name="scan_hint">Наведите камеру на код сопряжения на SIM-телефоне.</string>
+    <string name="scan_light">Фонарик</string>
+    <string name="scan_camera_why">SimBridge нужен доступ к камере, чтобы считать код сопряжения. Камера ищет только этот код. Снимки не сохраняются и не отправляются.</string>
+    <string name="scan_camera_allow">Разрешить камеру</string>
+    <string name="scan_camera_blocked">Камера отключена для SimBridge. Разрешите её в разделе «Доступы» в настройках приложения или вставьте ссылку сопряжения вручную.</string>
+    <string name="scan_open_settings">Открыть настройки приложения</string>
+    <string name="scan_camera_failed">Камера сейчас не работает. Возможно, её использует другое приложение или на устройстве нет камеры. Повторите попытку или вставьте ссылку сопряжения вручную.</string>
+    <string name="eng_device">На этом телефоне, без интернета</string>
+    <string name="eng_device_n">Быстро и приватно: ничего не покидает телефон. Используются открытые модели Firefox. Точность ниже, чем в облаке.</string>
+    <string name="offline_get">Скачать языки (%1$s)</string>
+    <string name="offline_progress">Загрузка: %1$s из %2$s</string>
+    <string name="offline_failed">Загрузка прервана: %1$s</string>
+    <string name="offline_delete">Удалить</string>
+    <string name="offline_unsupported">Офлайн-перевод требует 64-битный телефон.</string>
 </resources>

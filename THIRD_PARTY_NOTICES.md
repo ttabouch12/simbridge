@@ -61,6 +61,23 @@ gives explicit permission to link pjproject with OpenSSL.
 | libtorrent4j (`org.libtorrent4j`, SimBridge Gateway download manager) | MIT | https://github.com/aldenml/libtorrent4j |
 | libtorrent, bundled inside libtorrent4j's native library | BSD-3-Clause | https://github.com/arvidn/libtorrent |
 
+## Offline translation (main phone app, full and FOSS editions)
+
+Statically linked into `libsimbridge_translate.so`, from the submodule `phone/third_party/slimt`:
+
+| Component | License | Source |
+|---|---|---|
+| slimt, by Jerin Philip and George Tom, with changes by David Ventura | GPL-2.0-or-later; parts from bergamot-translator and marian-dev MPL-2.0, from ssplit Apache-2.0 | https://github.com/DavidVentura/slimt |
+| ruy | Apache-2.0 | https://github.com/google/ruy |
+| cpuinfo | BSD-2-Clause | https://github.com/pytorch/cpuinfo |
+| SentencePiece, with its copies of protobuf-lite (BSD-3-Clause), Darts-clone (BSD-2-Clause), esaxx (MIT) and Abseil (Apache-2.0) | Apache-2.0 | https://github.com/browsermt/sentencepiece |
+| LLVM libc++, from the Android NDK | Apache-2.0 WITH LLVM-exception | https://github.com/llvm/llvm-project |
+
+The license files are in the submodule's folders. The translation models are not in the app: the phone downloads
+them from Mozilla. They are made by the [Firefox Translations](https://github.com/mozilla/translations) project
+and licensed under the MPL-2.0. `phone/src/translate/assets/translate_models.json` lists every file with its
+checksum.
+
 ## Bundled model
 
 | Component | License | Source |

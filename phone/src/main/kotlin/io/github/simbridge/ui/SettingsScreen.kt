@@ -577,6 +577,7 @@ private fun TranslationCard(core: LinkCore) {
             onDevice = it; prefs.translateOnDevice = it
             if (it) { io.github.simbridge.OfflineTranslate.prepare(ctx, caller, mine); io.github.simbridge.OnDeviceStt.prepare(ctx, listOf(caller, mine)) }
         }
+        OfflineLanguages(caller, mine)
     }
 }
 

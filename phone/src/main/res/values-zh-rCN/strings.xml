@@ -224,8 +224,6 @@
     <string name="eng_groq20_n">"速度最快（约 0.2–0.4 秒），准确度略低。使用 Groq 密钥。"</string>
     <string name="eng_cerebras_n">"准确度与 Groq 120B 相当，通常更快。需要免费的 Cerebras 密钥。"</string>
     <string name="eng_gemini_n">"小语种译文更自然，速度稍慢（约 0.6–1.2 秒）。使用免费 Google 密钥。Google 可能会使用免费层的数据。"</string>
-    <string name="eng_device">"在本机处理（Google ML Kit）"</string>
-    <string name="eng_device_n">"离线运行，数据留在本机，准确度相对最低。F-Droid 版不含此功能。"</string>
     <string name="on">"开启"</string>
     <string name="dash_data_details">"流量用量详情"</string>
     <string name="dash_data_30">"过去 30 天"</string>
@@ -1026,4 +1024,18 @@
     <string name="about_thanks">感谢所有捐赠者！</string>
     <string name="notif_all">所有应用</string>
     <string name="notif_all_sub">通话、短信、系统消息和静默通知除外</string>
+    <string name="scan_hint">将相机对准 SIM 手机上的配对码。</string>
+    <string name="scan_light">补光</string>
+    <string name="scan_camera_why">SimBridge 需要相机来读取配对码，且只识别该码，不会保存或发送任何照片。</string>
+    <string name="scan_camera_allow">允许使用相机</string>
+    <string name="scan_camera_blocked">SimBridge 的相机权限已被关闭。请在应用设置的“权限”中开启，或直接粘贴配对链接。</string>
+    <string name="scan_open_settings">打开应用设置</string>
+    <string name="scan_camera_failed">相机暂时无法使用，可能是其他应用正在占用，或此设备没有相机。请重试，或直接粘贴配对链接。</string>
+    <string name="eng_device">本机离线运行</string>
+    <string name="eng_device_n">快速且私密：数据不离开手机。采用 Firefox 的开放模型，准确度低于云端。</string>
+    <string name="offline_get">下载语言包（%1$s）</string>
+    <string name="offline_progress">正在下载：%1$s / %2$s</string>
+    <string name="offline_failed">下载已停止：%1$s</string>
+    <string name="offline_delete">删除</string>
+    <string name="offline_unsupported">离线翻译需要 64 位手机。</string>
 </resources>

@@ -501,8 +501,6 @@
     <string name="upd_gw_now">تحديث هاتف SIM الآن</string>
     <string name="upd_gw_asked">جارٍ تحديث هاتف SIM…</string>
     <string name="eng_cerebras_n">دقيق مثل Groq 120B وغالبًا أسرع. يحتاج إلى مفتاح Cerebras مجاني.</string>
-    <string name="eng_device">على الجهاز (Google ML Kit)</string>
-    <string name="eng_device_n">دون اتصال وخاص، الأقل دقة. غير متوفر في إصدار F-Droid.</string>
     <string name="eng_gemini_n">الأكثر طبيعية للغات الأقل شيوعًا، وأبطأ (نحو 0.6–1.2 ث). مفتاح Google مجاني؛ قد تستخدم Google بيانات الخطة المجانية.</string>
     <string name="eng_groq120">Groq · GPT-OSS 120B (مُوصى به)</string>
     <string name="eng_groq120_n">دقيق وسريع (نحو 0.3–0.6 ث). يستخدم مفتاح Groq.</string>
@@ -1025,4 +1023,18 @@
     <string name="about_thanks">شكرًا لكل من تبرّع!</string>
     <string name="notif_all">جميع التطبيقات</string>
     <string name="notif_all_sub">باستثناء المكالمات والرسائل النصية ورسائل النظام والإشعارات الصامتة</string>
+    <string name="scan_hint">وجّه الكاميرا نحو رمز الاقتران على هاتف الشريحة.</string>
+    <string name="scan_light">الإضاءة</string>
+    <string name="scan_camera_why">يحتاج SimBridge إلى الكاميرا لقراءة رمز الاقتران. يبحث عن هذا الرمز فقط. لا تُحفظ أي صورة ولا تُرسل.</string>
+    <string name="scan_camera_allow">السماح بالكاميرا</string>
+    <string name="scan_camera_blocked">الكاميرا معطّلة لـ SimBridge. اسمح بها من الأذونات في إعدادات التطبيق، أو الصق رابط الاقتران بدلاً من ذلك.</string>
+    <string name="scan_open_settings">فتح إعدادات التطبيق</string>
+    <string name="scan_camera_failed">الكاميرا لا تعمل الآن. قد يكون تطبيق آخر يستخدمها، أو لا توجد كاميرا على هذا الجهاز. حاول مرة أخرى، أو الصق رابط الاقتران بدلاً من ذلك.</string>
+    <string name="eng_device">على هذا الهاتف، دون اتصال</string>
+    <string name="eng_device_n">سريع وخاص: لا شيء يغادر الهاتف. يستخدم نماذج Firefox المفتوحة. دقته أقل من السحابة.</string>
+    <string name="offline_get">تنزيل اللغات (%1$s)</string>
+    <string name="offline_progress">جارٍ التنزيل: %1$s من %2$s</string>
+    <string name="offline_failed">توقف التنزيل: %1$s</string>
+    <string name="offline_delete">حذف</string>
+    <string name="offline_unsupported">الترجمة دون اتصال تتطلب هاتفاً 64-بت.</string>
 </resources>

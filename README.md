@@ -177,7 +177,7 @@ From the [latest release](../../releases/latest):
 |---|---|
 | `SimBridge-Gateway-<version>.apk` | the **SIM phone** |
 | `SimBridge-<version>.apk` | the **main phone** |
-| `SimBridge-FOSS-<version>.apk` | the **main phone**, without any Google code |
+| `SimBridge-FOSS-<version>.apk` | the **main phone**: the same app, but it never looks for updates by itself |
 
 To get updates automatically, add the repository to [Obtainium](docs/stores/README.md#obtainium).
 
@@ -390,10 +390,10 @@ SimBridge works on Android tablets without a SIM or a Phone app (2.9 and newer):
 | Groq GPT-OSS 20B | fastest | a bit lower | Groq |
 | Cerebras GPT-OSS 120B | fast | high | free, https://cloud.cerebras.ai |
 | Google Gemini 2.5 Flash-Lite | slower | most natural for less common languages | free, https://aistudio.google.com/apikey (Google may use free-tier data) |
-| On-device (Google ML Kit) | instant, offline | lowest | none (not in the FOSS build) |
+| On this phone (Firefox's open models) | instant, offline | lowest | none; about 15-40 MB per language and direction |
 
 Each line takes about 1–2 s after the speaker pauses. *On-device only* keeps all audio on the phone
-(Android's offline recognizer + ML Kit), with lower accuracy. For **Captions + voice**, install the
+(Android's offline recognizer + Firefox's translation models), with lower accuracy. For **Captions + voice**, install the
 caller's language under *Settings → System → Languages → Text-to-speech*. Cloud engines receive the
 call's audio and text: tell the caller where the law requires it.
 
@@ -479,8 +479,10 @@ with a key in Android's Keystore. Pictures in messages and call recordings are n
   same key as the app. The FOSS app doesn't look by itself.
 - *Internet check:* the SIM phone pings 1.1.1.1 (Cloudflare) or Google to show if it is online.
 
-The full main app also contains Google's ML Kit (offline translation), which sends usage statistics to Google.
-The FOSS app has no Google code.
+- *Offline translation languages* are downloaded once from Mozilla's server when you turn offline translation on,
+  and checked against checksums inside the app. In private mode only when you tap *Download*.
+
+None of the apps contains Google code or any statistics or advertising library.
 
 **Is the APK really built from this code?** GitHub builds each release again and compares it with the
 published files: [how to check](docs/verify.md).

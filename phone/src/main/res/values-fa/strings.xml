@@ -501,8 +501,6 @@
     <string name="upd_gw_now">به‌روزرسانی گوشی سیم‌کارت</string>
     <string name="upd_gw_asked">گوشی سیم‌کارت در حال به‌روزرسانی است…</string>
     <string name="eng_cerebras_n">به دقت Groq 120B و اغلب سریع‌تر. به کلید رایگان Cerebras نیاز دارد.</string>
-    <string name="eng_device">روی دستگاه (Google ML Kit)</string>
-    <string name="eng_device_n">آفلاین و خصوصی، کم‌دقت‌ترین. در نسخه F-Droid نیست.</string>
     <string name="eng_gemini_n">طبیعی‌ترین برای زبان‌های کم‌کاربرد، کندتر (حدود ۰٫۶ تا ۱٫۲ ثانیه). کلید رایگان Google؛ Google ممکن است از داده‌های طرح رایگان استفاده کند.</string>
     <string name="eng_groq120">Groq · GPT-OSS 120B (پیشنهادی)</string>
     <string name="eng_groq120_n">دقیق و سریع (حدود ۰٫۳ تا ۰٫۶ ثانیه). از کلید Groq استفاده می‌کند.</string>
@@ -1025,4 +1023,18 @@
     <string name="about_thanks">از همه کسانی که کمک مالی کرده‌اند سپاسگزاریم!</string>
     <string name="notif_all">همهٔ برنامه‌ها</string>
     <string name="notif_all_sub">به‌جز تماس‌ها، پیامک‌ها، پیام‌های سیستمی و اعلان‌های بی‌صدا</string>
+    <string name="scan_hint">دوربین را روی کد جفت‌سازی در گوشی SIM بگیرید.</string>
+    <string name="scan_light">چراغ</string>
+    <string name="scan_camera_why">SimBridge برای خواندن کد جفت‌سازی به دوربین نیاز دارد و فقط همان کد را می‌خواند. هیچ عکسی ذخیره یا ارسال نمی‌شود.</string>
+    <string name="scan_camera_allow">اجازهٔ دسترسی به دوربین</string>
+    <string name="scan_camera_blocked">دوربین برای SimBridge خاموش است. از بخش مجوزها در تنظیمات برنامه اجازه بدهید، یا پیوند جفت‌سازی را جای‌گذاری کنید.</string>
+    <string name="scan_open_settings">باز کردن تنظیمات برنامه</string>
+    <string name="scan_camera_failed">دوربین کار نمی‌کند. ممکن است برنامهٔ دیگری از آن استفاده کند یا این دستگاه دوربین ندارد. دوباره امتحان کنید، یا پیوند جفت‌سازی را جای‌گذاری کنید.</string>
+    <string name="eng_device">روی همین گوشی، آفلاین</string>
+    <string name="eng_device_n">سریع و خصوصی: هیچ چیز از گوشی خارج نمی‌شود. از مدل‌های آزاد Firefox استفاده می‌کند. دقتش کمتر از حالت ابری است.</string>
+    <string name="offline_get">دریافت زبان‌ها (%1$s)</string>
+    <string name="offline_progress">در حال دریافت: %1$s از %2$s</string>
+    <string name="offline_failed">دریافت متوقف شد: %1$s</string>
+    <string name="offline_delete">حذف</string>
+    <string name="offline_unsupported">ترجمهٔ آفلاین به گوشی ۶۴ بیتی نیاز دارد.</string>
 </resources>

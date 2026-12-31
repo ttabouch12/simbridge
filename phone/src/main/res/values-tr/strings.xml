@@ -224,8 +224,6 @@
     <string name="eng_groq20_n">En hızlı (yaklaşık 0,2–0,4 sn), biraz daha az doğru. Groq anahtarını kullanır.</string>
     <string name="eng_cerebras_n">Groq 120B kadar doğru, çoğu zaman daha hızlı. Ücretsiz Cerebras anahtarı gerekir.</string>
     <string name="eng_gemini_n">Az yaygın dillerde en doğal, daha yavaş (yaklaşık 0,6–1,2 sn). Ücretsiz Google anahtarı; Google ücretsiz katman verilerini kullanabilir.</string>
-    <string name="eng_device">Cihazda (Google ML Kit)</string>
-    <string name="eng_device_n">Çevrimdışı ve gizli, en az doğru. F-Droid sürümünde yok.</string>
     <string name="on">Açık</string>
     <string name="dash_data_details">Mobil veri ayrıntıları</string>
     <string name="dash_data_30">Son 30 gün</string>
@@ -1025,4 +1023,18 @@
     <string name="about_thanks">Bağış yapan herkese teşekkürler!</string>
     <string name="notif_all">Tüm uygulamalar</string>
     <string name="notif_all_sub">Aramalar, mesajlar, sistem iletileri ve sessiz bildirimler hariç</string>
+    <string name="scan_hint">Kamerayı SIM telefondaki eşleştirme koduna doğrultun.</string>
+    <string name="scan_light">Işık</string>
+    <string name="scan_camera_why">SimBridge, eşleştirme kodunu okumak için kameraya ihtiyaç duyar. Yalnızca bu kodu arar. Hiçbir görüntü kaydedilmez veya gönderilmez.</string>
+    <string name="scan_camera_allow">Kameraya izin ver</string>
+    <string name="scan_camera_blocked">Kamera SimBridge için kapalı. Uygulama ayarlarındaki İzinler bölümünden açın ya da eşleştirme bağlantısını yapıştırın.</string>
+    <string name="scan_open_settings">Uygulama ayarlarını aç</string>
+    <string name="scan_camera_failed">Kamera şu anda çalışmıyor. Başka bir uygulama onu kullanıyor olabilir ya da bu cihazda kamera yok. Tekrar deneyin veya eşleştirme bağlantısını yapıştırın.</string>
+    <string name="eng_device">Bu telefonda, çevrimdışı</string>
+    <string name="eng_device_n">Hızlı ve gizli: hiçbir şey telefondan çıkmaz. Firefox\'un açık modellerini kullanır. Buluta göre daha az doğru.</string>
+    <string name="offline_get">Dilleri indir (%1$s)</string>
+    <string name="offline_progress">İndiriliyor: %2$s içinde %1$s</string>
+    <string name="offline_failed">İndirme durdu: %1$s</string>
+    <string name="offline_delete">Sil</string>
+    <string name="offline_unsupported">Çevrimdışı çeviri için 64-bit bir telefon gerekir.</string>
 </resources>

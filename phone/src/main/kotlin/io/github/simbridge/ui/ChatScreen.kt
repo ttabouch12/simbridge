@@ -238,7 +238,7 @@ fun ChatScreen(core: LinkCore, key: String, address: String, initialDraft: Strin
                 Row(Modifier.fillMaxWidth().horizontalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = 12.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     suggestions.forEach { t ->
-                        androidx.compose.material3.SuggestionChip({ core.sendText(address, t); suggestions = emptyList() }, label = { Text(t) })
+                        androidx.compose.material3.SuggestionChip({ draft = t }, label = { Text(t) })
                     }
                 }
             Composer(draft, { draft = it }, connected = status.state == LinkState.CONNECTED,

@@ -89,6 +89,8 @@ private val CREDITS = if (BuildConfig.PLAY) listOf(
     "OkHttp (Square)" to "Apache-2.0",
     "SQLCipher (Zetetic), SQLite, LibTomCrypt" to "BSD-3, public domain",
     "Silero VAD (speech detector)" to "MIT",
+    "Firefox Translations models (Mozilla), slimt" to "MPL-2.0, GPL-2.0+",
+    "ruy, SentencePiece (Google, open source)" to "Apache-2.0",
     "hev-socks5-tunnel (heiher), lwIP, libyaml" to "MIT, BSD",
     "libtorrent4j, libtorrent" to "MIT, BSD-3",
     "Pi-hole (API and design inspiration)" to "EUPL-1.2",

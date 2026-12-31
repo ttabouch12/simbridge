@@ -501,8 +501,6 @@
     <string name="upd_gw_now">Mettre à jour le téléphone SIM</string>
     <string name="upd_gw_asked">Mise à jour du téléphone SIM…</string>
     <string name="eng_cerebras_n">Aussi précis que Groq 120B, souvent plus rapide. Nécessite une clé Cerebras gratuite.</string>
-    <string name="eng_device">Sur l\'appareil (Google ML Kit)</string>
-    <string name="eng_device_n">Hors ligne et privé, le moins précis. Absent de la version F-Droid.</string>
     <string name="eng_gemini_n">Le plus naturel pour les langues moins courantes, plus lent (environ 0,6–1,2 s). Clé Google gratuite ; Google peut utiliser les données de l\'offre gratuite.</string>
     <string name="eng_groq120">Groq · GPT-OSS 120B (recommandé)</string>
     <string name="eng_groq120_n">Précis et rapide (environ 0,3–0,6 s). Utilise la clé Groq.</string>
@@ -1025,4 +1023,18 @@
     <string name="about_thanks">Merci à tous ceux qui ont fait un don !</string>
     <string name="notif_all">Toutes les applications</string>
     <string name="notif_all_sub">Sauf les appels, SMS, messages système et notifications silencieuses</string>
+    <string name="scan_hint">Pointez la caméra vers le code d\'association sur le téléphone SIM.</string>
+    <string name="scan_light">Lumière</string>
+    <string name="scan_camera_why">SimBridge a besoin de la caméra pour lire le code d\'association. Elle ne recherche que ce code. Aucune image n\'est enregistrée ni envoyée.</string>
+    <string name="scan_camera_allow">Autoriser la caméra</string>
+    <string name="scan_camera_blocked">La caméra est désactivée pour SimBridge. Autorisez-la dans les autorisations, dans les paramètres de l\'app, ou collez plutôt le lien d\'association.</string>
+    <string name="scan_open_settings">Ouvrir les paramètres de l\'app</string>
+    <string name="scan_camera_failed">La caméra ne fonctionne pas pour le moment. Une autre app l\'utilise peut-être, ou cet appareil n\'en a pas. Réessayez, ou collez plutôt le lien d\'association.</string>
+    <string name="eng_device">Sur ce téléphone, hors ligne</string>
+    <string name="eng_device_n">Rapide et privé : rien ne quitte le téléphone. Utilise les modèles ouverts de Firefox. Moins précis que le cloud.</string>
+    <string name="offline_get">Télécharger les langues (%1$s)</string>
+    <string name="offline_progress">Téléchargement : %1$s sur %2$s</string>
+    <string name="offline_failed">Le téléchargement s\'est arrêté : %1$s</string>
+    <string name="offline_delete">Supprimer</string>
+    <string name="offline_unsupported">La traduction hors ligne nécessite un téléphone 64 bits.</string>
 </resources>

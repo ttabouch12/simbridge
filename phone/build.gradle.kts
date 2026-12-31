@@ -16,6 +16,7 @@ android {
         targetSdk = 36
         versionCode = 343
         versionName = "2.14.0-beta3"
+        externalNativeBuild { cmake { abiFilters += "arm64-v8a"; targets += "simbridge_translate" } }
     }
     // Same signing source as the gateway app: a git-ignored signing.properties in the project root.
     val localSigning = Properties().apply {
@@ -53,14 +54,14 @@ android {
         buildConfig = true
     }
     // play: the Google Play edition, calls and texts only (docs/play-edition.md); no Google code either.
-    // full: Google's ML Kit for offline translation, update check on. foss: no Google code (F-Droid).
+    // full and foss are the same app without any Google code; foss doesn't look for updates (F-Droid).
     flavorDimensions += "store"
     productFlavors {
         create("full") {
             dimension = "store"
             buildConfigField("boolean", "UPDATE_CHECK_DEFAULT", "true")
             buildConfigField("boolean", "PLAY", "false")
-            // ML Kit translation ships a ~16 MB native lib per ABI; Android 14+ phones are arm64.
+            // Android 14+ phones are 64-bit.
             ndk { abiFilters += "arm64-v8a" }
         }
         create("foss") {
@@ -79,10 +80,14 @@ android {
         }
     }
     sourceSets {
-        getByName("play").kotlin.directories.add("src/foss/kotlin")
         // The voice filter's model: only where call translation is.
         for (f in listOf("full", "foss")) getByName(f).assets.directories.add("src/translate/assets")
+        // Offline translation with Mozilla's models, for the same two; play has a stub.
+        for (f in listOf("full", "foss")) getByName(f).kotlin.directories.add("src/translate/kotlin")
     }
+    // The translation engine (C++), see src/translate/cpp. 64-bit phones only, and not in play (below).
+    externalNativeBuild { cmake { path = file("src/translate/cpp/CMakeLists.txt"); version = "3.22.1" } }
+    ndkVersion = "27.2.12479018"
     // JVM unit tests for the translation logic; android.util.Log calls return defaults there.
     testOptions { unitTests.isReturnDefaultValues = true }
     packaging {
@@ -91,6 +96,10 @@ android {
         // download smaller, but Android must unpack them at install, which fails on some ROMs (#32).
         jniLibs.useLegacyPackaging = false
     }
+}
+
+androidComponents {
+    onVariants(selector().withFlavor("store" to "play")) { it.packaging.jniLibs.excludes.add("**/libsimbridge_translate.so") }
 }
 
 dependencies {
@@ -112,7 +121,5 @@ dependencies {
     // WebSocket for Gemini Live Translate.
     for (f in listOf("full", "foss")) "${f}Implementation"("com.squareup.okhttp3:okhttp:4.12.0")
     "playCompileOnly"("com.squareup.okhttp3:okhttp:4.12.0")
-    // On-device Turkish/English translation for call captions (offline fallback).
-    "fullImplementation"("com.google.mlkit:translate:17.0.3")
 }
 

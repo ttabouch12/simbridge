@@ -1,14 +1,13 @@
 # Getting SimBridge into app stores
 
 Each release on GitHub has three APKs: `SimBridge-Gateway-<v>.apk` (SIM phone), `SimBridge-<v>.apk`
-(main phone, with Google's ML Kit for offline translation) and `SimBridge-FOSS-<v>.apk` (main phone, no
-Google code). Store listings come from `app/fastlane` and
+(main phone) and `SimBridge-FOSS-<v>.apk` (the same without the update check). Store listings come from `app/fastlane` and
 `phone/fastlane`.
 
 ## Obtainium
 Users add `https://github.com/ttabouch12/simbridge`. Two apps share one repo, so each needs an APK
 filter (Obtainium → Additional options → *Filter APKs by regular expression*):
-- SimBridge: `^SimBridge-\d` (or `^SimBridge-FOSS-` for the Google-free build)
+- SimBridge: `^SimBridge-\d` (or `^SimBridge-FOSS-` for the one without update check)
 - SimBridge Gateway: `^SimBridge-Gateway-`
 
 One-tap links for the README: `obtainium://add/https://github.com/ttabouch12/simbridge`.
@@ -21,7 +20,7 @@ each APK has to stay under 30 MB.
 Still to do: the recipes below are for old versions, and the gateway needs a build without its own updater.
 
 Submit a merge request to https://gitlab.com/fdroid/fdroiddata adding the two files in
-[`fdroid/`](fdroid). F-Droid builds the `foss` flavor (no Google code, no update check) and the
+[`fdroid/`](fdroid). F-Droid builds the `foss` flavor (no update check) and the
 gateway. Builds must be reproducible from the tag, so tag each release (`v2.1.0`).
 
 ## Yuki (Shizuku app catalog)
