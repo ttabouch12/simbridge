@@ -999,7 +999,7 @@
     <string name="auto_q_text">Tout ce qui est plus ancien que cela est supprimé maintenant, puis chaque heure. Cette action est irréversible.</string>
     <string name="auto_yes">Supprimer</string>
     <string name="wipe_title">Effacer</string>
-    <string name="wipe_text">Efface SimBridge sur les deux téléphones sans demander : messages, transcriptions, enregistrements, clés et paramètres. Le reste des téléphones n\'est pas touché.</string>
+    <string name="wipe_text">Efface SimBridge sur les deux téléphones sans demander : messages, transcriptions, enregistrements, clés et paramètres.</string>
     <string name="wipe_set">Définir un code PIN d\'effacement</string>
     <string name="wipe_change">Modifier le code PIN d\'effacement</string>
     <string name="wipe_pin_text">Saisissez ce code PIN sur l\'écran de verrouillage de SimBridge et tout est effacé d\'un coup, sur les deux téléphones. Rien ne vous demande de confirmer, et cela ne peut pas être annulé.</string>
@@ -1016,4 +1016,5 @@
     <string name="vpn_only">Connexion uniquement via le VPN</string>
     <string name="vpn_only_n">SimBridge ne se connecte jamais directement en Wi-Fi, par hotspot ou Bluetooth, même à la maison. Si le VPN est désactivé, il n\'y a ni appels ni textos.</string>
     <string name="link_no_vpn">Activez votre VPN : SimBridge est configuré pour se connecter uniquement via celui-ci</string>
+    <string name="wipe_all_texts">Si SimBridge est l\'application SMS d\'un téléphone, tous les textos de ce téléphone sont effacés, pas seulement ceux dans SimBridge.</string>
 </resources>

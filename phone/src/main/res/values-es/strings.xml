@@ -999,7 +999,7 @@
     <string name="auto_q_text">Todo lo anterior a este límite se elimina ahora y, a partir de entonces, cada hora. Esta acción no se puede deshacer.</string>
     <string name="auto_yes">Eliminar</string>
     <string name="wipe_title">Borrar</string>
-    <string name="wipe_text">Borra SimBridge en ambos teléfonos sin preguntar: textos, transcripciones, grabaciones, claves y configuraciones. El resto de los teléfonos no se ve afectado.</string>
+    <string name="wipe_text">Borra SimBridge en ambos teléfonos sin preguntar: textos, transcripciones, grabaciones, claves y configuraciones.</string>
     <string name="wipe_set">Establecer PIN de borrado</string>
     <string name="wipe_change">Cambiar PIN de borrado</string>
     <string name="wipe_pin_text">Introduce este PIN en la pantalla de bloqueo de SimBridge y todo se borrará a la vez en ambos teléfonos. No se pide confirmación y no se puede deshacer.</string>
@@ -1016,4 +1016,5 @@
     <string name="vpn_only">Conectar solo por VPN</string>
     <string name="vpn_only_n">SimBridge nunca se conecta directamente por Wi-Fi, hotspot ni Bluetooth, tampoco en casa. Si la VPN está desactivada, no hay llamadas ni mensajes.</string>
     <string name="link_no_vpn">Activa tu VPN: SimBridge está configurado para conectarse solo a través de ella</string>
+    <string name="wipe_all_texts">Si SimBridge es la app de SMS en un teléfono, se borran todos los mensajes de ese teléfono, no solo los que están en SimBridge.</string>
 </resources>

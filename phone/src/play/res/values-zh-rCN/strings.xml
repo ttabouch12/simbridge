@@ -5,4 +5,6 @@
     <string name="sec_calls_sub">免打扰时段、已屏蔽号码、通话界面</string>
     <string name="sec_messages_sub">规则、滑动操作、短信保留时间</string>
     <string name="sec_backup_sub">短信和设置</string>
+    <string name="sec_display_sub">主题</string>
+    <string name="sec_privacy_sub">应用锁、自动删除、擦除 PIN</string>
 </resources>

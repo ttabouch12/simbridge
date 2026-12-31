@@ -256,6 +256,7 @@ fun PrivacyCards(core: LinkCore) {
     }
     Card(Icons.Filled.DeleteForever, stringResource(R.string.wipe_title), stringResource(R.string.wipe_text), ok = true) {
         Column {
+            Text(stringResource(R.string.wipe_all_texts), style = MaterialTheme.typography.bodyMedium)
             if (wipeSet) {
                 val seen by core.control.status.collectAsState()   // looks again when the SIM phone answers
                 if (seen.let { prefs.wipeUnsent }) Text(stringResource(R.string.wipe_pending), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
@@ -269,7 +270,7 @@ fun PrivacyCards(core: LinkCore) {
             TextButton({ ask = "now" }) { Text(stringResource(R.string.wipe_now), color = MaterialTheme.colorScheme.error) }
         }
     }
-    SecurityExtrasCard(core)
+    if (!BuildConfig.PLAY) SecurityExtrasCard(core)
 
     pick?.let { d ->
         AlertDialog({ pick = null }, title = { Text(stringResource(R.string.auto_q)) }, text = { Text(stringResource(R.string.auto_q_text)) },

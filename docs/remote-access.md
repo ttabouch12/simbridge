@@ -54,6 +54,8 @@ to each other. Android runs one VPN at a time.
 
 ## Connect only through the VPN
 
+<img src="images/simbridge-vpn-only.png" width="240" alt="The SIM phone's VPN address and the switch below it">
+
 *Settings > Connection > Connect only through the VPN* appears once the address is saved. SimBridge then
 never talks to the SIM phone directly over Wi-Fi, the hotspot, Wi-Fi Direct or Bluetooth, and doesn't
 look for it on the network you are on. This hides from a cafe's or hotel's Wi-Fi that you use SimBridge.

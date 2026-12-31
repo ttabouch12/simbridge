@@ -998,7 +998,7 @@
     <string name="auto_q_text">Bundan daha eskiler şimdi silinir ve bundan sonra her saat silinmeye devam eder. Bu işlem geri alınamaz.</string>
     <string name="auto_yes">Sil</string>
     <string name="wipe_title">Tamamen silme</string>
-    <string name="wipe_text">SimBridge\'i her iki telefonda da sormadan siler: mesajlar, dökümler, kayıtlar, anahtarlar ve ayarlar. Telefonların geri kalanına dokunulmaz.</string>
+    <string name="wipe_text">SimBridge\'i her iki telefonda da sormadan siler: mesajlar, dökümler, kayıtlar, anahtarlar ve ayarlar.</string>
     <string name="wipe_set">Silme PIN\'i belirle</string>
     <string name="wipe_change">Silme PIN\'ini değiştir</string>
     <string name="wipe_pin_text">SimBridge\'in kilit ekranına bu PIN\'i yazın; her iki telefonda da her şey anında silinir. Onay istenmez ve geri alınamaz.</string>
@@ -1016,4 +1016,5 @@
     <string name="vpn_only">Yalnızca VPN üzerinden bağlan</string>
     <string name="vpn_only_n">SimBridge evde bile Wi-Fi, hotspot veya Bluetooth üzerinden doğrudan bağlanmaz. VPN kapalıysa arama ve mesaj yok.</string>
     <string name="link_no_vpn">VPN\'inizi açın: SimBridge yalnızca VPN üzerinden bağlanacak şekilde ayarlandı</string>
+    <string name="wipe_all_texts">SimBridge bir telefondaki varsayılan SMS uygulamasıysa, o telefondaki tüm mesajlar silinir; yalnızca SimBridge\'tekiler değil.</string>
 </resources>

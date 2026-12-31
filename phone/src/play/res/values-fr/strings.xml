@@ -5,4 +5,6 @@
     <string name="sec_calls_sub">Heures calmes, numéros bloqués, écran d\'appel</string>
     <string name="sec_messages_sub">Règles, gestes, durée de conservation des SMS</string>
     <string name="sec_backup_sub">SMS et réglages</string>
+    <string name="sec_display_sub">Thème</string>
+    <string name="sec_privacy_sub">Verrouillage, suppression auto, code PIN d\'effacement</string>
 </resources>

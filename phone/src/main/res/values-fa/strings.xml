@@ -956,7 +956,7 @@
     <string name="set_sec_display">نمایش</string>
     <string name="sec_display_sub">تم و مسدودسازی تبلیغات</string>
     <string name="sec_privacy">حریم خصوصی و امنیت</string>
-    <string name="sec_privacy_sub">قفل برنامه، حالت خصوصی، حذف خودکار، پاک‌سازی PIN</string>
+    <string name="sec_privacy_sub">قفل برنامه، حالت خصوصی، حذف خودکار، پین پاک‌سازی</string>
     <string name="lock_card">قفل برنامه</string>
     <string name="lock_card_text">هنگام باز شدن SimBridge، اثر انگشت یا PIN را درخواست می‌کند. تماس‌ها همچنان زنگ می‌خورند و می‌توان در حالت قفل پاسخ داد.</string>
     <string name="lock_switch">قفل SimBridge</string>
@@ -999,7 +999,7 @@
     <string name="auto_q_text">همه موارد قدیمی‌تر از این زمان اکنون و از آن به بعد هر ساعت حذف می‌شوند. این عمل قابل بازگشت نیست.</string>
     <string name="auto_yes">حذف</string>
     <string name="wipe_title">پاک‌سازی</string>
-    <string name="wipe_text">SimBridge را بدون پرسش از شما روی هر دو گوشی پاک می‌کند: پیام‌ها، رونوشت‌ها، ضبط‌ها، کلیدها و تنظیمات. بقیه گوشی‌ها دست‌نخورده باقی می‌مانند.</string>
+    <string name="wipe_text">SimBridge را بدون پرسش از شما روی هر دو گوشی پاک می‌کند: پیام‌ها، رونوشت‌ها، ضبط‌ها، کلیدها و تنظیمات.</string>
     <string name="wipe_set">تنظیم رمز پاک‌سازی</string>
     <string name="wipe_change">تغییر رمز پاک‌سازی</string>
     <string name="wipe_pin_text">این رمز را در صفحه قفل SimBridge وارد کنید تا همه چیز به‌طور همزمان روی هر دو گوشی پاک شود. هیچ تأییدی درخواست نمی‌شود و عملیات قابل بازگشت نیست.</string>
@@ -1016,4 +1016,5 @@
     <string name="vpn_only">اتصال فقط از طریق VPN</string>
     <string name="vpn_only_n">SimBridge هرگز مستقیماً از طریق Wi-Fi، هات‌اسپات یا بلوتوث وصل نمی‌شود، حتی در خانه. اگر VPN خاموش باشد، تماس و پیامکی وجود ندارد.</string>
     <string name="link_no_vpn">VPN خود را روشن کنید: SimBridge روی اتصال فقط از طریق آن تنظیم شده است</string>
+    <string name="wipe_all_texts">اگر SimBridge برنامهٔ پیامک روی گوشی باشد، همهٔ پیام‌های آن گوشی پاک می‌شوند، نه فقط پیام‌های داخل SimBridge.</string>
 </resources>

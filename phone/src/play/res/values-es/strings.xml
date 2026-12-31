@@ -5,4 +5,6 @@
     <string name="sec_calls_sub">Horas de silencio, números bloqueados, pantalla de llamada</string>
     <string name="sec_messages_sub">Reglas, gestos, cuánto guardar los mensajes</string>
     <string name="sec_backup_sub">Mensajes y ajustes</string>
+    <string name="sec_display_sub">Tema</string>
+    <string name="sec_privacy_sub">Bloqueo de apps, borrado automático, PIN de borrado</string>
 </resources>

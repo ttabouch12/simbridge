@@ -47,6 +47,12 @@ languages, free cloud engines or fully on-device.
   <img src="docs/images/simbridge-about.png" width="200" alt="About: credits, licenses, source code and Ko-fi">
   <img src="docs/images/simbridge-gateway.png" width="200" alt="SimBridge Gateway on the SIM phone">
 </p>
+<p align="center">
+  <img src="docs/images/simbridge-locked.png" width="200" alt="App lock: SimBridge asks for a PIN or fingerprint">
+  <img src="docs/images/simbridge-privacy.png" width="200" alt="Privacy and security: app lock, erase after 10 wrong PINs, hide the screen">
+  <img src="docs/images/simbridge-wipe.png" width="200" alt="Auto-delete and the wipe PIN">
+  <img src="docs/images/simbridge-gateway-lock.png" width="200" alt="The SIM phone's app has its own lock">
+</p>
 
 ---
 

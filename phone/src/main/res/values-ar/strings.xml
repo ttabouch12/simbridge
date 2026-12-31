@@ -956,7 +956,7 @@
     <string name="set_sec_display">العرض</string>
     <string name="sec_display_sub">السمة وحظر الإعلانات</string>
     <string name="sec_privacy">الخصوصية والأمان</string>
-    <string name="sec_privacy_sub">قفل التطبيق، الوضع الخاص، الحذف التلقائي، مسح رمز PIN</string>
+    <string name="sec_privacy_sub">قفل التطبيق، الوضع الخاص، الحذف التلقائي، رمز PIN للمسح</string>
     <string name="lock_card">قفل التطبيق</string>
     <string name="lock_card_text">يطلب بصمة الإصبع أو رمز PIN عند فتح SimBridge. تستمر المكالمات في الرنين ويمكن الرد عليها أثناء القفل.</string>
     <string name="lock_switch">قفل SimBridge</string>
@@ -999,7 +999,7 @@
     <string name="auto_q_text">يُحذف كل شيء أقدم من ذلك الآن، ومن ثم كل ساعة. لا يمكن التراجع عن هذا الإجراء.</string>
     <string name="auto_yes">حذف</string>
     <string name="wipe_title">حذف</string>
-    <string name="wipe_text">يمسح بيانات SimBridge على الهاتفين دون أن يسأل: الرسائل ونصوص المكالمات والتسجيلات والمفاتيح والإعدادات. لا يُمس باقي محتوى الهاتفين.</string>
+    <string name="wipe_text">يمسح بيانات SimBridge على الهاتفين دون أن يسأل: الرسائل ونصوص المكالمات والتسجيلات والمفاتيح والإعدادات.</string>
     <string name="wipe_set">تعيين رمز PIN للحذف</string>
     <string name="wipe_change">تغيير رمز PIN للحذف</string>
     <string name="wipe_pin_text">أدخل هذا الرمز على شاشة قفل SimBridge وسيتم حذف كل شيء فورًا على الهاتفين. لا يُطلب منك تأكيد، ولا يمكن التراجع.</string>
@@ -1016,4 +1016,5 @@
     <string name="vpn_only">الاتصال عبر VPN فقط</string>
     <string name="vpn_only_n">لا يتصل SimBridge مباشرة عبر Wi-Fi أو نقطة الاتصال أو Bluetooth، حتى في المنزل. إذا كان VPN معطلاً، لا توجد مكالمات ولا رسائل.</string>
     <string name="link_no_vpn">شغّل VPN لديك: تم ضبط SimBridge للاتصال من خلاله فقط</string>
+    <string name="wipe_all_texts">إذا كان SimBridge هو تطبيق SMS على أحد الهاتفين، فسيتم حذف جميع الرسائل النصية على ذلك الهاتف، وليس فقط الموجودة في SimBridge.</string>
 </resources>

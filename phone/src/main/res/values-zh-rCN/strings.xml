@@ -1000,7 +1000,7 @@
     <string name="auto_q_text">所有早于此时间的项目将立即删除，之后每小时执行一次。此操作不可撤销。</string>
     <string name="auto_yes">删除</string>
     <string name="wipe_title">清除</string>
-    <string name="wipe_text">无需确认即可清除两部手机上的 SimBridge 数据：短信、转录文本、录音、密钥和设置。手机上的其他内容不受影响。</string>
+    <string name="wipe_text">无需确认即可清除两部手机上的 SimBridge 数据：短信、转录文本、录音、密钥和设置。</string>
     <string name="wipe_set">设置清除 PIN</string>
     <string name="wipe_change">更改清除 PIN</string>
     <string name="wipe_pin_text">在 SimBridge 锁屏界面输入此 PIN，两部手机上的所有数据将立即被清除。无需确认，且无法撤销。</string>
@@ -1017,4 +1017,5 @@
     <string name="vpn_only">仅通过 VPN 连接</string>
     <string name="vpn_only_n">SimBridge 不会直接通过 Wi-Fi、热点或蓝牙连接，在家也是如此。如果 VPN 未开启，则无法接打电话或收发短信。</string>
     <string name="link_no_vpn">请开启 VPN：SimBridge 已设为仅通过它连接</string>
+    <string name="wipe_all_texts">如果 SimBridge 是某部手机上的短信应用，该手机上的所有短信都会被清除，而不仅是 SimBridge 中的短信。</string>
 </resources>

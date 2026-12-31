@@ -1012,7 +1012,7 @@
     <string name="auto_q_text">Everything older than this is deleted now, and from then on every hour. This can\'t be undone.</string>
     <string name="auto_yes">Delete</string>
     <string name="wipe_title">Wipe</string>
-    <string name="wipe_text">Erases SimBridge on both phones without asking: texts, transcripts, recordings, keys and settings. The rest of the phones isn\'t touched.</string>
+    <string name="wipe_text">Erases SimBridge on both phones without asking: texts, transcripts, recordings, keys and settings.</string>
     <string name="wipe_set">Set a wipe PIN</string>
     <string name="wipe_change">Change wipe PIN</string>
     <string name="wipe_pin_text">Type this PIN on SimBridge\'s lock screen and everything is erased at once, on both phones. Nothing asks you to confirm, and it can\'t be undone.</string>
@@ -1029,4 +1029,5 @@
     <string name="vpn_only">Connect only through the VPN</string>
     <string name="vpn_only_n">SimBridge never connects directly over Wi-Fi, the hotspot or Bluetooth, also at home. If the VPN is off, there are no calls or texts.</string>
     <string name="link_no_vpn">Turn on your VPN: SimBridge is set to connect only through it</string>
+    <string name="wipe_all_texts">If SimBridge is the SMS app on a phone, all texts on that phone are erased, not only the ones in SimBridge.</string>
 </resources>

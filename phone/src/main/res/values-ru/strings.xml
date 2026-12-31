@@ -956,7 +956,7 @@
     <string name="set_sec_display">Экран</string>
     <string name="sec_display_sub">Тема и блокировка рекламы</string>
     <string name="sec_privacy">Конфиденциальность и безопасность</string>
-    <string name="sec_privacy_sub">Блокировка приложений, приватный режим, автоудаление, PIN-код</string>
+    <string name="sec_privacy_sub">Блокировка приложений, приватный режим, автоудаление, PIN для стирания</string>
     <string name="lock_card">Блокировка приложений</string>
     <string name="lock_card_text">Запрашивает отпечаток или PIN-код при открытии SimBridge. Звонки продолжают поступать, и на них можно ответить, даже если приложение заблокировано.</string>
     <string name="lock_switch">Блокировать SimBridge</string>
@@ -999,7 +999,7 @@
     <string name="auto_q_text">Всё, что старше этого срока, будет удалено сейчас и далее каждый час. Это действие необратимо.</string>
     <string name="auto_yes">Удалить</string>
     <string name="wipe_title">Стирание</string>
-    <string name="wipe_text">Без предупреждения стирает SimBridge на обоих телефонах: сообщения, транскрипты, записи, ключи и настройки. Остальные данные телефонов не затрагиваются.</string>
+    <string name="wipe_text">Без предупреждения стирает SimBridge на обоих телефонах: сообщения, транскрипты, записи, ключи и настройки.</string>
     <string name="wipe_set">Установить PIN для стирания</string>
     <string name="wipe_change">Изменить PIN для стирания</string>
     <string name="wipe_pin_text">Введите этот PIN на экране блокировки SimBridge, и всё будет удалено на обоих телефонах. Никаких подтверждений, действие необратимо.</string>
@@ -1016,4 +1016,5 @@
     <string name="vpn_only">Подключаться только через VPN</string>
     <string name="vpn_only_n">SimBridge никогда не подключается напрямую через Wi-Fi, точку доступа или Bluetooth, даже дома. Если VPN выключен, звонков и сообщений нет.</string>
     <string name="link_no_vpn">Включите VPN: SimBridge настроен на подключение только через него</string>
+    <string name="wipe_all_texts">Если SimBridge — это приложение SMS на телефоне, будут удалены все сообщения на этом телефоне, а не только те, что в SimBridge.</string>
 </resources>
