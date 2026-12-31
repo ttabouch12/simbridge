@@ -531,8 +531,8 @@ SimBridge stands on the work of others. Thank you to:
 - Block lists: **[StevenBlack hosts](https://github.com/StevenBlack/hosts)**,
   **[HaGeZi](https://github.com/hagezi/dns-blocklists)** and **[OISD](https://oisd.nl)**. They're downloaded
   by your phone and stay under their own licenses.
-- **[Silero VAD](https://github.com/snakers4/silero-vad)** (MIT) running on
-  **[ONNX Runtime](https://github.com/microsoft/onnxruntime)** (MIT): voice detection for call translation.
+- **[Silero VAD](https://github.com/snakers4/silero-vad)** (MIT): the voice detection model for call
+  translation. SimBridge runs it with its own small Kotlin code.
 - **[libtorrent](https://github.com/arvidn/libtorrent)** (BSD-3-Clause) through
   **[libtorrent4j](https://github.com/aldenml/libtorrent4j)** (MIT): the torrent engine of the download manager.
 - **[CallMeBot](https://www.callmebot.com/)**: free WhatsApp messages for SMS forwarding (personal use).

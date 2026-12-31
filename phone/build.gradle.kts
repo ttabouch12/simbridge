@@ -67,7 +67,7 @@ android {
             dimension = "store"
             buildConfigField("boolean", "UPDATE_CHECK_DEFAULT", "false")
             buildConfigField("boolean", "PLAY", "false")
-            // The voice filter's ONNX runtime ships a native lib per ABI: keep only phones and tablets.
+            // SQLCipher ships a native lib per ABI: keep only phones and tablets.
             ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
         }
         create("play") {
@@ -107,9 +107,6 @@ dependencies {
     // Encrypts the saved texts (BSD; 16 KB pages; its native library is about 2 MB).
     implementation("net.zetetic:sqlcipher-android:4.18.0")
     implementation("androidx.sqlite:sqlite:2.7.0")
-    // Voice filter: runs the Silero speech detector (MIT) on the phone.
-    for (f in listOf("full", "foss")) "${f}Implementation"("com.microsoft.onnxruntime:onnxruntime-android:1.26.0")
-    "playCompileOnly"("com.microsoft.onnxruntime:onnxruntime-android:1.26.0")
     // Shows the setup guide's download code and reads the pairing code (same library as in the gateway).
     implementation("com.google.zxing:core:3.5.3")
     // WebSocket for Gemini Live Translate.
