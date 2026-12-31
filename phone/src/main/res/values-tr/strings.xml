@@ -1015,4 +1015,7 @@
     <string name="link_bt_off">Wi-Fi\'ya bağlanın ya da Bluetooth\'u açıp SIM telefona bu şekilde ulaşın</string>
     <string name="about_email">Geliştiriciye e-posta gönder</string>
     <string name="about_sub">Emeği geçenler, iletişim ve küçük bir sürpriz</string>
+    <string name="net_no2g">2G kullanma</string>
+    <string name="net_no2g_sub">Sahte baz istasyonları dinlemek için 2G kullanır. Yalnızca 2G erişilebilen yerlerde veya operatörünüz aramalar için 2G kullanıyorsa aramalar ve mesajlar başarısız olabilir.</string>
+    <string name="gateway_notification_service">Hizmet olmayan SIM</string>
 </resources>

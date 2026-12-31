@@ -1015,4 +1015,7 @@
     <string name="link_bt_off">Conéctate a Wi-Fi o activa Bluetooth para llegar al teléfono con SIM por esa vía</string>
     <string name="about_email">Enviar un correo al desarrollador</string>
     <string name="about_sub">Créditos, contacto y una pequeña sorpresa</string>
+    <string name="net_no2g">No usar nunca 2G</string>
+    <string name="net_no2g_sub">Las falsas antenas usan 2G para interceptar. Las llamadas y los mensajes pueden fallar donde solo hay 2G, o si tu operador usa 2G para llamadas.</string>
+    <string name="gateway_notification_service">SIM sin servicio</string>
 </resources>

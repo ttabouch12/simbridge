@@ -1015,4 +1015,7 @@
     <string name="link_bt_off">Connectez-vous au Wi-Fi, ou activez Bluetooth pour joindre le téléphone SIM par ce biais</string>
     <string name="about_email">Envoyer un e-mail au développeur</string>
     <string name="about_sub">Crédits, contact et une petite surprise</string>
+    <string name="net_no2g">Ne jamais utiliser la 2G</string>
+    <string name="net_no2g_sub">Les fausses antennes relais utilisent la 2G pour espionner. Les appels et SMS peuvent échouer là où seule la 2G est disponible, ou si votre opérateur utilise la 2G pour les appels.</string>
+    <string name="gateway_notification_service">SIM sans service</string>
 </resources>

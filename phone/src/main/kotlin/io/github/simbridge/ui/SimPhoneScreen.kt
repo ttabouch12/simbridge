@@ -254,6 +254,17 @@ fun SimPhoneScreen(core: LinkCore, tool: Tool? = null, onTool: (Tool?) -> Unit =
                             trailingIcon = if (want == m) { { Spinner() } } else null)
                     }
                 }
+                sim.no2g?.let { now ->
+                    var no2g by remember(sim.slot, now) { mutableStateOf(now) }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(R.string.net_no2g), style = MaterialTheme.typography.bodyMedium)
+                            Muted(stringResource(R.string.net_no2g_sub))
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Switch(no2g, { no2g = it; core.control.no2g(sim.slot, it) }, enabled = online)
+                    }
+                }
             }
             if (s != null && s.sims.size > 1) {
                 Spacer(Modifier.height(12.dp))

@@ -1,5 +1,14 @@
 # Changelog
 
+## SimBridge 2.14.0-beta3
+
+- *Never use 2G:* a switch for each SIM under *SIM phone > Mobile network and data*. Fake cell towers use 2G to
+  listen in. Off by default: calls and texts can fail where only 2G reaches.
+- *SIM without service:* the main phone gets a message when a SIM has had no service for 10 minutes. It can mean
+  that someone moved your number to another SIM. You can turn it off with the other SIM phone notifications.
+- Fixed: the chosen network mode (5G, 4G...) wasn't shown on phones that list the network types by name, such as
+  the Galaxy A56.
+
 ## SimBridge 2.14.0-beta2
 
 **Privacy and security** (new page in the main app's settings; everything is off until you turn it on)

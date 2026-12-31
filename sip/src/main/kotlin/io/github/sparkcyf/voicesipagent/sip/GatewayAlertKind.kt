@@ -9,6 +9,7 @@ enum class GatewayAlertKind(val id: String) {
     SHIZUKU("shizuku"),
     DATA_LIMIT("data-limit"),
     UPDATE("update"),
+    SERVICE("service"),
     OTHER("other");
 
     companion object {

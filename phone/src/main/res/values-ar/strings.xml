@@ -1015,4 +1015,7 @@
     <string name="link_bt_off">اتصل بشبكة Wi-Fi أو فعّل البلوتوث للوصول إلى هاتف الشريحة عبره</string>
     <string name="about_email">أرسل بريدًا إلى المطوّر</string>
     <string name="about_sub">الإشادات وبيانات التواصل ومفاجأة صغيرة</string>
+    <string name="net_no2g">لا تستخدم 2G أبدًا</string>
+    <string name="net_no2g_sub">تستخدم أبراج الاتصال المزيفة شبكة 2G للتنصت. قد تفشل المكالمات والرسائل حيث لا يتوفر سوى 2G، أو إذا كان مشغّل الشبكة يستخدم 2G للمكالمات.</string>
+    <string name="gateway_notification_service">SIM بدون خدمة</string>
 </resources>

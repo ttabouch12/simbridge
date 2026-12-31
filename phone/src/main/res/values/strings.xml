@@ -1028,4 +1028,7 @@
     <string name="bt_step_on">Bluetooth is on</string>
     <string name="bt_turn_on">Turn on</string>
     <string name="link_bt_off">Connect to Wi-Fi, or turn on Bluetooth to reach the SIM phone that way</string>
+    <string name="net_no2g">Never use 2G</string>
+    <string name="net_no2g_sub">Fake cell towers use 2G to listen in. Calls and texts can fail where only 2G reaches, or if your carrier uses 2G for calls.</string>
+    <string name="gateway_notification_service">SIM without service</string>
 </resources>

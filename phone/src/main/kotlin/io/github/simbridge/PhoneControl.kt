@@ -13,7 +13,8 @@ import org.json.JSONObject
 
 /** One SIM card on the SIM phone, as reported by its dashboard. */
 data class SimInfo(val slot: Int, val name: String, val carrier: String, val level: Int, val dbm: Int, val network: String,
-                   val roaming: Boolean, val number: String = "", val esim: Boolean = false, val mode: String = "")
+                   val roaming: Boolean, val number: String = "", val esim: Boolean = false, val mode: String = "",
+                   /** 2G blocked; null: the SIM phone can't do that (older version, no Shizuku). */ val no2g: Boolean? = null)
 
 data class HotspotClient(val ip: String, val mac: String, val simbridge: Boolean)
 data class Apn(val id: Long, val name: String, val apn: String, val type: String, val preferred: Boolean)
@@ -113,7 +114,7 @@ data class GatewayStatus(
                 (0 until a.length()).map { i -> a.getJSONObject(i).let { s ->
                     SimInfo(s.optInt("slot", i + 1), s.optString("name"), s.optString("carrier"), s.optInt("level", -1),
                         s.optInt("dbm"), s.optString("network"), s.optBoolean("roaming"), s.optString("number"),
-                        s.optBoolean("esim"), s.optString("mode"))
+                        s.optBoolean("esim"), s.optString("mode"), if (s.has("no2g")) s.optBoolean("no2g") else null)
                 } }
             },
             model = o.optString("model"),
@@ -358,6 +359,8 @@ class PhoneControl(private val core: LinkCore) {
         markPending("net:$sim", mode)
         return send(JSONObject().put("op", "network-mode").put("sim", sim).put("mode", mode))
     }
+
+    fun no2g(sim: Int, on: Boolean): Boolean = send(JSONObject().put("op", "no-2g").put("sim", sim).put("on", on))
 
     // ---- pending actions: what the user asked for, shown at once, until the SIM phone confirms
 

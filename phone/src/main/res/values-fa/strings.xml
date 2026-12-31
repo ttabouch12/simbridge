@@ -1015,4 +1015,7 @@
     <string name="link_bt_off">به Wi-Fi وصل شوید یا بلوتوث را روشن کنید تا گوشی سیم از این راه پیدا شود</string>
     <string name="about_email">ارسال ایمیل به توسعه‌دهنده</string>
     <string name="about_sub">تشکر، اطلاعات تماس و یک سورپرایز کوچک</string>
+    <string name="net_no2g">هرگز از 2G استفاده نکن</string>
+    <string name="net_no2g_sub">دکل‌های جعلی از 2G برای شنود استفاده می‌کنند. تماس و پیامک ممکن است جایی که فقط 2G پوشش دارد یا اپراتور شما برای تماس از 2G استفاده می‌کند، ناموفق شود.</string>
+    <string name="gateway_notification_service">سیم‌کارت بدون سرویس</string>
 </resources>

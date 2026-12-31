@@ -603,6 +603,7 @@ private fun GatewayNotificationSettings(core: LinkCore, key: String, onClose: ()
                         GatewayAlertKind.SHIZUKU -> R.string.gateway_notification_shizuku
                         GatewayAlertKind.DATA_LIMIT -> R.string.gateway_notification_data_limit
                         GatewayAlertKind.UPDATE -> R.string.gateway_notification_update
+                        GatewayAlertKind.SERVICE -> R.string.gateway_notification_service
                         GatewayAlertKind.OTHER -> R.string.gateway_notification_other
                     }
                     GatewayNotificationSwitch(stringResource(label), categories.getValue(kind), enabled) {
