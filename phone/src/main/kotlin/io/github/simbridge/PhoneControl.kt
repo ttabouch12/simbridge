@@ -194,6 +194,7 @@ class PhoneControl(private val core: LinkCore) {
             "privacy-ok" -> {
                 if (o.has("private") && o.optBoolean("private") == core.prefs.privateMode) core.prefs.privateUnsent = false
                 if (o.has("wipePin") && o.optString("wipePin") == core.prefs.wipePin && o.optBoolean("wipeByText") == core.prefs.wipeByText) core.prefs.wipeUnsent = false
+                refresh()   // the settings page looks again when a status arrives
             }
             "sms-status" -> smsStatus(o.optString("ref"), o.optString("status"))
             "missed", "blocked" -> callEvent(o)
