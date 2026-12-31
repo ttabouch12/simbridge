@@ -1,5 +1,22 @@
 # Changelog
 
+## SimBridge 2.14.0-beta2
+
+**Privacy and security** (new page in the main app's settings; everything is off until you turn it on)
+- *App lock:* fingerprint or a SimBridge PIN, right away or after 1 or 30 minutes. Calls still ring and can
+  be answered. Notifications can hide who wrote and what.
+- *Hide the screen:* blocks screenshots, screen recording and the preview in the recent apps.
+- *Private mode:* one switch for both phones that turns off cloud translation, text forwarding, the iPhone
+  link, update checks, block list updates, the internet check and the map.
+- *Auto-delete:* texts, call transcripts and recordings older than a day, a week, a month or 3 months.
+  Starred texts stay.
+- *Wipe PIN:* typed on the lock screen, it erases SimBridge on both phones at once. It can also be sent as
+  a text to the SIM phone: `SB <wipe PIN> wipe`.
+- The README now lists everything that can leave your phones, cloud translation included, and there is a
+  guide to [using SimBridge for privacy](docs/private-setup.md).
+
+Update both apps: the SIM phone needs this version for private mode and the wipe PIN.
+
 ## SimBridge 2.14.0-beta1
 
 **First-time setup guide in both apps**

@@ -435,12 +435,36 @@ call's audio and text: tell the caller where the law requires it.
   proxy only serves hotspot clients and can't reach the SIM phone itself or your LAN.
 - Shizuku grants powerful system access to apps you approve. Only approve apps you trust.
 
+**On the main phone, all optional** (*Settings > Privacy and security*):
+- *App lock* with the fingerprint or a PIN, right away or after 1 or 30 minutes. Calls still ring.
+- *Hide the screen*: no screenshots, screen recording or preview in the recent apps.
+- *Private mode*: one switch that turns off everything below on both phones.
+- *Auto-delete* for texts, call transcripts and recordings after a day, a week, a month or 3 months.
+- *Wipe PIN*: typed on the lock screen, or sent as a text to the SIM phone, it erases SimBridge on both
+  phones at once.
+
+**Want your SIM away from your main phone because of tracking?** Read
+[Using SimBridge for privacy](docs/private-setup.md) first: SimBridge alone doesn't stop it.
+
 **What leaves your phones, and only if you turn it on:**
+- *Cloud call translation* (you enter a key for it): the call audio of both sides goes to Groq, and the
+  text to Groq, Cerebras or Google, depending on the engine. *Live translate* and the natural voices send
+  audio or text to Google. *On this phone only* keeps it all on the phone.
 - *iPhone through Linphone:* calls and texts to the iPhone go through sip.linphone.org. The link to it
   is encrypted, but Linphone's servers relay the audio and texts and could read them.
 - *SMS forwarding* to Telegram, Discord, Slack, WhatsApp (CallMeBot) and the like copies each text,
   including bank codes, to that company's servers.
-- *Updates* are downloaded from GitHub and installed only if signed with the same key as the app.
+- *Location of the SIM phone:* the map pictures come from OpenStreetMap, which sees the area you look at.
+- *Ad blocking:* the block lists are downloaded from their publishers, and the DNS server you choose
+  answers the lookups.
+
+**On by default** (off in private mode):
+- *Updates* are looked up and downloaded once a day from GitHub, and installed only if signed with the
+  same key as the app. The FOSS app doesn't look by itself.
+- *Internet check:* the SIM phone pings 1.1.1.1 (Cloudflare) or Google to show if it is online.
+
+The full main app also contains Google's ML Kit and code scanner, which send usage statistics to Google.
+The FOSS app has no Google code.
 
 See [SECURITY.md](SECURITY.md) to report a vulnerability.
 - Tests: `sip/src/test` checks SRTP against the RFC 3711 test vectors, tamper and replay rejection,
