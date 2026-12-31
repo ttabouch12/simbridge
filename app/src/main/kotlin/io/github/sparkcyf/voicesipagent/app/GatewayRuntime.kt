@@ -123,6 +123,12 @@ class GatewayRuntime private constructor(context: Context) {
         return pw
     }
 
+    /** Private mode was switched: only the iPhone link depends on an outside server; a call in progress goes on. */
+    fun privateChanged() = worker.execute {
+        if (Privacy.on(app)) { iphoneUa?.stop(); iphoneUa = null; iphoneFork = null }
+        else if (iphoneUa == null) (sip as? SipUserAgent)?.let(::startIphone)
+    }
+
     fun setLegacyUdp(on: Boolean) = worker.execute {
         pairing.legacyUdp = on
         startSip()
@@ -672,7 +678,7 @@ class GatewayRuntime private constructor(context: Context) {
     private fun startIphone(local: SipUserAgent) {
         if (BuildConfig.PLAY) return
         val c = IPhoneLink.config(app)
-        if (!c.ready) return
+        if (!c.ready || Privacy.on(app)) return
         runCatching {
             val ua = SipUserAgent(
                 SipConfig(

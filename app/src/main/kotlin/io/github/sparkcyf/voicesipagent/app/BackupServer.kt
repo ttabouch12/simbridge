@@ -44,6 +44,9 @@ object BackupServer {
             .firstOrNull { it.isRemovable && it.state == Environment.MEDIA_MOUNTED }?.directory
     }.getOrNull()
 
+    /** The backup folders on this phone and its SD card (for a wipe). */
+    fun folders(ctx: Context): List<File> = listOfNotNull(Environment.getExternalStorageDirectory(), sdCard(ctx)).map { File(it, "SimBridge Backup") }
+
     private fun base(ctx: Context, root: String, device: String): File {
         val top = if (root == "sd") sdCard(ctx) ?: error("no SD card") else Environment.getExternalStorageDirectory()
         val dev = device.replace(Regex("[^A-Za-z0-9 _.-]"), "_").take(40).ifBlank { "phone" }

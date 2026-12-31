@@ -175,6 +175,7 @@ class PhoneControl(private val core: LinkCore) {
                 if (!contactsAsked) { contactsAsked = true; send(JSONObject().put("op", "contacts-get")) }
                 Telecom.syncSims(ctx, it.sims)
                 if (!BuildConfig.PLAY) sendBeta(it.beta)
+                sendPrivacy()
                 if (!BuildConfig.PLAY) followUpdate(it.version)
                 Log.i("SIM phone: battery ${it.battery}% data=${it.dataOn} hotspot=${it.hotspot} saver=${it.powerSaver} " +
                     it.sims.joinToString { s -> "SIM${s.slot} ${s.network} level ${s.level}" })
@@ -188,6 +189,12 @@ class PhoneControl(private val core: LinkCore) {
             }
             "place-start" -> _movingTo.value = o.optString("name")
             "place-result" -> if (!BuildConfig.PLAY) { _movingTo.value = null; Places.result(o.optString("ssid"), o.optBoolean("ok")) }
+            // The SIM phone got the wipe text, or another main phone was wiped with "both phones".
+            "wipe" -> Wipe.run(core, both = false)
+            "privacy-ok" -> {
+                if (o.has("private") && o.optBoolean("private") == core.prefs.privateMode) core.prefs.privateUnsent = false
+                if (o.has("wipePin") && o.optString("wipePin") == core.prefs.wipePin && o.optBoolean("wipeByText") == core.prefs.wipeByText) core.prefs.wipeUnsent = false
+            }
             "sms-status" -> smsStatus(o.optString("ref"), o.optString("status"))
             "missed", "blocked" -> callEvent(o)
             "mms" -> core.onIncomingMms(o)
@@ -302,6 +309,29 @@ class PhoneControl(private val core: LinkCore) {
         if (!core.prefs.betaUnsent) return
         if (theirs == core.prefs.updateBeta) core.prefs.betaUnsent = false
         else send(JSONObject().put("op", "update-channel").put("beta", core.prefs.updateBeta))
+    }
+
+    /** Private mode on both phones; the SIM phone gets it as soon as it can be reached. */
+    fun setPrivate(on: Boolean) { core.prefs.privateMode = on; core.prefs.privateUnsent = true; sendPrivacy() }
+
+    /** The wipe PIN's hash (never the PIN) for the SIM phone, now or as soon as it can be reached. */
+    fun setWipePin() { core.prefs.wipeUnsent = true; sendPrivacy() }
+
+    /** Kept until the SIM phone answered: a wipe PIN that only works on one phone would be a bad surprise. */
+    private fun sendPrivacy() {
+        val p = core.prefs
+        if (!p.privateUnsent && !p.wipeUnsent) return
+        val o = JSONObject().put("op", "privacy")
+        if (p.privateUnsent) o.put("private", p.privateMode)
+        if (p.wipeUnsent) o.put("wipePin", p.wipePin).put("wipeByText", p.wipeByText)
+        send(o)
+    }
+
+    /** Asks the SIM phone to erase itself; [done] runs when it confirmed. False when there is no link. */
+    fun wipeSimPhone(done: () -> Unit): Boolean {
+        val u = core.ua?.takeIf { it.status.ready } ?: return false
+        u.sendControl(JSONObject().put("op", "wipe").toString()) { done() }
+        return true
     }
 
     private var followAskedAt = 0L

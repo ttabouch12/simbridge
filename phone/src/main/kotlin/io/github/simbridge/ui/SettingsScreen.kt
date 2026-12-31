@@ -247,7 +247,7 @@ fun SettingsScreen(core: LinkCore, section: Int? = null, onSection: (Int?) -> Un
                 Group(null, listOf { GroupRow(Icons.AutoMirrored.Filled.PhoneCallback, stringResource(R.string.testcall_title),
                     stringResource(if (asked) R.string.testcall_asked else R.string.testcall_sub), Tint.Teal, { asked = core.control.testCall(10) }, opens = false) })
             }
-            if (!BuildConfig.PLAY && tab == TRANSLATE_SECTION) TranslationCard(core)
+            if (!BuildConfig.PLAY && tab == TRANSLATE_SECTION) { if (core.prefs.privateMode) Text(stringResource(R.string.priv_translate), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 8.dp)); TranslationCard(core) }
             val smsRoleOk = remember { io.github.simbridge.smsRoleAvailable(ctx) }
             if (tab == 2) {
                 if (smsRoleOk) Card(Icons.Filled.Sms, stringResource(R.string.set_sms),
@@ -351,18 +351,6 @@ fun SettingsScreen(core: LinkCore, section: Int? = null, onSection: (Int?) -> Un
                         }
                     }
                 }
-                SecurityExtrasCard(core)
-                var hideRecents by remember { mutableStateOf(core.prefs.hideFromRecents) }
-                Card(Icons.Filled.VisibilityOff, stringResource(R.string.recents_title), stringResource(R.string.recents_text), ok = true) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.recents_switch), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                        Switch(hideRecents, {
-                            hideRecents = it; core.prefs.hideFromRecents = it
-                            (ctx as? android.app.Activity)?.let(io.github.simbridge.Recents::apply)
-                        })
-                    }
-                }
-
                 val openUrl: (String) -> Unit = { u -> runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(u))) } }
                 var ownPihole by remember { mutableStateOf(core.prefs.piholeUrl.isNotBlank()) }
                 // Ad blocking on the SIM phone lives in the SIM phone tab; this is for a Pi-hole of your own.
@@ -371,7 +359,9 @@ fun SettingsScreen(core: LinkCore, section: Int? = null, onSection: (Int?) -> Un
                 else TextButton({ ownPihole = true }) { Text(stringResource(R.string.ab_own_pihole)) }
 
             }
+            if (tab == PRIVACY_SECTION) PrivacyCards(core)
             if (!BuildConfig.PLAY && tab == UPDATES_SECTION) {
+                if (core.prefs.privateMode) Text(stringResource(R.string.priv_updates), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 8.dp))
                 val upState by io.github.simbridge.Updater.state.collectAsState()
                 var auto by remember { mutableStateOf(core.prefs.autoUpdate) }
                 val gw = core.control.status.collectAsState().value
@@ -638,19 +628,21 @@ internal val SECTIONS = listOf(
     SettingsSection(R.string.set_tab_connection, R.string.sec_connection_sub, Icons.Filled.Link, Tint.Blue),
     SettingsSection(R.string.set_tab_calls, R.string.sec_calls_sub, Icons.Filled.Call, Tint.Green),
     SettingsSection(R.string.set_tab_messages, R.string.sec_messages_sub, Icons.Filled.Sms, Tint.Purple),
-    SettingsSection(R.string.set_sec_display, R.string.sec_display_sub, Icons.Filled.Security, Tint.Orange),
+    SettingsSection(R.string.set_sec_display, R.string.sec_display_sub, Icons.Filled.Visibility, Tint.Orange),
     SettingsSection(R.string.about_title, R.string.about_sub, Icons.Filled.Info, Tint.Teal),
     SettingsSection(R.string.set_translate, R.string.calls_translate_sub, Icons.Filled.Translate, Tint.Blue),
     SettingsSection(R.string.set_backup, R.string.sec_backup_sub, Icons.Filled.Save, Tint.Teal),
     SettingsSection(R.string.set_updates, R.string.sec_updates_sub, Icons.Filled.Refresh, Tint.Green),
+    SettingsSection(R.string.sec_privacy, R.string.sec_privacy_sub, Icons.Filled.Security, Tint.Red),
 )
 internal const val ABOUT_SECTION = 4
 internal const val TRANSLATE_SECTION = 5
 internal const val BACKUP_SECTION = 6
 internal const val UPDATES_SECTION = 7
+internal const val PRIVACY_SECTION = 8
 
 /** The order on the Settings page (the numbers above are kept, other pages link to them). */
-private val HUB = if (BuildConfig.PLAY) listOf(listOf(0, 1, 2), listOf(3, BACKUP_SECTION, ABOUT_SECTION)) else listOf(listOf(0, 1, TRANSLATE_SECTION, 2), listOf(3, BACKUP_SECTION, UPDATES_SECTION, ABOUT_SECTION))
+private val HUB = if (BuildConfig.PLAY) listOf(listOf(0, 1, 2), listOf(PRIVACY_SECTION, 3, BACKUP_SECTION, ABOUT_SECTION)) else listOf(listOf(0, 1, TRANSLATE_SECTION, 2), listOf(PRIVACY_SECTION, 3, BACKUP_SECTION, UPDATES_SECTION, ABOUT_SECTION))
 
 /** Settings, top level: the connection state, then one row per section. */
 @Composable

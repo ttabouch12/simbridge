@@ -36,6 +36,9 @@ class LinkService : Service() {
             UpdateCheck.maybeCheck(this)
         }
         LinkApp.core(this).let { it.store.applyRetention(it.prefs.keepMessagesDays) }
+        if (cleanJob == null) cleanJob = scope.launch {
+            while (true) { AutoDelete.run(LinkApp.core(this@LinkService)); kotlinx.coroutines.delay(3_600_000) }
+        }
         if (!BuildConfig.PLAY && placesJob == null) placesJob = scope.launch {
             while (true) { kotlinx.coroutines.delay(60_000); runCatching { Places.check(this@LinkService, LinkApp.core(this@LinkService)) } }
         }
@@ -86,6 +89,7 @@ class LinkService : Service() {
     }
 
     private var placesJob: kotlinx.coroutines.Job? = null
+    private var cleanJob: kotlinx.coroutines.Job? = null
     private var widgetJob: kotlinx.coroutines.Job? = null
     private var schedJob: kotlinx.coroutines.Job? = null
 

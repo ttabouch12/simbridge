@@ -83,6 +83,13 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
                 }
             }
             "status" -> send(status(), from)
+            // Private mode and the wipe PIN, set on a main phone.
+            "privacy" -> rt.worker {
+                val was = Privacy.on(app)
+                send(Privacy.set(app, o), from)
+                if (was != Privacy.on(app)) { SmsForward.syncLocked(app); pingMs = null; rt.restartSip() }
+            }
+            "wipe" -> Privacy.wipe(app, this)
             // A main phone read a conversation: tell every main phone, so the others drop its notification.
             "read" -> send(JSONObject().put("op", "read").put("key", o.optString("key").take(200)))
             "audit" -> send(JSONObject().put("op", "audit").put("list", Audit.recent(app)), from)
@@ -263,6 +270,10 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
 
     /** A reply (best effort), to the phone that asked when [to] is known. */
     fun send(o: JSONObject, to: java.net.InetSocketAddress? = null): Boolean = rt.sipAgent?.sendControl(o.toString(), to) == true
+
+    /** Tells every main phone to erase itself; [done] says if all of them confirmed. False when none is connected. */
+    fun sendWipe(done: (Boolean) -> Unit): Boolean =
+        rt.sipAgent?.sendControl(JSONObject().put("op", "wipe").toString()) { code -> done(code in 200..299) } == true
 
     /**
      * An event that must not be lost: sent now if a phone confirms it (2xx), otherwise kept and
@@ -838,6 +849,7 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
 
     /** Pings 1.1.1.1, then 8.8.8.8, then tries a TCP connection to Google, at most every 20 s. */
     @Synchronized fun checkInternet(): Int? {
+        if (Privacy.on(app)) return null
         if (System.currentTimeMillis() - pingAt < 20_000) return pingMs
         pingAt = System.currentTimeMillis()
         fun ping(host: String): Int? = runCatching {

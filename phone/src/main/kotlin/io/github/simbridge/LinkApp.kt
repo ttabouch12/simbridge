@@ -6,6 +6,11 @@ import android.content.Context
 class LinkApp : Application() {
     val core by lazy { LinkCore(this) }
 
+    override fun onCreate() {
+        super.onCreate()
+        AppLock.install(this)
+    }
+
     companion object {
         fun core(context: Context): LinkCore = (context.applicationContext as LinkApp).core
     }

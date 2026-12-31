@@ -39,7 +39,7 @@ object GatewayUpdater {
     fun check(ctx: Context, force: Boolean, privileged: (String, String) -> String?, say: (String) -> Unit = {}) {
         val p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         if (!force && (!autoEnabled(ctx) || System.currentTimeMillis() - p.getLong("at", 0) < 86_400_000L)) return
-        if (running) return
+        if (Privacy.on(ctx) || running) return
         running = true
         Thread({
             try {

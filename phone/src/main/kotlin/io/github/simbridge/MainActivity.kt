@@ -24,6 +24,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import io.github.simbridge.ui.ChatScreen
@@ -83,11 +84,13 @@ class MainActivity : ComponentActivity() {
         handle(intent)
         setContent {
             LinkTheme {
-                Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+                if (AppLock.locked) io.github.simbridge.ui.LockScreen(core)
+                Surface(Modifier.fillMaxSize().alpha(if (AppLock.locked) 0f else 1f), color = MaterialTheme.colorScheme.surface) {
+                    if (!AppLock.openedOnce) return@Surface
                     val s by screen
                     // Back returns to the page this one was opened from; on the home, other places go back to the SIM phone.
                     BackHandler(enabled = (s as? Screen.Home)?.tab != io.github.simbridge.ui.Tabs.SIM) { back() }
-                    io.github.simbridge.ui.ConfirmPairing(core, pendingPair.value) { pendingPair.value = null }
+                    if (!AppLock.locked) io.github.simbridge.ui.ConfirmPairing(core, pendingPair.value) { pendingPair.value = null }
                     // Big screens: rail + list + detail. Remote control stays full screen.
                     if (isWide() && s !is Screen.Remote && s !is Screen.Dialer) {
                         WideHome(core, s) { next -> open(next) }

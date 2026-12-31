@@ -133,6 +133,20 @@ class MessageStore(context: Context) : SQLiteOpenHelper(context, "messages.db", 
         Thread({ runCatching { pruneBefore(System.currentTimeMillis() - days * 86_400_000L) } }, "retention").start()
     }
 
+    /** Deletes everything older than [cutoff] except starred texts. Returns the attachment files and system rows left to delete. */
+    fun deleteBefore(cutoff: Long): Pair<List<String>, List<Long>> {
+        val files = ArrayList<String>(); val sys = ArrayList<Long>()
+        val which = "ts < ? AND star = 0"; val arg = arrayOf(cutoff.toString())
+        readableDatabase.rawQuery("SELECT att, sys FROM m WHERE $which", arg).use { c ->
+            while (c.moveToNext()) {
+                MmsInfo.parse(c.getString(0))?.files?.forEach { files += it.file }
+                c.getLong(1).takeIf { it > 0 }?.let { sys += it }
+            }
+        }
+        if (writableDatabase.delete("m", which, arg) > 0) changed()
+        return files to sys
+    }
+
     /** Every message, oldest first (backup). */
     fun all(): List<Msg> = readableDatabase.rawQuery("SELECT * FROM m ORDER BY ts, id", null).use { c ->
         ArrayList<Msg>().apply { while (c.moveToNext()) add(c.msg()) }

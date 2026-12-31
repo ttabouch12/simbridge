@@ -72,6 +72,15 @@ class Notifier(private val context: Context, private val core: LinkCore) {
             !gateway || core.prefs.gatewayAlertEnabled(it.gatewayAlert ?: GatewayAlertKind.OTHER)
         }
         if (unread.isEmpty()) { nm.cancel(key.hashCode()); return }
+        if (core.prefs.appLock && !core.prefs.lockPreview) {
+            val n = Notification.Builder(context, if (silent) CH_QUIET else CH_MESSAGES)
+                .setSmallIcon(R.drawable.ic_link)
+                .setContentTitle(context.getString(R.string.app_name)).setContentText(context.getString(R.string.lock_new_text))
+                .setCategory(Notification.CATEGORY_MESSAGE).setColor(0xFF1A73E8.toInt())
+                .setContentIntent(openApp(key, key.hashCode())).setAutoCancel(true).setWhen(unread.last().time).build()
+            runCatching { nm.notify(key.hashCode(), n) }
+            return
+        }
         val info = core.contacts.lookup(address)
         val name = info?.name ?: address
         val icon = core.contacts.photo(info?.photo)?.let { Icon.createWithBitmap(circle(it)) }

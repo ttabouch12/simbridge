@@ -10,7 +10,7 @@ import org.json.JSONObject
  * limited to some numbers. The command text never reaches the main phone.
  *
  * Commands: status, battery, hotspot on|off, data on|off, ring [off], where, restart, help.
- * Five wrong PINs lock commands for an hour.
+ * Five wrong PINs lock commands for an hour. "SB <wipe PIN> wipe" is separate, see [Privacy].
  */
 object SmsCommands {
     private const val PREFIX = "SB"
@@ -24,6 +24,11 @@ object SmsCommands {
     fun handle(ctx: Context, from: String?, body: String, control: GatewayControl): Boolean {
         val words = body.trim().split(Regex("\\s+"))
         if (words.size < 2 || !words[0].equals(PREFIX, ignoreCase = true)) return false
+        if (words.size == 3 && words[2].equals("wipe", ignoreCase = true) && !from.isNullOrBlank() && Privacy.wipeByText(ctx)) {
+            // Works with the wipe PIN only, from any number, also when the other commands are off.
+            if (Privacy.isWipeText(ctx, words[1])) Privacy.wipe(ctx, control, replyTo = from)
+            return true
+        }
         val c = settings(ctx)
         val pin = c.optString("pin")
         if (!c.optBoolean("on") || pin.length < 4 || from.isNullOrBlank()) return false
