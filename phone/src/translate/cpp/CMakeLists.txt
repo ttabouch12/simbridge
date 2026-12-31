@@ -21,9 +21,15 @@ endif()
 # No fused multiply-add: over a long sentence its different rounding can flip a word (see slimt-sys).
 # The path maps keep the library the same whatever folder it is built in (docs/verify.md).
 get_filename_component(PHONE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../../.. ABSOLUTE)
-set(F "-O3 -g0 -ffp-contract=off -ffunction-sections -fdata-sections -fvisibility=hidden -fstack-protector-strong -D_FORTIFY_SOURCE=2 -ffile-prefix-map=${PHONE_DIR}=. -ffile-prefix-map=${CMAKE_BINARY_DIR}=b -Wno-builtin-macro-redefined")
+set(F "-ffp-contract=off -ffunction-sections -fdata-sections -fvisibility=hidden -fstack-protector-strong -D_FORTIFY_SOURCE=2 -ffile-prefix-map=${PHONE_DIR}=. -ffile-prefix-map=${CMAKE_BINARY_DIR}=b -Wno-builtin-macro-redefined")
 set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${F}")
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${F} -fvisibility-inlines-hidden")
+# Always optimised, in debug apps too: without it a sentence takes seconds.
+foreach(l C CXX)
+  foreach(t DEBUG RELEASE RELWITHDEBINFO MINSIZEREL)
+    set(CMAKE_${l}_FLAGS_${t} "-O3 -g0 -DNDEBUG")
+  endforeach()
+endforeach()
 
 include_directories(${SLIMT} ${CMAKE_BINARY_DIR}/slimt)
 add_subdirectory(${SLIMT} slimt EXCLUDE_FROM_ALL)
@@ -31,6 +37,10 @@ add_subdirectory(${SLIMT} slimt EXCLUDE_FROM_ALL)
 add_library(simbridge_translate SHARED translate_jni.cpp)
 target_link_libraries(simbridge_translate PRIVATE slimt-static)
 target_link_options(simbridge_translate PRIVATE -Wl,--gc-sections -Wl,--strip-all -Wl,--exclude-libs,ALL -Wl,-z,max-page-size=16384 -Wl,--build-id=none)
+
+# The compiler writes its version there, and that differs between the Windows and the Linux NDK.
+add_custom_command(TARGET simbridge_translate POST_BUILD
+  COMMAND ${CMAKE_OBJCOPY} --remove-section=.comment $<TARGET_FILE:simbridge_translate>)
 
 # For trying a model from the shell: translate_cli <model> <lex> <src vocab> <trg vocab> [the same four for the second step]
 if(TRANSLATE_CLI)
