@@ -62,5 +62,15 @@ acts on a conversation.
 
 ## The SIM phone app
 
-Same building blocks (`app/.../ui/Design.kt`, a copy: change both). Home shows one status card with the
-fix for what is wrong, four tiles, pairing, and rows to the other pages. Technical settings are under Advanced.
+Same look (`app/.../ui/Design.kt` has only the parts this app needs). It has no tabs.
+
+- **First page:** one card with the one switch and one sentence that says what is true now, four rows
+  (Main phones, Battery and quiet, Check, App and help) and *Pair a phone*.
+- **When something needs the user** the card turns to the error colour, names the most important problem in one
+  sentence and has the button that fixes it. `Needs.kt` decides what counts as a problem and in which order; it has
+  tests. A phone that has just started is not an error.
+- **Check** is the only page about status: every problem with its fix, then what is fine, folded away while there
+  is a problem.
+- **Icon colours:** one soft hue per group (`Tint`: main phones blue, battery teal, check green, help violet), turned a
+  little towards the wallpaper's colour. Advanced rows have no hue. Red only when the user must act, never without words.
+- Technical settings are under *Advanced* at the end of *App and help* and *Check*.

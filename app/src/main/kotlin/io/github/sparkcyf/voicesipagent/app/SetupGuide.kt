@@ -43,11 +43,12 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
+import io.github.sparkcyf.voicesipagent.app.ui.Fix
 import io.github.sparkcyf.voicesipagent.app.ui.GuideStep
 import io.github.sparkcyf.voicesipagent.app.ui.GuideSteps
 import io.github.sparkcyf.voicesipagent.app.ui.Notice
 import io.github.sparkcyf.voicesipagent.app.ui.PageScaffold
-import io.github.sparkcyf.voicesipagent.app.ui.Status
+import io.github.sparkcyf.voicesipagent.app.ui.Tint
 import io.github.sparkcyf.voicesipagent.privileged.ShizukuConnector
 import io.github.sparkcyf.voicesipagent.voice.GitHubRelease
 import java.io.File
@@ -80,7 +81,7 @@ private fun Context.wifiUp() = getSystemService(ConnectivityManager::class.java)
 }
 private fun Context.devOptions() = Settings.Global.getInt(contentResolver, Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0) == 1
 private fun Context.adbWifi() = runCatching { Settings.Global.getInt(contentResolver, "adb_wifi_enabled", 0) == 1 }.getOrDefault(false)
-private fun Context.shizukuVersion() = runCatching { packageManager.getPackageInfo(SHIZUKU, 0).versionName.orEmpty() }.getOrNull()
+internal fun Context.shizukuVersion() = runCatching { packageManager.getPackageInfo(SHIZUKU, 0).versionName.orEmpty() }.getOrNull()
 
 private const val SHIZUKU_REPO = "thedjchi/Shizuku"
 /** SHA-256 of the certificate every thedjchi release is signed with. */
@@ -90,7 +91,7 @@ private const val SHIZUKU_CERT = "947e81ed49d6cde4006bd64b94ab69e63f50074ce01451
 private const val PLAY_PAGE = "https://play.google.com/store/apps/details?id="
 
 /** The Play edition asks for these itself; in the GitHub edition Shizuku grants them. */
-private val PERMISSIONS = listOf(
+internal val PERMISSIONS = listOf(
     Manifest.permission.POST_NOTIFICATIONS, Manifest.permission.READ_PHONE_STATE, Manifest.permission.READ_PHONE_NUMBERS,
     Manifest.permission.CALL_PHONE, Manifest.permission.READ_CONTACTS, Manifest.permission.RECEIVE_SMS,
     Manifest.permission.SEND_SMS, Manifest.permission.READ_SMS, Manifest.permission.RECEIVE_MMS,
@@ -110,7 +111,9 @@ private fun installShizuku(ctx: Context, onProgress: (Int) -> Unit) {
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION))
 }
 
-private fun Context.open(i: Intent) = runCatching { startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
+internal fun Context.open(i: Intent) = runCatching { startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
+internal fun Context.allowed(p: List<String>) = p.all { checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
+internal fun Context.openShizuku() = packageManager.getLaunchIntentForPackage(SHIZUKU)?.let { open(it) } == true
 
 private fun Context.openWirelessDebugging() {
     // Not a public action; Samsung and AOSP both have this screen. Fall back to Developer options.
@@ -146,10 +149,10 @@ fun SetupGuidePage(rt: GatewayRuntime, onDone: () -> Unit) {
     val scope = rememberCoroutineScope()
     var download by remember { mutableStateOf<Int?>(null) }
     var failed by remember { mutableStateOf(false) }
-    fun allowed() = PERMISSIONS.all { ctx.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
+    val sms = rememberSmsRole(rt)
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         // Android stops showing the question after two refusals: only the settings page is left.
-        if (!allowed()) ctx.open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + ctx.packageName)))
+        if (!ctx.allowed(PERMISSIONS)) ctx.open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + ctx.packageName)))
         rt.runSetup(); tick++
     }
 
@@ -162,12 +165,12 @@ fun SetupGuidePage(rt: GatewayRuntime, onDone: () -> Unit) {
         val allowed = h.shizuku == ShizukuConnector.State.CONNECTED
         val running = h.shizuku != ShizukuConnector.State.SHIZUKU_NOT_RUNNING && h.shizuku != ShizukuConnector.State.STOPPED
         val phone = rt.sipAgent?.phoneAddresses.orEmpty().isNotEmpty()
-        val openShizuku = { ctx.packageManager.getLaunchIntentForPackage(SHIZUKU)?.let { ctx.open(it) }; Unit }
+        val openShizuku = { ctx.openShizuku(); Unit }
         val project = { ctx.open(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/$SHIZUKU_REPO"))); Unit }
         fun confirm(name: String) = { SetupGuide.set(ctx, name); tick++; Unit }
 
         val steps = listOfNotNull(
-            if (!BuildConfig.PLAY) null else GuideStep(stringResource(R.string.sg_perms), stringResource(R.string.sg_perms_sub), allowed()) {
+            if (!BuildConfig.PLAY) null else GuideStep(stringResource(R.string.sg_perms), stringResource(R.string.sg_perms_sub), ctx.allowed(PERMISSIONS)) {
                 Buttons(R.string.sg_perms_btn to { ask.launch(PERMISSIONS.toTypedArray()) })
             },
             GuideStep(stringResource(R.string.szs_wifi), stringResource(R.string.szs_wifi_sub), running || ctx.wifiUp()) {
@@ -207,6 +210,9 @@ fun SetupGuidePage(rt: GatewayRuntime, onDone: () -> Unit) {
                 ctx.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(ctx.packageName)) {
                 Buttons(R.string.sg_batt_btn to { ctx.open(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) })
             },
+            GuideStep(stringResource(R.string.mms_group), stringResource(R.string.mms_disabled), MmsGateway.isDefaultSmsApp(ctx) || SetupGuide.flag(ctx, "mms")) {
+                Buttons(R.string.make_sms_app to sms, R.string.skip to confirm("mms"))
+            },
             GuideStep(stringResource(R.string.sg_main_app), stringResource(R.string.sg_main_app_sub), phone || SetupGuide.flag(ctx, "main_app")) {
                 Code(if (BuildConfig.PLAY) PLAY_PAGE + "io.github.simbridge.play" else GitHubRelease.apkUrl("SimBridge", currentVersion(ctx)))
                 Buttons(R.string.sg_installed to confirm("main_app"))
@@ -221,8 +227,8 @@ fun SetupGuidePage(rt: GatewayRuntime, onDone: () -> Unit) {
                 }
             },
         )
-        if (steps.all { it.done }) Notice(Icons.Rounded.CheckCircle, stringResource(R.string.sg_ready), stringResource(R.string.sg_ready_sub),
-            stringResource(R.string.done), Status.ok(), onDone)
+        if (steps.all { it.done }) Notice(Icons.Rounded.CheckCircle, stringResource(R.string.sg_ready), stringResource(R.string.sg_ready_text),
+            tint = Tint.Green, fixes = listOf(Fix(stringResource(R.string.done), onDone)))
         else Text(stringResource(R.string.sg_intro), style = MaterialTheme.typography.bodyLarge)
         GuideSteps(steps)
     }

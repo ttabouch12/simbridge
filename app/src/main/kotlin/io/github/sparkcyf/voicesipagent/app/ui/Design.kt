@@ -1,130 +1,168 @@
 package io.github.sparkcyf.voicesipagent.app.ui
 
-// Copied from the main phone app (phone/…/ui/Design.kt) so both apps look the same; keep them in sync.
+// Same look as the main phone app (phone/.../ui/Design.kt), only the parts this app needs. See docs/DESIGN.md.
 
-import androidx.compose.runtime.remember
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.sparkcyf.voicesipagent.app.R
+import kotlin.math.abs
+import kotlin.math.min
 
 /*
  * SimBridge design language (see docs/DESIGN.md):
- * - Material 3 with the phone's own colours (Material You); status colours only for state.
- * - Four places at the bottom: Messages, Calls, SIM phone, Settings. Everything else is one level
- *   down, opened from a list row, with a back arrow that returns to where you came from.
- * - Lists are grouped: rows of one topic sit together in one rounded container (as in Android's
- *   own Settings), 2 dp apart, with a short label above the group.
- * - Things you switch are tiles (like Quick Settings): filled when on, plain when off, a spinner
- *   while the SIM phone is working on it.
- * - Spacing: 16 dp page margins, 8 dp inside groups, 24 dp between groups.
+ * - Material 3 with the phone's own colours (Material You).
+ * - One row pattern and one flat card. Rows of one topic sit together in one rounded container.
+ * - A dash of colour on the row icons, one hue per group. Red only when the user must act, and the
+ *   text always says it too.
+ * - Spacing: 16 dp page margins, 12 dp between groups. Touch targets are 48 dp or more.
  */
 object Space {
     val page = 16.dp
-    val group = 24.dp
-    val item = 8.dp
+    val item = 12.dp
 }
 
-/** Meaning colours that work in light and dark mode. */
+/** Green for a finished step. */
 object Status {
     @Composable fun ok(): Color = if (MaterialTheme.colorScheme.isDark()) Color(0xFF81C995) else Color(0xFF1E8E3E)
-    @Composable fun warn(): Color = if (MaterialTheme.colorScheme.isDark()) Color(0xFFFDD663) else Color(0xFFB06000)
-    @Composable fun bad(): Color = MaterialTheme.colorScheme.error
 }
 
-private fun androidx.compose.material3.ColorScheme.isDark() = (surface.red + surface.green + surface.blue) / 3 < 0.5f
+private fun ColorScheme.isDark() = (surface.red + surface.green + surface.blue) / 3 < 0.5f
 
-/** A second-level page: title, back arrow, optional actions, scrolling content with page margins. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun PageScaffold(
-    title: String,
-    onBack: (() -> Unit)?,
-    actions: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {},
-    scroll: Boolean = true,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = { onBack?.let { IconButton(it) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) } } },
-                actions = actions,
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
-            )
-        },
-        containerColor = MaterialTheme.colorScheme.surface,
-    ) { pad ->
-        Column(
-            Modifier.fillMaxSize().padding(pad).let { if (scroll) it.verticalScroll(rememberScrollState()) else it }
-                .padding(horizontal = Space.page).padding(bottom = Space.page),
-            verticalArrangement = Arrangement.spacedBy(Space.item),
-            content = content,
-        )
+/** The colour of a group of rows: a hue pulled towards the wallpaper's colour, so it fits every scheme. */
+enum class Tint(private val hue: Float) {
+    Blue(215f), Teal(178f), Green(135f), Violet(268f), Plain(-1f), Red(-1f);
+
+    /** Background and icon colour. */
+    @Composable
+    fun colors(): Pair<Color, Color> {
+        val s = MaterialTheme.colorScheme
+        if (this == Red) return s.errorContainer to s.onErrorContainer
+        if (this == Plain) return s.surfaceContainerHighest to s.onSurfaceVariant
+        val dark = s.isDark()
+        return remember(this, s.primary, dark) {
+            val h = harmonise(hue, hueOf(s.primary))
+            if (dark) Color.hsl(h, 0.30f, 0.24f) to Color.hsl(h, 0.55f, 0.80f) else Color.hsl(h, 0.55f, 0.89f) to Color.hsl(h, 0.55f, 0.29f)
+        }
     }
 }
 
-/** Label above a group of rows or tiles. */
-@Composable
-fun GroupLabel(text: String) = Text(
-    text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
-    modifier = Modifier.padding(start = 4.dp, top = Space.group - Space.item, bottom = 2.dp),
-)
+/** Hue of a colour in degrees, or null when it is (nearly) grey. */
+internal fun hueOf(c: Color): Float? {
+    val max = maxOf(c.red, c.green, c.blue); val d = max - minOf(c.red, c.green, c.blue)
+    if (d < 0.06f) return null
+    val h = when (max) {
+        c.red -> (c.green - c.blue) / d
+        c.green -> (c.blue - c.red) / d + 2
+        else -> (c.red - c.green) / d + 4
+    } * 60
+    return (h + 360) % 360
+}
 
-/**
- * Rows of one topic in a rounded container; each child is drawn with [GroupRow] (or anything
- * else) and gets the right corners: big at the ends of the group, small between.
- */
+/** Material's rule: turn a colour half the way towards the main one, 15 degrees at most. */
+internal fun harmonise(hue: Float, to: Float?): Float {
+    if (to == null) return hue
+    val d = (to - hue + 540) % 360 - 180
+    return (hue + min(abs(d) / 2, 15f) * (if (d < 0) -1 else 1) + 360) % 360
+}
+
+/** A page: title, back arrow, optional actions, scrolling content with page margins. The title wraps at large text sizes. */
+@Composable
+fun PageScaffold(title: String, onBack: (() -> Unit)?, actions: @Composable RowScope.() -> Unit = {}, content: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)),
+        horizontalAlignment = Alignment.CenterHorizontally) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            onBack?.let { IconButton(it) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) } }
+            Text(title, style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.weight(1f).padding(horizontal = if (onBack == null) 12.dp else 4.dp, vertical = 8.dp).semantics { heading() })
+            actions()
+        }
+        Column(Modifier.weight(1f).widthIn(max = 640.dp).fillMaxWidth().imePadding().verticalScroll(rememberScrollState())
+            .padding(horizontal = Space.page).navigationBarsPadding().padding(bottom = Space.page),
+            verticalArrangement = Arrangement.spacedBy(Space.item), content = content)
+    }
+}
+
+/** Label above a group of rows. */
+@Composable
+fun GroupLabel(text: String) = Text(text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
+    modifier = Modifier.padding(start = 4.dp, top = 8.dp).semantics { heading() })
+
+/** Rows of one topic in a rounded container: big corners at the ends of the group, small between. */
 @Composable
 fun Group(label: String? = null, rows: List<@Composable () -> Unit>) {
+    if (rows.isEmpty()) return
     if (label != null) GroupLabel(label)
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         rows.forEachIndexed { i, row ->
@@ -136,133 +174,75 @@ fun Group(label: String? = null, rows: List<@Composable () -> Unit>) {
     }
 }
 
-/** Material motion: emphasized easing curves (M3 motion tokens). */
-object Motion {
-    val emphasizedDecelerate = androidx.compose.animation.core.CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
-    val emphasizedAccelerate = androidx.compose.animation.core.CubicBezierEasing(0.3f, 0f, 0.8f, 0.15f)
-    val pressSpring = androidx.compose.animation.core.spring<Float>(dampingRatio = 0.6f, stiffness = 800f)
-}
-
-/** Shrinks a little while pressed and springs back: quick tactile feedback on rows and tiles. */
+/** Shrinks a little while pressed and springs back. */
 @Composable
-fun Modifier.pressScale(src: androidx.compose.foundation.interaction.MutableInteractionSource, to: Float = 0.97f): Modifier {
+private fun Modifier.pressScale(src: MutableInteractionSource): Modifier {
     val pressed by src.collectIsPressedAsState()
-    val scale by androidx.compose.animation.core.animateFloatAsState(if (pressed) to else 1f, Motion.pressSpring, label = "press")
+    val scale by androidx.compose.animation.core.animateFloatAsState(if (pressed) 0.98f else 1f,
+        androidx.compose.animation.core.spring(dampingRatio = 0.6f, stiffness = 800f), label = "press")
     return graphicsLayer { scaleX = scale; scaleY = scale }
 }
 
-/** One row: tinted icon, title, optional summary, optional trailing content (or a chevron when it opens a page). */
-@OptIn(ExperimentalFoundationApi::class)
+/** Icon on a soft patch of its group's colour. */
 @Composable
-fun GroupRow(
-    icon: ImageVector?,
-    title: String,
-    summary: String? = null,
-    tint: Color = MaterialTheme.colorScheme.primary,
-    onClick: (() -> Unit)? = null,
-    enabled: Boolean = true,
-    opens: Boolean = onClick != null,
-    trailing: (@Composable () -> Unit)? = null,
-) {
+fun TintedIcon(icon: ImageVector, tint: Tint, enabled: Boolean = true) {
+    val (bg, fg) = tint.colors()
     val alpha = if (enabled) 1f else 0.45f
-    val src = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = 64.dp).pressScale(src, 0.98f)
-            .let { if (onClick != null && enabled) it.combinedClickable(src, androidx.compose.material3.ripple(), onClick = onClick) else it }
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(bg.copy(alpha = alpha)), contentAlignment = Alignment.Center) {
+        Icon(icon, null, tint = fg.copy(alpha = alpha), modifier = Modifier.size(22.dp))
+    }
+}
+
+@Composable
+private fun RowBody(modifier: Modifier, icon: ImageVector?, title: String, summary: String?, tint: Tint, enabled: Boolean, end: @Composable () -> Unit) {
+    val alpha = if (enabled) 1f else 0.45f
+    Row(modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         if (icon != null) {
-            TintedIcon(icon, tint.copy(alpha = alpha))
+            TintedIcon(icon, tint, enabled)
             Spacer(Modifier.width(16.dp))
         }
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha))
-            if (!summary.isNullOrBlank()) Text(summary, style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = alpha), maxLines = 3, overflow = TextOverflow.Ellipsis)
+            Text(title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha))
+            if (!summary.isNullOrBlank()) Text(summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = alpha))
         }
+        end()
+    }
+}
+
+/** One row: icon, title, a short line with the current value, then an arrow when it opens something. */
+@Composable
+fun GroupRow(icon: ImageVector?, title: String, summary: String? = null, tint: Tint = Tint.Plain, enabled: Boolean = true,
+    onClick: (() -> Unit)? = null, trailing: (@Composable () -> Unit)? = null) {
+    val src = remember { MutableInteractionSource() }
+    RowBody(if (onClick == null) Modifier.semantics(mergeDescendants = trailing == null) {}
+        else Modifier.pressScale(src).clickable(src, ripple(), enabled, role = Role.Button, onClick = onClick), icon, title, summary, tint, enabled) {
         if (trailing != null) { Spacer(Modifier.width(12.dp)); trailing() }
-        else if (opens) Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        else if (onClick != null) Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
-/**
- * A Quick Settings style tile: filled when on, a spinner while the SIM phone works on it.
- * Tap runs [onClick]; long-press opens details when [onLongClick] is given.
- */
-@OptIn(ExperimentalFoundationApi::class)
+/** The same row with a switch; the whole row can be tapped. */
 @Composable
-fun Tile(
-    icon: ImageVector,
-    label: String,
-    state: String,
-    on: Boolean,
-    modifier: Modifier = Modifier,
-    busy: Boolean = false,
-    enabled: Boolean = true,
-    onLongClick: (() -> Unit)? = null,
-    onClick: () -> Unit,
-) {
-    val bg by animateColorAsState(
-        when {
-            !enabled -> MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.5f)
-            on -> MaterialTheme.colorScheme.primaryContainer
-            else -> MaterialTheme.colorScheme.surfaceContainerHigh
-        }, label = "tile")
-    val fg = if (on && enabled) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
-    // Expressive press: the tile squares its corners and shrinks a touch, then springs back.
-    val src = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-    val pressed by src.collectIsPressedAsState()
-    val corner by androidx.compose.animation.core.animateDpAsState(if (pressed) 12.dp else if (on) 28.dp else 24.dp,
-        androidx.compose.animation.core.spring(dampingRatio = 0.6f, stiffness = 800f), label = "corner")
-    Row(
-        modifier.heightIn(min = 72.dp).pressScale(src, 0.96f).clip(RoundedCornerShape(corner)).background(bg)
-            .combinedClickable(src, androidx.compose.material3.ripple(), enabled = enabled, onClick = onClick, onLongClick = onLongClick)
-            .padding(horizontal = 14.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(Modifier.size(40.dp).clip(CircleShape)
-            .background(if (on && enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest),
-            contentAlignment = Alignment.Center) {
-            if (busy) Spinner(if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary)
-            else Icon(icon, null, Modifier.size(22.dp),
-                tint = if (on && enabled) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant)
-        }
+fun SwitchRow(icon: ImageVector?, title: String, summary: String?, on: Boolean, tint: Tint = Tint.Plain, enabled: Boolean = true, onChange: (Boolean) -> Unit) =
+    RowBody(Modifier.toggleable(on, enabled = enabled, role = Role.Switch, onValueChange = onChange), icon, title, summary, tint, enabled) {
         Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Text(label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = fg.copy(alpha = if (enabled) 1f else 0.5f),
-                maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(state, style = MaterialTheme.typography.bodySmall, color = fg.copy(alpha = if (enabled) 0.8f else 0.4f),
-                maxLines = 2, overflow = TextOverflow.Ellipsis)
-        }
+        Switch(on, null, enabled = enabled)
     }
-}
 
-/** Tiles two per row. */
+/** A choice with many or long options: one row each, the chosen one marked. */
 @Composable
-fun TileGrid(tiles: List<@Composable (Modifier) -> Unit>) {
-    Column(verticalArrangement = Arrangement.spacedBy(Space.item)) {
-        tiles.chunked(2).forEach { pair ->
-            Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(Space.item)) {
-                pair.forEach { it(Modifier.weight(1f).fillMaxHeight()) }
-                if (pair.size == 1) Spacer(Modifier.weight(1f))
+fun <T> ChoiceRows(options: List<T>, selected: T, name: (T) -> String, enabled: (T) -> Boolean = { true }, onSelect: (T) -> Unit) =
+    Column(Modifier.selectableGroup()) {
+        Group(rows = options.map { o ->
+            {
+                RowBody(Modifier.selectable(o == selected, enabled = enabled(o), role = Role.RadioButton) { onSelect(o) }, null, name(o), null, Tint.Plain, enabled(o)) {
+                    RadioButton(o == selected, null, enabled = enabled(o))
+                }
             }
-        }
+        })
     }
-}
 
-/** A small rounded label for a state: connected, offline, roaming. */
-@Composable
-fun StatusPill(text: String, color: Color) {
-    Row(Modifier.clip(RoundedCornerShape(50)).background(color.copy(alpha = 0.16f)).padding(horizontal = 10.dp, vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(8.dp).clip(CircleShape).background(color))
-        Spacer(Modifier.width(6.dp))
-        Text(text, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurface)
-    }
-}
-
-/** A plain card for free-form content inside a page (charts, maps, dial pad). */
+/** The one card of the app, for forms and other content that is not a row. */
 @Composable
 fun Panel(modifier: Modifier = Modifier, padding: PaddingValues = PaddingValues(16.dp), content: @Composable ColumnScope.() -> Unit) {
     Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = modifier.fillMaxWidth()) {
@@ -270,65 +250,86 @@ fun Panel(modifier: Modifier = Modifier, padding: PaddingValues = PaddingValues(
     }
 }
 
-@Composable
-fun VSpace(h: androidx.compose.ui.unit.Dp = Space.item) = Spacer(Modifier.height(h))
+/** What a button says and does. */
+class Fix(val label: String, val run: () -> Unit)
 
-/** Icon colours for rows, the same as the main phone app. */
-object Tint {
-    val Blue = Color(0xFF1A73E8); val Green = Color(0xFF1E8E3E); val Orange = Color(0xFFE8710A)
-    val Purple = Color(0xFF9334E6); val Teal = Color(0xFF12B5CB); val Red = Color(0xFFD93025)
-}
-
+/** The first button does it, the others are quieter. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun Spinner(color: Color = MaterialTheme.colorScheme.primary) =
-    androidx.compose.material3.CircularProgressIndicator(Modifier.size(16.dp), color = color, strokeWidth = 2.dp)
-
-/** The one container of the app: flat, rounded, in the surface tone. */
-@Composable
-fun FlatCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) =
-    Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = modifier) { Column(content = content) }
-
-/** Icon on a tinted disc, as on every row and card. */
-@Composable
-fun TintedIcon(icon: ImageVector, tint: Color) =
-    Box(Modifier.size(40.dp).clip(CircleShape).background(tint.copy(alpha = 0.14f * tint.alpha)), contentAlignment = Alignment.Center) {
-        Icon(icon, null, tint = tint, modifier = Modifier.size(22.dp))
-    }
-
-/** Something the user should do now: what is wrong, and the button that fixes it. */
-@Composable
-fun Notice(icon: ImageVector, title: String, text: String?, action: String? = null, tint: Color = Status.warn(), onAction: () -> Unit = {}) {
-    Surface(shape = RoundedCornerShape(20.dp), color = tint.copy(alpha = 0.12f), modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                TintedIcon(icon, tint)
-                Spacer(Modifier.width(16.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(title, style = MaterialTheme.typography.titleMedium)
-                    if (!text.isNullOrBlank()) Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-            if (action != null) androidx.compose.material3.Button(onAction, Modifier.align(Alignment.End).padding(top = 8.dp)) { Text(action) }
+private fun FixButtons(fixes: List<Fix>, bad: Boolean) {
+    if (fixes.isEmpty()) return
+    val s = MaterialTheme.colorScheme
+    FlowRow(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        fixes.forEachIndexed { i, f ->
+            if (i == 0) Button(f.run, Modifier.heightIn(min = 48.dp),
+                colors = if (bad) ButtonDefaults.buttonColors(s.error, s.onError) else ButtonDefaults.buttonColors()) { Text(f.label) }
+            else TextButton(f.run, Modifier.heightIn(min = 48.dp),
+                colors = if (bad) ButtonDefaults.textButtonColors(contentColor = s.onErrorContainer) else ButtonDefaults.textButtonColors()) { Text(f.label) }
         }
     }
 }
 
-/** A switch with its text; the whole row can be tapped. [value] null: not known yet. */
+/** The main switch with one sentence about what is true now. Red, with the fix, when it doesn't work. */
 @Composable
-fun SwitchLine(title: String, value: Boolean?, summary: String? = null, enabled: Boolean = true, busy: Boolean = false, onChange: (Boolean) -> Unit) {
-    val active = enabled && value != null && !busy
+fun StatusCard(title: String, text: String, on: Boolean, bad: Boolean, fixes: List<Fix>, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
+    val s = MaterialTheme.colorScheme
+    val bg by androidx.compose.animation.animateColorAsState(if (bad) s.errorContainer else s.surfaceContainer, label = "card")
+    Surface(shape = RoundedCornerShape(20.dp), color = bg, contentColor = if (bad) s.onErrorContainer else s.onSurface, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(bottom = if (fixes.isEmpty()) 0.dp else 12.dp)) {
+            Row(Modifier.fillMaxWidth().toggleable(on, enabled = enabled, role = Role.Switch, onValueChange = onChange)
+                .semantics { liveRegion = LiveRegionMode.Polite }.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = if (fixes.isEmpty()) 20.dp else 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (bad) { Icon(Icons.Rounded.ErrorOutline, null, Modifier.size(28.dp)); Spacer(Modifier.width(8.dp)) }
+                        Text(title, style = MaterialTheme.typography.headlineSmall)
+                    }
+                    Text(text, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodyLarge, color = if (bad) s.onErrorContainer else s.onSurfaceVariant)
+                }
+                Spacer(Modifier.width(16.dp))
+                Switch(on, null, enabled = enabled, colors = if (bad) SwitchDefaults.colors(checkedTrackColor = s.onErrorContainer, checkedThumbColor = s.errorContainer)
+                    else SwitchDefaults.colors())
+            }
+            if (fixes.isNotEmpty()) Column(Modifier.padding(horizontal = 20.dp)) { FixButtons(fixes, bad) }
+        }
+    }
+}
+
+/** Something the user should do or know: one sentence, and the button that does it. */
+@Composable
+fun Notice(icon: ImageVector, title: String, text: String? = null, bad: Boolean = false, tint: Tint = Tint.Plain, fixes: List<Fix> = emptyList()) {
+    val s = MaterialTheme.colorScheme
+    Surface(shape = RoundedCornerShape(20.dp), color = if (bad) s.errorContainer else s.surfaceContainer,
+        contentColor = if (bad) s.onErrorContainer else s.onSurface, modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(16.dp)) {
+            if (bad) Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) { Icon(icon, null) } else TintedIcon(icon, tint)
+            Spacer(Modifier.width(16.dp))
+            Column(Modifier.weight(1f).heightIn(min = 40.dp), verticalArrangement = Arrangement.Center) {
+                Text(title, style = MaterialTheme.typography.bodyLarge)
+                if (!text.isNullOrBlank()) Text(text, style = MaterialTheme.typography.bodyMedium, color = if (bad) LocalContentColor.current else s.onSurfaceVariant)
+                FixButtons(fixes, bad)
+            }
+        }
+    }
+}
+
+/** A switch with its text inside a [Panel]; the whole line can be tapped. */
+@Composable
+fun SwitchLine(title: String, value: Boolean, summary: String? = null, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-        .toggleable(value == true, enabled = active, role = androidx.compose.ui.semantics.Role.Switch, onValueChange = onChange)
+        .toggleable(value, enabled = enabled, role = Role.Switch, onValueChange = onChange)
         .heightIn(min = 48.dp).padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else 0.5f))
-            if (!summary.isNullOrBlank()) Text(summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (!summary.isNullOrBlank()) Text(summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Spacer(Modifier.width(12.dp))
-        if (busy) { Spinner(); Spacer(Modifier.width(8.dp)) }
-        androidx.compose.material3.Switch(value == true, null, enabled = active)
+        Switch(value, null, enabled = enabled)
     }
 }
+
+/** Small text under a group. */
+@Composable
+fun Hint(text: String) = Text(text, Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
 /** One step of a setup guide. [content] (buttons, codes) shows only while it is the current step. */
 class GuideStep(val title: String, val text: String, val done: Boolean, val content: @Composable ColumnScope.() -> Unit)
@@ -337,10 +338,10 @@ class GuideStep(val title: String, val text: String, val done: Boolean, val cont
 @Composable
 fun GuideSteps(steps: List<GuideStep>) {
     val current = steps.indexOfFirst { !it.done }
-    val view = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
+    val view = remember { BringIntoViewRequester() }
     // The next step's buttons can be below the screen edge: scroll to them once it has unfolded.
-    androidx.compose.runtime.LaunchedEffect(current) { kotlinx.coroutines.delay(300); view.bringIntoView() }
-    androidx.compose.material3.LinearProgressIndicator({ steps.count { it.done } / steps.size.toFloat() }, Modifier.fillMaxWidth())
+    LaunchedEffect(current) { kotlinx.coroutines.delay(300); view.bringIntoView() }
+    LinearProgressIndicator({ steps.count { it.done } / steps.size.toFloat() }, Modifier.fillMaxWidth())
     Group(null, steps.mapIndexed { i, s ->
         {
             Row((if (i == current) Modifier.bringIntoViewRequester(view) else Modifier).padding(16.dp)) {

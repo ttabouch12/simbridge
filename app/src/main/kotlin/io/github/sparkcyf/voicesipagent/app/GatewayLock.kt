@@ -188,7 +188,7 @@ private fun PinField(value: String, label: String, modifier: Modifier = Modifier
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword, imeAction = ImeAction.Done),
         keyboardActions = KeyboardActions(onDone = { onDone() }))
 
-/** Advanced > App lock. */
+/** App and help > App lock. */
 @Composable
 fun LockPage(a: Activity, onBack: () -> Unit) = PageScaffold(stringResource(R.string.lock_card), onBack) {
     var on by remember { mutableStateOf(GatewayLock.on(a)) }
