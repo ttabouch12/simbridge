@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
@@ -34,20 +33,17 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.DataInputStream
 import java.io.DataOutputStream
-import java.net.HttpURLConnection
 import java.net.InetSocketAddress
 import java.net.Socket
-import java.net.URL
 
 /** Ping, download and upload results; null = not measured. */
-private data class Speed(val pingMs: Double? = null, val downMbps: Double? = null, val upMbps: Double? = null, val error: String? = null, val server: String? = null)
+private data class Speed(val pingMs: Double? = null, val downMbps: Double? = null, val upMbps: Double? = null, val error: String? = null)
 
-/** Speed between the two phones (over the hotspot or home Wi-Fi) and from this phone to the internet. */
+/** Speed between the two phones (over the hotspot or home Wi-Fi). */
 @Composable
 fun SpeedTest(core: LinkCore, online: Boolean) {
     val scope = rememberCoroutineScope()
     var link by remember { mutableStateOf<Speed?>(null) }
-    var net by remember { mutableStateOf<Speed?>(null) }
     var running by remember { mutableStateOf<String?>(null) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Section(Icons.Filled.SwapHoriz, stringResource(R.string.speed_link), Tint.Teal) {
@@ -61,20 +57,11 @@ fun SpeedTest(core: LinkCore, online: Boolean) {
                         var offer: Pair<Int, String>? = null
                         repeat(50) { if (offer == null) { delay(100); offer = core.control.speed.value } }
                         val (port, token) = offer ?: error("no answer from the SIM phone")
-                        withContext(Dispatchers.IO) { linkTest(core.prefs.lastHost.orEmpty(), port, token) }
+                        withContext(Dispatchers.IO) { linkTest(core.linkHost.orEmpty(), port, token) }
                     }.getOrElse { Speed(error = it.message) }
                     running = null
                 }
             }, enabled = online && running == null, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.speed_run)) }
-        }
-        SimSpeedCard(core, online)
-        Section(Icons.Filled.Language, stringResource(R.string.speed_internet), Tint.Purple) {
-            Muted(stringResource(R.string.speed_internet_sub))
-            Result(net, running == "net")
-            Button({
-                running = "net"; net = null
-                scope.launch { net = withContext(Dispatchers.IO) { runCatching { internetTest() }.getOrElse { Speed(error = it.message) } }; running = null }
-            }, enabled = running == null, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.speed_run)) }
         }
     }
 }
@@ -88,7 +75,6 @@ private fun Result(s: Speed?, running: Boolean) {
         Big(stringResource(R.string.speed_down), s.downMbps?.let { "%.1f Mb/s".format(it) }, Modifier.weight(1f))
         Big(stringResource(R.string.speed_up), s.upMbps?.let { "%.1f Mb/s".format(it) }, Modifier.weight(1f))
     }
-    if (s?.server != null) Muted(stringResource(R.string.speed_server, s.server))
 }
 
 @Composable
@@ -125,9 +111,9 @@ private fun linkTest(host: String, port: Int, token: String): Speed {
         s.soTimeout = 1500
         try { while (true) { val n = inp.read(buf); if (n < 0) break; got += n } } catch (_: java.net.SocketTimeoutException) {}
         val down = mbps(got, System.nanoTime() - t0 - 1_500_000_000L)
-        // Upload: a fixed 20 MB burst.
-        s.soTimeout = 30_000
-        val size = 20L shl 20
+        // Upload: a fixed burst, small enough for Bluetooth.
+        s.soTimeout = 60_000
+        val size = if (io.github.sparkcyf.voicesipagent.sip.LinkMux.isMuxHost(host)) 512L shl 10 else 20L shl 20
         out.write('u'.code); out.writeLong(size)
         val t1 = System.nanoTime()
         var left = size
@@ -137,9 +123,4 @@ private fun linkTest(host: String, port: Int, token: String): Speed {
         val up = mbps(counted, System.nanoTime() - t1)
         return Speed(pings[pings.size / 2], down, up)
     }
-}
-
-/** fast.com (Netflix) servers nearest to this phone, plus a ping to 1.1.1.1. */
-private fun internetTest(): Speed = io.github.sparkcyf.voicesipagent.voice.FastSpeed.run().let {
-    Speed(it.pingMs, it.downMbps, it.upMbps, it.error, it.server)
 }

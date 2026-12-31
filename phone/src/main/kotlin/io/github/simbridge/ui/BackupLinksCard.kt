@@ -68,53 +68,40 @@ fun BackupLinksCard(core: LinkCore) {
 }
 
 /**
- * Guided Bluetooth backup setup: pair with the SIM phone in one tap (its address comes from the
- * SIM phone), then turn on Internet access, which Android only lets the user do in Settings.
- * Each step shows a tick once done, checked every few seconds.
+ * Bluetooth link setup: pair with the SIM phone in one tap (its address comes from the SIM phone).
+ * After that it works by itself. Each step shows a tick once done, checked every few seconds.
  */
 @android.annotation.SuppressLint("MissingPermission")
 @Composable
 private fun BtSteps(addr: String, name: String, shared: Boolean) {
     val ctx = LocalContext.current
-    var granted by remember { mutableStateOf(android.os.Build.VERSION.SDK_INT < 31 ||
-        ctx.checkSelfPermission(android.Manifest.permission.BLUETOOTH_CONNECT) == android.content.pm.PackageManager.PERMISSION_GRANTED) }
-    val ask = androidx.activity.compose.rememberLauncherForActivityResult(
-        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted = it }
+    var granted by remember { mutableStateOf(ctx.checkSelfPermission(android.Manifest.permission.BLUETOOTH_CONNECT) == android.content.pm.PackageManager.PERMISSION_GRANTED) }
     var paired by remember { mutableStateOf(false) }
-    var internet by remember { mutableStateOf(false) }
+    var on by remember { mutableStateOf(false) }
     val adapter = remember { ctx.getSystemService(android.bluetooth.BluetoothManager::class.java)?.adapter }
+    fun settings() = runCatching { ctx.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+    fun turnOn() = runCatching { ctx.startActivity(Intent(android.bluetooth.BluetoothAdapter.ACTION_REQUEST_ENABLE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.onFailure { settings() }
+    fun pair() {
+        if (addr.isEmpty() || adapter == null) { settings(); return }
+        runCatching { adapter.getRemoteDevice(addr).createBond() }
+        android.widget.Toast.makeText(ctx, R.string.bt_pair_toast, android.widget.Toast.LENGTH_LONG).show()
+    }
+    var then by remember { mutableStateOf<(() -> Unit)?>(null) }
+    val ask = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted = it; if (it) then?.invoke() }
+    fun allowed(run: () -> Unit) { if (granted) run() else { then = run; ask.launch(android.Manifest.permission.BLUETOOTH_CONNECT) } }
     androidx.compose.runtime.LaunchedEffect(addr, granted) {
-        while (granted && addr.isNotEmpty() && adapter != null) {
-            paired = runCatching { adapter.bondedDevices.any { it.address.equals(addr, true) } }.getOrDefault(false)
-            // PAN (5) is hidden as a constant, but its proxy answers the public BluetoothProfile calls.
-            adapter.getProfileProxy(ctx, object : android.bluetooth.BluetoothProfile.ServiceListener {
-                override fun onServiceConnected(p: Int, proxy: android.bluetooth.BluetoothProfile) {
-                    internet = runCatching { proxy.connectedDevices.any { it.address.equals(addr, true) } }.getOrDefault(false)
-                    adapter.closeProfileProxy(p, proxy)
-                }
-                override fun onServiceDisconnected(p: Int) = Unit
-            }, 5)
-            kotlinx.coroutines.delay(3000)
+        while (adapter != null) {
+            on = runCatching { adapter.isEnabled }.getOrDefault(false)
+            if (granted) paired = runCatching { adapter.bondedDevices.any { it.address.equals(addr, true) } }.getOrDefault(false)
+            kotlinx.coroutines.delay(2000)
         }
     }
-    val label = name.ifBlank { stringResource(R.string.bt_sim_phone) }
     Column(Modifier.padding(top = 8.dp)) {
         BtStep(shared, stringResource(R.string.bt_step_share), null) {}
-        BtStep(paired, stringResource(R.string.bt_step_pair, label), stringResource(R.string.bt_pair_now)) {
-            when {
-                !granted -> ask.launch(android.Manifest.permission.BLUETOOTH_CONNECT)
-                addr.isEmpty() || adapter == null -> runCatching { ctx.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-                else -> {
-                    runCatching { adapter.getRemoteDevice(addr).createBond() }
-                    android.widget.Toast.makeText(ctx, R.string.bt_pair_toast, android.widget.Toast.LENGTH_LONG).show()
-                }
-            }
-        }
-        BtStep(internet, stringResource(R.string.bt_step_internet, label), stringResource(R.string.bt_open_settings)) {
-            runCatching { ctx.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-            android.widget.Toast.makeText(ctx, ctx.getString(R.string.bt_internet_toast, label), android.widget.Toast.LENGTH_LONG).show()
-        }
-        if (shared && paired && internet) Text(stringResource(R.string.bt_ready), style = MaterialTheme.typography.bodySmall,
+        BtStep(on, stringResource(R.string.bt_step_on), stringResource(R.string.bt_turn_on)) { allowed { turnOn() } }
+        BtStep(paired, stringResource(R.string.bt_step_pair, name.ifBlank { stringResource(R.string.bt_sim_phone) }), stringResource(R.string.bt_pair_now)) { allowed { pair() } }
+        if (shared && paired && on) Text(stringResource(R.string.bt_ready), style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.primary)
     }
 }

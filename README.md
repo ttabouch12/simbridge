@@ -18,7 +18,7 @@ is **encrypted** (TLS + SRTP) and locked to the phones you paired with a QR code
 
 It also works beyond one Android phone: **iPhones and computers** can use the SIM through Linphone or
 any SIP app, texts open in a **browser on your computer**, several main phones can ring at once, and
-a VPN (Tailscale / WireGuard) makes it work **away from home**. Available in English, Arabic,
+a VPN (Tailscale, Headscale, WireGuard and others) makes it work **away from home**. Available in English, Arabic,
 Chinese, Farsi, French, Russian, Spanish and Turkish.
 
 Talking to someone in another language? **Live call translation** shows the caller's words in your
@@ -44,8 +44,13 @@ languages, free cloud engines or fully on-device.
   <img src="docs/images/simbridge-forward-texts.png" width="200" alt="Forward texts: send received SMS to Telegram, WhatsApp, Discord and more">
 </p>
 <p align="center">
-  <img src="docs/images/simbridge-about.png" width="200" alt="About: credits, licenses, source code and Ko-fi">
   <img src="docs/images/simbridge-gateway.png" width="200" alt="SimBridge Gateway on the SIM phone">
+</p>
+<p align="center">
+  <img src="docs/images/simbridge-locked.png" width="200" alt="App lock: SimBridge asks for a PIN or fingerprint">
+  <img src="docs/images/simbridge-privacy.png" width="200" alt="Privacy and security: app lock, erase after 10 wrong PINs, hide the screen">
+  <img src="docs/images/simbridge-wipe.png" width="200" alt="Auto-delete and the wipe PIN">
+  <img src="docs/images/simbridge-gateway-lock.png" width="200" alt="The SIM phone's app has its own lock">
 </p>
 
 ---
@@ -77,6 +82,7 @@ main phone only ever uses Wi-Fi. See the [disclaimer](DISCLAIMER.md).
 |---|---|
 | 📞 **Calls in the system Phone app** | Incoming calls ring with the normal call screen, contact name and ringtone. Outgoing calls go from the Phone app's keypad or contacts. Calls appear in the call history. |
 | 🎧 **HD voice** | 16 kHz wideband audio between the phones (L16), falling back to normal phone quality (G.711) when needed. |
+| 🛡️ **App lock, wipe PIN, private mode** | Lock both apps with a fingerprint or PIN, hide them from screenshots, delete old texts by themselves, and erase SimBridge on both phones with a PIN or a text. Saved texts are encrypted. See [Privacy and security](#security--privacy). |
 | 🔒 **Encrypted and paired** | Pair once by scanning a QR code. Signalling runs over **TLS** pinned to the SIM phone's key, audio over **SRTP**, and every call or text needs the paired password. Mobile-data and internet addresses are refused. |
 | 💬 **Texts, pictures and group chats** | A Google Messages-style app: conversations, contact photos, bubbles, notifications with **Reply** and **Mark as read**, **Sent / Delivered** reports, picture messages (MMS) and **group texts**. |
 | 📼 **Voicemail and call screening** | Unanswered calls leave a message that arrives written out; unknown callers can be asked who they are before your phone rings. |
@@ -91,7 +97,7 @@ main phone only ever uses Wi-Fi. See the [disclaimer](DISCLAIMER.md).
 | 🖥️ **Remote screen** | See and control the SIM phone from the main phone, scrcpy-style: live H.264 video, touch, keys, volume and power, optional sound, screenshots, full screen. Its own screen can stay dark. Encrypted and tamper-proof on the LAN. |
 | 🏠 **Home and work Wi-Fi** | When the main phone sees a saved network, both phones move to it and the hotspot turns off; it comes back when you leave. |
 | 🔑 **One-time codes** | Codes in incoming texts are copied for your keyboard, with a *Copy* button in the notification. |
-| ⚡ **Speed test, widget, missed calls** | Ping and speed between the phones and to the internet; a home-screen widget with link, battery and signal; recent missed calls with call back. |
+| ⚡ **Speed test, widget, missed calls** | Ping and speed between the phones; a home-screen widget with link, battery and signal; recent missed calls with call back. |
 | 🍏 **iPhone and computers** | Any SIP app can use the SIM phone too: Linphone (iPhone, Mac, Windows, Linux) sets itself up from a QR code; Acrobits or Zoiper by hand. Texts also work in a **browser on your computer** (served by the main phone). |
 | 📼 **Carrier voicemail** | Unanswered calls are handed back to your carrier after 15, 25 or 40 seconds, so its voicemail or call forwarding takes them. |
 | 🌍 **7 languages** | English, Arabic, Farsi, French, Russian, Spanish and Turkish (main phone app). |
@@ -312,7 +318,7 @@ adb shell dumpsys deviceidle whitelist +$P
   in a browser on the same Wi-Fi, type the 6-digit code.
 - **iPhone / computer calls:** on the SIM phone, *Security → Use another SIP app* → scan the code
   with Linphone (*Assistant → Fetch remote configuration*).
-- **Away from home:** see [remote access](docs/remote-access.md) (Tailscale or WireGuard).
+- **Away from home:** see [remote access](docs/remote-access.md) (Tailscale, Headscale, WireGuard, NetBird or ZeroTier).
 - **Status:** the chip at the top of SimBridge shows the connection. The SIM phone texts you (as
   *SimBridge Gateway*) if it restarted, Shizuku stopped, the battery is low or it was unplugged.
 - **After restarting or updating the main phone**, the first call shows *Your microphone is off for
@@ -393,7 +399,7 @@ call's audio and text: tell the caller where the law requires it.
 |---|---|
 | Main phone says *Looking for your SIM phone…* | Both phones on the same Wi-Fi (or main phone on the hotspot)? Is SimBridge Gateway open, with **Forward calls & texts** on? Some routers block mDNS or isolate devices: use the hotspot, or turn off "AP/client isolation". |
 | *The SIM phone rejected this phone* / *key changed* | Scan the SIM phone's code again (*Pair a phone*). This is expected after *New key* on the SIM phone. After 5 wrong tries the gateway ignores that device for 10 minutes. |
-| **Hotspot is very slow** or stops until both phones restart | On the SIM phone open *Hotspot → Advanced* and turn off **Wi-Fi 6**. Some Samsung hotspots leave a Pixel's send rate stuck at a few Mbps on Wi-Fi 6 even with a strong signal. *Check everything* in SimBridge spots this. If it is still slow, compare *SIM phone's own internet* in the speed test: if that is much faster, your carrier slows tethering, so try *Carrier-friendly sharing*. |
+| **Hotspot is very slow** or stops until both phones restart | On the SIM phone open *Hotspot → Advanced* and turn off **Wi-Fi 6**. Some Samsung hotspots leave a Pixel's send rate stuck at a few Mbps on Wi-Fi 6 even with a strong signal. *Check everything* in SimBridge spots this. If it is still slow, run a speed test in the browser of both phones: if the SIM phone is much faster, your carrier slows tethering, so try *Carrier-friendly sharing*. |
 | *Your microphone is off for this call* | Tap the notification once. It happens on the first call after the main phone restarted or SimBridge was updated. |
 | Picture messages don't arrive | Make SimBridge Gateway the SIM phone's SMS app (*Picture & group messages*) and keep mobile data on. |
 | Missed calls don't appear in the Phone app | Allow SimBridge's *call log* permission (Android settings → Apps → SimBridge → Permissions). |
@@ -435,12 +441,45 @@ call's audio and text: tell the caller where the law requires it.
   proxy only serves hotspot clients and can't reach the SIM phone itself or your LAN.
 - Shizuku grants powerful system access to apps you approve. Only approve apps you trust.
 
+**Saved texts are encrypted.** The main phone keeps texts and call transcripts encrypted (SQLCipher, AES-256),
+with a key in Android's Keystore. Pictures in messages and call recordings are not covered.
+
+**On the main phone, all optional** (*Settings > Privacy and security*):
+- *App lock* with the fingerprint or a PIN, right away or after 1 or 30 minutes. Calls still ring. After 5
+  wrong PINs you wait longer each time. SimBridge Gateway has its own lock (*Advanced > App lock*).
+- *Erase after 10 wrong PINs*: erases SimBridge on both phones.
+- *Hide the screen*: no screenshots, screen recording or preview in the recent apps.
+- *Private mode*: one switch that turns off everything below on both phones.
+- *Auto-delete* for texts, call transcripts and recordings after a day, a week, a month or 3 months.
+- *Wipe PIN*: typed on the lock screen, or sent as a text to the SIM phone, it erases SimBridge on both
+  phones at once.
+- *Connect only through the VPN* (*Settings > Connection*): never directly over the Wi-Fi you are on.
+
+**Want your SIM away from your main phone because of tracking?** Read
+[Using SimBridge for privacy](docs/private-setup.md) first: SimBridge alone doesn't stop it.
+
 **What leaves your phones, and only if you turn it on:**
+- *Cloud call translation* (you enter a key for it): the call audio of both sides goes to Groq, and the
+  text to Groq, Cerebras or Google, depending on the engine. *Live translate* and the natural voices send
+  audio or text to Google. *On this phone only* keeps it all on the phone.
 - *iPhone through Linphone:* calls and texts to the iPhone go through sip.linphone.org. The link to it
   is encrypted, but Linphone's servers relay the audio and texts and could read them.
 - *SMS forwarding* to Telegram, Discord, Slack, WhatsApp (CallMeBot) and the like copies each text,
   including bank codes, to that company's servers.
-- *Updates* are downloaded from GitHub and installed only if signed with the same key as the app.
+- *Location of the SIM phone:* the map pictures come from OpenStreetMap, which sees the area you look at.
+- *Ad blocking:* the block lists are downloaded from their publishers, and the DNS server you choose
+  answers the lookups.
+
+**On by default** (off in private mode):
+- *Updates* are looked up and downloaded once a day from GitHub, and installed only if signed with the
+  same key as the app. The FOSS app doesn't look by itself.
+- *Internet check:* the SIM phone pings 1.1.1.1 (Cloudflare) or Google to show if it is online.
+
+The full main app also contains Google's ML Kit and code scanner, which send usage statistics to Google.
+The FOSS app has no Google code.
+
+**Is the APK really built from this code?** GitHub builds each release again and compares it with the
+published files: [how to check](docs/verify.md).
 
 See [SECURITY.md](SECURITY.md) to report a vulnerability.
 - Tests: `sip/src/test` checks SRTP against the RFC 3711 test vectors, tamper and replay rejection,
@@ -496,13 +535,34 @@ SimBridge stands on the work of others. Thank you to:
   **[libtorrent4j](https://github.com/aldenml/libtorrent4j)** (MIT): the torrent engine of the download manager.
 - **[CallMeBot](https://www.callmebot.com/)**: free WhatsApp messages for SMS forwarding (personal use).
 - **[OkHttp](https://github.com/square/okhttp)** (Apache-2.0).
+- **[SQLCipher](https://github.com/sqlcipher/sqlcipher-android)** by Zetetic (BSD-3-Clause), with SQLite and
+  LibTomCrypt: encrypts the saved texts.
 - **[OpenStreetMap](https://www.openstreetmap.org/copyright)** map data, © OpenStreetMap contributors.
-- **[fast.com](https://fast.com)** by Netflix, used by the speed test.
 - Android Jetpack (Compose, Material 3, Material Icons) and Kotlin coroutines.
 
 The full upstream commit history is kept in this repository. The upstream READMEs and docs are still in the
 [2.13.1 source](https://github.com/ttabouch12/simbridge/tree/v2.13.1/docs). See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
 for licenses.
+
+## When there is no shared Wi-Fi
+
+The two phones find each other by themselves. Nothing to switch by hand after the first setup:
+
+| Situation | What SimBridge uses | Good for |
+|---|---|---|
+| Both on the same Wi-Fi | That Wi-Fi | Everything |
+| Your main phone is on another Wi-Fi, the SIM phone is near | **Wi-Fi Direct** | Everything; your main phone keeps its own internet |
+| No Wi-Fi at all, the SIM phone is near | **Bluetooth** within seconds, then the SIM phone's **hotspot** if *Hotspot only when needed* is on | Bluetooth: calls and texts. Hotspot: also internet |
+| You are somewhere else | Your **VPN** ([guide](docs/remote-access.md)) | Everything |
+
+For Bluetooth, pair the two phones once in Android's settings, keep Bluetooth on, and turn on *Bluetooth
+backup* in the main app under *Backup links*. The Google Play edition has no Bluetooth or Wi-Fi Direct link.
+
+## Contact
+
+Questions, ideas or feedback: **[simbridge.dev@gmail.com](mailto:simbridge.dev@gmail.com)**. For bugs, an
+[issue](https://github.com/ttabouch12/simbridge/issues) is better, so others can find the answer too.
+Security problems: see [SECURITY.md](SECURITY.md).
 
 ## AI use
 
@@ -519,4 +579,8 @@ forked from. See [`LICENSE`](LICENSE). The software comes with **no warranty**. 
 This project is free and always will be. If it saved you time, or gave an old device a second life,
 you can buy me a coffee. It's completely optional: stars, bug reports and pull requests help just as much.
 
-<a href="https://ko-fi.com/ttabouch12"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support me on Ko-fi" height="36"></a>
+<p>
+  <a href="https://ko-fi.com/ttabouch12"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support me on Ko-fi" height="36"></a>
+  <a href="docs/donate.md#binance"><img src="docs/images/donate/binance.svg" alt="Support me on Binance" height="36"></a>
+  <a href="docs/donate.md#monero"><img src="docs/images/donate/monero.svg" alt="Support me with Monero" height="36"></a>
+</p>

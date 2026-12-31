@@ -46,10 +46,14 @@ class DirectHost(private val app: Context) {
         }.onFailure { lastError = it.message; done() }
     }
 
-    fun start(name: String, passphrase: String) {
+    /**
+     * [mhz]: the channel of the main phone's own Wi-Fi (0: unknown). On that channel its radio serves
+     * both links at once; on another one it hops between them, which costs speed and delay.
+     */
+    fun start(name: String, passphrase: String, mhz: Int = 0) {
         val c = channel() ?: run { lastError = "Wi-Fi Direct is not available"; return }
-        val cfg = WifiP2pConfig.Builder().setNetworkName(name).setPassphrase(passphrase)
-            .setGroupOperatingBand(WifiP2pConfig.GROUP_OWNER_BAND_AUTO).enablePersistentMode(false).build()
+        val cfg = WifiP2pConfig.Builder().setNetworkName(name).setPassphrase(passphrase).enablePersistentMode(false)
+            .apply { if (mhz > 0) setGroupOperatingFrequency(mhz) else setGroupOperatingBand(WifiP2pConfig.GROUP_OWNER_BAND_AUTO) }.build()
         runCatching { p2p!!.createGroup(c, cfg, listener("started", "could not start")) }
             .onFailure { lastError = it.message; AppLog.w("direct link: could not start (${it.message})") }
     }

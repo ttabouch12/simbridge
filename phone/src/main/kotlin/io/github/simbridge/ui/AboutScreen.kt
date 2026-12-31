@@ -29,8 +29,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Code
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -65,7 +63,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.random.Random
 
-private const val KOFI_URL = "https://ko-fi.com/ttabouch12"
 private const val REPO_URL = "https://github.com/ttabouch12/simbridge"
 private const val NOTICES_URL = "$REPO_URL/blob/main/THIRD_PARTY_NOTICES.md"
 private const val TAPS_FOR_POPCORN = 7
@@ -78,6 +75,7 @@ private val CREDITS = if (BuildConfig.PLAY) listOf(
     "Jetpack Compose, Material 3, AndroidX" to "Apache-2.0",
     "Kotlin coroutines" to "Apache-2.0",
     "Shizuku API (RikkaApps)" to "Apache-2.0",
+    "SQLCipher (Zetetic), SQLite, LibTomCrypt" to "BSD-3, public domain",
 ) else listOf(
     "android-voice-sip-agent (sparkcyf, csalinezh)" to "GPL-2.0+",
     "voice-sip-agent-selfhost (YANO Yasuhiro, Hndcdr)" to "GPL-2.0+",
@@ -88,14 +86,16 @@ private val CREDITS = if (BuildConfig.PLAY) listOf(
     "Kotlin coroutines" to "Apache-2.0",
     "Shizuku (RikkaApps)" to "Apache-2.0",
     "OkHttp (Square)" to "Apache-2.0",
+    "SQLCipher (Zetetic), SQLite, LibTomCrypt" to "BSD-3, public domain",
     "Silero VAD on ONNX Runtime" to "MIT",
     "hev-socks5-tunnel (heiher), lwIP, libyaml" to "MIT, BSD",
     "libtorrent4j, libtorrent" to "MIT, BSD-3",
     "Pi-hole (API and design inspiration)" to "EUPL-1.2",
     "StevenBlack hosts, HaGeZi, OISD block lists" to "MIT, GPL-3.0",
     "OpenStreetMap map data" to "ODbL",
-    "fast.com speed test (Netflix)" to "service",
 )
+
+private const val EMAIL = "simbridge.dev@gmail.com"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -145,19 +145,6 @@ internal fun AboutScreen(onBack: () -> Unit) {
                     }
                 }
 
-                // Support (donation links outside Play billing are not for the Play edition)
-                if (!BuildConfig.PLAY) FlatCard(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Filled.Favorite, null, tint = Color(0xFFE5534B))
-                            Spacer(Modifier.size(8.dp))
-                            Text(stringResource(R.string.about_support_title), style = MaterialTheme.typography.titleMedium)
-                        }
-                        Text(stringResource(R.string.about_support_text), style = MaterialTheme.typography.bodyMedium)
-                        Button({ open(KOFI_URL) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.about_kofi)) }
-                    }
-                }
-
                 // Source code
                 FlatCard(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -167,7 +154,10 @@ internal fun AboutScreen(onBack: () -> Unit) {
                             Text(stringResource(R.string.about_source_title), style = MaterialTheme.typography.titleMedium)
                         }
                         Text(stringResource(R.string.about_source_text), style = MaterialTheme.typography.bodyMedium)
-                        OutlinedButton({ open(if (BuildConfig.PLAY) "$REPO_URL/tree/v${BuildConfig.VERSION_NAME}" else REPO_URL) }, Modifier.fillMaxWidth()) { Text("GitHub") }
+                        OutlinedButton({ open(if (BuildConfig.PLAY) "$REPO_URL/blob/v${BuildConfig.VERSION_NAME}/docs/play-edition.md" else REPO_URL) }, Modifier.fillMaxWidth()) { Text("GitHub") }
+                        OutlinedButton({ open("mailto:$EMAIL?subject=" + Uri.encode("SimBridge ${BuildConfig.VERSION_NAME}")) }, Modifier.fillMaxWidth()) {
+                            Text(stringResource(R.string.about_email))
+                        }
                     }
                 }
 

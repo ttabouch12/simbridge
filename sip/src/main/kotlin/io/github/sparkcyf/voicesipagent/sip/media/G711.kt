@@ -58,11 +58,13 @@ object G711 {
 /**
  * Payload formats. G.711 is 8 kHz narrowband. L16/16000 (RFC 3551 linear PCM, big-endian) is
  * uncompressed 16 kHz wideband ("HD voice"): ~256 kbit/s, fine on Wi-Fi between two phones.
+ * PCMU/16000 is the same 16 kHz sound in half the data (mu-law samples), for the Bluetooth link.
  */
 enum class AudioCodec(val payloadType: Int, val encodingName: String, val clockRate: Int) {
     PCMU(0, "PCMU", 8000),
     PCMA(8, "PCMA", 8000),
-    L16_16K(118, "L16", 16000);
+    L16_16K(118, "L16", 16000),
+    PCMU_16K(119, "PCMU", 16000);
 
     /** Samples per 20 ms frame. */
     val frameSamples: Int get() = clockRate / 50
@@ -74,7 +76,7 @@ enum class AudioCodec(val payloadType: Int, val encodingName: String, val clockR
 
     fun encode(pcm: ShortArray, out: ByteArray, offset: Int = 0) {
         when (this) {
-            PCMU -> for (i in pcm.indices) out[offset + i] = G711.ulawEncode(pcm[i])
+            PCMU, PCMU_16K -> for (i in pcm.indices) out[offset + i] = G711.ulawEncode(pcm[i])
             PCMA -> for (i in pcm.indices) out[offset + i] = G711.alawEncode(pcm[i])
             L16_16K -> for (i in pcm.indices) {
                 val v = pcm[i].toInt()
@@ -84,7 +86,7 @@ enum class AudioCodec(val payloadType: Int, val encodingName: String, val clockR
     }
 
     fun decode(data: ByteArray, offset: Int, length: Int): ShortArray = when (this) {
-        PCMU -> ShortArray(length) { G711.ulawDecode(data[offset + it]) }
+        PCMU, PCMU_16K -> ShortArray(length) { G711.ulawDecode(data[offset + it]) }
         PCMA -> ShortArray(length) { G711.alawDecode(data[offset + it]) }
         L16_16K -> ShortArray(length / 2) { ((data[offset + 2 * it].toInt() shl 8) or (data[offset + 2 * it + 1].toInt() and 0xff)).toShort() }
     }

@@ -14,8 +14,8 @@ android {
         applicationId = "io.github.simbridge"
         minSdk = 34
         targetSdk = 36
-        versionCode = 341
-        versionName = "2.14.0-beta1"
+        versionCode = 342
+        versionName = "2.14.0-beta2"
     }
     // Same signing source as the gateway app: a git-ignored signing.properties in the project root.
     val localSigning = Properties().apply {
@@ -74,6 +74,7 @@ android {
         create("play") {
             dimension = "store"
             applicationIdSuffix = ".play"
+            ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
             buildConfigField("boolean", "UPDATE_CHECK_DEFAULT", "false")
             buildConfigField("boolean", "PLAY", "true")
         }
@@ -104,6 +105,9 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended:1.7.8")
     implementation(libs.kotlinx.coroutines.android)
     testImplementation(libs.junit)
+    // Encrypts the saved texts (BSD; 16 KB pages; its native library is about 2 MB).
+    implementation("net.zetetic:sqlcipher-android:4.18.0")
+    implementation("androidx.sqlite:sqlite:2.7.0")
     // Voice filter: runs the Silero speech detector (MIT) on the phone.
     for (f in listOf("full", "foss")) "${f}Implementation"("com.microsoft.onnxruntime:onnxruntime-android:1.26.0")
     "playCompileOnly"("com.microsoft.onnxruntime:onnxruntime-android:1.26.0")

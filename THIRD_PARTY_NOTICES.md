@@ -93,7 +93,6 @@ These are fetched at run time or only used as references. They're not part of th
 | HaGeZi DNS block lists (suggested lists) | GPL-3.0 | https://github.com/hagezi/dns-blocklists |
 | OISD block lists (suggested lists) | see site | https://oisd.nl |
 | OpenStreetMap map tiles (location view) | ODbL; © OpenStreetMap contributors | https://www.openstreetmap.org/copyright |
-| fast.com speed test (Netflix) | Netflix terms of use | https://fast.com |
 | SMS forwarding services the user configures (Telegram Bot API, CallMeBot for WhatsApp, Discord, Slack, ntfy, Gotify, Pushbullet, Matrix) | each service's own terms | their websites |
 
 Block lists are downloaded by the user's own phone from their publishers and stay under their
@@ -103,3 +102,36 @@ publishers' licenses.
 
 For each release, the corresponding source is the tagged commit of this repository together with the upstream
 tarballs listed above (exact versions and SHA-256 sums are in `build-pjsua2.sh`).
+
+## SQLCipher (main phone app, all editions)
+
+The saved texts are encrypted with [SQLCipher for Android](https://github.com/sqlcipher/sqlcipher-android) 4.18.0,
+Community Edition (BSD-3-Clause, below). Its library contains [SQLite](https://www.sqlite.org/copyright.html)
+(public domain) and [LibTomCrypt](https://github.com/libtom/libtomcrypt) (public domain).
+
+```
+Copyright (c) 2025, ZETETIC LLC
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+    * Redistributions of source code must retain the above copyright
+      notice, this list of conditions and the following disclaimer.
+    * Redistributions in binary form must reproduce the above copyright
+      notice, this list of conditions and the following disclaimer in the
+      documentation and/or other materials provided with the distribution.
+    * Neither the name of the ZETETIC LLC nor the
+      names of its contributors may be used to endorse or promote products
+      derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY ZETETIC LLC ''AS IS'' AND ANY
+EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL ZETETIC LLC BE LIABLE FOR ANY
+DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```

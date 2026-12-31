@@ -29,9 +29,15 @@ time.
 
 ## How long it is kept
 
-Messages and the call list are stored on your phones until you delete them, choose a shorter period in the
+Messages and the call list are stored on your phones, texts on the main phone in encrypted form, until you delete them, choose a shorter period in the
 settings, or remove the app. Removing the apps deletes everything they
 stored. Texts that Android itself saved on the SIM phone stay there.
+
+## App lock
+
+If you turn on the app lock, Android checks your fingerprint and only tells the app if it matched. The app
+never gets the fingerprint. A PIN you set is stored on your phone as a salted hash, not as the PIN itself. The
+wipe PIN's hash is also stored on the SIM phone, so that it works there.
 
 ## Shizuku
 

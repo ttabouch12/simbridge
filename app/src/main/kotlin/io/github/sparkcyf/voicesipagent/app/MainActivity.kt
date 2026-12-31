@@ -76,12 +76,14 @@ class MainActivity : DialerRoleActivity() {
                 val back = { page = if (page == GwPage.POWER || page == GwPage.ADVANCED || page == GwPage.GUIDE) GwPage.HOME else GwPage.ADVANCED }
                 androidx.activity.compose.BackHandler(enabled = page != GwPage.HOME) { back() }
                 androidx.compose.material3.Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
-                    androidx.compose.animation.Crossfade(page, label = "page") { p ->
+                    if (GatewayLock.locked) GatewayLockScreen(this@MainActivity, runtime)
+                    else androidx.compose.animation.Crossfade(page, label = "page") { p ->
                         when (p) {
                             GwPage.HOME -> HomeScreen(runtime, ::setTakeoverFromUi) { page = it }
                             GwPage.GUIDE -> SetupGuidePage(runtime) { SetupGuide.close(runtime.app); page = GwPage.HOME }
                             GwPage.POWER -> PowerPage(runtime, back)
                             GwPage.ADVANCED -> AdvancedPage({ page = it }, back)
+                            GwPage.LOCK -> LockPage(this@MainActivity, back)
                             else -> AdvancedDetail(p, runtime, back, ::requestDialer, ::switchDialer,
                                 ::chooseDialerInSettings, ::cancelDialerChange, ::setTakeoverFromUi, message)
                         }

@@ -123,6 +123,12 @@ class GatewayRuntime private constructor(context: Context) {
         return pw
     }
 
+    /** Private mode was switched: only the iPhone link depends on an outside server; a call in progress goes on. */
+    fun privateChanged() = worker.execute {
+        if (Privacy.on(app)) { iphoneUa?.stop(); iphoneUa = null; iphoneFork = null }
+        else if (iphoneUa == null) (sip as? SipUserAgent)?.let(::startIphone)
+    }
+
     fun setLegacyUdp(on: Boolean) = worker.execute {
         pairing.legacyUdp = on
         startSip()
@@ -263,7 +269,7 @@ class GatewayRuntime private constructor(context: Context) {
                     if (pendingDialerChange?.acquire == true) attemptDialerChange()
                     runSetup()
                     // Usage access (data used) and location (find my phone).
-                    worker.execute { runCatching { svc.remoteAction("grant-extras", "") } }
+                    worker.execute { runCatching { svc.remoteAction("grant-extras", ""); control.btLink() } }
                 } else {
                     updatePrivileged(null, detail)
                 }
@@ -646,7 +652,7 @@ class GatewayRuntime private constructor(context: Context) {
                     srtp = if (s.serverMode && !pairing.legacyUdp) SrtpMode.REQUIRED else SrtpMode.OPTIONAL,
                     authEveryRequest = true,
                     appAccounts = { sipApps.all() },
-                    codecs = if (s.serverMode && pairing.hdVoice) listOf(AudioCodec.L16_16K, AudioCodec.PCMU, AudioCodec.PCMA)
+                    codecs = if (s.serverMode && pairing.hdVoice) listOf(AudioCodec.L16_16K, AudioCodec.PCMU_16K, AudioCodec.PCMU, AudioCodec.PCMA)
                         else listOf(AudioCodec.PCMU, AudioCodec.PCMA),
                 ),
                 sipLog,
@@ -672,7 +678,7 @@ class GatewayRuntime private constructor(context: Context) {
     private fun startIphone(local: SipUserAgent) {
         if (BuildConfig.PLAY) return
         val c = IPhoneLink.config(app)
-        if (!c.ready) return
+        if (!c.ready || Privacy.on(app)) return
         runCatching {
             val ua = SipUserAgent(
                 SipConfig(

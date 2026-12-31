@@ -172,9 +172,12 @@ class PhoneControl(private val core: LinkCore) {
         when (o.optString("op")) {
             "status" -> _status.value = GatewayStatus.parse(o).also {
                 settle(it)
+                core.prefs.lanHost = o.optJSONObject("wifi")?.optString("ip").orEmpty()
                 if (!contactsAsked) { contactsAsked = true; send(JSONObject().put("op", "contacts-get")) }
                 Telecom.syncSims(ctx, it.sims)
                 if (!BuildConfig.PLAY) sendBeta(it.beta)
+                if (!BuildConfig.PLAY) { core.prefs.btLink = it.btBackup; it.risks?.btAddr?.takeIf { a -> a.isNotEmpty() }?.let { a -> core.prefs.btAddr = a } }
+                sendPrivacy()
                 if (!BuildConfig.PLAY) followUpdate(it.version)
                 Log.i("SIM phone: battery ${it.battery}% data=${it.dataOn} hotspot=${it.hotspot} saver=${it.powerSaver} " +
                     it.sims.joinToString { s -> "SIM${s.slot} ${s.network} level ${s.level}" })
@@ -188,15 +191,17 @@ class PhoneControl(private val core: LinkCore) {
             }
             "place-start" -> _movingTo.value = o.optString("name")
             "place-result" -> if (!BuildConfig.PLAY) { _movingTo.value = null; Places.result(o.optString("ssid"), o.optBoolean("ok")) }
+            // The SIM phone got the wipe text, or another main phone was wiped with "both phones".
+            "wipe" -> Wipe.run(core, both = false)
+            "privacy-ok" -> {
+                if (o.has("private") && o.optBoolean("private") == core.prefs.privateMode) core.prefs.privateUnsent = false
+                if (o.has("wipePin") && o.optString("wipePin") == core.prefs.wipePin && o.optBoolean("wipeByText") == core.prefs.wipeByText) core.prefs.wipeUnsent = false
+                refresh()   // the settings page looks again when a status arrives
+            }
             "sms-status" -> smsStatus(o.optString("ref"), o.optString("status"))
             "missed", "blocked" -> callEvent(o)
             "mms" -> core.onIncomingMms(o)
             "read" -> core.readElsewhere(o.optString("key"))
-            "backup-ready" -> {
-                val roots = o.optJSONArray("roots") ?: JSONArray()
-                val free = (0 until roots.length()).associate { roots.getJSONObject(it).optString("id") to roots.getJSONObject(it).optLong("free") }
-                BackupOffer(o.optBoolean("ok"), o.optInt("port"), o.optString("token"), free).also { _backup.value = it; _backupRoots.value = free }
-            }
             "history-part" -> {
                 val a = o.optJSONArray("items") ?: JSONArray()
                 for (i in 0 until a.length()) {
@@ -232,7 +237,6 @@ class PhoneControl(private val core: LinkCore) {
             "audit" -> _audit.value = (o.optJSONArray("list") ?: JSONArray()).let { a ->
                 (0 until a.length()).map { a.getJSONObject(it).let { e -> AuditEntry(e.optLong("t"), e.optString("what"), e.optString("from")) } }
             }
-            "speed-net" -> _simSpeed.value = o.optDouble("mbps", 0.0)
             "speed-ready" -> _speed.value = o.optInt("port") to o.optString("token")
             "wifi-saved" -> _savedWifi.value = (o.optJSONArray("list") ?: JSONArray()).let { a -> (0 until a.length()).map { a.getString(it) } }
             "apns" -> _apns.value = (o.optJSONArray("list") ?: JSONArray()).let { a ->
@@ -252,28 +256,16 @@ class PhoneControl(private val core: LinkCore) {
         return true
     }
 
-    fun refresh() = send(JSONObject().put("op", "status"))
+    fun refresh() = send(JSONObject().put("op", "status").apply {
+        // Our Wi-Fi's channel: the SIM phone opens its Wi-Fi Direct group on the same one.
+        if (core.onSimPhonesHotspot) return@apply
+        @Suppress("DEPRECATION") val i = ctx.applicationContext.getSystemService(android.net.wifi.WifiManager::class.java).connectionInfo
+        if (i != null && i.frequency > 0 && i.rssi > -127) put("mhz", i.frequency)
+    })
 
     /** The SIM phone's contacts are fetched once per app start, in parts. */
     @Volatile private var contactsAsked = false
     private var contactParts = JSONArray()
-
-    /** Asks the SIM phone to download and install the latest SimBridge Gateway now. */
-    data class BackupOffer(val ok: Boolean, val port: Int, val token: String, val free: Map<String, Long>) {
-        val roots: Set<String> get() = free.keys
-    }
-    private val _backup = kotlinx.coroutines.flow.MutableStateFlow<BackupOffer?>(null)
-    private val _backupRoots = kotlinx.coroutines.flow.MutableStateFlow<Map<String, Long>>(emptyMap())
-    /** Where the SIM phone can keep backups ("internal", "sd") and its free bytes, from the last session. */
-    val backupRoots: kotlinx.coroutines.flow.StateFlow<Map<String, Long>> = _backupRoots
-
-    /** Opens a backup session on the SIM phone; null when it doesn't answer in 10 s. Worker thread. */
-    fun startBackup(device: String): BackupOffer? {
-        _backup.value = null
-        if (!send(JSONObject().put("op", "backup-start").put("device", device))) return null
-        repeat(100) { _backup.value?.let { return it }; Thread.sleep(100) }
-        return null
-    }
 
     private val _historyLoading = kotlinx.coroutines.flow.MutableStateFlow<Set<String>>(emptySet())
     private val _historyEnd = kotlinx.coroutines.flow.MutableStateFlow<Set<String>>(emptySet())
@@ -302,6 +294,29 @@ class PhoneControl(private val core: LinkCore) {
         if (!core.prefs.betaUnsent) return
         if (theirs == core.prefs.updateBeta) core.prefs.betaUnsent = false
         else send(JSONObject().put("op", "update-channel").put("beta", core.prefs.updateBeta))
+    }
+
+    /** Private mode on both phones; the SIM phone gets it as soon as it can be reached. */
+    fun setPrivate(on: Boolean) { core.prefs.privateMode = on; core.prefs.privateUnsent = true; sendPrivacy() }
+
+    /** The wipe PIN's hash (never the PIN) for the SIM phone, now or as soon as it can be reached. */
+    fun setWipePin() { core.prefs.wipeUnsent = true; sendPrivacy() }
+
+    /** Kept until the SIM phone answered: a wipe PIN that only works on one phone would be a bad surprise. */
+    private fun sendPrivacy() {
+        val p = core.prefs
+        if (!p.privateUnsent && !p.wipeUnsent) return
+        val o = JSONObject().put("op", "privacy")
+        if (p.privateUnsent) o.put("private", p.privateMode)
+        if (p.wipeUnsent) o.put("wipePin", p.wipePin).put("wipeByText", p.wipeByText)
+        send(o)
+    }
+
+    /** Asks the SIM phone to erase itself; [done] runs when it confirmed. False when there is no link. */
+    fun wipeSimPhone(done: () -> Unit): Boolean {
+        val u = core.ua?.takeIf { it.status.ready } ?: return false
+        u.sendControl(JSONObject().put("op", "wipe").toString()) { done() }
+        return true
     }
 
     private var followAskedAt = 0L
@@ -454,11 +469,6 @@ class PhoneControl(private val core: LinkCore) {
     fun setNight(n: NightMode) = send(JSONObject().put("op", "night").put("on", n.on).put("start", n.start).put("end", n.end).put("data", n.data).put("saver", n.saver))
     fun setDataLimit(gb: Double) = send(JSONObject().put("op", "data-limit").put("gb", gb))
     fun setProxy(on: Boolean) = send(JSONObject().put("op", "proxy").put("on", on))
-
-    /** The SIM phone's own download speed (Mb/s), measured on request; -1 while measuring. */
-    private val _simSpeed = MutableStateFlow<Double?>(null)
-    val simSpeed: StateFlow<Double?> = _simSpeed
-    fun measureSimSpeed() { _simSpeed.value = -1.0; send(JSONObject().put("op", "speed-net")) }
 
     fun setHotspotBand(band: Int) = send(JSONObject().put("op", "hotspot-band").put("band", band))
     fun setTetherOffload(on: Boolean) = send(JSONObject().put("op", "tether-offload").put("on", on))

@@ -26,6 +26,8 @@ data class SipConfig(
     val userAgent: String = "voice-sip-agent/0.1",
     val codecs: List<AudioCodec> = listOf(AudioCodec.PCMU, AudioCodec.PCMA),
     val rtpPortRange: IntRange = 10000..20000,
+    /** Told the local and remote port when a call's audio starts (for [LinkMux]). */
+    val onMedia: ((Int, Int) -> Unit)? = null,
     /** Hang up a connected call after this long without RTP from the peer. */
     val rtpTimeoutMs: Long = 30_000,
     /** Give up on an unanswered outbound INVITE after this long. */

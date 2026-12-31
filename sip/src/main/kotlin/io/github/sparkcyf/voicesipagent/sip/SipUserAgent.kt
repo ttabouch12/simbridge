@@ -42,6 +42,10 @@ class SipUserAgent(
     internal lateinit var transport: SipTransport
     private lateinit var serverAddr: InetSocketAddress
     private val isTlsClient get() = !config.serverMode && config.tls != null
+    /** This phone's address as [peer] sees it: phones can be on different networks at the same time. */
+    internal fun localIpFor(peer: PhoneBinding?): String =
+        peer?.addr?.address?.let(::routeTo)?.hostAddress ?: localIp
+
     internal var localIp: String = "0.0.0.0"
         private set
     internal val localPort: Int get() = transport.localPort
@@ -116,6 +120,9 @@ class SipUserAgent(
     /** Addresses of the phones registered now (server mode). */
     val phoneAddresses: List<String> get() = bindings.values.mapNotNull { it.addr.address?.hostAddress }.distinct()
     /** User names of the phones registered now (e.g. "phone-1a2b3c"). */
+    /** Name and address of every registered phone. */
+    val phonesByName: List<Pair<String, String>> get() = bindings.values.map {
+        it.contactUri.substringAfter(':').substringBefore('@').substringBefore(';') to it.addr.address?.hostAddress.orEmpty() }
     val phoneNames: List<String> get() = bindings.values.map { it.contactUri.substringAfter(':').substringBefore('@').substringBefore(';') }.distinct()
     private fun bindingFor(from: InetSocketAddress) =
         bindings.values.firstOrNull { it.addr == from } ?: bindings.values.firstOrNull { it.addr.address == from.address }
@@ -154,7 +161,11 @@ class SipUserAgent(
                 onConnectFailed = { post { if (!stopping && started && !status.ready) setStatus(false, "unreachable") } },
             )
             val ka = config.keepAliveSec.toLong().coerceAtLeast(15)
-            executor.scheduleWithFixedDelay({ (transport as? TlsClientTransport)?.keepAlive(20_000) }, ka, ka, TimeUnit.SECONDS)
+            executor.scheduleWithFixedDelay({
+                (transport as? TlsClientTransport)?.keepAlive(20_000)
+                // Look at the answer soon, not at the next ping minutes later.
+                schedule(8_000) { (transport as? TlsClientTransport)?.closeIfSilent(7_000) }
+            }, ka, ka, TimeUnit.SECONDS)
         } else {
             transport = UdpSipTransport(config.localPort, log, null, handler)
         }

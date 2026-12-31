@@ -1,6 +1,7 @@
 package io.github.simbridge
 
 import io.github.sparkcyf.voicesipagent.sip.DirectLinkKeys
+import io.github.sparkcyf.voicesipagent.sip.LinkMux
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.LinkProperties
@@ -66,11 +67,18 @@ class LinkCore(val context: Context) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val kicks = Channel<Unit>(Channel.CONFLATED)
     @Volatile private var networkChanged = false
-    private val discovery = Discovery(context) { verify = true; kick() }
+    private val discovery = Discovery(context, { !prefs.vpnOnly }) { verify = true; kick() }
     /** Something changed on the network: check that the SIM phone still answers where we think it is. */
     @Volatile private var verify = false
     private val direct = DirectClient(context)
     @Volatile private var curHost: String? = null
+    private val bt = BtClient(context)
+    private var btNext = 0L
+    private var btPause = 10_000L
+    /** Where the SIM phone answers right now. */
+    val onSimPhonesHotspot: Boolean get() = curHost != null && curHost == discovery.wifiGateway()
+    val linkHost: String? get() = curHost ?: prefs.lastHost
+    private val onBt get() = LinkMux.isMuxHost(curHost)
     private var directNext = 0L
     private var directPause = 30_000L
     private var started = false
@@ -98,6 +106,8 @@ class LinkCore(val context: Context) {
         }
         scope.launch { connectLoop() }
     }
+
+    private val power by lazy { context.getSystemService(android.os.PowerManager::class.java) }
 
     fun kick() { kicks.trySend(Unit); ua?.wake() }
 
@@ -183,7 +193,7 @@ class LinkCore(val context: Context) {
                 if (cur != null) { Log.i("network changed: reconnecting"); dropUa() }
                 continue
             }
-            if (cur != null && verify && activeCalls == 0) {
+            if (cur != null && verify && activeCalls == 0 && !onBt) {
                 verify = false
                 val host = curHost
                 val port = pg.tlsPort
@@ -196,7 +206,14 @@ class LinkCore(val context: Context) {
                 if (cur.status.ready) {
                     notReadySince = 0
                     publishConnected(cur)
-                    waitKick(30_000); continue
+                    // The SIM phone can leave the Wi-Fi without a goodbye. While the screen is on, ask it
+                    // often: a dead link then shows in seconds instead of minutes.
+                    if (withTimeoutOrNull(20_000) { kicks.receive() } == null && ua === cur && activeCalls == 0 && power.isInteractive) cur.wake()
+                    if (onBt && ua === cur && activeCalls == 0 && betterThanBt(pg)) { Log.i("a faster link than Bluetooth is there: moving to it"); dropUa() }
+                    if (ua === cur && activeCalls == 0 && curHost?.let(DirectLinkKeys::isDirectAddress) == true && onSameWifi(pg)) {
+                        Log.i("both phones are on the same Wi-Fi again: leaving Wi-Fi Direct"); dropUa()
+                    }
+                    continue
                 }
                 // Lost registration (SIM phone rebooted, moved address...). Give it a moment, then rediscover.
                 if (notReadySince == 0L) notReadySince = System.currentTimeMillis()
@@ -206,19 +223,29 @@ class LinkCore(val context: Context) {
                 notReadySince = 0
             }
             val remoteHost = prefs.remoteHost
-            val candidates = if (discovery.onWifi()) {
+            val candidates = if (prefs.vpnOnly) {
+                if (!discovery.canReachOverVpn(remoteHost)) {
+                    _status.value = LinkStatus(LinkState.NO_WIFI, detail = context.getString(R.string.link_no_vpn))
+                    waitKick(30_000); continue
+                }
+                listOf(Candidate(remoteHost, pg.tlsPort, "remote"))
+            } else if (discovery.onWifi()) {
                 discovery.candidates(pg.id, pg.tlsPort, prefs.lastHost, remoteHost)
             } else if (discovery.canReachOverVpn(remoteHost)) {
                 listOf(Candidate(remoteHost, pg.tlsPort, "remote"))
             } else {
-                _status.value = LinkStatus(LinkState.NO_WIFI, detail = context.getString(R.string.link_no_wifi))
-                waitKick(30_000); continue
+                // Our own Wi-Fi is gone: a radio busy with the direct link can keep failing to join it again.
+                direct.leave(pg)
+                if (tryBluetooth(pg)) continue
+                val btOff = prefs.btLink && !BuildConfig.PLAY && !bt.on
+                _status.value = LinkStatus(LinkState.NO_WIFI, detail = context.getString(if (btOff) R.string.link_bt_off else R.string.link_no_wifi))
+                waitKick(if (prefs.btLink && bt.usable(prefs.btAddr)) (btNext - System.currentTimeMillis()).coerceIn(1_000, 30_000) else 30_000); continue
             }
             _status.value = LinkStatus(LinkState.SEARCHING, detail = context.getString(R.string.link_looking))
             val gw = discovery.wifiGateway()
             // Already in the SIM phone's Wi-Fi Direct group: try it after the normal network, so the
             // phones move back to plain Wi-Fi (and the group can go) when they meet there again.
-            val inGroup = if (prefs.directLink) direct.ownerAddress(pg) else null
+            val inGroup = if (prefs.directLink && !prefs.vpnOnly) direct.ownerAddress(pg) else null
             if (searchingSince == 0L) searchingSince = System.currentTimeMillis()
             val searchedMs = System.currentTimeMillis() - searchingSince
             val answering = reachable((candidates + listOfNotNull(inGroup?.let { Candidate(it, pg.tlsPort, "direct") })).distinctBy { it.host })
@@ -252,7 +279,7 @@ class LinkCore(val context: Context) {
             // no Wi-Fi at all the SIM phone's hotspot is the better link.
             // Not in the first seconds: the SIM phone is often just changing networks, and looking for
             // a Wi-Fi Direct group keeps the radio busy.
-            if (ua == null && searchedMs > 20_000 && prefs.directLink && inGroup == null && discovery.onWifi() && !discovery.onBluetooth()
+            if (ua == null && searchedMs > 10_000 && prefs.directLink && !prefs.vpnOnly && inGroup == null && discovery.onWifi() && !discovery.onBluetooth()
                 && System.currentTimeMillis() >= directNext) {
                 _status.value = LinkStatus(LinkState.SEARCHING, detail = context.getString(R.string.link_direct))
                 val tried = answering.map { it.host }
@@ -273,15 +300,64 @@ class LinkCore(val context: Context) {
                 directNext = System.currentTimeMillis() + directPause
                 directPause = minOf(directPause * 2, 5 * 60_000L)
             }
+            // On a Wi-Fi where the SIM phone isn't: Bluetooth, once Wi-Fi Direct had its chance.
+            if (ua == null && (searchedMs > 40_000 || !prefs.directLink) && discovery.onWifi() && tryBluetooth(pg)) { searchingSince = 0; continue }
             // Quick retries at first (a restart or a network change), then calmer.
             if (ua == null) waitKick(if (searchedMs < 60_000) 3_000 else 15_000)
         }
+    }
+
+    /** Connects over Bluetooth when it is set up and the SIM phone is near. Tries less often while it isn't. */
+    private suspend fun tryBluetooth(pg: PairedGateway): Boolean {
+        if (BuildConfig.PLAY || !prefs.btLink || prefs.vpnOnly || System.currentTimeMillis() < btNext || !bt.usable(prefs.btAddr)) return false
+        _status.value = LinkStatus(LinkState.SEARCHING, detail = context.getString(R.string.link_looking))
+        val m = kotlinx.coroutines.withContext(Dispatchers.IO) { bt.connect(prefs.btAddr, setOf(pg.tlsPort, LinkMux.SPEED_PORT)) { kick() } }
+        if (m != null) {
+            val u = newUa(LinkMux.HOST, pg.tlsPort, pg, m)
+            if (awaitReady(u, 10_000)) {
+                ua = u
+                curHost = LinkMux.HOST
+                btPause = 10_000L
+                control.onConnected()
+                scope.launch(Dispatchers.IO) { sendDueScheduled() }
+                Log.i("connected to SIM phone over Bluetooth")
+                publishConnected(u)
+                return true
+            }
+            Log.i("no SIM phone over Bluetooth: ${u.status.detail}")
+            Thread { u.stop(500); bt.close() }.start()
+        }
+        btNext = System.currentTimeMillis() + btPause
+        btPause = minOf(btPause * 2, 5 * 60_000L)
+        return false
+    }
+
+    /** While on Wi-Fi Direct: does the SIM phone answer on the normal network again (not through a VPN)? */
+    private suspend fun onSameWifi(pg: PairedGateway): Boolean {
+        if (!discovery.onWifi()) return false
+        val found = reachable(discovery.candidates(pg.id, pg.tlsPort, prefs.lanHost.ifEmpty { null })
+            .filter { !DirectLinkKeys.isDirectAddress(it.host) && it.host != prefs.remoteHost }).firstOrNull() ?: return false
+        prefs.lastHost = found.host   // the search starts there
+        return true
+    }
+
+    /** While on Bluetooth: is the SIM phone reachable over Wi-Fi again, or over Wi-Fi Direct? */
+    private suspend fun betterThanBt(pg: PairedGateway): Boolean {
+        if (!discovery.onWifi()) return false
+        if (onSameWifi(pg)) return true
+        if (reachable(discovery.candidates(pg.id, pg.tlsPort, prefs.lastHost, prefs.remoteHost)).isNotEmpty()) return true
+        if (!prefs.directLink || System.currentTimeMillis() < directNext) return false
+        val host = direct.join(pg)
+        directNext = System.currentTimeMillis() + directPause
+        directPause = minOf(directPause * 2, 5 * 60_000L)
+        return host != null
     }
 
     private fun publishConnected(u: SipUserAgent, hotspot: Boolean? = null) {
         val host = curHost ?: prefs.lastHost
         val onHotspot = hotspot ?: (host != null && host == discovery.wifiGateway())
         val network = when {
+            LinkMux.isMuxHost(host) -> "Bluetooth"
             DirectLinkKeys.isDirectAddress(host) -> "Wi-Fi Direct"
             discovery.isVpnAddress(u.tlsClientLocalAddress) -> "VPN"
             discovery.onBluetooth() -> "Bluetooth"
@@ -306,14 +382,14 @@ class LinkCore(val context: Context) {
         return ok
     }
 
-    private fun newUa(host: String, port: Int, pg: PairedGateway): SipUserAgent = SipUserAgent(
+    private fun newUa(host: String, port: Int, pg: PairedGateway, mux: LinkMux? = null): SipUserAgent = SipUserAgent(
         SipConfig(
             account = SipAccount(server = host, port = port, username = prefs.user, password = pg.password,
                 domain = host, displayName = "Phone"),
             localPort = 0,
             // Over TLS the CRLF keep-alive notices a dead link, so registration can be lazy (battery).
             registerExpiresSec = 600,
-            keepAliveSec = 120,
+            keepAliveSec = 60,
             userAgent = "SimBridge/2.0",
             rtpTimeoutMs = 20_000,
             ringTimeoutMs = 90_000,
@@ -321,7 +397,10 @@ class LinkCore(val context: Context) {
             tls = TlsSettings(TlsPinning.clientContext(pg.fingerprint), 0),
             srtp = SrtpMode.REQUIRED,
             // HD voice first (16 kHz linear PCM); G.711 if the gateway has it turned off.
-            codecs = listOf(AudioCodec.L16_16K, AudioCodec.PCMU),
+            // Over Bluetooth the same HD sound in half the data, or it stutters.
+            codecs = listOf(if (mux != null) AudioCodec.PCMU_16K else AudioCodec.L16_16K, AudioCodec.PCMU),
+            rtpPortRange = if (mux != null) LinkMux.CLIENT_RTP else 10000..20000,
+            onMedia = mux?.let { it::media },
         ),
         sipLog,
     ).apply {
@@ -339,7 +418,9 @@ class LinkCore(val context: Context) {
     private fun dropUa() {
         val u = ua ?: return
         ua = null
-        Thread { u.stop(1000) }.start()
+        val m = if (onBt) bt.mux else null
+        curHost = null
+        Thread { u.stop(1000); m?.close() }.start()
     }
 
     private fun watchNetwork() {

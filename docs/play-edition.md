@@ -13,9 +13,21 @@ phones and nothing else, so that it fits Google Play's rules. The GitHub edition
 | Ad blocking, downloads and torrents, proxy | yes | no |
 | Remote screen, remote switches, hotspot control, find my phone, USSD | yes | no |
 | Call recording, voicemail, call translation | yes | no |
-| Forwarding texts to other services, text commands, texts in a browser, photo backup | yes | no |
+| Forwarding texts to other services, text commands, texts in a browser | yes | no |
 | Android's own SMS and call log on the main phone | yes | not touched |
+| App lock, hide the screen, auto-delete, wipe PIN, encrypted texts, VPN only | yes | yes |
+| Private mode, wipe by text | yes | no (it has none of the services private mode turns off) |
 
+## Source code
+
+Both apps are free software under the GPL, version 2 or later. The complete source of each version is this
+repository at the tag of the same name: `git clone -b v<version> https://github.com/ttabouch12/simbridge`.
+Licenses of the parts it uses: [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
+
+## For developers
+
+- The apps' links open this page and not the start page of the repository, which has donation links: Google
+  Play doesn't allow links to payments outside its own system.
 - App IDs end in `.play`, so both editions can be installed side by side. They can't update each other.
 - Code behind `if (!BuildConfig.PLAY)` is removed by R8 in release builds; its libraries, assets and
   permissions are only added to the other flavors. Look at the finished file, not only at the source,

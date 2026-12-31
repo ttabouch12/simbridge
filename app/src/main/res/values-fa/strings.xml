@@ -331,4 +331,27 @@
     <string name="sg_batt_btn">تنظیمات باتری</string>
     <string name="privacy_policy">سیاست حفظ حریم خصوصی</string>
     <string name="source_licenses">کد منبع و مجوزها</string>
+    <string name="lock_card">قفل برنامه</string>
+    <string name="lock_switch">قفل SimBridge</string>
+    <string name="lock_after">زمان قفل شدن</string>
+    <string name="lock_now">همین حالا</string>
+    <string name="lock_1m">بعد از ۱ دقیقه</string>
+    <string name="lock_30m">بعد از ۳۰ دقیقه</string>
+    <string name="lock_title">SimBridge قفل است</string>
+    <string name="lock_unlock">باز کردن قفل</string>
+    <string name="lock_use_pin">استفاده از PIN</string>
+    <string name="lock_use_finger">استفاده از اثر انگشت</string>
+    <string name="lock_pin">PIN SimBridge</string>
+    <string name="lock_wrong">PIN نادرست</string>
+    <string name="lock_wait">تعداد تلاش‌های ناموفق زیاد بود. %1$d ثانیه صبر کنید.</string>
+    <string name="lock_add_pin">تنظیم PIN SimBridge</string>
+    <string name="lock_change_pin">تغییر PIN</string>
+    <string name="lock_pin_text">یک PIN فقط برای SimBridge. اثر انگشت همچنان کار می‌کند. اگر PIN را فراموش کنید و اثر انگشت هم نداشته باشید، تنها راه بازگشت پاک کردن داده‌های برنامه و جفت‌سازی مجدد است.</string>
+    <string name="lock_new_pin">PIN جدید (حداقل %1$d رقم)</string>
+    <string name="lock_again">دوباره وارد کنید</string>
+    <string name="lock_differ">این دو PIN با هم متفاوت هستند</string>
+    <string name="lock_same">PIN باز کردن قفل و PIN پاک‌سازی باید متفاوت باشند</string>
+    <string name="remove">برداشتن</string>
+    <string name="gw_lock_sub">اثر انگشت یا پین برای این برنامه</string>
+    <string name="gw_lock_text">قبل از باز شدن این صفحه‌ها، اثر انگشت یا پین خواسته می‌شود. تماس‌ها و پیامک‌ها مثل قبل ادامه دارند.</string>
 </resources>

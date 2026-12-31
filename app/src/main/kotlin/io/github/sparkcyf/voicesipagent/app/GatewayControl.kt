@@ -12,6 +12,7 @@ import android.net.wifi.WifiManager
 import android.os.Handler
 import io.github.sparkcyf.voicesipagent.sip.GatewayAlertKind
 import io.github.sparkcyf.voicesipagent.sip.DirectLinkKeys
+import io.github.sparkcyf.voicesipagent.sip.LinkMux
 import android.os.Looper
 import android.os.SystemClock
 import android.os.VibrationEffect
@@ -82,7 +83,14 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
                         .put("more", items.size >= limit).put("items", JSONArray(part)), from)
                 }
             }
-            "status" -> send(status(), from)
+            "status" -> { if (o.has("mhz")) mainMhz = o.optInt("mhz"); send(status(), from) }
+            // Private mode and the wipe PIN, set on a main phone.
+            "privacy" -> rt.worker {
+                val was = Privacy.on(app)
+                send(Privacy.set(app, o), from)
+                if (was != Privacy.on(app)) { SmsForward.syncLocked(app); pingMs = null; rt.privateChanged() }
+            }
+            "wipe" -> Privacy.wipe(app, this)
             // A main phone read a conversation: tell every main phone, so the others drop its notification.
             "read" -> send(JSONObject().put("op", "read").put("key", o.optString("key").take(200)))
             "audit" -> send(JSONObject().put("op", "audit").put("list", Audit.recent(app)), from)
@@ -124,7 +132,6 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
             }
             "tether-offload" -> rt.worker { privileged("tether-offload", if (o.optBoolean("on")) "on" else "off"); send(status(), from) }
             // This phone's own internet speed (for comparing with the main phone's, through the hotspot).
-            "speed-net" -> rt.worker { send(JSONObject().put("op", "speed-net").put("mbps", ownDownloadMbps()), from) }
             "smart-net" -> { prefs.edit().putBoolean("smart_net", o.optBoolean("on")).apply(); smartNetApplied = null; smartNet(); send(status(), from) }
             "smart-hotspot" -> { prefs.edit().putBoolean("smart_hotspot", o.optBoolean("on")).apply(); send(status(), from) }
             "night" -> {
@@ -177,15 +184,6 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
                 GatewayUpdater.setBeta(app, o.optBoolean("beta"))
                 send(status(), from)
                 if (o.optBoolean("beta")) updateNow()
-            }
-            // A main phone starts a photo / file backup to this phone (Wi-Fi, charging).
-            "backup-start" -> rt.worker {
-                // Writing into shared storage needs "all files access"; Shizuku grants it.
-                if (!android.os.Environment.isExternalStorageManager()) privilegedRaw("all-files", "")
-                val token = java.util.UUID.randomUUID().toString().replace("-", "")
-                val ok = runCatching { BackupServer.start(app, token, o.optString("device")) }.isSuccess
-                send(JSONObject().put("op", "backup-ready").put("ok", ok && android.os.Environment.isExternalStorageManager())
-                    .put("port", BackupServer.PORT).put("token", token).put("roots", BackupServer.roots(app)), from)
             }
             "data-detail" -> send(dataDetail(), from)
             "adblock-state" -> rt.worker { send(adblockState(), from) }
@@ -263,6 +261,10 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
 
     /** A reply (best effort), to the phone that asked when [to] is known. */
     fun send(o: JSONObject, to: java.net.InetSocketAddress? = null): Boolean = rt.sipAgent?.sendControl(o.toString(), to) == true
+
+    /** Tells every main phone to erase itself; [done] says if all of them confirmed. False when none is connected. */
+    fun sendWipe(done: (Boolean) -> Unit): Boolean =
+        rt.sipAgent?.sendControl(JSONObject().put("op", "wipe").toString()) { code -> done(code in 200..299) } == true
 
     /**
      * An event that must not be lost: sent now if a phone confirms it (2xx), otherwise kept and
@@ -599,7 +601,7 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
                 hotspotOffByHand = !on
                 if (on) startHotspot(from) else { reportPrivileged(action, wifiSwitch.hotspotOff()); send(status(), from) }
             }
-            "bt-backup" -> { prefs.edit().putBoolean("bt_backup", on).apply(); privileged("bt-tether", if (on) "on" else "off") }
+            "bt-backup" -> { prefs.edit().putBoolean("bt_backup", on).apply(); btLink() }
             "wifi-direct" -> { prefs.edit().putBoolean("wifi_direct", on).apply(); directTick() }
             // Opens a settings page on the SIM phone for the person standing next to it.
             "open-security" -> privileged("open-page", "security")
@@ -821,11 +823,8 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
         if (i.networkId == -1 && i.rssi <= -127) return null
         JSONObject().put("ssid", i.ssid.trim('"')).put("freq", i.frequency).put("rssi", i.rssi)
             .put("tx", i.txLinkSpeedMbps).put("rx", i.rxLinkSpeedMbps)
+            .put("ip", i.ipAddress.let { a -> if (a == 0) "" else "${a and 255}.${a shr 8 and 255}.${a shr 16 and 255}.${a shr 24 and 255}" })
     }.getOrNull()
-
-    /** This phone's own download speed to the nearest fast.com (Netflix) servers. */
-    private fun ownDownloadMbps(): Double =
-        io.github.sparkcyf.voicesipagent.voice.FastSpeed.run(upload = false, seconds = 6).downMbps ?: 0.0
 
     private var noClientsSince = 0L
     private var nightApplied = false
@@ -838,6 +837,7 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
 
     /** Pings 1.1.1.1, then 8.8.8.8, then tries a TCP connection to Google, at most every 20 s. */
     @Synchronized fun checkInternet(): Int? {
+        if (Privacy.on(app)) return null
         if (System.currentTimeMillis() - pingAt < 20_000) return pingMs
         pingAt = System.currentTimeMillis()
         fun ping(host: String): Int? = runCatching {
@@ -856,7 +856,6 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
     }
 
     /** Every minute: hotspot only when needed, night mode, the monthly data limit. */
-    private var btApplied = false
     private var aloneSince = 0L
     private var lastPlaceScan = 0L
 
@@ -893,18 +892,15 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
         runCatching { checkRisks() }
         runCatching { smartNet() }
         runCatching { rejoinPlace() }.onFailure { AppLog.w("rejoin place: ${it.message}") }
-        // Bluetooth backup link: turned back on after a restart of the gateway.
-        if (!btApplied && prefs.getBoolean("bt_backup", false) && rt.shizuku.service != null) {
-            btApplied = true
-            privileged("bt-tether", "on")
-        }
+        btLink()
         // Once a day: install a newer SimBridge Gateway from GitHub by itself.
         GatewayUpdater.check(app, force = false, privileged = { a, x -> rt.shizuku.service?.let { privilegedRaw(a, x) } }) { rt.alerts.post(GatewayAlertKind.UPDATE, it) }
         BatteryInfo.read(app)?.let { BatteryMeter.sample(app, it.charging) }
         checkInternet()
         // Smart hotspot: off when the main phones reach us some other way and nobody uses it.
         if (prefs.getBoolean("smart_hotspot", false) && hotspotOn()) {
-            val phones = rt.sipAgent?.phoneAddresses.orEmpty()
+            // A phone on Bluetooth still needs the hotspot for its internet.
+            val phones = rt.sipAgent?.phoneAddresses.orEmpty().filterNot(LinkMux::isMuxHost)
             val viaOther = phones.isNotEmpty() && phones.none { it.startsWith("10.") }
             val clients = hotspotClients().length()
             if (viaOther && clients == 0) {
@@ -1012,6 +1008,22 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
     private var directBackoff = 3 * 60_000L
     private var directFromHotspot = false
     private var directAloneSince = 0L
+    private var directTries = 0
+    /** The channel of the main phone's own Wi-Fi, as it last told us. */
+    private var mainMhz: Int
+        get() = prefs.getInt("main_mhz", 0)
+        set(v) { if (v != mainMhz) prefs.edit().putInt("main_mhz", v).apply() }
+
+    /**
+     * The channel to open the group on: the main phone's, when it is a 5 GHz one that needs no radar
+     * check and this phone isn't on a Wi-Fi itself. Every second try leaves the choice to Android.
+     */
+    private fun directMhz(): Int {
+        @Suppress("DEPRECATION") val i = app.getSystemService(WifiManager::class.java).connectionInfo
+        val onWifi = i != null && i.frequency > 0 && i.rssi > -127
+        val m = mainMhz
+        return if (!onWifi && directTries++ % 2 == 0 && (m in 5170..5250 || m in 5735..5835)) m else 0
+    }
     @Volatile private var directStarting = 0L
 
     private fun directEnabled() = prefs.getBoolean("wifi_direct", true)
@@ -1037,7 +1049,9 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
     private fun directDecide() {
         val now = System.currentTimeMillis()
         val ours = directOurs()
-        val phones = rt.sipAgent?.phoneAddresses.orEmpty()
+        // Phones on the slow Bluetooth link are offered this faster one too.
+        val here = rt.sipAgent?.phonesByName.orEmpty().filterNot { LinkMux.isMuxHost(it.second) }
+        val phones = here.map { it.second }
         val viaDirect = phones.any { DirectLinkKeys.isDirectAddress(it) }
         if (viaDirect || (ours && direct.clients > 0)) directUsedAt = now
         val pw = rt.settings.registrarPassword
@@ -1048,13 +1062,13 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
         }
         // Phones that registered in the last 3 days count as expected: one missing is enough
         // to offer the link (a tablet on the LAN must not hide a main phone that is elsewhere).
-        val names = rt.sipAgent?.phoneNames.orEmpty()
+        val names = here.map { it.first }
         val known = runCatching { JSONObject(prefs.getString("known_phones", "{}")!!) }.getOrDefault(JSONObject())
         names.forEach { known.put(it, now) }
         known.keys().asSequence().toList().forEach { if (now - known.optLong(it) > 3 * 86_400_000L) known.remove(it) }
         if (names.isNotEmpty()) prefs.edit().putString("known_phones", known.toString()).apply()
         val missing = known.keys().asSequence().any { it !in names }
-        if (viaDirect) { directAloneSince = 0; directNextTry = 0; directBackoff = 3 * 60_000L; directFromHotspot = false; directSince = 0; return }
+        if (viaDirect) { directTries = 0; directAloneSince = 0; directNextTry = 0; directBackoff = 3 * 60_000L; directFromHotspot = false; directSince = 0; return }
         if ((phones.isNotEmpty() && !missing) || rt.health.value.session != null) {
             directAloneSince = 0; directNextTry = 0; directBackoff = 3 * 60_000L
             // Reached another way: no need for the group after a minute.
@@ -1095,7 +1109,26 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
         directStarting = now
         directSince = now
         directNextTry = now + 40_000   // a failed start is retried, not every tick
-        direct.start(directName(), DirectLinkKeys.passphrase(pw, rt.pairing.gatewayId))
+        direct.start(directName(), DirectLinkKeys.passphrase(pw, rt.pairing.gatewayId), directMhz())
+    }
+
+    // ------------------------------------------------------------ Bluetooth link
+
+    private val bt by lazy { BtHost(app) { setOf(rt.pairing.tlsPort, SpeedServer.PORT) } }
+
+    /** Offers the Bluetooth link while it is turned on, and keeps Bluetooth itself on for it. */
+    fun btLink() {
+        if (BuildConfig.PLAY) return
+        if (!prefs.getBoolean("bt_backup", false)) { bt.stop(); return }
+        if (rt.shizuku.service != null) {
+            // Before 2.14 this used Android's Bluetooth tethering, which had to be connected by hand.
+            if (!prefs.getBoolean("bt_tether_dropped", false)) {
+                privilegedRaw("bt-tether", "off"); prefs.edit().putBoolean("bt_tether_dropped", true).apply()
+            }
+            if (!bt.enabled) privilegedRaw("bt-on", "")
+            privilegedRaw("grant-bluetooth", "")
+        }
+        bt.start(); bt.poke()
     }
 
     private fun loop() {

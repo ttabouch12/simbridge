@@ -1,5 +1,55 @@
 # Changelog
 
+## SimBridge 2.14.0-beta2
+
+**Privacy and security** (new page in the main app's settings; everything is off until you turn it on)
+- *App lock:* fingerprint or a SimBridge PIN, right away or after 1 or 30 minutes. Calls still ring and can
+  be answered. Notifications can hide who wrote and what. After 5 wrong PINs you wait, and changing the
+  phone's date doesn't skip it.
+- *App lock for the SIM phone:* SimBridge Gateway has the same lock (*Advanced > App lock*). Calls and texts
+  go on while it is locked.
+- *Encrypted texts:* saved texts and call transcripts are now always encrypted on the main phone. Your texts
+  are converted once, the first time you open this version. Going back to an older version shows an empty list.
+- *Hide the screen:* blocks screenshots, screen recording and the preview in the recent apps.
+- *Private mode:* one switch for both phones that turns off cloud translation, text forwarding, the iPhone
+  link, update checks, block list updates, the internet check and the map.
+- *Auto-delete:* texts, call transcripts and recordings older than a day, a week, a month or 3 months.
+  Starred texts stay.
+- *Wipe PIN:* typed on the lock screen, it erases SimBridge on both phones at once. It can also be sent as
+  a text to the SIM phone: `SB <wipe PIN> wipe`. It also works during the wait after wrong PINs.
+- *Erase after 10 wrong PINs:* off by default.
+- *Connect only through the VPN:* SimBridge never talks to the SIM phone directly over the Wi-Fi you are on.
+  The [remote access guide](docs/remote-access.md) now covers Headscale, NetBird and ZeroTier too.
+- The README now lists everything that can leave your phones, cloud translation included, and there is a
+  guide to [using SimBridge for privacy](docs/private-setup.md).
+
+**Bluetooth and Wi-Fi Direct, by themselves**
+- *Bluetooth backup is new and automatic.* Pair the two phones once and leave Bluetooth on. When there is no
+  Wi-Fi, SimBridge connects over Bluetooth in a few seconds and goes back when Wi-Fi returns. No more
+  "Internet access" switch in the Bluetooth settings. It carries calls (in HD), texts and controls, not
+  internet: Bluetooth only manages about 1 Mbit/s.
+- *Wi-Fi Direct* opens on the same channel as the main phone's Wi-Fi when it can, which cuts delay and makes it
+  faster. SimBridge now leaves it again when both phones are back on the same Wi-Fi.
+- *Hotspot only when needed* and Wi-Fi Direct work again after a device left the hotspot. It used to stay
+  listed as connected, so the hotspot never turned off.
+- With the screen on, the main phone notices within about 30 seconds that the SIM phone left the Wi-Fi. It
+  could take minutes before.
+- *Captions + voice* on a call without internet: the other person now hears your own voice, not silence.
+
+**Proof of origin**
+- GitHub now builds every release again from the source and compares it with the published APKs. Anyone can
+  [check this](docs/verify.md).
+
+**Contact**
+- *About* has a button to email the developer. The donation button is gone from the app.
+
+**Removed**
+- *Photo and file backup.* SimBridge Gateway no longer asks for access to all files. Copies you already have
+  stay in the "SimBridge Backup" folder on the SIM phone: move or delete them yourself, a wipe doesn't.
+- *Internet speed test* with fast.com. The speed test between the two phones stays.
+
+Update both apps: the SIM phone needs this version for private mode and the wipe PIN.
+
 ## SimBridge 2.14.0-beta1
 
 **First-time setup guide in both apps**

@@ -5,4 +5,6 @@
     <string name="sec_calls_sub">ساعت‌های سکوت، شماره‌های مسدود، صفحهٔ تماس</string>
     <string name="sec_messages_sub">قوانین، کشیدن‌ها، مدت نگهداری پیام‌ها</string>
     <string name="sec_backup_sub">پیام‌ها و تنظیمات</string>
+    <string name="sec_display_sub">پوسته</string>
+    <string name="sec_privacy_sub">قفل برنامه، حذف خودکار، پین پاک‌سازی</string>
 </resources>

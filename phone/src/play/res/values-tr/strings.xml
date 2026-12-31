@@ -5,4 +5,6 @@
     <string name="sec_calls_sub">Sessiz saatler, engelli numaralar, arama ekranı</string>
     <string name="sec_messages_sub">Kurallar, kaydırmalar, mesajları saklama süresi</string>
     <string name="sec_backup_sub">Mesajlar ve ayarlar</string>
+    <string name="sec_display_sub">Tema</string>
+    <string name="sec_privacy_sub">Uygulama kilidi, otomatik silme, silme PIN\'i</string>
 </resources>

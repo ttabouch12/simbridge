@@ -56,7 +56,7 @@ object SmsForward {
     /** A copy readable before the first unlock after a restart (for [lockedAlert]). */
     fun syncLocked(ctx: Context) = runCatching {
         ctx.createDeviceProtectedStorageContext().getSharedPreferences("sms_forward_de", Context.MODE_PRIVATE)
-            .edit().putString("config", config(ctx).toString()).apply()
+            .edit().putString("config", config(ctx).apply { if (Privacy.on(ctx)) put("on", false) }.toString()).apply()
     }
 
     /** Sent from [LockedBootReceiver]: the phone restarted and waits for its PIN. [de] = device-protected context. */
@@ -71,7 +71,7 @@ object SmsForward {
     /** Called for every received text. */
     fun onSms(ctx: Context, from: String?, body: String, sim: Int?) {
         val c = config(ctx)
-        if (!c.optBoolean("on")) return
+        if (!c.optBoolean("on") || Privacy.on(ctx)) return
         if (!matches(from.orEmpty(), c.optString("from")) || !matches(body, c.optString("contains"))) return
         val text = buildString {
             append("📩 ").append(from ?: "?")
@@ -90,7 +90,7 @@ object SmsForward {
     /** A call nobody answered on the main phone: forwarded when "calls" is on. */
     fun onMissedCall(ctx: Context, from: String?, sim: Int?) {
         val c = config(ctx)
-        if (!c.optBoolean("on") || !c.optBoolean("calls")) return
+        if (!c.optBoolean("on") || !c.optBoolean("calls") || Privacy.on(ctx)) return
         if (!matches(from.orEmpty(), c.optString("from"))) return
         val text = buildString {
             append("📞 Missed call from ").append(from?.takeIf { it.isNotBlank() } ?: "a hidden number")
@@ -130,6 +130,7 @@ object SmsForward {
     }
 
     private fun flush(ctx: Context) {
+        if (Privacy.on(ctx)) return
         val targets = config(ctx).optJSONArray("targets") ?: JSONArray()
         val byId = (0 until targets.length()).mapNotNull { targets.optJSONObject(it) }.associateBy { it.optString("id") }
         val q = synchronized(this) { readQ(ctx) }

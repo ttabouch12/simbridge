@@ -38,7 +38,10 @@ class RtpSession(
     private val frameSamples = params.codec.frameSamples
     private val samplesPerMs = params.codec.clockRate / 1000
     override val format: PcmFormat = PcmFormat(params.codec.clockRate)
-    private val jitter = JitterBuffer(frameSamples = frameSamples)
+    // A call to this phone itself runs over the Bluetooth link (LinkMux), which delivers audio in bursts:
+    // 140 ms of buffer instead of 60.
+    private val jitter = if (params.remote.address?.isLoopbackAddress == true) JitterBuffer(7, 16, frameSamples)
+        else JitterBuffer(frameSamples = frameSamples)
     private val sendBuf = ByteArray(12 + 2048 + SrtpContext.TAG_LEN)
     private val dtmfQueue = ConcurrentLinkedQueue<Pair<Char, Int>>()
     private var dtmfTx: DtmfTx? = null

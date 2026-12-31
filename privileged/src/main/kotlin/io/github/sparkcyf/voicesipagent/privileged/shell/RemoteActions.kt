@@ -44,11 +44,6 @@ internal object RemoteActions {
                 }
             }
         }
-        // Lets the gateway write backups into shared storage and the SD card.
-        "all-files" -> {
-            val r = ShellEnv.run("appops", "set", self, "MANAGE_EXTERNAL_STORAGE", "allow")
-            if (r.exit == 0) "ok" else "error: ${r.out.trim()}"
-        }
         "mobile-data" -> {
             val on = arg == "on"
             val r = ShellEnv.run("svc", "data", if (on) "enable" else "disable")
@@ -64,7 +59,10 @@ internal object RemoteActions {
             }
             r
         }
-        // Bluetooth tethering: a backup link to the main phone when Wi-Fi is down (slower, same features).
+        // The Bluetooth link needs Bluetooth on, also after the power saver turned it off.
+        "bt-on" -> ShellEnv.run("svc", "bluetooth", "enable").let { if (it.exit == 0) "ok" else "error: ${it.out.trim()}" }
+        "grant-bluetooth" -> { ShellEnv.run("pm", "grant", self, "android.permission.BLUETOOTH_CONNECT"); "granted" }
+        // Bluetooth tethering, used by versions before 2.14: now only turned off.
         "bt-tether" -> {
             val on = arg == "on"
             if (on) { ShellEnv.run("svc", "bluetooth", "enable"); Thread.sleep(1500) }
@@ -163,9 +161,19 @@ internal object RemoteActions {
         }
         "role-holder" -> ShellEnv.run("cmd", "role", "get-role-holders", "--user", "0", "android.app.role.SMS").out.trim()
         // Devices on the hotspot: the neighbour table of the soft-AP interfaces.
-        "hotspot-clients" -> ShellEnv.run("ip", "neigh", "show").out.lineSequence()
-            .filter { l -> AP_IFACES.any { " dev $it " in l } && ("REACHABLE" in l || "STALE" in l || "DELAY" in l) }
-            .joinToString("\n")
+        "hotspot-clients" -> {
+            val seen = ShellEnv.run("ip", "neigh", "show").out.lineSequence()
+                .filter { l -> AP_IFACES.any { " dev $it " in l } && ("REACHABLE" in l || "STALE" in l || "DELAY" in l || "PROBE" in l) }.toList()
+            // A device that left stays listed as STALE for good. Knock: it is gone from the list by the
+            // next look unless it answers (a sleeping phone still does, its Wi-Fi chip answers).
+            seen.filter { "STALE" in it }.take(8).forEach { l ->
+                val ip = l.substringBefore(' ')
+                if (':' in ip) ShellEnv.run("ping6", "-c", "1", "-W", "1", ip + "%" + l.substringAfter(" dev ").substringBefore(' '))
+                else ShellEnv.run("ping", "-c", "1", "-W", "1", ip)
+            }
+            // One line per device, by its IPv4 address when it has one.
+            seen.sortedBy { ':' in it.substringBefore(' ') }.distinctBy { it.substringAfter("lladdr ", it).substringBefore(' ') }.joinToString("\n")
+        }
         // arg "slot:mode", slot 0-based, mode 5g / 4g / 3g / 2g = highest generation allowed.
         "network-mode" -> {
             val (slot, mode) = arg.split(':', limit = 2).let { it[0].toInt() to it.getOrElse(1) { "" } }
@@ -209,7 +217,7 @@ internal object RemoteActions {
         "grant-extras" -> {
             ShellEnv.run("appops", "set", self, "GET_USAGE_STATS", "allow")
             for (p in listOf("android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION",
-                "android.permission.ACCESS_BACKGROUND_LOCATION", "android.permission.NEARBY_WIFI_DEVICES")) ShellEnv.run("pm", "grant", self, p)
+                "android.permission.ACCESS_BACKGROUND_LOCATION", "android.permission.NEARBY_WIFI_DEVICES", "android.permission.BLUETOOTH_CONNECT")) ShellEnv.run("pm", "grant", self, p)
             "granted"
         }
         else -> "error: unknown action"

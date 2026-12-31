@@ -23,7 +23,7 @@ object UpdateCheck {
 
     fun maybeCheck(ctx: Context, force: Boolean = false) {
         val core = LinkApp.core(ctx)
-        if (!core.prefs.updateCheck && !force) return
+        if (core.prefs.privateMode || (!core.prefs.updateCheck && !force)) return
         val p = ctx.getSharedPreferences("update", Context.MODE_PRIVATE)
         _latest.value = offer(ctx, p.getString("latest", null))
         if (!force && System.currentTimeMillis() - p.getLong("at", 0) < 86_400_000L) return

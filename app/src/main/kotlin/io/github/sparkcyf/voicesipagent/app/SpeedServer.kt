@@ -11,7 +11,7 @@ import java.net.ServerSocket
  * 'd' send data for [SECONDS] (download), 'u' count what arrives for [SECONDS] and report it.
  */
 object SpeedServer {
-    const val PORT = 5067
+    const val PORT = io.github.sparkcyf.voicesipagent.sip.LinkMux.SPEED_PORT
     private const val SECONDS = 5
     @Volatile private var server: ServerSocket? = null
     private val lan = io.github.sparkcyf.voicesipagent.sip.LanSourceFilter(io.github.sparkcyf.voicesipagent.sip.LanSourceFilter::notMobile)
@@ -26,11 +26,14 @@ object SpeedServer {
                     ss.close()
                     if (!lan(s.inetAddress)) return@use
                     s.soTimeout = 30_000; s.tcpNoDelay = true
+                    // Over Bluetooth, megabytes waiting in the send buffer would take a minute to arrive.
+                    val slow = io.github.sparkcyf.voicesipagent.sip.LinkMux.isMuxHost(s.inetAddress.hostAddress)
+                    if (slow) { s.sendBufferSize = 16 * 1024; s.soTimeout = 60_000 }
                     val inp = DataInputStream(s.getInputStream().buffered())
                     val out = DataOutputStream(s.getOutputStream())
                     val got = ByteArray(token.length).also { inp.readFully(it) }
                     if (!java.security.MessageDigest.isEqual(got, token.toByteArray())) return@use
-                    val buf = ByteArray(64 * 1024)
+                    val buf = ByteArray(if (slow) 4096 else 64 * 1024)
                     while (true) {
                         when (inp.read()) {
                             'p'.code -> { out.write('p'.code); out.flush() }

@@ -5,4 +5,6 @@
     <string name="sec_calls_sub">Quiet hours, blocked numbers, call screen</string>
     <string name="sec_messages_sub">Rules, swipes, how long to keep texts</string>
     <string name="sec_backup_sub">Texts and settings</string>
+    <string name="sec_display_sub">Theme</string>
+    <string name="sec_privacy_sub">App lock, auto-delete, wipe PIN</string>
 </resources>

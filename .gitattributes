@@ -1,0 +1,7 @@
+# Same line endings on every computer, so the files packed into the APK are the same too.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.jar binary
+*.so binary
+*.dll binary
+*.onnx binary

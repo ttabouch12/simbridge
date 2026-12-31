@@ -331,4 +331,27 @@
     <string name="sg_batt_btn">إعدادات البطارية</string>
     <string name="privacy_policy">سياسة الخصوصية</string>
     <string name="source_licenses">الشيفرة المصدرية والتراخيص</string>
+    <string name="lock_card">قفل التطبيق</string>
+    <string name="lock_switch">قفل SimBridge</string>
+    <string name="lock_after">وقت القفل</string>
+    <string name="lock_now">فوراً</string>
+    <string name="lock_1m">بعد دقيقة واحدة</string>
+    <string name="lock_30m">بعد 30 دقيقة</string>
+    <string name="lock_title">SimBridge مقفل</string>
+    <string name="lock_unlock">فتح القفل</string>
+    <string name="lock_use_pin">استخدام رمز PIN</string>
+    <string name="lock_use_finger">استخدام بصمة الإصبع</string>
+    <string name="lock_pin">رمز PIN الخاص بـ SimBridge</string>
+    <string name="lock_wrong">رمز PIN غير صحيح</string>
+    <string name="lock_wait">عدد محاولات رمز PIN غير الصحيح كبير جداً. انتظر %1$d ثانية.</string>
+    <string name="lock_add_pin">تعيين رمز PIN لـ SimBridge</string>
+    <string name="lock_change_pin">تغيير رمز PIN</string>
+    <string name="lock_pin_text">رمز PIN خاص بـ SimBridge فقط. تعمل بصمة الإصبع بشكل طبيعي. إذا نسيت رمز PIN ولم يكن لديك بصمة مسجلة، فإن الطريقة الوحيدة لاستعادة الوصول هي مسح بيانات التطبيق وإعادة الاقتران.</string>
+    <string name="lock_new_pin">رمز PIN جديد (على الأقل %1$d أرقام)</string>
+    <string name="lock_again">أعد كتابته</string>
+    <string name="lock_differ">رمزا PIN غير متطابقين</string>
+    <string name="lock_same">يجب أن يكون رمز فتح القفل ورمز مسح البيانات مختلفين</string>
+    <string name="remove">إزالة</string>
+    <string name="gw_lock_sub">بصمة الإصبع أو رمز PIN لهذا التطبيق</string>
+    <string name="gw_lock_text">يطلب بصمة الإصبع أو رمز PIN قبل فتح هذه الشاشات. المكالمات والرسائل تعمل كالمعتاد.</string>
 </resources>

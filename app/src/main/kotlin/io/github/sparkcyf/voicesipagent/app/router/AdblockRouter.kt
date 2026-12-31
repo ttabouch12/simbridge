@@ -95,7 +95,7 @@ object AdblockRouter {
             return
         }
         if (store.gravityUpdated == 0L || System.currentTimeMillis() - store.gravityUpdated > 7 * 86_400_000L) {
-            if (!gravityRunning) updateGravity()
+            if (!gravityRunning && !io.github.sparkcyf.voicesipagent.app.Privacy.on(app)) updateGravity()
         }
         if (tunnel == null || !TProxy.TProxyIsRunning()) {
             if (System.currentTimeMillis() >= nextTry) start()

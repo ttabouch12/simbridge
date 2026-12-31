@@ -26,7 +26,7 @@ private data class Seen(val tlsPort: Int, val id: String?, val at: Long, val ser
  *  2. On the SIM phone's hotspot the SIM phone *is* the Wi-Fi default gateway.
  *  3. The last address that worked.
  */
-class Discovery(private val context: Context, private val onChange: () -> Unit) {
+class Discovery(private val context: Context, private val allowed: () -> Boolean, private val onChange: () -> Unit) {
     private val nsd = context.getSystemService(NsdManager::class.java)
     private val cm = context.getSystemService(ConnectivityManager::class.java)
     private val executor = Executors.newSingleThreadExecutor()
@@ -35,7 +35,7 @@ class Discovery(private val context: Context, private val onChange: () -> Unit) 
     private var discovery: NsdManager.DiscoveryListener? = null
 
     @Synchronized fun start() {
-        if (discovery != null) return
+        if (discovery != null || !allowed()) return   // "VPN only": don't even ask the local network
         val l = object : NsdManager.DiscoveryListener {
             override fun onDiscoveryStarted(type: String) = Log.i("mDNS: looking for the SIM phone")
             override fun onDiscoveryStopped(type: String) = Unit

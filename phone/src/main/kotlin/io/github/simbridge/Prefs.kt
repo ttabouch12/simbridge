@@ -6,6 +6,7 @@ import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
 import io.github.sparkcyf.voicesipagent.sip.GatewayAlertKind
+import io.github.sparkcyf.voicesipagent.voice.PinGuard
 import java.security.KeyStore
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
@@ -98,32 +99,16 @@ class Prefs(context: Context) {
 
     /** Install new versions from GitHub by themselves (off in the F-Droid build). */
     var autoUpdate: Boolean
-        get() = p.getBoolean("auto_update", BuildConfig.UPDATE_CHECK_DEFAULT)
+        get() = !privateMode && p.getBoolean("auto_update", BuildConfig.UPDATE_CHECK_DEFAULT)
         set(v) = p.edit().putBoolean("auto_update", v).apply()
 
-    /** Photo / file backup to the SIM phone. */
-    var backupOn: Boolean
-        get() = p.getBoolean("backup_on", false)
-        set(v) = p.edit().putBoolean("backup_on", v).apply()
-
-    /** Backup: chosen folders (document tree URIs). */
-    var backupFolders: Set<String>
-        get() = p.getStringSet("backup_folders", null)?.toSet() ?: emptySet()
-        set(v) = p.edit().putStringSet("backup_folders", v).apply()
-
-    /** Backup: "internal" (the SIM phone's storage) or "sd" (its SD card). */
-    var backupTarget: String
-        get() = p.getString("backup_target", null) ?: "internal"
-        set(v) = p.edit().putString("backup_target", v).apply()
-
-    /** Backup: the "free up space?" question was answered (never ask again). */
-    var backupAsked: Boolean
-        get() = p.getBoolean("backup_asked", false)
-        set(v) = p.edit().putBoolean("backup_asked", v).apply()
-
-    var lastBackup: Long
-        get() = p.getLong("last_backup", 0)
-        set(v) = p.edit().putLong("last_backup", v).apply()
+    /** Photo backup was removed in 2.14: forgets its settings and returns the folders it could read. */
+    fun takeOldBackupFolders(): Set<String> {
+        val folders = p.getStringSet("backup_folders", null)?.toSet() ?: emptySet()
+        if (p.contains("backup_on") || folders.isNotEmpty())
+            p.edit().apply { listOf("backup_on", "backup_folders", "backup_target", "backup_asked", "last_backup").forEach(::remove) }.apply()
+        return folders
+    }
 
     /** Texts kept on this phone, in days (0 = all). Older ones stay on the SIM phone. */
     var keepMessagesDays: Int
@@ -227,6 +212,60 @@ class Prefs(context: Context) {
         get() = p.getBoolean("lock_controls", false)
         set(v) = p.edit().putBoolean("lock_controls", v).apply()
 
+    /** App lock: ask for the fingerprint or [lockPin] when SimBridge is opened (see [AppLock]). */
+    var appLock: Boolean
+        get() = p.getBoolean("app_lock", false)
+        set(v) = p.edit().putBoolean("app_lock", v).apply()
+    /** App lock: seconds in the background before it locks. */
+    var lockAfterSec: Int
+        get() = p.getInt("lock_after", 0)
+        set(v) = p.edit().putInt("lock_after", v).apply()
+    /** App lock: still show who wrote and what in notifications. */
+    var lockPreview: Boolean
+        get() = p.getBoolean("lock_preview", true)
+        set(v) = p.edit().putBoolean("lock_preview", v).apply()
+    /** Hashes ([io.github.sparkcyf.voicesipagent.voice.PinHash]) of SimBridge's own PIN and of the PIN that erases everything. */
+    var lockPin: String
+        get() = sealed("lock_pin")
+        set(v) = sealed("lock_pin", v)
+    var wipePin: String
+        get() = sealed("wipe_pin")
+        set(v) = sealed("wipe_pin", v)
+    /** The wipe PIN also works as a text to the SIM phone. */
+    var wipeByText: Boolean
+        get() = p.getBoolean("wipe_by_text", false)
+        set(v) = p.edit().putBoolean("wipe_by_text", v).apply()
+    /** The SIM phone hasn't confirmed the last change of the wipe PIN yet. */
+    var wipeUnsent: Boolean
+        get() = p.getBoolean("wipe_unsent", false)
+        set(v) = p.edit().putBoolean("wipe_unsent", v).apply()
+    /** Wrong PINs in a row and the wait they caused. */
+    var lockState: PinGuard.State
+        get() = PinGuard.State(p.getInt("lock_fails", 0), p.getLong("lock_wait", 0), p.getLong("lock_until", 0), p.getInt("lock_boot", 0))
+        set(v) {
+            if (v != lockState) p.edit().putInt("lock_fails", v.fails).putLong("lock_wait", v.ms).putLong("lock_until", v.until).putInt("lock_boot", v.boot).commit()
+        }
+    /** Ten wrong PINs in a row erase SimBridge on both phones. */
+    var eraseAfterWrong: Boolean
+        get() = p.getBoolean("erase_after_wrong", false)
+        set(v) = p.edit().putBoolean("erase_after_wrong", v).apply()
+    /** No screenshots, screen recording or preview in Recents. */
+    var hideScreen: Boolean
+        get() = p.getBoolean("hide_screen", false)
+        set(v) = p.edit().putBoolean("hide_screen", v).apply()
+    /** Texts, transcripts and recordings older than this many days are deleted (0 = never). */
+    var autoDeleteDays: Int
+        get() = p.getInt("auto_delete_days", 0)
+        set(v) = p.edit().putInt("auto_delete_days", v).apply()
+    /** Private mode: nothing is sent to an outside service. The settings it overrides keep their own values. */
+    var privateMode: Boolean
+        get() = p.getBoolean("private_mode", false)
+        set(v) = p.edit().putBoolean("private_mode", v).apply()
+    /** The SIM phone hasn't confirmed the last change of [privateMode] yet. */
+    var privateUnsent: Boolean
+        get() = p.getBoolean("private_unsent", false)
+        set(v) = p.edit().putBoolean("private_unsent", v).apply()
+
     /** Plain settings by key, for backups (strings, booleans and numbers only). */
     fun export(keys: List<String>): org.json.JSONObject = org.json.JSONObject().apply {
         keys.forEach { k -> p.all[k]?.let { v -> if (v is String || v is Boolean || v is Int || v is Long) put(k, v) } }
@@ -288,8 +327,25 @@ class Prefs(context: Context) {
 
     /** Check GitHub once a day for a newer release. */
     var updateCheck: Boolean
-        get() = p.getBoolean("update_check", BuildConfig.UPDATE_CHECK_DEFAULT)
+        get() = !privateMode && p.getBoolean("update_check", BuildConfig.UPDATE_CHECK_DEFAULT)
         set(v) = p.edit().putBoolean("update_check", v).apply()
+
+    /** The Bluetooth link: turned on, and the SIM phone's Bluetooth address, both as the SIM phone last said. */
+    var btLink: Boolean
+        get() = p.getBoolean("bt_link", false)
+        set(v) { if (v != btLink) p.edit().putBoolean("bt_link", v).apply() }
+    /** The SIM phone's address on its own Wi-Fi, as it last said: the way back from Bluetooth or Wi-Fi Direct. */
+    var lanHost: String
+        get() = p.getString("lan_host", "") ?: ""
+        set(v) { if (v != lanHost) p.edit().putString("lan_host", v).apply() }
+    var btAddr: String
+        get() = p.getString("bt_addr", "") ?: ""
+        set(v) { if (v != btAddr) p.edit().putString("bt_addr", v).apply() }
+
+    /** Connect to the SIM phone only through the VPN ([remoteHost]), never directly over a Wi-Fi network. */
+    var vpnOnly: Boolean
+        get() = p.getBoolean("vpn_only", false)
+        set(v) = p.edit().putBoolean("vpn_only", v).apply()
 
     /** Send contact names to the SIM phone so it can show who's calling. */
     var shareContacts: Boolean
@@ -319,7 +375,7 @@ class Prefs(context: Context) {
 
     /** Translation: never send call audio to the cloud (less accurate). */
     var translateOnDevice: Boolean
-        get() = p.getBoolean("translate_on_device", false)
+        get() = privateMode || p.getBoolean("translate_on_device", false)
         set(v) = p.edit().putBoolean("translate_on_device", v).apply()
 
     /** Translation: Groq key (speech recognition and the Groq engines), encrypted like the pairing secrets. */
@@ -344,7 +400,7 @@ class Prefs(context: Context) {
 
     /** Translation: engine for text translation. */
     var translateEngine: Engine
-        get() = runCatching { Engine.valueOf(p.getString("translate_engine", null) ?: "GROQ_20B") }.getOrDefault(Engine.GROQ_20B)
+        get() = if (privateMode) Engine.ON_DEVICE else runCatching { Engine.valueOf(p.getString("translate_engine", null) ?: "GROQ_20B") }.getOrDefault(Engine.GROQ_20B)
         set(v) = p.edit().putString("translate_engine", v.name).apply()
 
     /** Translation: model override for the engine (blank = the engine's default). */
@@ -378,7 +434,7 @@ class Prefs(context: Context) {
 
     /** Translation: who reads translations aloud (the phone's voice or Gemini voices). */
     var voiceEngine: VoiceEngine
-        get() = runCatching { VoiceEngine.valueOf(p.getString("voice_engine", null) ?: "SYSTEM") }.getOrDefault(VoiceEngine.SYSTEM)
+        get() = if (privateMode) VoiceEngine.SYSTEM else runCatching { VoiceEngine.valueOf(p.getString("voice_engine", null) ?: "SYSTEM") }.getOrDefault(VoiceEngine.SYSTEM)
         set(v) = p.edit().putString("voice_engine", v.name).apply()
 
     /** Translation: Gemini TTS model override (blank = the default). */
@@ -393,7 +449,7 @@ class Prefs(context: Context) {
 
     /** Translation: Gemini Live Translate, speech to speech in a voice like the speaker's (experimental). */
     var liveTranslate: Boolean
-        get() = p.getBoolean("live_translate", false)
+        get() = !privateMode && p.getBoolean("live_translate", false)
         set(v) = p.edit().putBoolean("live_translate", v).apply()
 
     /** Translation: floating translate button over the call screen. */

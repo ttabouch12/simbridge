@@ -179,7 +179,7 @@ fun SimPhoneScreen(core: LinkCore, tool: Tool? = null, onTool: (Tool?) -> Unit =
                 s?.dataToday?.let { stringResource(R.string.home_data_sub, bytes(it), bytes(s.dataMonth ?: 0)) }
                     ?: sims.joinToString(" · ") { "SIM ${it.slot} " + it.carrier.ifBlank { it.name } + " " + it.network }.ifBlank { null },
                 Tint.Blue, { onTool(Tool.NETWORK) }) },
-            { GroupRow(Icons.Filled.Speed, stringResource(R.string.speed_title), stringResource(R.string.home_speed_sub), Tint.Orange, { onTool(Tool.SPEED) }) },
+            { GroupRow(Icons.Filled.Speed, stringResource(R.string.speed_title), stringResource(R.string.speed_link), Tint.Orange, { onTool(Tool.SPEED) }) },
         ))
         Group(stringResource(R.string.home_phone), listOf(
             { GroupRow(Icons.Filled.BatteryChargingFull, stringResource(R.string.tool_battery),
@@ -350,7 +350,7 @@ fun SimPhoneScreen(core: LinkCore, tool: Tool? = null, onTool: (Tool?) -> Unit =
                 Spacer(Modifier.height(8.dp))
                 if (!l.ok) Text(stringResource(R.string.dash_locate_failed), color = MaterialTheme.colorScheme.error)
                 else {
-                    OsmMap(l.lat, l.lon, l.accuracy)
+                    if (!core.prefs.privateMode) OsmMap(l.lat, l.lon, l.accuracy)
                     Spacer(Modifier.height(6.dp))
                     Text("%.5f, %.5f  ±%.0f m".format(l.lat, l.lon, l.accuracy), style = MaterialTheme.typography.bodyLarge)
                     TextButton({

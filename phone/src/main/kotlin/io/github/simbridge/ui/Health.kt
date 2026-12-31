@@ -271,22 +271,6 @@ fun HotspotSmartCard(core: LinkCore, s: GatewayStatus?, online: Boolean) {
     Group(stringResource(R.string.smart_title), rows)
 }
 
-/** The SIM phone's own internet speed next to this phone's, to tell carrier throttling from Wi-Fi trouble. */
-@Composable
-fun SimSpeedCard(core: LinkCore, online: Boolean) {
-    val sim by core.control.simSpeed.collectAsState()
-    Section(Icons.Filled.Wifi, stringResource(R.string.simspeed_title), Tint.Blue) {
-        Muted(stringResource(R.string.simspeed_sub))
-        val v = sim
-        when {
-            v == null -> {}
-            v < 0 -> LinearProgressIndicator(Modifier.padding(vertical = 8.dp))
-            else -> Text("%.0f Mb/s".format(v), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(vertical = 8.dp))
-        }
-        Button({ core.control.measureSimSpeed() }, Modifier.fillMaxWidth(), enabled = online && v?.let { it >= 0 } != false) { Text(stringResource(R.string.speed_run)) }
-    }
-}
-
 /** Main phones connected to the SIM phone right now. */
 @Composable
 fun PhonesCard(s: GatewayStatus?) {
