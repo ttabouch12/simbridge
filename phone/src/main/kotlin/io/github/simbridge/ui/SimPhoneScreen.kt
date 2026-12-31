@@ -1,5 +1,11 @@
 package io.github.simbridge.ui
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.SwapVert
+import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.SignalCellularAlt
 import androidx.compose.material.icons.filled.WifiTethering
 import androidx.compose.material.icons.filled.BatterySaver
@@ -104,150 +110,138 @@ import io.github.simbridge.LinkState
 import io.github.simbridge.R
 import kotlinx.coroutines.delay
 
-/** The pages one level below the SIM phone home. */
+/** The pages of the SIM phone. Some are opened from the settings, where people look for them. */
 enum class Tool(val title: Int) {
-    USSD(R.string.dash_ussd), NETWORK(R.string.tool_mobile), HOTSPOT(R.string.tool_hotspot),
-    LOCATE(R.string.dash_locate), SPEED(R.string.speed_title), BATTERY(R.string.tool_battery), APPS(R.string.notif_title),
-    CALLS(R.string.tool_calls), CHECK(R.string.chk_title), ADBLOCK(R.string.ab_title),
-    DOWNLOADS(R.string.dl_title), FORWARD(R.string.fwd_title),
+    NETWORK(R.string.sim_cards_data), NETWORK_MORE(R.string.advanced), HOTSPOT(R.string.tool_hotspot), HOTSPOT_MORE(R.string.advanced),
+    BATTERY(R.string.tool_battery), MORE(R.string.more), LOCATE(R.string.dash_locate), ADBLOCK(R.string.ab_title), PIHOLE(R.string.ab_own_pihole),
+    DOWNLOADS(R.string.dl_title), CHECK(R.string.chk_title),
+    APPS(R.string.notif_title), CALLS(R.string.tool_calls), FORWARD(R.string.fwd_title);
+
+    /** The page that opens this one; null: a tab. */
+    val parent: Tool? get() = when (this) {
+        NETWORK_MORE -> NETWORK; HOTSPOT_MORE -> HOTSPOT; LOCATE, ADBLOCK, PIHOLE, DOWNLOADS -> MORE; else -> null
+    }
+    /** Belongs to the settings. */
+    val settings: Boolean get() = this == APPS || this == CALLS || this == FORWARD
 }
 
 /**
- * The SIM phone: its state at a glance, switches as tiles, and everything else one tap away.
- * With [tool] set, shows that page instead (opened from the home's lists).
+ * The SIM phone: its state in one card, four switches as tiles, and four rows for the rest.
+ * With [tool] set, shows that page instead.
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-fun SimPhoneScreen(core: LinkCore, tool: Tool? = null, onTool: (Tool?) -> Unit = {}, onRemote: () -> Unit = {}) {
+fun SimPhoneScreen(core: LinkCore, tool: Tool? = null, onTool: (Tool?) -> Unit = {}, onDial: (String) -> Unit = {}, onPair: () -> Unit = {}, onRemote: () -> Unit = {}) {
     val pending by core.control.pending.collectAsState()
     val ctx = LocalContext.current
-    val st by core.control.status.collectAsState()
+    val s by core.control.status.collectAsState()
     val link by core.status.collectAsState()
-    val ussd by core.control.ussd.collectAsState()
-    val apns by core.control.apns.collectAsState()
-    val loc by core.control.location.collectAsState()
     val online = link.state == LinkState.CONNECTED
-    var code by remember { mutableStateOf("") }
-    var ussdSim by remember { mutableStateOf<Int?>(null) }
-    var waitingUssd by remember { mutableStateOf(false) }
-    var locating by remember { mutableStateOf(false) }
     var confirm by remember { mutableStateOf<Pair<String, Boolean>?>(null) }
-    var addApn by remember { mutableStateOf(false) }
     val guard = rememberGuard(core)
-    LaunchedEffect(online) { while (online) { core.control.refresh(); delay(30_000) } }
-    LaunchedEffect(ussd) { if (ussd != null) waitingUssd = false }
-    LaunchedEffect(loc) { if (loc != null) locating = false }
-    val s = st
+    // Only what can cut this phone off is asked about first.
+    fun switch(action: String, on: Boolean, cuts: Boolean) { if (!on && cuts) confirm = action to false else guard { core.control.control(action, on) } }
 
-    if (tool == null) PageScaffold(stringResource(R.string.tab_sim_phone), onBack = null, actions = {
-        IconButton({ core.control.refresh() }, enabled = online) { Icon(Icons.Filled.Refresh, stringResource(R.string.refresh)) }
-    }) {
+    if (tool == null) PageScaffold(stringResource(R.string.tab_sim_phone), onBack = null, onRefresh = { refreshNow(core) }) {
         // Not set up yet: only the way in. A wall of dead switches explains nothing.
         var closed by remember { mutableIntStateOf(0) }
         val guide = remember(closed, link) { core.prefs.paired == null || core.prefs.setupOpen }
         if (guide) { SetupGuide(core) { core.prefs.setupOpen = false; closed++ }; return@PageScaffold }
         val moving by core.control.movingTo.collectAsState()
-        Hero(core, s, online, moving?.takeIf { !online }?.let { stringResource(R.string.home_switching, it) } ?: link.detail)
-        if (BuildConfig.PLAY) {
-            Group(null, listOf { GroupRow(Icons.Filled.HealthAndSafety, stringResource(R.string.chk_title), stringResource(R.string.chk_sub), Tint.Green, { onTool(Tool.CHECK) }) })
-            LinkHealth(core, s)
-            return@PageScaffold
-        }
-        GroupLabel(stringResource(R.string.home_controls))
+        StatusCard(core, s, link, moving?.takeIf { !online }, onPair) { onTool(Tool.CHECK) }
+        if (BuildConfig.PLAY) { LinkHealth(core, s); return@PageScaffold }
+        val data = pending["mobile-data"] as Boolean? ?: s?.dataOn == true
+        val hotspot = pending["hotspot"] as Boolean? ?: s?.hotspot == true
+        var ringing by remember { mutableStateOf(false) }
+        LaunchedEffect(ringing) { if (ringing) { delay(60_000); ringing = false } }
         TileGrid(listOf(
             { m -> Tile(Icons.AutoMirrored.Filled.ScreenShare, stringResource(R.string.home_remote), stringResource(R.string.home_remote_sub), false, m,
                 enabled = online) { guard(onRemote) } },
-            { m -> Tile(Icons.Filled.NotificationsActive, stringResource(R.string.dash_ring), stringResource(R.string.home_ring_sub), false, m,
-                busy = pending.containsKey("find"), enabled = online, onLongClick = { core.control.control("find", false) }) { core.control.control("find", true) } },
-            { m -> Tile(Icons.Filled.SignalCellularAlt, stringResource(R.string.dash_mobile_data), onOff(pending["mobile-data"] as Boolean? ?: s?.dataOn),
-                pending["mobile-data"] as Boolean? ?: s?.dataOn == true, m, busy = pending.containsKey("mobile-data"), enabled = online,
-                onLongClick = { onTool(Tool.NETWORK) }) { confirm = "mobile-data" to (s?.dataOn != true) } },
+            { m -> Tile(Icons.Filled.NotificationsActive, stringResource(R.string.dash_ring), stringResource(if (ringing) R.string.ring_stop else R.string.home_ring_sub), ringing, m,
+                busy = pending.containsKey("find"), enabled = online) { ringing = !ringing; core.control.control("find", ringing) } },
+            { m -> Tile(Icons.Filled.SwapVert, stringResource(R.string.dash_mobile_data), onOff(data), data, m, busy = pending.containsKey("mobile-data"), enabled = online,
+                onLongClick = { onTool(Tool.NETWORK) }) { switch("mobile-data", !data, cuts = true) } },
             { m -> Tile(Icons.Filled.WifiTethering, stringResource(R.string.hs_title),
-                if (s?.hotspot == true) stringResource(R.string.home_clients, s.clients.size) else onOff(false),
-                pending["hotspot"] as Boolean? ?: s?.hotspot == true, m, busy = pending.containsKey("hotspot"), enabled = online,
-                onLongClick = { onTool(Tool.HOTSPOT) }) { confirm = "hotspot" to (s?.hotspot != true) } },
-            { m -> Tile(Icons.Filled.BatterySaver, stringResource(R.string.home_saver), onOff(pending["power-saver"] as Boolean? ?: s?.powerSaver),
-                pending["power-saver"] as Boolean? ?: s?.powerSaver == true, m, busy = pending.containsKey("power-saver"), enabled = online,
-                onLongClick = { onTool(Tool.BATTERY) }) { val on = s?.powerSaver != true; guard { core.control.control("power-saver", on) } } },
-            { m -> Tile(Icons.Filled.HealthAndSafety, stringResource(R.string.chk_title), stringResource(R.string.chk_sub), false, m) { onTool(Tool.CHECK) } },
+                if (hotspot && (s?.clients?.size ?: 0) > 0) stringResource(R.string.home_clients, s!!.clients.size) else onOff(hotspot),
+                hotspot, m, busy = pending.containsKey("hotspot"), enabled = online,
+                onLongClick = { onTool(Tool.HOTSPOT) }) { switch("hotspot", !hotspot, cuts = core.onSimPhonesHotspot) } },
         ))
-        val sims = s?.sims.orEmpty()
-        Group(stringResource(R.string.set_connection), listOf(
-            { GroupRow(Icons.Filled.Wifi, stringResource(R.string.tool_hotspot),
-                (if (online) stringResource(R.string.dash_connected) + " · " + (link.network ?: "Wi-Fi") else null) ?: stringResource(R.string.places_title), Tint.Teal, { onTool(Tool.HOTSPOT) }) },
-            { GroupRow(Icons.Filled.SimCard, stringResource(R.string.tool_mobile),
-                s?.dataToday?.let { stringResource(R.string.home_data_sub, bytes(it), bytes(s.dataMonth ?: 0)) }
-                    ?: sims.joinToString(" · ") { core.sims.label(it.slot) + " " + it.network }.ifBlank { null },
-                Tint.Blue, { onTool(Tool.NETWORK) }) },
-            { GroupRow(Icons.Filled.Speed, stringResource(R.string.speed_title), stringResource(R.string.speed_link), Tint.Orange, { onTool(Tool.SPEED) }) },
+        VSpace(0.dp)
+        Group(null, listOf(
+            { GroupRow(Icons.Filled.WifiTethering, stringResource(R.string.tool_hotspot), when {
+                    s?.smartHotspot == true -> stringResource(R.string.smart_on)
+                    core.prefs.placesAuto && core.prefs.places.isNotEmpty() -> stringResource(R.string.places_title)
+                    else -> stringResource(R.string.hs_row_sub)
+                }, Tint.Blue, { onTool(Tool.HOTSPOT) }) },
+            { GroupRow(Icons.Filled.SimCard, stringResource(R.string.sim_cards_data), s?.dataMonth?.let { stringResource(R.string.data_month, bytes(it)) }
+                    ?: s?.sims?.joinToString(" · ") { core.sims.label(it.slot) }?.ifBlank { null }, Tint.Green, { onTool(Tool.NETWORK) }) },
+            { GroupRow(Icons.Filled.BatteryChargingFull, stringResource(R.string.tool_battery), when {
+                    s?.powerSaver == true -> stringResource(R.string.home_saver) + " · " + onOff(true)
+                    s?.night?.on == true -> stringResource(R.string.night_title) + " · " + hm(s!!.night.start) + "–" + hm(s!!.night.end)
+                    else -> stringResource(R.string.battery_row_sub)
+                }, Tint.Teal, { onTool(Tool.BATTERY) }) },
+            { GroupRow(Icons.Filled.MoreHoriz, stringResource(R.string.more), stringResource(R.string.more_sub), Tint.Purple, { onTool(Tool.MORE) }) },
         ))
-        Group(stringResource(R.string.home_phone), listOf(
-            { GroupRow(Icons.Filled.BatteryChargingFull, stringResource(R.string.tool_battery),
-                s?.chargeLimit?.let { if (it == "off") null else stringResource(R.string.home_limit, it) } ?: stringResource(R.string.night_title), Tint.Green, { onTool(Tool.BATTERY) }) },
-            { GroupRow(Icons.Filled.Notifications, stringResource(R.string.notif_title), stringResource(R.string.notif_sub), Tint.Purple, { onTool(Tool.APPS) }) },
-            { GroupRow(Icons.Filled.LocationOn, stringResource(R.string.dash_locate), stringResource(R.string.dash_locate_sub), Tint.Red, { onTool(Tool.LOCATE) }, enabled = online) },
-        ))
-        Group(stringResource(R.string.home_tools), listOf(
-            { GroupRow(Icons.Filled.Dialpad, stringResource(R.string.dash_ussd), stringResource(R.string.home_ussd_sub), Tint.Teal, { onTool(Tool.USSD) }, enabled = online) },
-            { GroupRow(Icons.Filled.Shield, stringResource(R.string.ab_title), stringResource(R.string.abd_row_sub), Tint.Red, { onTool(Tool.ADBLOCK) }) },
-            { GroupRow(Icons.Filled.Download, stringResource(R.string.dl_title), stringResource(R.string.dl_row_sub), Tint.Blue, { onTool(Tool.DOWNLOADS) }) },
-            { GroupRow(Icons.AutoMirrored.Filled.Forward, stringResource(R.string.fwd_title), stringResource(R.string.fwd_row_sub), Tint.Green, { onTool(Tool.FORWARD) }) },
-        ))
-    } else PageScaffold(stringResource(tool.title), onBack = { onTool(null) }, scroll = tool != Tool.SPEED && tool != Tool.ADBLOCK && tool != Tool.DOWNLOADS) {
-        if (BuildConfig.PLAY) DiagnosticsPage(core, s, online, onTool)
+    } else PageScaffold(stringResource(tool.title), onBack = { onTool(null) }, scroll = tool != Tool.ADBLOCK && tool != Tool.DOWNLOADS,
+        onRefresh = if (tool == Tool.CHECK) ({ refreshNow(core) }) else null) {
+        if (BuildConfig.PLAY) DiagnosticsPage(core, s, online)
         else when (tool) {
-            Tool.USSD -> {
-        Section(Icons.Filled.Dialpad, null, Tint.Teal) {
-            Muted(stringResource(R.string.dash_ussd_sub))
-            Spacer(Modifier.height(8.dp))
-            if ((s?.sims?.size ?: 0) > 1) ChipRow {
-                s!!.sims.forEach { sim -> FilterChip(ussdSim == sim.slot, { ussdSim = if (ussdSim == sim.slot) null else sim.slot },
-                    label = { Text(core.sims.label(sim.slot)) }) }
-            }
-            // The network's answer first, like the phone's own USSD dialog; menus can be answered.
-            val inMenu = ussd?.session == true
-            ussd?.let { r ->
-                androidx.compose.material3.Card(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-                    Text(r.text, Modifier.padding(14.dp), style = MaterialTheme.typography.bodyLarge,
-                        color = if (r.ok) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error)
-                }
-            }
-            // Own dial pad: no system keyboard covering the field, and always the phone layout.
-            Text(code.ifEmpty { if (inMenu) "1" else "*100#" }, style = MaterialTheme.typography.headlineMedium,
-                color = if (code.isEmpty()) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-            DialPad({ if (code.length < 40) code += it }, { code = code.dropLast(1) }, { code = "" })
-            Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (inMenu) OutlinedButton({ core.control.ussdCancel(); code = "" }, Modifier.weight(1f)) { Text(stringResource(R.string.cancel)) }
-                Button({
-                    val c = code
-                    guard { waitingUssd = if (inMenu) core.control.ussdReply(c) else core.control.ussd(c, ussdSim) }
-                    code = ""
-                }, enabled = online && !waitingUssd && (if (inMenu) code.isNotEmpty() else code.endsWith("#")),
-                    modifier = Modifier.weight(1f)) { Text(stringResource(if (inMenu) R.string.ussd_reply else R.string.send)) }
-            }
-            if (waitingUssd) { Spacer(Modifier.height(8.dp)); LinearProgressIndicator(Modifier.fillMaxWidth()) }
-        }            }
-            Tool.NETWORK -> {
-        Section(Icons.Filled.SimCard, stringResource(R.string.dash_sims), Tint.Blue) {
-            val names by core.sims.all.collectAsState()
-            if (s == null) Muted(stringResource(R.string.dash_waiting))
-            else if (s.sims.isEmpty()) Muted(stringResource(R.string.dash_no_sim))
-            else s.sims.forEachIndexed { i, sim ->
-                if (i > 0) Spacer(Modifier.height(12.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
+            Tool.NETWORK -> NetworkPage(core, s, online, pending) { onTool(Tool.NETWORK_MORE) }
+            Tool.NETWORK_MORE -> ApnPage(core, online)
+            Tool.HOTSPOT -> HotspotPage(core, s, online) { onTool(Tool.HOTSPOT_MORE) }
+            Tool.HOTSPOT_MORE -> HotspotMore(core, s, online, guard)
+            Tool.BATTERY -> BatteryPage(core, s, online, pending, guard)
+            Tool.MORE -> Group(null, listOf(
+                { GroupRow(Icons.Filled.LocationOn, stringResource(R.string.dash_locate), stringResource(R.string.dash_locate_sub), Tint.Blue, { onTool(Tool.LOCATE) }) },
+                { GroupRow(Icons.Filled.Dialpad, stringResource(R.string.dash_ussd), stringResource(R.string.home_ussd_sub), Tint.Green, { onDial("*") }) },
+                { GroupRow(Icons.Filled.Download, stringResource(R.string.dl_title), stringResource(R.string.dl_row_sub), Tint.Teal, { onTool(Tool.DOWNLOADS) }) },
+                { GroupRow(Icons.Filled.Shield, stringResource(R.string.ab_title), stringResource(R.string.abd_row_sub), Tint.Amber, { onTool(Tool.ADBLOCK) }) },
+                { GroupRow(Icons.Filled.Shield, stringResource(R.string.ab_own_pihole), core.prefs.piholeUrl.ifBlank { null }, Tint.Amber, { onTool(Tool.PIHOLE) }) },
+            ))
+            Tool.LOCATE -> LocatePage(core, online)
+            Tool.ADBLOCK -> AdblockScreen(core)
+            Tool.PIHOLE -> PiholeCard(core.prefs) { u -> runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u))) } }
+            Tool.DOWNLOADS -> DownloadsScreen(core)
+            Tool.FORWARD -> ForwardScreen(core)
+            Tool.CHECK -> DiagnosticsPage(core, s, online)
+            Tool.APPS -> AppNotifSection(core, online)
+            Tool.CALLS -> VoicemailPage(core, s, online)
+        }
+    }
+
+    confirm?.let { (action, on) ->
+        val name = stringResource(if (action == "hotspot") R.string.hs_title else R.string.dash_mobile_data)
+        AlertDialog(
+            onDismissRequest = { confirm = null },
+            title = { Text(stringResource(R.string.dash_turn_off_q, name)) },
+            text = { Text(stringResource(R.string.dash_turn_off_text)) },
+            confirmButton = { TextButton({ guard { core.control.control(action, on) }; confirm = null }) { Text(stringResource(R.string.ok)) } },
+            dismissButton = { TextButton({ confirm = null }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
+}
+
+
+/** Every SIM with its signal, name and network; then the data they used. */
+@Composable
+private fun NetworkPage(core: LinkCore, s: GatewayStatus?, online: Boolean, pending: Map<String, Any>, onMore: () -> Unit) {
+    val names by core.sims.all.collectAsState()
+    if (s == null) { Muted(stringResource(R.string.dash_waiting)); return }
+    if (s.sims.isEmpty()) Muted(stringResource(R.string.dash_no_sim))
+    s.sims.forEach { sim ->
+        Group(null, listOfNotNull(
+            {
+                Row(Modifier.padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Bars(sim.level)
-                    Spacer(Modifier.width(12.dp))
+                    Spacer(Modifier.width(16.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("SIM ${sim.slot}" + (if (sim.esim) " (eSIM)" else "") + " · " + sim.carrier.ifBlank { sim.name },
-                            style = MaterialTheme.typography.bodyLarge)
-                        Muted(listOf(sim.number, sim.network, if (sim.dbm < 0) "${sim.dbm} dBm" else "",
+                        names.firstOrNull { it.slot == sim.slot }?.let { SimNameRow(core, it) }
+                        Muted(listOf(sim.carrier.ifBlank { sim.name }, if (sim.number.isBlank()) "" else numberText(sim.number), sim.network, if (sim.dbm < 0) "${sim.dbm} dBm" else "", if (sim.esim) "eSIM" else "",
                             if (sim.roaming) stringResource(R.string.dash_roaming) else "").filter { it.isNotBlank() }.joinToString(" · ").ifBlank { "—" })
                     }
                 }
-                names.firstOrNull { it.slot == sim.slot }?.let { SimNameRow(core, it) }
-                Spacer(Modifier.height(6.dp))
-                Muted(stringResource(R.string.dash_network_mode))
+            },
+            { GroupChoice(stringResource(R.string.dash_network_mode)) {
                 ChipRow {
                     listOf("5g", "4g", "3g", "2g").forEach { m ->
                         val want = pending["net:${sim.slot}"]
@@ -256,35 +250,24 @@ fun SimPhoneScreen(core: LinkCore, tool: Tool? = null, onTool: (Tool?) -> Unit =
                             trailingIcon = if (want == m) { { Spinner() } } else null)
                     }
                 }
-                sim.no2g?.let { now ->
-                    var no2g by remember(sim.slot, now) { mutableStateOf(now) }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(stringResource(R.string.net_no2g), style = MaterialTheme.typography.bodyMedium)
-                            Muted(stringResource(R.string.net_no2g_sub))
-                        }
-                        Spacer(Modifier.width(12.dp))
-                        Switch(no2g, { no2g = it; core.control.no2g(sim.slot, it) }, enabled = online)
-                    }
-                }
+            } },
+            sim.no2g?.let { now -> {
+                var no2g by remember(sim.slot, now) { mutableStateOf(now) }
+                GroupSwitch(stringResource(R.string.net_no2g), no2g, stringResource(R.string.net_no2g_sub), enabled = online) { no2g = it; core.control.no2g(sim.slot, it) }
+            } },
+        ))
+    }
+    Group(null, listOfNotNull(
+        if (s.sims.size < 2) null else ({ GroupChoice(stringResource(R.string.dash_text_sim)) {
+            var def by remember { mutableStateOf(core.prefs.outgoingSim) }
+            ChipRow {
+                FilterChip(def == 0, { def = 0; core.prefs.outgoingSim = 0 }, label = { Text(stringResource(R.string.dash_default)) })
+                s.sims.forEach { sim -> FilterChip(def == sim.slot, { def = sim.slot; core.prefs.outgoingSim = sim.slot }, label = { Text(core.sims.label(sim.slot)) }) }
             }
-            if (s != null && s.sims.size > 1) {
-                Spacer(Modifier.height(12.dp))
-                var def by remember { mutableStateOf(core.prefs.outgoingSim) }
-                Muted(stringResource(R.string.dash_text_sim))
-                ChipRow {
-                    FilterChip(def == 0, { def = 0; core.prefs.outgoingSim = 0 }, label = { Text(stringResource(R.string.dash_default)) })
-                    s.sims.forEach { sim -> FilterChip(def == sim.slot, { def = sim.slot; core.prefs.outgoingSim = sim.slot }, label = { Text(core.sims.label(sim.slot)) }) }
-                }
-                CallSimChoice(core)
-            }
-        }
-
-                DataLimitCard(core, s, online)
-        if (s != null) Section(Icons.Filled.DataUsage, stringResource(R.string.dash_data), Tint.Purple) {
-            if (s.dataToday == null) Muted(stringResource(R.string.dash_data_unknown))
-            else {
-                Row {
+        } }),
+        { GroupChoice(stringResource(R.string.dash_data), if (s.dataToday == null) stringResource(R.string.dash_data_unknown) else null) {
+            if (s.dataToday != null) {
+                Row(Modifier.padding(top = 8.dp)) {
                     Stat(stringResource(R.string.dash_today), bytes(s.dataToday), Modifier.weight(1f))
                     Stat(stringResource(R.string.dash_month), bytes(s.dataMonth ?: 0), Modifier.weight(1f))
                 }
@@ -295,245 +278,171 @@ fun SimPhoneScreen(core: LinkCore, tool: Tool? = null, onTool: (Tool?) -> Unit =
                 }
                 if (open) detail?.let { d -> DataChart(d) } ?: LinearProgressIndicator(Modifier.fillMaxWidth())
             }
-        }
+        } },
+        { DataLimit(core, s, online) },
+    ))
+    Group(null, listOf { GroupRow(Icons.Filled.Tune, stringResource(R.string.advanced), stringResource(R.string.dash_apn), Tint.Green, onMore) })
+}
 
-        Section(Icons.Filled.SettingsInputAntenna, stringResource(R.string.dash_apn), Tint.Blue) {
-            Muted(stringResource(R.string.dash_apn_sub))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
-                OutlinedButton({ core.control.loadApns() }, enabled = online) { Text(stringResource(R.string.dash_apn_load)) }
-                TextButton({ addApn = true }, enabled = online) { Text(stringResource(R.string.dash_apn_add)) }
-            }
-            apns?.let { list ->
-                if (list.isEmpty()) Muted(stringResource(R.string.dash_apn_none))
-                list.forEach { a ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(a.preferred, { core.control.selectApn(a.id) }, enabled = online)
-                        Column {
-                            Text(a.name.ifBlank { a.apn }, style = MaterialTheme.typography.bodyLarge)
-                            Muted("${a.apn} · ${a.type}")
-                        }
+/** The access points for mobile data and picture messages. */
+@Composable
+private fun ApnPage(core: LinkCore, online: Boolean) {
+    val apns by core.control.apns.collectAsState()
+    var addApn by remember { mutableStateOf(false) }
+    Group(null, listOf { GroupChoice(stringResource(R.string.dash_apn), stringResource(R.string.dash_apn_sub)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
+            OutlinedButton({ core.control.loadApns() }, enabled = online) { Text(stringResource(R.string.dash_apn_load)) }
+            TextButton({ addApn = true }, enabled = online) { Text(stringResource(R.string.dash_apn_add)) }
+        }
+        apns?.let { list ->
+            if (list.isEmpty()) Muted(stringResource(R.string.dash_apn_none))
+            list.forEach { a ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    RadioButton(a.preferred, { core.control.selectApn(a.id) }, enabled = online)
+                    Column {
+                        Text(a.name.ifBlank { a.apn }, style = MaterialTheme.typography.bodyLarge)
+                        Muted("${a.apn} · ${a.type}")
                     }
                 }
             }
         }
+    } })
+    if (addApn) ApnDialog({ addApn = false }) { n, a, mcc, mnc, u, p -> core.control.addApn(n, a, mcc, mnc, u, p); addApn = false }
+}
 
-            }
-            Tool.HOTSPOT -> {
-                LinkHealth(core, s)
-                PhonesCard(s)
-                PlacesSection(core, online)
-                // The hotspot radio: 5 GHz is several times faster at phone distance; 2.4 GHz reaches further.
-                Group(stringResource(R.string.hs_radio), listOf(
-                    {
-                        Column(Modifier.padding(16.dp)) {
-                            Text(stringResource(R.string.hs_band), style = MaterialTheme.typography.titleMedium)
-                            Muted(stringResource(R.string.hs_band_sub) + (if ((s?.apChannel ?: 0) > 0) " · " + stringResource(R.string.hs_channel, s!!.apChannel) else ""))
-                            ChipRow(Modifier.padding(top = 8.dp)) {
-                                listOf(5 to "5 GHz", 2 to "2.4 GHz", 0 to stringResource(R.string.hs_auto)).forEach { (b, label) ->
-                                    FilterChip(s?.apBand == b, { guard { core.control.setHotspotBand(b) } }, enabled = online, label = { Text(label) })
-                                }
-                            }
-                        }
-                    },
-                    {
-                        GroupRow(null, stringResource(R.string.hs_offload), stringResource(R.string.hs_offload_sub), opens = false, trailing = {
-                            androidx.compose.material3.Switch(s?.offload != false, { on -> guard { core.control.setTetherOffload(on) } }, enabled = online)
-                        })
-                    },
-                ))
-                HotspotSmartCard(core, s, online)
-                BackupLinksCard(core)
-        if (s != null) Section(Icons.Filled.Devices, stringResource(R.string.dash_hotspot_clients, s.clients.size), Tint.Teal) {
-            if (!s.hotspot) Muted(stringResource(R.string.dash_hotspot_off))
-            else if (s.clients.isEmpty()) Muted(stringResource(R.string.dash_no_clients))
-            else s.clients.forEach { c ->
-                Text("${c.ip}  ·  …${c.mac}" + if (c.simbridge) "  ·  SimBridge" else "", style = MaterialTheme.typography.bodyMedium)
-            }
-        }
+/** When the hotspot turns on and off by itself, the Wi-Fi networks both phones know, and who is on it. */
+@Composable
+private fun HotspotPage(core: LinkCore, s: GatewayStatus?, online: Boolean, onMore: () -> Unit) {
+    Group(null, listOf { GroupSwitch(stringResource(R.string.smart_on), s?.smartHotspot, stringResource(R.string.smart_sub), enabled = online) { core.control.setSmartHotspot(it) } })
+    PlacesSection(core, online)
+    if (s?.hotspot == true) Group(stringResource(R.string.dash_hotspot_clients, s.clients.size),
+        if (s.clients.isEmpty()) listOf { GroupRow(null, stringResource(R.string.dash_no_clients)) }
+        else s.clients.map { c -> { GroupRow(Icons.Filled.Devices, c.ip, "…${c.mac}" + if (c.simbridge) " · SimBridge" else "", Tint.Blue) } })
+    Group(null, listOf { GroupRow(Icons.Filled.Tune, stringResource(R.string.advanced), stringResource(R.string.hs_more_sub), Tint.Blue, onMore) })
+}
 
-            }
-            Tool.LOCATE -> {
-        Section(Icons.Filled.LocationOn, null, Tint.Red) {
-            Muted(stringResource(R.string.dash_locate_sub))
-            Spacer(Modifier.height(8.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Button({ locating = core.control.locate() }, enabled = online && !locating) { Text(stringResource(R.string.dash_locate_now)) }
-                if (locating) { Spacer(Modifier.width(12.dp)); LinearProgressIndicator(Modifier.weight(1f)) }
-            }
-            loc?.let { l ->
-                Spacer(Modifier.height(8.dp))
-                if (!l.ok) Text(stringResource(R.string.dash_locate_failed), color = MaterialTheme.colorScheme.error)
-                else {
-                    if (!core.prefs.privateMode) OsmMap(l.lat, l.lon, l.accuracy)
-                    Spacer(Modifier.height(6.dp))
-                    Text("%.5f, %.5f  ±%.0f m".format(l.lat, l.lon, l.accuracy), style = MaterialTheme.typography.bodyLarge)
-                    TextButton({
-                        runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("geo:${l.lat},${l.lon}?q=${l.lat},${l.lon}(SIM phone)"))) }
-                    }) { Text(stringResource(R.string.dash_open_map)) }
+/** The hotspot's radio, and browsing through the SIM phone for carriers that slow the hotspot down. */
+@Composable
+private fun HotspotMore(core: LinkCore, s: GatewayStatus?, online: Boolean, guard: (() -> Unit) -> Unit) {
+    // 5 GHz is several times faster at phone distance; 2.4 GHz reaches further.
+    Group(null, rows(
+        { GroupChoice(stringResource(R.string.hs_band), stringResource(R.string.hs_band_sub) + (if ((s?.apChannel ?: 0) > 0) " · " + stringResource(R.string.hs_channel, s!!.apChannel) else "")) {
+            ChipRow(Modifier.padding(top = 8.dp)) {
+                listOf(5 to "5 GHz", 2 to "2.4 GHz", 0 to stringResource(R.string.hs_auto)).forEach { (b, label) ->
+                    FilterChip(s?.apBand == b, { guard { core.control.setHotspotBand(b) } }, enabled = online, label = { Text(label) })
                 }
             }
-        }
+        } },
+        { GroupSwitch(stringResource(R.string.hs_offload), s?.offload != false, stringResource(R.string.hs_offload_sub), enabled = online) { on -> guard { core.control.setTetherOffload(on) } } },
+    ) + proxyRows(core, s, online))
+}
 
-            }
-            Tool.SPEED -> SpeedTest(core, online)
-            Tool.ADBLOCK -> AdblockScreen(core)
-            Tool.DOWNLOADS -> DownloadsScreen(core)
-            Tool.FORWARD -> ForwardScreen(core)
-            Tool.CHECK -> DiagnosticsPage(core, s, online, onTool)
-            Tool.BATTERY -> {
-                NightModeCard(core, s, online)
+/** What saves the SIM phone's battery. */
+@Composable
+private fun BatteryPage(core: LinkCore, s: GatewayStatus?, online: Boolean, pending: Map<String, Any>, guard: (() -> Unit) -> Unit) {
+    Group(null, listOf(
+        { GroupSwitch(stringResource(R.string.home_saver), pending["power-saver"] as Boolean? ?: s?.powerSaver, enabled = online, busy = pending.containsKey("power-saver")) { on ->
+            guard { core.control.control("power-saver", on) } } },
+        { GroupSwitch(stringResource(R.string.smart_net), s?.smartNet, stringResource(R.string.smart_net_sub), enabled = online) { core.control.setSmartNet(it) } },
         // Samsung battery protection: stop charging at a level, for a phone that is always plugged in.
-        Section(Icons.Filled.BatteryChargingFull, stringResource(R.string.dash_charge_limit), Tint.Green) {
-            Muted(stringResource(R.string.dash_charge_limit_sub))
-            ChipRow(Modifier.padding(top = 6.dp)) {
+        { GroupChoice(stringResource(R.string.dash_charge_limit), stringResource(R.string.dash_charge_limit_sub)) {
+            ChipRow(Modifier.padding(top = 8.dp)) {
                 listOf("off", "80", "85", "90", "95").forEach { v ->
                     FilterChip(s?.chargeLimit == v, { guard { core.control.setChargeLimit(v) } }, enabled = online,
                         label = { Text(if (v == "off") stringResource(R.string.off) else "$v %") })
                 }
             }
-            ToggleRow(stringResource(R.string.dash_report), stringResource(R.string.dash_report_sub), s?.dailyReport, online, null) {
-                core.control.setDailyReport(it)
+        } },
+    ))
+    NightModeCard(core, s, online)
+}
+
+@Composable
+private fun LocatePage(core: LinkCore, online: Boolean) {
+    val ctx = LocalContext.current
+    val loc by core.control.location.collectAsState()
+    var locating by remember { mutableStateOf(false) }
+    LaunchedEffect(loc) { if (loc != null) locating = false }
+    Panel {
+        Muted(stringResource(R.string.dash_locate_sub))
+        Spacer(Modifier.height(8.dp))
+        Button({ locating = core.control.locate() }, enabled = online && !locating) { Text(stringResource(R.string.dash_locate_now)) }
+        if (locating) LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 8.dp))
+        loc?.let { l ->
+            Spacer(Modifier.height(8.dp))
+            if (!l.ok) Text(stringResource(R.string.dash_locate_failed), color = MaterialTheme.colorScheme.error)
+            else {
+                if (!core.prefs.privateMode) OsmMap(l.lat, l.lon, l.accuracy)
+                Spacer(Modifier.height(6.dp))
+                Text("%.5f, %.5f  ±%.0f m".format(l.lat, l.lon, l.accuracy), style = MaterialTheme.typography.bodyLarge)
+                TextButton({
+                    runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("geo:${l.lat},${l.lon}?q=${l.lat},${l.lon}(SIM phone)"))) }
+                }) { Text(stringResource(R.string.dash_open_map)) }
             }
         }
-            }
-            Tool.APPS -> AppNotifSection(core, online)
-            Tool.CALLS -> {
-        Section(Icons.Filled.Call, stringResource(R.string.dash_calls), Tint.Green) {
-            Muted(stringResource(R.string.dash_voicemail_sub))
-            ChipRow(Modifier.padding(top = 6.dp)) {
-                listOf(0, 15, 25, 40).forEach { sec ->
-                    FilterChip(s?.noAnswerSec == sec, { core.control.setNoAnswer(sec) }, enabled = online,
-                        label = { Text(if (sec == 0) stringResource(R.string.off) else "$sec s") })
-                }
-            }
-            // SimBridge's own voicemail and call screening, run by the SIM phone.
-            ToggleRow(stringResource(R.string.vm_title), stringResource(R.string.vm_sub), s?.vmOn, online, null) {
-                core.control.setMachine(voicemail = it)
-            }
-            Muted(stringResource(R.string.screen_sub))
-            ChipRow(Modifier.padding(top = 4.dp)) {
+    }
+}
+
+/** What happens to calls nobody answers, and who is asked for a name first. Runs on the SIM phone. */
+@Composable
+private fun VoicemailPage(core: LinkCore, s: GatewayStatus?, online: Boolean) {
+    var edit by remember { mutableStateOf(false) }
+    val sec = s?.noAnswerSec ?: 0
+    // The two settings behind it depend on each other: SimBridge's voicemail answers after 25 s when no time is set.
+    val now = when { s == null -> -1; s.vmOn -> 2; sec > 0 -> 1; else -> 0 }
+    fun pick(i: Int) {
+        if (i == 0) core.control.setNoAnswer(0) else if (sec == 0) core.control.setNoAnswer(25)
+        core.control.setMachine(voicemail = i == 2)
+        core.control.refresh()
+    }
+    Group(stringResource(R.string.vm_when), listOfNotNull(
+        { Choice(now == 0, stringResource(R.string.vm_ring_on), null, online) { pick(0) } },
+        { Choice(now == 1, stringResource(R.string.home_vm_off), null, online) { pick(1) } },
+        { Choice(now == 2, stringResource(R.string.vm_title), stringResource(R.string.vm_sub), online) { pick(2) } },
+        if (now < 1) null else ({ GroupChoice(stringResource(R.string.vm_after)) { ChipRow {
+            listOf(15, 25, 40).forEach { t -> FilterChip((if (sec == 0) 25 else sec) == t, { core.control.setNoAnswer(t); core.control.refresh() }, enabled = online, label = { Text("$t s") }) }
+        } } }),
+    ))
+    Group(null, listOf(
+        { GroupChoice(stringResource(R.string.vm_screen), stringResource(R.string.screen_sub)) {
+            ChipRow(Modifier.padding(top = 8.dp)) {
                 listOf(0 to R.string.off, 1 to R.string.screen_unknown, 2 to R.string.screen_hidden).forEach { (m, label) ->
                     FilterChip(s?.screenMode == m, { core.control.setMachine(screen = m) }, enabled = online, label = { Text(stringResource(label)) })
                 }
             }
-            var editPrompts by remember { mutableStateOf(false) }
-            TextButton({ editPrompts = true }, enabled = online && s != null) { Text(stringResource(R.string.vm_edit)) }
-            if (editPrompts && s != null) {
-                var g by remember { mutableStateOf(s.greeting) }
-                var q by remember { mutableStateOf(s.screenPrompt) }
-                androidx.compose.material3.AlertDialog(
-                    onDismissRequest = { editPrompts = false },
-                    title = { Text(stringResource(R.string.vm_edit)) },
-                    text = {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            androidx.compose.material3.OutlinedTextField(g, { g = it.take(300) }, label = { Text(stringResource(R.string.vm_greeting)) })
-                            androidx.compose.material3.OutlinedTextField(q, { q = it.take(300) }, label = { Text(stringResource(R.string.screen_prompt)) })
-                        }
-                    },
-                    confirmButton = { TextButton({ core.control.setMachine(greeting = g, screenPrompt = q); editPrompts = false }) { Text(stringResource(R.string.save)) } },
-                    dismissButton = { TextButton({ editPrompts = false }) { Text(stringResource(R.string.cancel)) } },
-                )
-            }
-            Spacer(Modifier.height(12.dp))
-            Text(stringResource(R.string.dash_audio_test), style = MaterialTheme.typography.bodyLarge)
-            Muted(stringResource(R.string.dash_audio_test_sub))
-            var testNumber by remember(s?.voicemail) { mutableStateOf(s?.voicemail.orEmpty()) }
-            val test by core.control.audioTest.collectAsState()
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(testNumber, { v -> testNumber = v.filter { it.isDigit() || it in "+*#" } }, singleLine = true,
-                    label = { Text(stringResource(R.string.dash_test_number)) }, modifier = Modifier.weight(1f),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone))
-                Spacer(Modifier.width(8.dp))
-                Button({ core.control.runAudioTest(testNumber) }, enabled = online && testNumber.length >= 3 && test != "…") {
-                    Text(stringResource(R.string.dash_run_test))
-                }
-            }
-            test?.let { t ->
-                Spacer(Modifier.height(8.dp))
-                if (t == "…") LinearProgressIndicator(Modifier.fillMaxWidth()) else {
-                    Text(t, style = MaterialTheme.typography.bodyMedium)
-                    TextButton({
-                        val body = Uri.encode("Phone: ${s?.model}\nAndroid: ${s?.androidVersion}\nGateway: ${s?.version}\nResult: $t\n")
-                        runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW,
-                            Uri.parse("https://github.com/ttabouch12/simbridge/issues/new?labels=compatibility&title=" +
-                                Uri.encode("Compatibility: ${s?.model}") + "&body=$body"))) }
-                    }) { Text(stringResource(R.string.dash_share_result)) }
-                }
-            }
-        }
-
-            }
-        }
-    }
-    confirm?.let { (action, on) ->
-        val name = stringResource(if (action == "hotspot") R.string.dash_hotspot else R.string.dash_mobile_data)
+        } },
+        { GroupRow(null, stringResource(R.string.vm_edit), onClick = { edit = true }, enabled = online && s != null) },
+    ))
+    if (edit && s != null) {
+        var g by remember { mutableStateOf(s.greeting) }
+        var q by remember { mutableStateOf(s.screenPrompt) }
         AlertDialog(
-            onDismissRequest = { confirm = null },
-            title = { Text(stringResource(if (on) R.string.dash_turn_on_q else R.string.dash_turn_off_q, name)) },
-            text = { Text(stringResource(if (on) R.string.dash_turn_on_text else R.string.dash_turn_off_text)) },
-            confirmButton = { TextButton({ guard { core.control.control(action, on) }; confirm = null }) { Text(stringResource(R.string.ok)) } },
-            dismissButton = { TextButton({ confirm = null }) { Text(stringResource(R.string.cancel)) } },
+            onDismissRequest = { edit = false },
+            title = { Text(stringResource(R.string.vm_edit)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(g, { g = it.take(300) }, label = { Text(stringResource(R.string.vm_greeting)) })
+                    OutlinedTextField(q, { q = it.take(300) }, label = { Text(stringResource(R.string.screen_prompt)) })
+                }
+            },
+            confirmButton = { TextButton({ core.control.setMachine(greeting = g, screenPrompt = q); edit = false }) { Text(stringResource(R.string.save)) } },
+            dismissButton = { TextButton({ edit = false }) { Text(stringResource(R.string.cancel)) } },
         )
     }
-    if (addApn) ApnDialog({ addApn = false }) { n, a, mcc, mnc, u, p -> core.control.addApn(n, a, mcc, mnc, u, p); addApn = false }
 }
 
-/** The SIM phone at a glance: battery ring, link, internet and one signal chip per SIM. */
-@OptIn(ExperimentalLayoutApi::class)
+/** One of several choices, as a row with a round button. */
 @Composable
-private fun Hero(core: LinkCore, s: GatewayStatus?, online: Boolean, detail: String) {
-    val track = MaterialTheme.colorScheme.surfaceContainerHighest
-    val pct = s?.battery
-    val ring = when { !online || pct == null -> MaterialTheme.colorScheme.outline; pct < 20 && s.charging != true -> Status.bad(); else -> Status.ok() }
-    val sweep by androidx.compose.animation.core.animateFloatAsState((pct ?: 0) * 3.6f, tween(800), label = "battery")
-    androidx.compose.material3.Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(84.dp), contentAlignment = Alignment.Center) {
-                    Canvas(Modifier.fillMaxSize()) {
-                        val w = 8.dp.toPx(); val st = Stroke(w, cap = androidx.compose.ui.graphics.StrokeCap.Round)
-                        val o = Offset(w / 2, w / 2); val sz = Size(size.width - w, size.height - w)
-                        drawArc(track, 0f, 360f, false, o, sz, style = st)
-                        if (sweep > 0) drawArc(ring, -90f, sweep, false, o, sz, style = st)
-                    }
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(if (pct != null) "$pct%" else "—", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                        if (s?.charging == true) Icon(Icons.Filled.BatteryChargingFull, stringResource(R.string.dash_charging), Modifier.size(16.dp), tint = ring)
-                    }
-                }
-                Spacer(Modifier.width(20.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(s?.deviceName?.ifBlank { null } ?: s?.model?.ifBlank { null } ?: stringResource(R.string.dash_sim_phone),
-                        style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                    // Time left from the SIM phone's real drain (or to a full charge).
-                    val mins = if (s?.charging == true) s.chargeMin else s?.batteryMin
-                    if (s?.charging == true && (mins == 0 || s.battery == 100)) Muted(stringResource(R.string.dash_full))
-                    else if (mins != null) Muted(stringResource(if (s?.charging == true) R.string.dash_full_in else R.string.dash_time_left, duration(mins)))
-                    if (s != null) Muted(stringResource(R.string.dash_uptime, uptime(s.uptimeMin)))
-                    if (!online && detail.isNotBlank()) Text(detail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                StatusPill(stringResource(if (online) R.string.dash_connected else R.string.dash_offline), if (online) Status.ok() else Status.bad())
-                // The SIM phone's own internet, from a ping to 1.1.1.1 / Google.
-                val ping = s?.pingMs
-                if (online && ping != null) StatusPill(
-                    if (ping >= 0) stringResource(R.string.dash_internet_ms, ping) else stringResource(R.string.dash_no_internet),
-                    if (ping < 0) Status.bad() else if (ping > 150) Status.warn() else Status.ok())
-                if (online) s?.sims?.forEach { sim ->
-                    Row(Modifier.background(MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically) {
-                        Bars(sim.level, 12)
-                        Text("  " + core.sims.label(sim.slot) + (if (sim.network.isNotBlank()) " " + sim.network else ""),
-                            style = MaterialTheme.typography.labelMedium)
-                    }
-                }
-            }
-            if (!online) Button({ core.reconnect() }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.reconnect)) }
+internal fun Choice(selected: Boolean, title: String, summary: String?, enabled: Boolean = true, onClick: () -> Unit) =
+    Row(Modifier.fillMaxWidth().selectable(selected, enabled = enabled, role = Role.RadioButton, onClick = onClick).heightIn(min = 56.dp)
+        .padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        RadioButton(selected, null, enabled = enabled)
+        Spacer(Modifier.width(16.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            if (summary != null) Text(summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
-}
 
 @Composable
 private fun ApnDialog(onDismiss: () -> Unit, onAdd: (String, String, String, String, String, String) -> Unit) {
@@ -566,7 +475,7 @@ private fun bytes(b: Long): String = when {
     else -> "${b / 1024} KB"
 }
 
-private fun uptime(min: Long) = when {
+internal fun uptime(min: Long) = when {
     min < 60 -> "${min}m"
     min < 48 * 60 -> "${min / 60}h ${min % 60}m"
     else -> "${min / 1440}d"
@@ -583,10 +492,14 @@ private fun Stat(label: String, value: String, modifier: Modifier) {
     }
 }
 
-/** Section colours, so each part of the dashboard is easy to spot. */
+/** The topics' colours: connection, calls, messages, privacy, battery. [TintedIcon] softens them for the theme. */
 internal object Tint {
-    val Blue = Color(0xFF1A73E8); val Green = Color(0xFF1E8E3E); val Orange = Color(0xFFE8710A)
+    val Blue = Color(0xFF1A73E8); val Green = Color(0xFF1E8E3E); val Orange = Color(0xFFE8710A); val Amber = Color(0xFFB26A00)
     val Purple = Color(0xFF9334E6); val Teal = Color(0xFF12B5CB); val Red = Color(0xFFD93025)
+
+    fun hue(c: Color): Float? = when (c) {
+        Blue -> Hues.BLUE; Green -> Hues.GREEN; Purple -> Hues.VIOLET; Amber, Orange -> Hues.AMBER; Teal -> Hues.TEAL; else -> null
+    }
 }
 
 @Composable
@@ -605,31 +518,6 @@ internal fun Section(icon: ImageVector, title: String?, tint: Color = Tint.Blue,
         Spacer(Modifier.height(10.dp))
     }
     content()
-}
-
-@Composable
-private fun ToggleRow(title: String, sub: String, value: Boolean?, enabled: Boolean, pending: Boolean? = null, onChange: (Boolean) -> Unit) =
-    SwitchLine(title, pending ?: value, sub, enabled, busy = pending != null, onChange = onChange)
-
-/** 0-9 * # dial pad for USSD codes, like the Phone app's. */
-@Composable
-private fun DialPad(onKey: (String) -> Unit, onBack: () -> Unit, onClear: () -> Unit) {
-    val rows = listOf(listOf("1", "2", "3"), listOf("4", "5", "6"), listOf("7", "8", "9"), listOf("*", "0", "#"))
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        rows.forEach { r ->
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                r.forEach { k ->
-                    androidx.compose.material3.FilledTonalButton({ onKey(k) }, Modifier.weight(1f).height(52.dp)) {
-                        Text(k, style = MaterialTheme.typography.titleLarge)
-                    }
-                }
-            }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            OutlinedButton(onClear, Modifier.weight(1f)) { Text(stringResource(R.string.clear)) }
-            OutlinedButton(onBack, Modifier.weight(1f)) { Text("⌫") }
-        }
-    }
 }
 
 /** Last 30 days as bars, then the apps that used most. */
@@ -656,20 +544,10 @@ private fun DataChart(d: io.github.simbridge.DataDetail) {
     }
 }
 
-/** Four signal bars, [max] dp high; [level] 0..4 (-1 unknown). */
-@Composable
-private fun Bars(level: Int, max: Int = 21) {
-    Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-        for (i in 1..4) {
-            Box(Modifier.width((max / 4).dp).height((max * (i + 1) / 5).dp)
-                .background(if (level >= i) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(1.dp)))
-        }
-    }
-}
-
 /** "2 d 4 h", "14 h 20 min" or "35 min". */
 internal fun duration(minutes: Int): String = when {
     minutes >= 48 * 60 -> "${minutes / 1440} d ${minutes % 1440 / 60} h"
+    minutes >= 60 && minutes % 60 == 0 -> "${minutes / 60} h"
     minutes >= 60 -> "${minutes / 60} h ${minutes % 60} min"
     else -> "$minutes min"
 }

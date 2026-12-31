@@ -28,9 +28,9 @@ second phone, so your main phone doesn't need one. This page says how to set tha
    that instead.
 5. In *Settings > Privacy and security* on the main phone:
    - turn on **Private mode**: nothing goes to an outside service;
-   - turn on **App lock**, and turn off *Show texts in notifications*;
-   - choose how long to keep things under **Auto-delete**;
-   - set a **wipe PIN** if someone could make you unlock the app.
+   - turn on **App lock**, then turn off *Show texts in notifications* under *Settings > Notifications*;
+   - choose how long to keep things under **Old texts and calls**;
+   - set a **wipe PIN** under **Erase** if someone could make you unlock the app.
 6. Install the **FOSS** main app if SimBridge should never look for updates by itself. Private mode turns that off
    in the normal app too. Both are fully open source.
 

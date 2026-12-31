@@ -172,7 +172,7 @@ internal fun ForwardScreen(core: LinkCore) {
         Text(stringResource(R.string.fwd_add))
     }
 
-    CommandsCard(c, save)
+
 
     editing?.let { t ->
         EditDestination(t, onDismiss = { editing = null }) { saved ->
@@ -222,19 +222,18 @@ private fun EditDestination(t: JSONObject, onDismiss: () -> Unit, onSave: (JSONO
 
 /** "SB <PIN> <command>" texts to the SIM phone: on/off, PIN and allowed numbers. */
 @Composable
-private fun CommandsCard(c: JSONObject, save: (JSONObject) -> Unit) {
+internal fun CommandsPage(core: LinkCore) {
+    val cfg by core.control.forward.collectAsState()
+    LaunchedEffect(Unit) { core.control.loadForward() }
+    val c = cfg ?: run { Text(stringResource(R.string.dash_waiting), Modifier.padding(16.dp)); return }
     val cmd = c.optJSONObject("commands") ?: JSONObject()
     var pin by remember(c) { mutableStateOf(cmd.optString("pin")) }
     var numbers by remember(c) { mutableStateOf(cmd.optString("numbers")) }
     fun store(on: Boolean = cmd.optBoolean("on")) =
-        save(JSONObject(c.toString()).put("commands", JSONObject().put("on", on).put("pin", pin).put("numbers", numbers.trim())))
-    FlatCard(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.fwd_cmd_title), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-                Switch(cmd.optBoolean("on"), { store(it) }, enabled = pin.length >= 4)
-            }
-            Text(stringResource(R.string.fwd_cmd_help), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        core.control.setForward(JSONObject(c.toString()).put("commands", JSONObject().put("on", on).put("pin", pin).put("numbers", numbers.trim())))
+    Group(null, rows(
+        { GroupSwitch(stringResource(R.string.fwd_cmd_title), cmd.optBoolean("on"), stringResource(R.string.fwd_cmd_help), enabled = pin.length >= 4, lines = 10) { store(it) } },
+        { GroupChoice(null) {
             OutlinedTextField(pin, { pin = it.filter(Char::isDigit).take(8) }, Modifier.fillMaxWidth(), singleLine = true,
                 label = { Text(stringResource(R.string.fwd_cmd_pin)) }, visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.NumberPassword))
@@ -243,6 +242,6 @@ private fun CommandsCard(c: JSONObject, save: (JSONObject) -> Unit) {
             AnimatedVisibility(pin != cmd.optString("pin") || numbers != cmd.optString("numbers")) {
                 Button({ store() }, enabled = pin.length >= 4) { Text(stringResource(R.string.fwd_save)) }
             }
-        }
-    }
+        } },
+    ))
 }

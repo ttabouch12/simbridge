@@ -135,11 +135,6 @@ class Prefs(context: Context) {
         get() = p.getBoolean("update_beta_unsent", false)
         set(v) = p.edit().putBoolean("update_beta_unsent", v).apply()
 
-    /** Updates: download automatically only on Wi-Fi or another unmetered network. */
-    var updateWifiOnly: Boolean
-        get() = p.getBoolean("update_wifi_only", true)
-        set(v) = p.edit().putBoolean("update_wifi_only", v).apply()
-
     /** Updates: a version the user chose to skip. */
     var skippedVersion: String
         get() = p.getString("skipped_version", null) ?: ""

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug builds only: fills the app with invented data, so the screens can be looked at without a SIM phone. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <activity android:name="io.github.simbridge.DemoActivity" android:exported="true" />
+    </application>
+</manifest>

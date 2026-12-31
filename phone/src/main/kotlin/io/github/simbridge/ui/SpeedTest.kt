@@ -1,5 +1,6 @@
 package io.github.simbridge.ui
 
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -45,11 +46,9 @@ fun SpeedTest(core: LinkCore, online: Boolean) {
     val scope = rememberCoroutineScope()
     var link by remember { mutableStateOf<Speed?>(null) }
     var running by remember { mutableStateOf<String?>(null) }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Section(Icons.Filled.SwapHoriz, stringResource(R.string.speed_link), Tint.Teal) {
-            Muted(stringResource(R.string.speed_link_sub))
+    Column(Modifier.fillMaxWidth().padding(top = 8.dp)) {
             Result(link, running == "link")
-            Button({
+            FilledTonalButton({
                 running = "link"; link = null
                 scope.launch {
                     link = runCatching {
@@ -61,8 +60,7 @@ fun SpeedTest(core: LinkCore, online: Boolean) {
                     }.getOrElse { Speed(error = it.message) }
                     running = null
                 }
-            }, enabled = online && running == null, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.speed_run)) }
-        }
+            }, enabled = online && running == null) { Text(stringResource(R.string.speed_run)) }
     }
 }
 

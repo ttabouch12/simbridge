@@ -247,7 +247,7 @@ accounts to choose the SIM per call.
 
 #### Optional: make SimBridge the default SMS app (recommended)
 
-Settings → **Default SMS app** → *Make default SMS app*. Then:
+Settings → Messages → **Default SMS app** → *Use*. Then:
 - every "Message" / "Send SMS" button (Contacts, Phone app, other apps) opens SimBridge;
 - the Phone app's **Reply with message** on an incoming call sends the text through your SIM;
 - texts are saved to Android's SMS database, and Google Messages can still show them read-only.
@@ -266,7 +266,7 @@ this once from a computer with the main phone connected over USB:
 adb shell appops set io.github.simbridge WRITE_SMS allow
 ```
 
-Then turn on *Settings → Show texts in your Messages app → Copy texts to Messages*. Texts you
+Then turn on *Settings → Messages → Show texts in your Messages app*. Texts you
 receive, and texts you send from SimBridge, then also appear in Google Messages or your default SMS
 app. Deleting a conversation in SimBridge removes its copies too.
 
@@ -303,27 +303,30 @@ adb shell dumpsys deviceidle whitelist +$P
   calls ring like normal calls. Mute, speaker, Bluetooth and the keypad all work from the call
   screen.
 - **Recording:** during a call, pull down the notification shade and tap **Record** on the
-  SimBridge notification (or turn on *Settings → Call recording → Record every call*). Files are in
-  *Recordings/SimBridge* and in *Settings → Call recording → Recordings*. Check your local law:
+  SimBridge notification (or turn on *Settings → Calls → Record every call*). Files are in
+  *Recordings/SimBridge* and under *Calls → Recorded*. Check your local law:
   many places require telling the other person.
 - **Texts:** open SimBridge. *Start chat* picks a contact or takes a number; type several numbers
-  separated by commas for a **group**. The 🖼 button adds pictures (they're resized to fit MMS
-  limits). Reply straight from notifications, your watch or your car.
-- **SIM phone:** *Settings → SIM phone* shows signal, battery, data and hotspot, runs **USSD codes**
-  like `*100#`, and has the remote switches (*Ring it* plays a loud alarm on the SIM phone for a
-  minute).
-- **Blocking:** *Settings → Blocked numbers*. Blocked calls are rejected by the SIM phone and logged
+  separated by commas for a **group**. The + button adds pictures (they're resized to fit MMS
+  limits) and sends a text later. With two SIMs, the name in the text field is the SIM it goes out on;
+  tap it to use the other. Reply straight from notifications, your watch or your car.
+- **SIM phone:** its page shows signal, battery and whether anything needs a look, and has the switches
+  for its screen, mobile data and hotspot (*Ring it* plays a loud alarm on the SIM phone for a
+  minute). **USSD codes** like `*100#` go into the keypad on the *Calls* page.
+- **Blocking:** *Settings → Calls → Blocked numbers*. Blocked calls are rejected by the SIM phone and logged
   as blocked; texts from blocked numbers are dropped.
-- **Backup:** *Settings → Backup → Export* saves a `.json` file (texts and pictures) you can *Import* on another phone.
-- **Dashboard tab:** network mode per SIM, APNs, data used, hotspot devices, *Locate* (opens the SIM
-  phone's position in Maps), *Calls → voicemail after N s*, and *Does it work on my phone?* (an audio
-  test call you can share to the [compatibility list](docs/COMPATIBILITY.md)).
-- **Texts on your computer:** *Settings → Texts on your computer* → turn on, open the address shown
+- **Backup:** *Settings → App and help → Save a backup* saves a `.json` file (texts and pictures) you can restore on another phone.
+- **More on the SIM phone page:** *SIM cards and data* (network mode per SIM, data used, APNs), *Hotspot and
+  Wi-Fi*, *Battery*, and *More* (its place on a map, downloads, ad blocking). Tap the card at the top to
+  check everything and for *Does it work on my phone?* (an audio test call you can share to the
+  [compatibility list](docs/COMPATIBILITY.md)).
+- **Can't find a setting?** Search at the top of *Settings*.
+- **Texts on your computer:** *Settings → Messages → Texts on your computer* → turn on, open the address shown
   in a browser on the same Wi-Fi, type the 6-digit code.
 - **iPhone / computer calls:** on the SIM phone, *Security → Use another SIP app* → scan the code
   with Linphone (*Assistant → Fetch remote configuration*).
 - **Away from home:** see [remote access](docs/remote-access.md) (Tailscale, Headscale, WireGuard, NetBird or ZeroTier).
-- **Status:** the chip at the top of SimBridge shows the connection. The SIM phone texts you (as
+- **Status:** the SIM phone's signal and battery are at the top of every page. The SIM phone texts you (as
   *SimBridge Gateway*) if it restarted, Shizuku stopped, the battery is low or it was unplugged.
 - **After restarting or updating the main phone**, the first call shows *Your microphone is off for
   this call*: tap it once (Android only gives background microphone access to an app you've opened).
@@ -336,9 +339,9 @@ adb shell dumpsys deviceidle whitelist +$P
 SimBridge works on Android tablets without a SIM or a Phone app (2.9 and newer):
 
 - **Calls** ring like WhatsApp: full screen when the tablet is locked, a pop-up with Answer and
-  Decline while you use it (or notification only: Settings > Calls). The call screen has mute,
+  Decline while you use it (or notification only: Settings > Calls > How calls ring). The call screen has mute,
   speaker, keypad and live translation.
-- **Dialer:** Calls > Dial opens a full keypad like Google's Phone app, with contact matching. USSD
+- **Dialer:** Calls > Keypad opens a full keypad like Google's Phone app, with contact matching. USSD
   codes such as `*123#` run on the SIM phone and the reply shows on the same page.
 - **Big-screen layout:** a side rail instead of the bottom bar; in landscape every place is list +
   detail side by side.
@@ -371,7 +374,7 @@ SimBridge works on Android tablets without a SIM or a Phone app (2.9 and newer):
 
 ## Call translation
 
-*Main phone → Settings → Call translation.*
+*Main phone → Settings → Calls → Call translation.*
 
 <p align="center">
   <img src="docs/images/simbridge-translation-popup.png" width="280" alt="Translation popup over the call screen: the caller's Turkish shown in English">
@@ -408,7 +411,7 @@ call's audio and text: tell the caller where the law requires it.
 | Picture messages don't arrive | Make SimBridge Gateway the SIM phone's SMS app (*Picture & group messages*) and keep mobile data on. |
 | Missed calls don't appear in the Phone app | Allow SimBridge's *call log* permission (Android settings → Apps → SimBridge → Permissions). |
 | Calls connect but **no sound** | On the SIM phone: SimBridge Gateway → ⚙ (top right) → **Cellular audio** → try *Direct telephony*, then *Call redirection*. Check that Shizuku is running. |
-| Calls don't ring on the main phone | Turn on the **SimBridge** calling account (main phone Settings → Calls in the Phone app). |
+| Calls don't ring on the main phone | Turn on the **SimBridge** calling account (main phone Settings → Calls → How calls ring). |
 | No microphone after a main-phone reboot | Open SimBridge once. |
 | Shizuku isn't running after a SIM-phone reboot | Use thedjchi's Shizuku with *Start on boot* + *Watchdog*, and keep Wi-Fi on. Otherwise open Shizuku and tap *Start*. |
 | SIM phone screen lights up during calls | Make SimBridge Gateway the **default phone app** on the SIM phone. |
@@ -452,12 +455,12 @@ with a key in Android's Keystore. Pictures in messages and call recordings are n
 - *App lock* with the fingerprint or a PIN, right away or after 1 or 30 minutes. Calls still ring. After 5
   wrong PINs you wait longer each time. SimBridge Gateway has its own lock (*Advanced > App lock*).
 - *Erase after 10 wrong PINs*: erases SimBridge on both phones.
-- *Hide the screen*: no screenshots, screen recording or preview in the recent apps.
+- *Block screenshots* (on the same page as the lock): no screenshots, screen recording or preview in the recent apps.
 - *Private mode*: one switch that turns off everything below on both phones.
-- *Auto-delete* for texts, call transcripts and recordings after a day, a week, a month or 3 months.
-- *Wipe PIN*: typed on the lock screen, or sent as a text to the SIM phone, it erases SimBridge on both
+- *Auto-delete* (*Old texts and calls*) for texts, call transcripts and recordings after a day, a week, a month or 3 months.
+- *Wipe PIN* (*Erase*): typed on the lock screen, or sent as a text to the SIM phone, it erases SimBridge on both
   phones at once.
-- *Connect only through the VPN* (*Settings > Connection*): never directly over the Wi-Fi you are on.
+- *Connect only through the VPN* (*Settings > Connection > Away from home*): never directly over the Wi-Fi you are on.
 
 **Want your SIM away from your main phone because of tracking?** Read
 [Using SimBridge for privacy](docs/private-setup.md) first: SimBridge alone doesn't stop it.
@@ -560,7 +563,7 @@ The two phones find each other by themselves. Nothing to switch by hand after th
 | You are somewhere else | Your **VPN** ([guide](docs/remote-access.md)) | Everything |
 
 For Bluetooth, pair the two phones once in Android's settings, keep Bluetooth on, and turn on *Bluetooth
-backup* in the main app under *Backup links*. The Google Play edition has no Bluetooth or Wi-Fi Direct link.
+backup* in the main app under *Settings > Connection > Backup links*. The Google Play edition has no Bluetooth or Wi-Fi Direct link.
 
 ## Contact
 

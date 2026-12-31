@@ -73,7 +73,6 @@ fun CallSimChoice(core: LinkCore) {
     if (sims.size < 2) return
     var sim by remember { mutableStateOf(core.prefs.callSim) }
     fun pick(slot: Int) { sim = slot; core.prefs.callSim = slot }
-    Muted(stringResource(R.string.sim_calls_from))
     ChipRow {
         FilterChip(sims.none { it.slot == sim }, { pick(0) }, label = { Text(stringResource(R.string.sim_always_ask)) })
         sims.forEach { s -> FilterChip(sim == s.slot, { pick(s.slot) }, label = { Text(s.label) }) }
@@ -110,15 +109,10 @@ fun SimCallsCard(core: LinkCore, tick: Int) {
     if (sims.isEmpty()) return
     val off = remember(tick, sims) { if (sims.size < 2) "" else Telecom.turnedOff(ctx).joinToString(", ") }
     val always = remember(tick, sims) { if (off.isEmpty()) Telecom.alwaysOn(ctx) else null }
-    Card(Icons.Filled.SimCard, stringResource(R.string.dash_sims), when {
-        off.isNotEmpty() -> stringResource(R.string.sim_accounts_title) + ". " + stringResource(R.string.acct_turn_on, off)
-        always != null -> stringResource(R.string.sim_default_on, always)
-        else -> stringResource(R.string.sim_name_hint)
-    }, ok = off.isEmpty()) {
-        Column(Modifier.fillMaxWidth()) {
-            if (off.isNotEmpty() || always != null) TextButton({ Telecom.openAccounts(ctx) }) { Text(stringResource(R.string.set_open_accounts)) }
-            sims.forEach { SimNameRow(core, it) }
-            Column(Modifier.padding(top = 8.dp)) { CallSimChoice(core) }
-        }
-    }
+    if (off.isNotEmpty() || always != null) Notice(Icons.Filled.SimCard, stringResource(R.string.sim_accounts_title),
+        if (off.isNotEmpty()) stringResource(R.string.acct_turn_on, off) else stringResource(R.string.sim_default_on, always.orEmpty()),
+        stringResource(R.string.set_open_accounts)) { Telecom.openAccounts(ctx) }
+    Group(null, sims.map<_, @Composable () -> Unit> { s -> { Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp)) { SimNameRow(core, s) } } } +
+        rows(if (sims.size < 2) null else ({ GroupChoice(stringResource(R.string.sim_calls_from)) { CallSimChoice(core) } })))
+    Muted(stringResource(R.string.sim_name_hint))
 }

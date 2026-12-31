@@ -1,5 +1,6 @@
 package io.github.simbridge.ui
 
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.LinearProgressIndicator
@@ -140,28 +141,12 @@ fun PlacesSection(core: LinkCore, online: Boolean) {
         io.github.simbridge.Places.apply(ctx, core)
         core.control.pushPlaces()
     }
-    FlatCard(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                TintedIcon(Icons.Filled.Wifi, Tint.Green)
-                Text(stringResource(R.string.places_title), Modifier.weight(1f).padding(start = 12.dp), style = MaterialTheme.typography.titleMedium)
-                Switch(auto, { auto = it; core.prefs.placesAuto = it; io.github.simbridge.Places.apply(ctx, core); core.control.pushPlaces() },
-                    enabled = places.isNotEmpty())
-            }
-            Text(stringResource(R.string.places_sub), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            places.forEach { p ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(p.name.ifBlank { p.ssid }, style = MaterialTheme.typography.bodyLarge)
-                        Text(p.ssid, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    IconButton({ editing = p }) { Icon(Icons.Filled.Edit, stringResource(R.string.edit)) }
-                    IconButton({ save(places - p) }) { Icon(Icons.Filled.Close, stringResource(R.string.remove)) }
-                }
-            }
-            TextButton({ editing = Place("", "", ""); core.control.loadSavedWifi() }, enabled = online) { Text(stringResource(R.string.places_add)) }
-        }
-    }
+    Group(null, rows({ GroupSwitch(stringResource(R.string.places_title), auto && places.isNotEmpty(), stringResource(R.string.places_sub), enabled = places.isNotEmpty()) {
+        auto = it; core.prefs.placesAuto = it; io.github.simbridge.Places.apply(ctx, core); core.control.pushPlaces() } }) +
+        places.map<Place, @Composable () -> Unit> { p -> {
+            GroupRow(Icons.Filled.Wifi, p.name.ifBlank { p.ssid }, if (p.name.isBlank()) null else p.ssid, Tint.Blue, { editing = p }, opens = false, trailing = {
+                IconButton({ save(places - p) }) { Icon(Icons.Filled.Close, stringResource(R.string.remove)) } })
+        } } + rows({ GroupRow(Icons.Filled.Add, stringResource(R.string.places_add), null, Tint.Blue, { editing = Place("", "", ""); core.control.loadSavedWifi() }, enabled = online, opens = false) }))
     editing?.let { old ->
         val isNew = old.ssid.isEmpty()
         var name by remember(old) { mutableStateOf(old.name) }

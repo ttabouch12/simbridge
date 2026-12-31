@@ -40,7 +40,7 @@ import io.github.simbridge.ui.ChatScreen
 import io.github.simbridge.ui.ConversationsScreen
 import io.github.simbridge.ui.DESTS
 import io.github.simbridge.ui.NewChatScreen
-import io.github.simbridge.ui.RecordingsScreen
+import io.github.simbridge.ui.Sections
 import io.github.simbridge.ui.SettingsScreen
 import io.github.simbridge.ui.SimPhoneScreen
 import io.github.simbridge.ui.TabIcon
@@ -57,17 +57,17 @@ fun isWide() = LocalConfiguration.current.screenWidthDp >= 600
 private fun tabOf(s: Screen): Int = when (s) {
     is Screen.Home -> s.tab
     is Screen.Chat, Screen.NewChat -> Tabs.MESSAGES
-    Screen.Blocked, Screen.Transcripts -> Tabs.CALLS
-    is Screen.Tool -> if (s.tool == Tool.CALLS) Tabs.CALLS else Tabs.SIM
-    is Screen.Settings, Screen.Recordings -> Tabs.SETTINGS
+    is Screen.Transcript -> Tabs.CALLS
+    is Screen.Tool -> if (s.tool.settings) Tabs.SETTINGS else Tabs.SIM
+    is Screen.Settings, Screen.Blocked -> Tabs.SETTINGS
     Screen.Remote -> Tabs.SIM
     is Screen.Dialer -> Tabs.CALLS
 }
 
 /**
  * Big-screen home: a navigation rail on the side, then every place as list + detail.
- * Messages: conversations | chat. Calls: calls | voicemail or blocked numbers.
- * SIM phone: controls and tools | the tool. Settings: sections | the section.
+ * Messages: conversations | chat. Calls: calls | a transcript, or the settings for calls.
+ * SIM phone: its card and switches | one of its pages. Settings: the list | a page.
  */
 @Composable
 fun WideHome(core: LinkCore, s: Screen, go: (Screen) -> Unit) {
@@ -89,7 +89,7 @@ fun WideHome(core: LinkCore, s: Screen, go: (Screen) -> Unit) {
                     selected = tab == i,
                     onClick = { go(Screen.Home(i)) },
                     icon = { TabIcon(i, tab == i, unread, link.state != LinkState.CONNECTED) },
-                    label = { Text(stringResource(d.label)) },
+                    label = { io.github.simbridge.ui.TabLabel(d) },
                     modifier = Modifier.padding(vertical = 6.dp),
                 )
             }
@@ -98,21 +98,32 @@ fun WideHome(core: LinkCore, s: Screen, go: (Screen) -> Unit) {
         VerticalDivider()
         if (twoPane || s is Screen.Home) Box(if (twoPane) Modifier.width(listWidth).fillMaxHeight() else Modifier.weight(1f).fillMaxHeight()) {
             when (tab) {
-                Tabs.MESSAGES -> ConversationsScreen(core, { k, a -> go(Screen.Chat(k, a)) }, { go(Screen.NewChat) }) { go(Screen.Settings(2)) }
-                Tabs.CALLS -> CallsScreen(core, { go(Screen.Settings(it)) }, { k, a -> go(Screen.Chat(k, a)) }, onDial = { go(Screen.Dialer(it)) })
-                Tabs.SIM -> SimPhoneScreen(core, null, { t -> t?.let { go(Screen.Tool(it)) } }) { go(Screen.Remote) }
-                else -> SettingsScreen(core, null, { sec -> sec?.let { go(Screen.Settings(it)) } })
+                Tabs.MESSAGES -> ConversationsScreen(core, { k, a -> go(Screen.Chat(k, a)) }, { go(Screen.NewChat) }) { go(Screen.Home(Tabs.SIM)) }
+                Tabs.CALLS -> CallsScreen(core, { go(Screen.Home(Tabs.SIM)) }, { k, a -> go(Screen.Chat(k, a)) }, { go(Screen.Transcript(it)) }) { go(Screen.Dialer(it)) }
+                Tabs.SIM -> SimPhoneScreen(core, null, { t -> t?.let { go(Screen.Tool(it)) } }, { go(Screen.Dialer(it)) }, { go(Screen.Settings(Sections.CONNECTION)) }) { go(Screen.Remote) }
+                else -> SettingsScreen(core, null, { sec -> sec?.let { go(Screen.Settings(it)) } }, { go(Screen.Home(Tabs.SIM)) }, { go(Screen.Blocked) }, { go(Screen.Home(Tabs.CALLS)) }) { go(Screen.Tool(it)) }
             }
         }
         if (twoPane) VerticalDivider()
         if (twoPane || s !is Screen.Home) Surface(Modifier.weight(1f).fillMaxHeight(),
             color = if (twoPane) MaterialTheme.colorScheme.surfaceContainerLow else MaterialTheme.colorScheme.surface) {
-            val back = { go(Screen.Home(tab)) }
+            // The arrow goes one level up: to the page that opens this one, or to the place itself.
+            val back = {
+                go(when (s) {
+                    is Screen.Tool -> s.tool.parent?.let { Screen.Tool(it) } ?: when (s.tool) {
+                        Tool.CALLS -> Screen.Settings(Sections.CALLS); Tool.FORWARD -> Screen.Settings(Sections.MESSAGES)
+                        Tool.APPS -> Screen.Settings(Sections.NOTIFICATIONS); else -> Screen.Home(tab)
+                    }
+                    is Screen.Settings -> Sections.parent(s.section)?.let { Screen.Settings(it) } ?: Screen.Home(tab)
+                    Screen.Blocked -> Screen.Settings(Sections.CALLS)
+                    else -> Screen.Home(tab)
+                })
+            }
             // The detail: what the screen points at, or a sensible default for the place.
             val detail = if (s is Screen.Home) when (tab) {
-                Tabs.CALLS -> Screen.Settings(1)
+                Tabs.CALLS -> Screen.Settings(Sections.CALLS)
                 Tabs.SIM -> Screen.Tool(Tool.CHECK)
-                Tabs.SETTINGS -> Screen.Settings(0)
+                Tabs.SETTINGS -> Screen.Settings(Sections.CONNECTION)
                 else -> s
             } else s
             androidx.compose.animation.AnimatedContent(detail, transitionSpec = {
@@ -122,18 +133,14 @@ fun WideHome(core: LinkCore, s: Screen, go: (Screen) -> Unit) {
                     androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(90))
             }, label = "detail") { detail ->
                 when (detail) {
-                    is Screen.Chat -> ChatScreen(core, detail.key, detail.address, detail.draft, back)
+                    is Screen.Chat -> ChatScreen(core, detail.key, detail.address, detail.draft, { go(Screen.Settings(Sections.ALERTS)) }, back)
                     Screen.NewChat -> NewChatScreen(core, back) { k, a -> go(Screen.Chat(k, a)) }
-                    is Screen.Tool -> SimPhoneScreen(core, detail.tool, { t -> go(if (t == null) Screen.Home(tab) else Screen.Tool(t)) }) { go(Screen.Remote) }
+                    is Screen.Tool -> SimPhoneScreen(core, detail.tool, { t -> if (t == null) back() else go(Screen.Tool(t)) }, { go(Screen.Dialer(it)) }) { go(Screen.Remote) }
                     is Screen.Settings -> SettingsScreen(core, detail.section,
-                        onSection = { sec -> go(if (sec == null) Screen.Home(Tabs.SETTINGS) else Screen.Settings(sec)) },
-                        onTool = { go(Screen.Tool(it)) }, onTranscripts = { go(Screen.Transcripts) },
-                        onSimPhone = { go(Screen.Home(Tabs.SIM)) },
-                        onBlocked = { go(Screen.Blocked) },
-                        onRecordings = { go(Screen.Recordings) })
-                    Screen.Recordings -> if (!BuildConfig.PLAY) RecordingsScreen { go(Screen.Settings(1)) }
+                        onSection = { sec -> if (sec == null) back() else go(Screen.Settings(sec)) },
+                        onTool = { go(Screen.Tool(it)) }, onBlocked = { go(Screen.Blocked) })
                     Screen.Blocked -> BlockedScreen(core, back)
-                    Screen.Transcripts -> if (!BuildConfig.PLAY) io.github.simbridge.ui.TranscriptsScreen(core, back)
+                    is Screen.Transcript -> if (!BuildConfig.PLAY) io.github.simbridge.ui.TranscriptScreen(detail.name, back)
                     else -> EmptyPane()
                 }
             }

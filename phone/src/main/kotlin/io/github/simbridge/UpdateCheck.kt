@@ -35,9 +35,9 @@ object UpdateCheck {
                 val v = offer(ctx, rel.version)
                 _latest.value = v
                 if (v == null) return@runCatching
-                // Install by itself (Wi-Fi only if asked), but never in the middle of a call; otherwise just tell.
+                // Install by itself, but only on Wi-Fi and never in the middle of a call; otherwise just tell.
                 val idle = ActiveCall.current == null && ActiveCall.shown == null
-                if (core.prefs.autoUpdate && idle && (!core.prefs.updateWifiOnly || unmetered(ctx))) Updater.install(ctx, v)
+                if (core.prefs.autoUpdate && idle && unmetered(ctx)) Updater.install(ctx, v)
                 else Updater.notifyAvailable(ctx, v, notes)
             }.onFailure { Log.w("update check failed: ${it.message}") }
         }.start()
