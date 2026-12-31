@@ -5,3 +5,4 @@ APP_PLATFORM := android-30
 override REV_ID := simbridge
 APP_CFLAGS := -O3 -DPKGNAME=io/github/sparkcyf/voicesipagent/app/router -DCLSNAME=TProxy \
     -ffile-prefix-map=$(dir $(lastword $(MAKEFILE_LIST)))= -Qn
+APP_LDFLAGS := -Wl,--build-id=none
