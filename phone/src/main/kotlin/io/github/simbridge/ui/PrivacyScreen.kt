@@ -6,6 +6,7 @@ import android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_STR
 import android.hardware.biometrics.BiometricManager.Authenticators.DEVICE_CREDENTIAL
 import android.hardware.biometrics.BiometricPrompt
 import android.os.CancellationSignal
+import android.view.WindowInsetsController
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -36,6 +37,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -44,7 +46,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -53,6 +59,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
 import io.github.simbridge.AppLock
 import io.github.simbridge.BuildConfig
 import io.github.simbridge.LinkCore
@@ -71,6 +78,8 @@ private fun authenticators(prefs: Prefs) = if (prefs.lockPin.isBlank()) BIOMETRI
 
 private fun canAsk(a: Activity, prefs: Prefs) = a.getSystemService(BiometricManager::class.java)
     .canAuthenticate(authenticators(prefs)) == BiometricManager.BIOMETRIC_SUCCESS
+
+private const val LIGHT_BARS = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
 
 /** Covers the whole app, also its dialogs: its own window on top. */
 @Composable
@@ -117,13 +126,20 @@ fun LockScreen(core: LinkCore) {
         while (true) { wait = ((prefs.lockUntil - System.currentTimeMillis() + 999) / 1000).coerceAtLeast(0); delay(500) }
     }
     Dialog({ a.moveTaskToBack(true) }, DialogProperties(dismissOnClickOutside = false, usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        // The clock and icons at the top follow the theme, as in the app itself.
+        val light = MaterialTheme.colorScheme.surface.luminance() > 0.5f
+        (LocalView.current.parent as? DialogWindowProvider)?.window?.let { w ->
+            SideEffect { w.insetsController?.setSystemBarsAppearance(if (light) LIGHT_BARS else 0, LIGHT_BARS) }
+        }
+        val focus = remember { FocusRequester() }
+        LaunchedEffect(Unit) { if (hasPin && !finger) { delay(300); runCatching { focus.requestFocus() } } }
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
             Column(Modifier.fillMaxSize().safeDrawingPadding().imePadding().padding(32.dp),
                 Arrangement.spacedBy(16.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
                 Icon(Icons.Filled.Lock, null, Modifier.size(48.dp), MaterialTheme.colorScheme.primary)
                 Text(stringResource(R.string.lock_title), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
                 if (hasPin) {
-                    PinField(pin, stringResource(R.string.lock_pin), Modifier.widthIn(max = 320.dp), enabled = !busy && wait == 0L, onDone = ::submit) { pin = it; wrong = false }
+                    PinField(pin, stringResource(R.string.lock_pin), Modifier.widthIn(max = 320.dp).focusRequester(focus), enabled = !busy && wait == 0L, onDone = ::submit) { pin = it; wrong = false }
                     if (wait > 0) Text(stringResource(R.string.lock_wait, wait.toInt()), color = MaterialTheme.colorScheme.error)
                     else if (wrong) Text(stringResource(R.string.lock_wrong), color = MaterialTheme.colorScheme.error)
                     Button(::submit, enabled = !busy && wait == 0L && pin.length >= 4) { Text(stringResource(R.string.lock_unlock)) }
