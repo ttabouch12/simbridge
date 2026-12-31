@@ -1,6 +1,10 @@
 # SimBridge
 
-[![Support me on Ko-fi](https://img.shields.io/badge/Support%20me-Ko--fi-FF5E5B?logo=ko-fi&logoColor=white&style=for-the-badge)](https://ko-fi.com/ttabouch12)
+<p>
+  <a href="https://ko-fi.com/ttabouch12"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support me on Ko-fi" height="36"></a>
+  <a href="docs/donate.md#binance"><img src="docs/images/donate/binance.svg" alt="Support me on Binance" height="36"></a>
+  <a href="docs/donate.md#monero"><img src="docs/images/donate/monero.svg" alt="Support me with Monero" height="36"></a>
+</p>
 
 **Use your phone's SIM on another phone, over Wi-Fi. No root, no server, no cloud.**
 
