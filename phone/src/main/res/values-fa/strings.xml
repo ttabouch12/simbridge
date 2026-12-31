@@ -1018,4 +1018,11 @@
     <string name="net_no2g">هرگز از 2G استفاده نکن</string>
     <string name="net_no2g_sub">دکل‌های جعلی از 2G برای شنود استفاده می‌کنند. تماس و پیامک ممکن است جایی که فقط 2G پوشش دارد یا اپراتور شما برای تماس از 2G استفاده می‌کند، ناموفق شود.</string>
     <string name="gateway_notification_service">سیم‌کارت بدون سرویس</string>
+    <string name="about_support_title">حمایت از پروژه</string>
+    <string name="about_support_text">SimBridge رایگان و متن‌باز است، بدون تبلیغ و بدون ردیابی. اگر شما را از خرید خط دوم بی‌نیاز کرده و می‌خواهید تشکر کنید، می‌توانید برایم یک قهوه بخرید. کاملاً اختیاری است.</string>
+    <string name="about_kofi">کمک مالی در Ko-fi</string>
+    <string name="about_monero_copied">نشانی کپی شد. آن را در کیف پول Monero خود بچسبانید.</string>
+    <string name="about_thanks">از همه کسانی که کمک مالی کرده‌اند سپاسگزاریم!</string>
+    <string name="notif_all">همهٔ برنامه‌ها</string>
+    <string name="notif_all_sub">به‌جز تماس‌ها، پیامک‌ها، پیام‌های سیستمی و اعلان‌های بی‌صدا</string>
 </resources>

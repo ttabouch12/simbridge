@@ -1018,4 +1018,11 @@
     <string name="net_no2g">No usar nunca 2G</string>
     <string name="net_no2g_sub">Las falsas antenas usan 2G para interceptar. Las llamadas y los mensajes pueden fallar donde solo hay 2G, o si tu operador usa 2G para llamadas.</string>
     <string name="gateway_notification_service">SIM sin servicio</string>
+    <string name="about_support_title">Apoya el proyecto</string>
+    <string name="about_support_text">SimBridge es gratuito y de código abierto, sin anuncios ni seguimiento. Si te ahorra una segunda línea telefónica y te gustaría agradecerme, puedes comprarme un café. Totalmente opcional.</string>
+    <string name="about_kofi">Donar en Ko-fi</string>
+    <string name="about_monero_copied">Dirección copiada. Pégala en tu monedero de Monero.</string>
+    <string name="about_thanks">¡Gracias a todos los que han donado!</string>
+    <string name="notif_all">Todas las apps</string>
+    <string name="notif_all_sub">Excepto llamadas, SMS, mensajes del sistema y notificaciones silenciosas</string>
 </resources>

@@ -31,4 +31,9 @@ as much.
 Send only Monero (XMR) to this address. Crypto payments can't be undone, so check the first and last
 characters before you send.
 
-Donations are gifts. They don't buy features, support or a faster answer. Thank you!
+## Thank you
+
+To everyone who has already donated: thank you! It means a lot, and it goes straight into making these projects
+better. I don't publish names or amounts. If you want to be named here, write to simbridge.dev@gmail.com.
+
+Donations are gifts. They don't buy features, support or a faster answer.

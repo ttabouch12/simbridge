@@ -1,9 +1,12 @@
 package io.github.sparkcyf.voicesipagent.app
 
 import android.app.Notification
+import android.app.NotificationManager
 import android.content.Context
+import android.provider.Telephony
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
+import android.telecom.TelecomManager
 
 /**
  * Forwards the notifications of apps you pick (a bank or carrier app that only runs on this
@@ -15,8 +18,9 @@ class AppNotifications : NotificationListenerService() {
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         val pkg = sbn.packageName
-        if (pkg !in chosen(this)) return
+        val chosen = chosen(this)
         val n = sbn.notification
+        if (pkg !in chosen && (ALL !in chosen || !worthIt(sbn))) return
         if (n.flags and (Notification.FLAG_ONGOING_EVENT or Notification.FLAG_GROUP_SUMMARY) != 0) return
         val e = n.extras
         val title = e.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
@@ -35,7 +39,23 @@ class AppNotifications : NotificationListenerService() {
         GatewayRuntime.get(this).forwardAppNotification(label, body)
     }
 
+    /**
+     * With all apps chosen: no system messages, silent ones, playback or progress, and nothing from the phone
+     * and SMS apps, because SimBridge already brings the calls and texts themselves.
+     */
+    private fun worthIt(sbn: StatusBarNotification): Boolean {
+        val pkg = sbn.packageName
+        if (pkg == packageName || pkg == "android" || pkg == "com.android.systemui" || pkg.startsWith("moe.shizuku")) return false
+        if (pkg == Telephony.Sms.getDefaultSmsPackage(this)) return false
+        if (pkg == getSystemService(TelecomManager::class.java)?.defaultDialerPackage || pkg == getSystemService(TelecomManager::class.java)?.systemDialerPackage) return false
+        if (sbn.notification.category in setOf(Notification.CATEGORY_TRANSPORT, Notification.CATEGORY_PROGRESS, Notification.CATEGORY_SERVICE, Notification.CATEGORY_CALL)) return false
+        val r = Ranking()
+        return !(currentRanking?.getRanking(sbn.key, r) == true && r.importance < NotificationManager.IMPORTANCE_DEFAULT)
+    }
+
     companion object {
+        /** Stands for every app in the chosen list. */
+        const val ALL = "*"
         private const val PREFS = "control"
         fun chosen(c: Context): Set<String> = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getStringSet("notif_apps", emptySet()).orEmpty()
         fun choose(c: Context, apps: Set<String>) = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putStringSet("notif_apps", apps).apply()

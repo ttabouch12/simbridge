@@ -222,11 +222,22 @@ fun AppNotifSection(core: LinkCore, online: Boolean) {
             text = {
                 if (list == null) LinearProgressIndicator(Modifier.fillMaxWidth())
                 else androidx.compose.foundation.lazy.LazyColumn(Modifier.heightIn(max = 420.dp)) {
+                    // "*" stands for all apps; the single choices are kept underneath.
+                    val all = "*" in sel
+                    item {
+                        Row(Modifier.fillMaxWidth().clickable { picked = if (all) sel - "*" else sel + "*" }, verticalAlignment = Alignment.CenterVertically) {
+                            androidx.compose.material3.Checkbox(all, { picked = if (it) sel + "*" else sel - "*" })
+                            Column {
+                                Text(stringResource(R.string.notif_all))
+                                Muted(stringResource(R.string.notif_all_sub))
+                            }
+                        }
+                    }
                     items(list.first.size) { i ->
                         val (pkg, name) = list.first[i]
-                        Row(Modifier.fillMaxWidth().clickable { picked = if (pkg in sel) sel - pkg else sel + pkg },
+                        Row(Modifier.fillMaxWidth().clickable(enabled = !all) { picked = if (pkg in sel) sel - pkg else sel + pkg },
                             verticalAlignment = Alignment.CenterVertically) {
-                            androidx.compose.material3.Checkbox(pkg in sel, { picked = if (it) sel + pkg else sel - pkg })
+                            androidx.compose.material3.Checkbox(all || pkg in sel, { picked = if (it) sel + pkg else sel - pkg }, enabled = !all)
                             Text(name)
                         }
                     }

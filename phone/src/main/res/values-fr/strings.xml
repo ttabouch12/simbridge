@@ -1018,4 +1018,11 @@
     <string name="net_no2g">Ne jamais utiliser la 2G</string>
     <string name="net_no2g_sub">Les fausses antennes relais utilisent la 2G pour espionner. Les appels et SMS peuvent échouer là où seule la 2G est disponible, ou si votre opérateur utilise la 2G pour les appels.</string>
     <string name="gateway_notification_service">SIM sans service</string>
+    <string name="about_support_title">Soutenir le projet</string>
+    <string name="about_support_text">SimBridge est gratuit et open source, sans publicité ni pistage. S\'il vous évite un second forfait mobile et que vous voulez dire merci, vous pouvez m\'offrir un café. C\'est totalement facultatif.</string>
+    <string name="about_kofi">Donner sur Ko-fi</string>
+    <string name="about_monero_copied">Adresse copiée. Collez-la dans votre portefeuille Monero.</string>
+    <string name="about_thanks">Merci à tous ceux qui ont fait un don !</string>
+    <string name="notif_all">Toutes les applications</string>
+    <string name="notif_all_sub">Sauf les appels, SMS, messages système et notifications silencieuses</string>
 </resources>

@@ -1019,4 +1019,11 @@
     <string name="net_no2g">绝不使用 2G</string>
     <string name="net_no2g_sub">伪基站会利用 2G 窃听。在只有 2G 信号的地方，或运营商用 2G 通话时，通话和短信可能失败。</string>
     <string name="gateway_notification_service">SIM 卡无服务</string>
+    <string name="about_support_title">支持项目</string>
+    <string name="about_support_text">SimBridge 是免费且开源的，无广告也无追踪。如果它为您省下了第二张电话费，且您想说声谢谢，可以请我喝杯咖啡。完全可选。</string>
+    <string name="about_kofi">在 Ko-fi 上捐赠</string>
+    <string name="about_monero_copied">地址已复制，请粘贴到你的 Monero 钱包中。</string>
+    <string name="about_thanks">感谢所有捐赠者！</string>
+    <string name="notif_all">所有应用</string>
+    <string name="notif_all_sub">通话、短信、系统消息和静默通知除外</string>
 </resources>

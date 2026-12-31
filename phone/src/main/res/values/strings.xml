@@ -1031,4 +1031,11 @@
     <string name="net_no2g">Never use 2G</string>
     <string name="net_no2g_sub">Fake cell towers use 2G to listen in. Calls and texts can fail where only 2G reaches, or if your carrier uses 2G for calls.</string>
     <string name="gateway_notification_service">SIM without service</string>
+    <string name="about_support_title">Support the project</string>
+    <string name="about_support_text">SimBridge is free and open source, with no ads and no tracking. If it saves you a second phone plan and you\'d like to say thanks, you can buy me a coffee. Totally optional.</string>
+    <string name="about_kofi">Donate on Ko-fi</string>
+    <string name="about_monero_copied">Address copied. Paste it in your Monero wallet.</string>
+    <string name="about_thanks">Thank you to everyone who has donated!</string>
+    <string name="notif_all">All apps</string>
+    <string name="notif_all_sub">Except calls, texts, system messages and silent notifications</string>
 </resources>

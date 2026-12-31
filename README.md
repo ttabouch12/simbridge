@@ -583,6 +583,8 @@ forked from. See [`LICENSE`](LICENSE). The software comes with **no warranty**. 
 This project is free and always will be. If it saved you time, or gave an old device a second life,
 you can buy me a coffee. It's completely optional: stars, bug reports and pull requests help just as much.
 
+**Thank you to everyone who has donated!**
+
 <p>
   <a href="https://ko-fi.com/ttabouch12"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support me on Ko-fi" height="36"></a>
   <a href="docs/donate.md#binance"><img src="docs/images/donate/binance.svg" alt="Support me on Binance" height="36"></a>

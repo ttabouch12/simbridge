@@ -29,10 +29,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Code
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -95,6 +97,9 @@ private val CREDITS = if (BuildConfig.PLAY) listOf(
     "OpenStreetMap map data" to "ODbL",
 )
 
+private const val KOFI_URL = "https://ko-fi.com/ttabouch12"
+private const val BINANCE_URL = "https://app.binance.com/uni-qr/MFWKWLZa"
+private const val MONERO = "84MwkSa3CopWyRucmN5eCGh7W9oR5HAV5ZuWRN7qxbgQbtohCH1hzwDeLf6QqNFKwYNsk5622rqVCcRZiCcekito6nHktFW"
 private const val EMAIL = "simbridge.dev@gmail.com"
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -106,6 +111,7 @@ internal fun AboutScreen(onBack: () -> Unit) {
     }
     var taps by remember { mutableIntStateOf(0) }
     var popcorn by remember { mutableStateOf(false) }
+    var moneroCopied by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -142,6 +148,32 @@ internal fun AboutScreen(onBack: () -> Unit) {
                     if (taps in 3 until TAPS_FOR_POPCORN) {
                         Text(stringResource(R.string.about_taps_left, TAPS_FOR_POPCORN - taps),
                             style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                    }
+                }
+
+                // Support (donation links outside Play billing are not for the Play edition)
+                if (!BuildConfig.PLAY) FlatCard(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Filled.Favorite, null, tint = Color(0xFFE5534B))
+                            Spacer(Modifier.size(8.dp))
+                            Text(stringResource(R.string.about_support_title), style = MaterialTheme.typography.titleMedium)
+                        }
+                        Text(stringResource(R.string.about_support_text), style = MaterialTheme.typography.bodyMedium)
+                        Button({ open(KOFI_URL) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.about_kofi)) }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedButton({ open(BINANCE_URL) }, Modifier.weight(1f)) { Text("Binance") }
+                            OutlinedButton({
+                                ctx.getSystemService(android.content.ClipboardManager::class.java)
+                                    .setPrimaryClip(android.content.ClipData.newPlainText("Monero", MONERO))
+                                moneroCopied = true
+                            }, Modifier.weight(1f)) { Text("Monero") }
+                        }
+                        if (moneroCopied) {
+                            Text(stringResource(R.string.about_monero_copied), style = MaterialTheme.typography.bodySmall)
+                            Text(MONERO, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Text(stringResource(R.string.about_thanks), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                     }
                 }
 

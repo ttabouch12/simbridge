@@ -4,6 +4,9 @@
 
 - *Never use 2G:* a switch for each SIM under *SIM phone > Mobile network and data*. Fake cell towers use 2G to
   listen in. Off by default: calls and texts can fail where only 2G reaches.
+- *App notifications from the SIM phone* can now cover all apps at once, not only the ones you pick (*SIM phone >
+  App notifications*). Calls, texts, system messages and silent notifications are left out.
+- *About* has donation buttons again, now with Binance and Monero too. Thank you to everyone who has donated!
 - *SIM without service:* the main phone gets a message when a SIM has had no service for 10 minutes. It can mean
   that someone moved your number to another SIM. You can turn it off with the other SIM phone notifications.
 - Fixed: the chosen network mode (5G, 4G...) wasn't shown on phones that list the network types by name, such as

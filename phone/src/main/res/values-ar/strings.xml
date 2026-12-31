@@ -1018,4 +1018,11 @@
     <string name="net_no2g">لا تستخدم 2G أبدًا</string>
     <string name="net_no2g_sub">تستخدم أبراج الاتصال المزيفة شبكة 2G للتنصت. قد تفشل المكالمات والرسائل حيث لا يتوفر سوى 2G، أو إذا كان مشغّل الشبكة يستخدم 2G للمكالمات.</string>
     <string name="gateway_notification_service">SIM بدون خدمة</string>
+    <string name="about_support_title">دعم المشروع</string>
+    <string name="about_support_text">SimBridge مجاني ومفتوح المصدر، بلا إعلانات ولا تتبع. إذا وفّر عليك اشتراك هاتف ثانٍ وأردت أن تشكرني، يمكنك أن تشتري لي قهوة. الأمر اختياري تماماً.</string>
+    <string name="about_kofi">تبرع على Ko-fi</string>
+    <string name="about_monero_copied">تم نسخ العنوان. الصقه في محفظة Monero الخاصة بك.</string>
+    <string name="about_thanks">شكرًا لكل من تبرّع!</string>
+    <string name="notif_all">جميع التطبيقات</string>
+    <string name="notif_all_sub">باستثناء المكالمات والرسائل النصية ورسائل النظام والإشعارات الصامتة</string>
 </resources>

@@ -1018,4 +1018,11 @@
     <string name="net_no2g">Никогда не использовать 2G</string>
     <string name="net_no2g_sub">Фальшивые вышки используют 2G для перехвата. Звонки и SMS могут не работать там, где доступен только 2G, или если оператор использует 2G для звонков.</string>
     <string name="gateway_notification_service">SIM без сети</string>
+    <string name="about_support_title">Поддержать проект</string>
+    <string name="about_support_text">SimBridge — бесплатный проект с открытым кодом, без рекламы и слежки. Если он избавил вас от второго тарифа и вы хотите сказать спасибо, можете угостить меня кофе. Совершенно по желанию.</string>
+    <string name="about_kofi">Пожертвовать на Ko-fi</string>
+    <string name="about_monero_copied">Адрес скопирован. Вставьте его в кошелёк Monero.</string>
+    <string name="about_thanks">Спасибо всем, кто сделал пожертвование!</string>
+    <string name="notif_all">Все приложения</string>
+    <string name="notif_all_sub">Кроме звонков, SMS, системных сообщений и тихих уведомлений</string>
 </resources>

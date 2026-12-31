@@ -1018,4 +1018,11 @@
     <string name="net_no2g">2G kullanma</string>
     <string name="net_no2g_sub">Sahte baz istasyonları dinlemek için 2G kullanır. Yalnızca 2G erişilebilen yerlerde veya operatörünüz aramalar için 2G kullanıyorsa aramalar ve mesajlar başarısız olabilir.</string>
     <string name="gateway_notification_service">Hizmet olmayan SIM</string>
+    <string name="about_support_title">Projeyi destekle</string>
+    <string name="about_support_text">SimBridge ücretsiz ve açık kaynaklıdır; reklam ve takip yoktur. Size ikinci bir hat masrafından kurtardıysa ve teşekkür etmek isterseniz bana bir kahve ısmarlayabilirsiniz. Tamamen isteğe bağlı.</string>
+    <string name="about_kofi">Ko-fi\'de bağış yap</string>
+    <string name="about_monero_copied">Adres kopyalandı. Monero cüzdanınıza yapıştırın.</string>
+    <string name="about_thanks">Bağış yapan herkese teşekkürler!</string>
+    <string name="notif_all">Tüm uygulamalar</string>
+    <string name="notif_all_sub">Aramalar, mesajlar, sistem iletileri ve sessiz bildirimler hariç</string>
 </resources>
