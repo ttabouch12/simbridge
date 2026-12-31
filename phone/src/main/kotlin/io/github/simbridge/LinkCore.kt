@@ -66,7 +66,7 @@ class LinkCore(val context: Context) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val kicks = Channel<Unit>(Channel.CONFLATED)
     @Volatile private var networkChanged = false
-    private val discovery = Discovery(context) { verify = true; kick() }
+    private val discovery = Discovery(context, { !prefs.vpnOnly }) { verify = true; kick() }
     /** Something changed on the network: check that the SIM phone still answers where we think it is. */
     @Volatile private var verify = false
     private val direct = DirectClient(context)
@@ -206,7 +206,13 @@ class LinkCore(val context: Context) {
                 notReadySince = 0
             }
             val remoteHost = prefs.remoteHost
-            val candidates = if (discovery.onWifi()) {
+            val candidates = if (prefs.vpnOnly) {
+                if (!discovery.canReachOverVpn(remoteHost)) {
+                    _status.value = LinkStatus(LinkState.NO_WIFI, detail = context.getString(R.string.link_no_vpn))
+                    waitKick(30_000); continue
+                }
+                listOf(Candidate(remoteHost, pg.tlsPort, "remote"))
+            } else if (discovery.onWifi()) {
                 discovery.candidates(pg.id, pg.tlsPort, prefs.lastHost, remoteHost)
             } else if (discovery.canReachOverVpn(remoteHost)) {
                 listOf(Candidate(remoteHost, pg.tlsPort, "remote"))
@@ -218,7 +224,7 @@ class LinkCore(val context: Context) {
             val gw = discovery.wifiGateway()
             // Already in the SIM phone's Wi-Fi Direct group: try it after the normal network, so the
             // phones move back to plain Wi-Fi (and the group can go) when they meet there again.
-            val inGroup = if (prefs.directLink) direct.ownerAddress(pg) else null
+            val inGroup = if (prefs.directLink && !prefs.vpnOnly) direct.ownerAddress(pg) else null
             if (searchingSince == 0L) searchingSince = System.currentTimeMillis()
             val searchedMs = System.currentTimeMillis() - searchingSince
             val answering = reachable((candidates + listOfNotNull(inGroup?.let { Candidate(it, pg.tlsPort, "direct") })).distinctBy { it.host })
@@ -252,7 +258,7 @@ class LinkCore(val context: Context) {
             // no Wi-Fi at all the SIM phone's hotspot is the better link.
             // Not in the first seconds: the SIM phone is often just changing networks, and looking for
             // a Wi-Fi Direct group keeps the radio busy.
-            if (ua == null && searchedMs > 20_000 && prefs.directLink && inGroup == null && discovery.onWifi() && !discovery.onBluetooth()
+            if (ua == null && searchedMs > 20_000 && prefs.directLink && !prefs.vpnOnly && inGroup == null && discovery.onWifi() && !discovery.onBluetooth()
                 && System.currentTimeMillis() >= directNext) {
                 _status.value = LinkStatus(LinkState.SEARCHING, detail = context.getString(R.string.link_direct))
                 val tried = answering.map { it.host }

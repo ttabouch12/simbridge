@@ -1011,4 +1011,9 @@
     <string name="wipe_now_q">Стереть SimBridge?</string>
     <string name="wipe_now_text">Все сообщения, транскрипты, записи, ключи и настройки SimBridge будут удалены. Это действие необратимо.</string>
     <string name="wipe_both">Также стереть SIM-телефон</string>
+    <string name="lock_erase">Стереть после 10 неверных PIN-кодов</string>
+    <string name="lock_erase_n">SimBridge стирается на обоих телефонах после 10 неверных PIN-кодов подряд. Ожидания между попытками длятся в сумме около 15 минут. Верный PIN или отпечаток пальца начинает отсчёт заново.</string>
+    <string name="vpn_only">Подключаться только через VPN</string>
+    <string name="vpn_only_n">SimBridge никогда не подключается напрямую через Wi-Fi, точку доступа или Bluetooth, даже дома. Если VPN выключен, звонков и сообщений нет.</string>
+    <string name="link_no_vpn">Включите VPN: SimBridge настроен на подключение только через него</string>
 </resources>

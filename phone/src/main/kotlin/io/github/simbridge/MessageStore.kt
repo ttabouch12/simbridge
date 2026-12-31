@@ -3,11 +3,10 @@ package io.github.simbridge
 import android.content.ContentValues
 import android.content.Context
 import android.database.Cursor
-import android.database.sqlite.SQLiteDatabase
-import android.database.sqlite.SQLiteOpenHelper
 import io.github.sparkcyf.voicesipagent.sip.GatewayAlertKind
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import net.zetetic.database.sqlcipher.SQLiteDatabase
 
 data class Msg(
     val id: Long,
@@ -40,13 +39,17 @@ data class Conversation(val key: String, val address: String, val last: Msg, val
 /** A text waiting for its send time. */
 data class Scheduled(val id: Long, val address: String, val body: String, val at: Long, val sim: Int)
 
-/** Texts relayed by the SIM phone, kept on this phone. A tiny SQLite table; one row per message. */
-class MessageStore(context: Context) : SQLiteOpenHelper(context, "messages.db", null, 5) {
+/** Texts relayed by the SIM phone, kept encrypted on this phone (see [TextsDb]); one row per message. */
+class MessageStore(context: Context) {
+    private val helper by lazy { TextsDb.helper(context, 5, ::onCreate, ::onUpgrade) }
+    private val readableDatabase: SQLiteDatabase get() = helper.readableDatabase
+    private val writableDatabase: SQLiteDatabase get() = helper.writableDatabase
+
     private val _version = MutableStateFlow(0L)
     /** Bumps on every change; UI re-queries when it moves. */
     val version: StateFlow<Long> = _version
 
-    override fun onCreate(db: SQLiteDatabase) {
+    private fun onCreate(db: SQLiteDatabase) {
         db.execSQL("CREATE TABLE m (id INTEGER PRIMARY KEY AUTOINCREMENT, k TEXT NOT NULL, addr TEXT NOT NULL, " +
             "body TEXT NOT NULL, ts INTEGER NOT NULL, out INTEGER NOT NULL, status INTEGER NOT NULL, rd INTEGER NOT NULL, " +
             "sys INTEGER NOT NULL DEFAULT 0, sim INTEGER NOT NULL DEFAULT 0, att TEXT NOT NULL DEFAULT '', " +
@@ -62,7 +65,7 @@ class MessageStore(context: Context) : SQLiteOpenHelper(context, "messages.db", 
             "at INTEGER NOT NULL, sim INTEGER NOT NULL DEFAULT 0)")
     }
 
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+    private fun onUpgrade(db: SQLiteDatabase, oldVersion: Int) {
         if (oldVersion < 2) db.execSQL("ALTER TABLE m ADD COLUMN sys INTEGER NOT NULL DEFAULT 0")
         if (oldVersion < 3) {
             db.execSQL("ALTER TABLE m ADD COLUMN sim INTEGER NOT NULL DEFAULT 0")
@@ -148,7 +151,7 @@ class MessageStore(context: Context) : SQLiteOpenHelper(context, "messages.db", 
     }
 
     /** Every message, oldest first (backup). */
-    fun all(): List<Msg> = readableDatabase.rawQuery("SELECT * FROM m ORDER BY ts, id", null).use { c ->
+    fun all(): List<Msg> = readableDatabase.rawQuery("SELECT * FROM m ORDER BY ts, id", emptyArray<String>()).use { c ->
         ArrayList<Msg>().apply { while (c.moveToNext()) add(c.msg()) }
     }
 
@@ -168,7 +171,7 @@ class MessageStore(context: Context) : SQLiteOpenHelper(context, "messages.db", 
 
     /** Voicemail messages (an audio attachment), newest first. */
     fun voicemails(limit: Int = 30): List<Msg> =
-        readableDatabase.rawQuery("SELECT * FROM m WHERE out=0 AND att LIKE '%audio/%' ORDER BY ts DESC LIMIT $limit", null).use { c ->
+        readableDatabase.rawQuery("SELECT * FROM m WHERE out=0 AND att LIKE '%audio/%' ORDER BY ts DESC LIMIT $limit", emptyArray<String>()).use { c ->
             ArrayList<Msg>().apply { while (c.moveToNext()) add(c.msg()) }
         }
 
@@ -277,17 +280,17 @@ class MessageStore(context: Context) : SQLiteOpenHelper(context, "messages.db", 
 
     fun conversations(): List<Conversation> {
         val flags = HashMap<String, Pair<Boolean, Boolean>>()
-        readableDatabase.rawQuery("SELECT k, pinned, archived FROM c WHERE pinned=1 OR archived=1", null).use {
+        readableDatabase.rawQuery("SELECT k, pinned, archived FROM c WHERE pinned=1 OR archived=1", emptyArray<String>()).use {
             while (it.moveToNext()) flags[it.getString(0)] = (it.getInt(1) == 1) to (it.getInt(2) == 1)
         }
         val unread = HashMap<String, Int>()
-        readableDatabase.rawQuery("SELECT k, COUNT(*) FROM m WHERE rd=0 GROUP BY k", null).use {
+        readableDatabase.rawQuery("SELECT k, COUNT(*) FROM m WHERE rd=0 GROUP BY k", emptyArray<String>()).use {
             while (it.moveToNext()) unread[it.getString(0)] = it.getInt(1)
         }
         val out = ArrayList<Conversation>()
         readableDatabase.rawQuery("SELECT m.* FROM m JOIN (SELECT MAX(m.id) AS mid FROM m JOIN (SELECT k AS kk, MAX(ts) AS mts FROM m GROUP BY k) n " +
             // Newest by time, not by id: older texts loaded later have higher ids.
-            "ON m.k = n.kk AND m.ts = n.mts GROUP BY m.k) t ON m.id = t.mid ORDER BY m.ts DESC", null).use {
+            "ON m.k = n.kk AND m.ts = n.mts GROUP BY m.k) t ON m.id = t.mid ORDER BY m.ts DESC", emptyArray<String>()).use {
             while (it.moveToNext()) {
                 val msg = it.msg()
                 val f = flags[msg.key]

@@ -162,7 +162,7 @@
     <string name="set_recording">Call recording</string>
     <string name="set_recording_text">Tap Record in the call notification, or record every call. Files are saved on this phone in Recordings/SimBridge. Recording laws differ by country: tell the other person when required.</string>
     <string name="set_remote">SIM phone VPN address (optional)</string>
-    <string name="set_remote_help">Its Tailscale or WireGuard address, for calls and texts away from home. See the README.</string>
+    <string name="set_remote_help">Its address in your VPN (Tailscale, Headscale, WireGuard, NetBird or ZeroTier), for calls and texts away from home. See the README.</string>
     <string name="set_share_contacts">Show caller names on the SIM phone</string>
     <string name="set_sms">Default SMS app</string>
     <string name="set_sms_make">Make default SMS app</string>
@@ -1024,4 +1024,9 @@
     <string name="wipe_now_q">Erase SimBridge?</string>
     <string name="wipe_now_text">All texts, transcripts, recordings, keys and settings of SimBridge are erased. This can\'t be undone.</string>
     <string name="wipe_both">Also erase the SIM phone</string>
+    <string name="lock_erase">Erase after 10 wrong PINs</string>
+    <string name="lock_erase_n">Erases SimBridge on both phones after 10 wrong PINs in a row. The waits in between take about 15 minutes in total. A correct PIN or fingerprint starts the count again.</string>
+    <string name="vpn_only">Connect only through the VPN</string>
+    <string name="vpn_only_n">SimBridge never connects directly over Wi-Fi, the hotspot or Bluetooth, also at home. If the VPN is off, there are no calls or texts.</string>
+    <string name="link_no_vpn">Turn on your VPN: SimBridge is set to connect only through it</string>
 </resources>

@@ -67,6 +67,7 @@ import io.github.simbridge.Prefs
 import io.github.simbridge.R
 import io.github.simbridge.Recents
 import io.github.simbridge.Wipe
+import io.github.sparkcyf.voicesipagent.voice.PinGuard
 import io.github.sparkcyf.voicesipagent.voice.PinHash
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -102,20 +103,20 @@ fun LockScreen(core: LinkCore) {
             .setAllowedAuthenticators(authenticators(prefs))
             .apply { if (hasPin) setNegativeButton(a.getString(R.string.lock_use_pin), a.mainExecutor) { _, _ -> } }
             .build().authenticate(cancel, a.mainExecutor, object : BiometricPrompt.AuthenticationCallback() {
-                override fun onAuthenticationSucceeded(r: BiometricPrompt.AuthenticationResult) = AppLock.unlock()
+                override fun onAuthenticationSucceeded(r: BiometricPrompt.AuthenticationResult) { prefs.lockState = PinGuard.State(); AppLock.unlock() }
             })
     }
     fun submit() {
-        if (busy || wait > 0 || pin.length < 4) return
+        if (busy || pin.length < 4) return   // during a wait too: the wipe PIN still works
         busy = true
         val typed = pin
         scope.launch {
             val r = withContext(Dispatchers.Default) { AppLock.check(a, prefs, typed) }
-            pin = ""; wrong = r == AppLock.Entry.WRONG
+            pin = ""; wrong = r == PinGuard.Entry.WRONG
             when (r) {
-                AppLock.Entry.OK -> { cancel.cancel(); AppLock.unlock() }
-                AppLock.Entry.WIPE -> Wipe.run(core, both = true)   // stays busy: the app closes by itself
-                AppLock.Entry.WRONG -> busy = false
+                PinGuard.Entry.OK -> { cancel.cancel(); AppLock.unlock() }
+                PinGuard.Entry.WIPE -> Wipe.run(core, both = true)   // stays busy: the app closes by itself
+                PinGuard.Entry.WRONG, PinGuard.Entry.WAIT -> busy = false
             }
         }
     }
@@ -133,18 +134,18 @@ fun LockScreen(core: LinkCore) {
         }
         val focus = remember { FocusRequester() }
         LaunchedEffect(Unit) { if (hasPin && !finger) { delay(300); runCatching { focus.requestFocus() } } }
-        // The field is off while a PIN is checked or during a wait, which drops the focus: give it back.
-        LaunchedEffect(wrong, busy, wait > 0) { if (wrong && !busy && wait == 0L) { delay(50); runCatching { focus.requestFocus() } } }
+        // The field is off while a PIN is checked, which drops the focus: give it back.
+        LaunchedEffect(busy) { if (!busy && wrong) { delay(50); runCatching { focus.requestFocus() } } }
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
             Column(Modifier.fillMaxSize().safeDrawingPadding().imePadding().padding(32.dp),
                 Arrangement.spacedBy(16.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
                 Icon(Icons.Filled.Lock, null, Modifier.size(48.dp), MaterialTheme.colorScheme.primary)
                 Text(stringResource(R.string.lock_title), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
                 if (hasPin) {
-                    PinField(pin, stringResource(R.string.lock_pin), Modifier.widthIn(max = 320.dp).focusRequester(focus), enabled = !busy && wait == 0L, onDone = ::submit) { pin = it; wrong = false }
+                    PinField(pin, stringResource(R.string.lock_pin), Modifier.widthIn(max = 320.dp).focusRequester(focus), enabled = !busy, onDone = ::submit) { pin = it; wrong = false }
                     if (wait > 0) Text(stringResource(R.string.lock_wait, wait.toInt()), color = MaterialTheme.colorScheme.error)
                     else if (wrong) Text(stringResource(R.string.lock_wrong), color = MaterialTheme.colorScheme.error)
-                    Button(::submit, enabled = !busy && wait == 0L && pin.length >= 4) { Text(stringResource(R.string.lock_unlock)) }
+                    Button(::submit, enabled = !busy && pin.length >= 4) { Text(stringResource(R.string.lock_unlock)) }
                 }
                 if (finger) TextButton(::ask) { Text(stringResource(if (hasPin) R.string.lock_use_finger else R.string.lock_unlock)) }
             }
@@ -196,6 +197,7 @@ fun PrivacyCards(core: LinkCore) {
     var lock by remember { mutableStateOf(prefs.appLock) }
     var after by remember { mutableStateOf(prefs.lockAfterSec) }
     var preview by remember { mutableStateOf(prefs.lockPreview) }
+    var erase by remember { mutableStateOf(prefs.eraseAfterWrong) }
     var pinSet by remember { mutableStateOf(prefs.lockPin.isNotBlank()) }
     var wipeSet by remember { mutableStateOf(prefs.wipePin.isNotBlank()) }
     var ask by remember { mutableStateOf("") }   // which dialog is open
@@ -219,6 +221,7 @@ fun PrivacyCards(core: LinkCore) {
                     }
                 }
                 SwitchLine(stringResource(R.string.lock_preview), preview, stringResource(R.string.lock_preview_n)) { preview = it; prefs.lockPreview = it }
+                if (pinSet) SwitchLine(stringResource(R.string.lock_erase), erase, stringResource(R.string.lock_erase_n)) { erase = it; prefs.eraseAfterWrong = it }
                 Row {
                     TextButton({ ask = "pin" }) { Text(stringResource(if (pinSet) R.string.lock_change_pin else R.string.lock_add_pin)) }
                     // The wipe PIN is typed where the PIN is, so it needs one.
@@ -275,7 +278,7 @@ fun PrivacyCards(core: LinkCore) {
     }
     when (ask) {
         "pin" -> NewPin(stringResource(R.string.lock_add_pin), stringResource(R.string.lock_pin_text), 4,
-            { if (PinHash.matches(it, prefs.wipePin)) R.string.lock_same else null }, { ask = "" }) { p -> hash(p) { prefs.lockPin = it; prefs.lockFails = 0; pinSet = true; turnOn() } }
+            { if (PinHash.matches(it, prefs.wipePin)) R.string.lock_same else null }, { ask = "" }) { p -> hash(p) { prefs.lockPin = it; prefs.lockState = PinGuard.State(); pinSet = true; turnOn() } }
         "wipe" -> NewPin(stringResource(R.string.wipe_set), stringResource(R.string.wipe_pin_text), 6,
             { if (PinHash.matches(it, prefs.lockPin)) R.string.lock_same else null }, { ask = "" }) { p -> hash(p) { prefs.wipePin = it; wipeSet = true; core.control.setWipePin() } }
         "needpin" -> AlertDialog({ ask = "" }, title = { Text(stringResource(R.string.wipe_set)) }, text = { Text(stringResource(R.string.wipe_need_pin)) },

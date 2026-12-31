@@ -4,14 +4,22 @@
 
 **Privacy and security** (new page in the main app's settings; everything is off until you turn it on)
 - *App lock:* fingerprint or a SimBridge PIN, right away or after 1 or 30 minutes. Calls still ring and can
-  be answered. Notifications can hide who wrote and what.
+  be answered. Notifications can hide who wrote and what. After 5 wrong PINs you wait, and changing the
+  phone's date doesn't skip it.
+- *App lock for the SIM phone:* SimBridge Gateway has the same lock (*Advanced > App lock*). Calls and texts
+  go on while it is locked.
+- *Encrypted texts:* saved texts and call transcripts are now always encrypted on the main phone. Your texts
+  are converted once, the first time you open this version. Going back to an older version shows an empty list.
 - *Hide the screen:* blocks screenshots, screen recording and the preview in the recent apps.
 - *Private mode:* one switch for both phones that turns off cloud translation, text forwarding, the iPhone
   link, update checks, block list updates, the internet check and the map.
 - *Auto-delete:* texts, call transcripts and recordings older than a day, a week, a month or 3 months.
   Starred texts stay.
 - *Wipe PIN:* typed on the lock screen, it erases SimBridge on both phones at once. It can also be sent as
-  a text to the SIM phone: `SB <wipe PIN> wipe`.
+  a text to the SIM phone: `SB <wipe PIN> wipe`. It also works during the wait after wrong PINs.
+- *Erase after 10 wrong PINs:* off by default.
+- *Connect only through the VPN:* SimBridge never talks to the SIM phone directly over the Wi-Fi you are on.
+  The [remote access guide](docs/remote-access.md) now covers Headscale, NetBird and ZeroTier too.
 - The README now lists everything that can leave your phones, cloud translation included, and there is a
   guide to [using SimBridge for privacy](docs/private-setup.md).
 

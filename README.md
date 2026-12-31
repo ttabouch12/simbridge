@@ -18,7 +18,7 @@ is **encrypted** (TLS + SRTP) and locked to the phones you paired with a QR code
 
 It also works beyond one Android phone: **iPhones and computers** can use the SIM through Linphone or
 any SIP app, texts open in a **browser on your computer**, several main phones can ring at once, and
-a VPN (Tailscale / WireGuard) makes it work **away from home**. Available in English, Arabic,
+a VPN (Tailscale, Headscale, WireGuard and others) makes it work **away from home**. Available in English, Arabic,
 Chinese, Farsi, French, Russian, Spanish and Turkish.
 
 Talking to someone in another language? **Live call translation** shows the caller's words in your
@@ -77,6 +77,7 @@ main phone only ever uses Wi-Fi. See the [disclaimer](DISCLAIMER.md).
 |---|---|
 | 📞 **Calls in the system Phone app** | Incoming calls ring with the normal call screen, contact name and ringtone. Outgoing calls go from the Phone app's keypad or contacts. Calls appear in the call history. |
 | 🎧 **HD voice** | 16 kHz wideband audio between the phones (L16), falling back to normal phone quality (G.711) when needed. |
+| 🛡️ **App lock, wipe PIN, private mode** | Lock both apps with a fingerprint or PIN, hide them from screenshots, delete old texts by themselves, and erase SimBridge on both phones with a PIN or a text. Saved texts are encrypted. See [Privacy and security](#security--privacy). |
 | 🔒 **Encrypted and paired** | Pair once by scanning a QR code. Signalling runs over **TLS** pinned to the SIM phone's key, audio over **SRTP**, and every call or text needs the paired password. Mobile-data and internet addresses are refused. |
 | 💬 **Texts, pictures and group chats** | A Google Messages-style app: conversations, contact photos, bubbles, notifications with **Reply** and **Mark as read**, **Sent / Delivered** reports, picture messages (MMS) and **group texts**. |
 | 📼 **Voicemail and call screening** | Unanswered calls leave a message that arrives written out; unknown callers can be asked who they are before your phone rings. |
@@ -312,7 +313,7 @@ adb shell dumpsys deviceidle whitelist +$P
   in a browser on the same Wi-Fi, type the 6-digit code.
 - **iPhone / computer calls:** on the SIM phone, *Security → Use another SIP app* → scan the code
   with Linphone (*Assistant → Fetch remote configuration*).
-- **Away from home:** see [remote access](docs/remote-access.md) (Tailscale or WireGuard).
+- **Away from home:** see [remote access](docs/remote-access.md) (Tailscale, Headscale, WireGuard, NetBird or ZeroTier).
 - **Status:** the chip at the top of SimBridge shows the connection. The SIM phone texts you (as
   *SimBridge Gateway*) if it restarted, Shizuku stopped, the battery is low or it was unplugged.
 - **After restarting or updating the main phone**, the first call shows *Your microphone is off for
@@ -435,13 +436,19 @@ call's audio and text: tell the caller where the law requires it.
   proxy only serves hotspot clients and can't reach the SIM phone itself or your LAN.
 - Shizuku grants powerful system access to apps you approve. Only approve apps you trust.
 
+**Saved texts are encrypted.** The main phone keeps texts and call transcripts encrypted (SQLCipher, AES-256),
+with a key in Android's Keystore. Pictures in messages and call recordings are not covered.
+
 **On the main phone, all optional** (*Settings > Privacy and security*):
-- *App lock* with the fingerprint or a PIN, right away or after 1 or 30 minutes. Calls still ring.
+- *App lock* with the fingerprint or a PIN, right away or after 1 or 30 minutes. Calls still ring. After 5
+  wrong PINs you wait longer each time. SimBridge Gateway has its own lock (*Advanced > App lock*).
+- *Erase after 10 wrong PINs*: erases SimBridge on both phones.
 - *Hide the screen*: no screenshots, screen recording or preview in the recent apps.
 - *Private mode*: one switch that turns off everything below on both phones.
 - *Auto-delete* for texts, call transcripts and recordings after a day, a week, a month or 3 months.
 - *Wipe PIN*: typed on the lock screen, or sent as a text to the SIM phone, it erases SimBridge on both
   phones at once.
+- *Connect only through the VPN* (*Settings > Connection*): never directly over the Wi-Fi you are on.
 
 **Want your SIM away from your main phone because of tracking?** Read
 [Using SimBridge for privacy](docs/private-setup.md) first: SimBridge alone doesn't stop it.
@@ -523,6 +530,8 @@ SimBridge stands on the work of others. Thank you to:
   **[libtorrent4j](https://github.com/aldenml/libtorrent4j)** (MIT): the torrent engine of the download manager.
 - **[CallMeBot](https://www.callmebot.com/)**: free WhatsApp messages for SMS forwarding (personal use).
 - **[OkHttp](https://github.com/square/okhttp)** (Apache-2.0).
+- **[SQLCipher](https://github.com/sqlcipher/sqlcipher-android)** by Zetetic (BSD-3-Clause), with SQLite and
+  LibTomCrypt: encrypts the saved texts.
 - **[OpenStreetMap](https://www.openstreetmap.org/copyright)** map data, © OpenStreetMap contributors.
 - Android Jetpack (Compose, Material 3, Material Icons) and Kotlin coroutines.
 

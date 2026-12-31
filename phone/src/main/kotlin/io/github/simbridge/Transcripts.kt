@@ -16,8 +16,8 @@ data class Transcript(
 )
 
 /**
- * Saved call transcripts: one small JSON file per translated call in filesDir/transcripts, so
- * they can be read later. Only finished lines are kept (the live, still-changing ones are not).
+ * Saved call transcripts: one small encrypted JSON file per translated call in filesDir/transcripts,
+ * so they can be read later. Only finished lines are kept (the live, still-changing ones are not).
  */
 object Transcripts {
     private fun dir(ctx: Context) = File(ctx.filesDir, "transcripts").apply { mkdirs() }
@@ -31,17 +31,29 @@ object Transcripts {
             .put("lines", JSONArray(done.map { c ->
                 JSONObject().put("caller", c.fromCaller).put("heard", c.heard).put("translated", c.translated ?: "")
             }))
-        runCatching { File(dir(ctx), "$start.json").writeText(o.toString()) }
+        runCatching { File(dir(ctx), "$start.enc").writeBytes(Vault.seal(o.toString().toByteArray())) }
             .onSuccess { Log.i("transcript: saved ${done.size} lines") }
             .onFailure { Log.w("transcript: not saved", it) }
     }
 
     /** All transcripts, newest first. */
     fun all(ctx: Context): List<Transcript> =
-        dir(ctx).listFiles { f -> f.name.endsWith(".json") }.orEmpty().mapNotNull { load(it) }.sortedByDescending { it.start }
+        dir(ctx).listFiles { f -> f.name.endsWith(".enc") || f.name.endsWith(".json") }.orEmpty().mapNotNull { load(it) }.sortedByDescending { it.start }
 
-    fun load(f: File): Transcript? = runCatching {
-        val o = JSONObject(f.readText())
+    /** Versions before 2.14 saved plain JSON: encrypted the first time it is read. */
+    private fun encrypted(f: File): File {
+        if (f.extension != "json") return f
+        val out = File(f.parentFile, f.nameWithoutExtension + ".enc")
+        val text = f.readBytes()
+        out.writeBytes(Vault.seal(text))
+        check(Vault.open(out.readBytes()).contentEquals(text))
+        f.delete()
+        return out
+    }
+
+    fun load(file: File): Transcript? = runCatching {
+        val f = encrypted(file)
+        val o = JSONObject(String(Vault.open(f.readBytes())))
         val a = o.getJSONArray("lines")
         Transcript(f, o.optString("who"), o.optString("number"), o.getLong("start"), o.optLong("seconds"),
             (0 until a.length()).map { i ->

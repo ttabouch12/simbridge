@@ -76,7 +76,7 @@ import io.github.sparkcyf.voicesipagent.privileged.ShizukuConnector
 import kotlinx.coroutines.delay
 
 /** The pages of this app. Everything is one tap from the home screen; Advanced holds the technical ones. */
-enum class GwPage { HOME, GUIDE, POWER, ADVANCED, CALLS, APPS, SERVER, DIAG }
+enum class GwPage { HOME, GUIDE, POWER, ADVANCED, CALLS, APPS, SERVER, DIAG, LOCK }
 
 /**
  * The SIM phone's home screen, in the main phone app's design: is it working, what is left to do,
@@ -155,7 +155,7 @@ fun HomeScreen(rt: GatewayRuntime, setTakeover: (Boolean) -> Unit, open: (GwPage
             { GroupRow(Icons.Rounded.History, stringResource(R.string.recent_activity), log.lastOrNull()?.substringAfter(' ')?.take(80), Tint.Orange, onClick = { showLog = true }) },
             if (!BuildConfig.PLAY) null else { { GroupRow(Icons.Rounded.Lock, stringResource(R.string.privacy_policy), null, Tint.Blue, onClick = { web(ctx, "blob/main/docs/privacy.md") }) } },
             // GPL: whoever has the app can get the source of exactly this version.
-            if (!BuildConfig.PLAY) null else { { GroupRow(Icons.Rounded.Code, stringResource(R.string.source_licenses), "GPL-2.0-or-later", Tint.Purple, onClick = { web(ctx, "tree/v${currentVersion(ctx)}") }) } },
+            if (!BuildConfig.PLAY) null else { { GroupRow(Icons.Rounded.Code, stringResource(R.string.source_licenses), "GPL-2.0-or-later", Tint.Purple, onClick = { web(ctx, "blob/v${currentVersion(ctx)}/docs/play-edition.md") }) } },
             { GroupRow(Icons.Rounded.Tune, stringResource(R.string.advanced), stringResource(R.string.advanced_sub), Tint.Teal, onClick = { open(GwPage.ADVANCED) }) },
         ))
     }
@@ -195,6 +195,7 @@ fun PowerPage(rt: GatewayRuntime, onBack: () -> Unit) {
 @Composable
 fun AdvancedPage(open: (GwPage) -> Unit, onBack: () -> Unit) = PageScaffold(stringResource(R.string.advanced), onBack) {
     Group(null, listOf(
+        { GroupRow(Icons.Rounded.Lock, stringResource(R.string.lock_card), stringResource(R.string.gw_lock_sub), Tint.Red, onClick = { open(GwPage.LOCK) }) },
         { GroupRow(Icons.Rounded.GraphicEq, stringResource(R.string.gw_page_calls), stringResource(R.string.gw_page_calls_sub), Tint.Green, onClick = { open(GwPage.CALLS) }) },
         { GroupRow(Icons.Rounded.QrCode2, stringResource(R.string.other_sip_app), stringResource(R.string.use_sip_app), Tint.Blue, onClick = { open(GwPage.APPS) }) },
         { GroupRow(Icons.Rounded.Tune, stringResource(R.string.gw_page_server), stringResource(R.string.gw_page_server_sub), Tint.Purple, onClick = { open(GwPage.SERVER) }) },

@@ -148,6 +148,8 @@ fun SettingsScreen(core: LinkCore, section: Int? = null, onSection: (Int?) -> Un
             var webCode by remember { mutableStateOf(core.web.code) }
             var share by remember { mutableStateOf(core.prefs.shareContacts) }
             var remote by remember { mutableStateOf(core.prefs.remoteHost) }
+            var remoteSaved by remember { mutableStateOf(core.prefs.remoteHost) }
+            var vpnOnly by remember { mutableStateOf(core.prefs.vpnOnly) }
             val latest by io.github.simbridge.UpdateCheck.latest.collectAsState()
             var upd by remember { mutableStateOf(core.prefs.updateCheck) }
             if (tab == 0) {
@@ -189,7 +191,13 @@ fun SettingsScreen(core: LinkCore, section: Int? = null, onSection: (Int?) -> Un
                     SwitchLine(stringResource(R.string.set_share_contacts), share, onChange = { share = it; core.prefs.shareContacts = it; if (it) core.control.syncContacts() })
                     OutlinedTextField(remote, { remote = it.trim() }, singleLine = true, modifier = Modifier.fillMaxWidth(),
                         label = { Text(stringResource(R.string.set_remote)) }, supportingText = { Text(stringResource(R.string.set_remote_help)) })
-                    TextButton({ core.prefs.remoteHost = remote; core.reconnect() }) { Text(stringResource(R.string.save)) }
+                    TextButton({
+                        core.prefs.remoteHost = remote; remoteSaved = remote
+                        if (remote.isBlank()) { vpnOnly = false; core.prefs.vpnOnly = false }
+                        core.reconnect()
+                    }) { Text(stringResource(R.string.save)) }
+                    if (remoteSaved.isNotBlank()) SwitchLine(stringResource(R.string.vpn_only), vpnOnly, stringResource(R.string.vpn_only_n)) {
+                        vpnOnly = it; core.prefs.vpnOnly = it; core.reconnect() }
                 }
                 Text(stringResource(R.string.set_footer),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,

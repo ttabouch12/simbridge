@@ -331,4 +331,28 @@
     <string name="sg_batt_btn">电池设置</string>
     <string name="privacy_policy">隐私政策</string>
     <string name="source_licenses">源代码与许可证</string>
+    <string name="lock_card">应用锁</string>
+    <string name="lock_switch">锁定 SimBridge</string>
+    <string name="lock_after">锁定时间</string>
+    <string name="lock_now">立即锁定</string>
+    <string name="lock_1m">1 分钟后</string>
+    <string name="lock_30m">30 分钟后</string>
+    <string name="lock_title">SimBridge 已锁定</string>
+    <string name="lock_unlock">解锁</string>
+    <string name="lock_use_pin">使用 PIN 码</string>
+    <string name="lock_use_finger">使用指纹</string>
+    <string name="lock_pin">SimBridge PIN 码</string>
+    <string name="lock_wrong">PIN 码错误</string>
+    <string name="lock_wait">PIN 码错误次数过多，请等待 %1$d 秒。</string>
+    <string name="lock_add_pin">设置 SimBridge PIN 码</string>
+    <string name="lock_change_pin">更改 PIN 码</string>
+    <string name="lock_pin_text">仅限 SimBridge 使用的 PIN 码。指纹解锁仍然有效。如果忘记 PIN 码且无法使用指纹，唯一的方法是清除应用数据并重新配对。
+</string>
+    <string name="lock_new_pin">新 PIN 码（至少 %1$d 位）</string>
+    <string name="lock_again">再次输入</string>
+    <string name="lock_differ">两次输入的 PIN 码不一致</string>
+    <string name="lock_same">解锁 PIN 码与清除数据 PIN 码必须不同</string>
+    <string name="remove">"移除"</string>
+    <string name="gw_lock_sub">用指纹或 PIN 锁住本应用</string>
+    <string name="gw_lock_text">打开这些页面时需要验证指纹或 PIN。通话和短信照常进行。</string>
 </resources>

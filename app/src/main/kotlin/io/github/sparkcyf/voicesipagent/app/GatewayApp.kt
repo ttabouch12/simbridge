@@ -22,6 +22,7 @@ class GatewayApp : Application() {
 
     private fun startAll() {
         AppLog.init(this)
+        GatewayLock.install(this)
         installWatchdog()
         // Telecom may start our process just to bind the InCallService, so the runtime (and with
         // it the CellularEndpoint) must exist before any activity or service runs.

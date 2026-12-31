@@ -20,7 +20,7 @@ second phone, so your main phone doesn't need one. This page says how to set tha
 1. **Leave the SIM phone at home**, on a charger and on your home Wi-Fi. The network then sees a phone
    that never leaves the house.
 2. **Put the main phone in airplane mode, then turn Wi-Fi back on.** Bluetooth can stay on too.
-3. **Connect the two with your own VPN** (Tailscale or WireGuard) when you are out: see
+3. **Connect the two with your own VPN** (Headscale, WireGuard or Tailscale) when you are out: see
    [Use SimBridge away from home](remote-access.md). WireGuard on your own router involves no other
    company. Tailscale sees which of your devices talk to each other and from which addresses, but not
    what they say.
@@ -37,6 +37,9 @@ second phone, so your main phone doesn't need one. This page says how to set tha
 ## The wipe PIN
 
 - Type it on SimBridge's lock screen instead of your PIN: SimBridge is erased on both phones at once.
+- It also works while SimBridge makes you wait after wrong PINs, and on the lock screen of SimBridge Gateway
+  if you turned on its app lock.
+- *Erase after 10 wrong PINs* (off by default) does the same without the wipe PIN.
 - With *Wipe by text* on, send `SB <wipe PIN> wipe` to the SIM phone's number from any phone.
 - What is erased: SimBridge's texts, transcripts, recordings, settings, pairing keys and downloads.
   If SimBridge is the default SMS app on a phone, all texts on that phone are erased.

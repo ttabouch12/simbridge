@@ -1011,4 +1011,9 @@
     <string name="wipe_now_q">حذف SimBridge؟</string>
     <string name="wipe_now_text">سيتم حذف جميع الرسائل، النصوص، التسجيلات، المفاتيح وإعدادات SimBridge. لا يمكن التراجع عن هذا الإجراء.</string>
     <string name="wipe_both">حذف هاتف SIM أيضًا</string>
+    <string name="lock_erase">حذف البيانات بعد 10 محاولات PIN خاطئة</string>
+    <string name="lock_erase_n">يحذف SimBridge من كلا الهاتفين بعد 10 محاولات PIN خاطئة متتالية. تستغرق أوقات الانتظار بينها نحو 15 دقيقة إجمالاً. إدخال PIN صحيح أو بصمة يعيد العد من جديد.</string>
+    <string name="vpn_only">الاتصال عبر VPN فقط</string>
+    <string name="vpn_only_n">لا يتصل SimBridge مباشرة عبر Wi-Fi أو نقطة الاتصال أو Bluetooth، حتى في المنزل. إذا كان VPN معطلاً، لا توجد مكالمات ولا رسائل.</string>
+    <string name="link_no_vpn">شغّل VPN لديك: تم ضبط SimBridge للاتصال من خلاله فقط</string>
 </resources>

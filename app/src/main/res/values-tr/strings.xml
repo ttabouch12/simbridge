@@ -332,4 +332,27 @@ Metinler Linphone sohbetleri olarak gelir.</string>
     <string name="sg_batt_btn">Pil ayarları</string>
     <string name="privacy_policy">Gizlilik politikası</string>
     <string name="source_licenses">Kaynak kodu ve lisanslar</string>
+    <string name="lock_card">Uygulama kilidi</string>
+    <string name="lock_switch">SimBridge\'i kilitle</string>
+    <string name="lock_after">Kilitlenme zamanı</string>
+    <string name="lock_now">Hemen</string>
+    <string name="lock_1m">1 dakika sonra</string>
+    <string name="lock_30m">30 dakika sonra</string>
+    <string name="lock_title">SimBridge kilitli</string>
+    <string name="lock_unlock">Kilidi Aç</string>
+    <string name="lock_use_pin">PIN Kullan</string>
+    <string name="lock_use_finger">Parmak İzi Kullan</string>
+    <string name="lock_pin">SimBridge PIN\'i</string>
+    <string name="lock_wrong">Yanlış PIN</string>
+    <string name="lock_wait">Çok fazla yanlış PIN. %1$d saniye bekleyin.</string>
+    <string name="lock_add_pin">SimBridge PIN\'i belirle</string>
+    <string name="lock_change_pin">PIN Değiştir</string>
+    <string name="lock_pin_text">Sadece SimBridge için bir PIN. Parmak izi hâlâ çalışır. PIN\'i unutursanız ve parmak iziniz yoksa, geri dönüş yolu uygulama verilerini temizleyip yeniden eşleşmektir.</string>
+    <string name="lock_new_pin">Yeni PIN (en az %1$d haneli)</string>
+    <string name="lock_again">Tekrar Yazın</string>
+    <string name="lock_differ">İki PIN farklı</string>
+    <string name="lock_same">Kilit açma PIN\'iniz ile silme PIN\'iniz farklı olmalıdır</string>
+    <string name="remove">Kaldır</string>
+    <string name="gw_lock_sub">Bu uygulama için parmak izi veya PIN</string>
+    <string name="gw_lock_text">Bu ekranlar açılmadan önce parmak izi veya PIN sorulur. Aramalar ve mesajlar normal şekilde devam eder.</string>
 </resources>

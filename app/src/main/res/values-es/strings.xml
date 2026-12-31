@@ -331,4 +331,27 @@
     <string name="sg_batt_btn">Ajustes de batería</string>
     <string name="privacy_policy">Política de privacidad</string>
     <string name="source_licenses">Código fuente y licencias</string>
+    <string name="lock_card">Bloqueo de apps</string>
+    <string name="lock_switch">Bloquear SimBridge</string>
+    <string name="lock_after">Bloquear</string>
+    <string name="lock_now">Ahora mismo</string>
+    <string name="lock_1m">Después de 1 minuto</string>
+    <string name="lock_30m">Después de 30 minutos</string>
+    <string name="lock_title">SimBridge está bloqueado</string>
+    <string name="lock_unlock">Desbloquear</string>
+    <string name="lock_use_pin">Usar PIN</string>
+    <string name="lock_use_finger">Usar huella</string>
+    <string name="lock_pin">PIN de SimBridge</string>
+    <string name="lock_wrong">PIN incorrecto</string>
+    <string name="lock_wait">Demasiados intentos fallidos. Espera %1$d segundos.</string>
+    <string name="lock_add_pin">Establecer un PIN de SimBridge</string>
+    <string name="lock_change_pin">Cambiar PIN</string>
+    <string name="lock_pin_text">Un PIN solo para SimBridge. La huella digital sigue funcionando. Si olvidas el PIN y no tienes huella registrada, la única forma de recuperar el acceso es borrar los datos de la app y volver a emparejar.</string>
+    <string name="lock_new_pin">Nuevo PIN (al menos %1$d dígitos)</string>
+    <string name="lock_again">Escríbelo de nuevo</string>
+    <string name="lock_differ">Los dos PINs no coinciden</string>
+    <string name="lock_same">Tu PIN de desbloqueo y tu PIN de borrado deben ser diferentes</string>
+    <string name="remove">Quitar</string>
+    <string name="gw_lock_sub">Huella o PIN para esta app</string>
+    <string name="gw_lock_text">Pide tu huella o un PIN antes de abrir estas pantallas. Las llamadas y mensajes siguen funcionando con normalidad.</string>
 </resources>

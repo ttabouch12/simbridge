@@ -78,6 +78,7 @@ private val CREDITS = if (BuildConfig.PLAY) listOf(
     "Jetpack Compose, Material 3, AndroidX" to "Apache-2.0",
     "Kotlin coroutines" to "Apache-2.0",
     "Shizuku API (RikkaApps)" to "Apache-2.0",
+    "SQLCipher (Zetetic), SQLite, LibTomCrypt" to "BSD-3, public domain",
 ) else listOf(
     "android-voice-sip-agent (sparkcyf, csalinezh)" to "GPL-2.0+",
     "voice-sip-agent-selfhost (YANO Yasuhiro, Hndcdr)" to "GPL-2.0+",
@@ -88,6 +89,7 @@ private val CREDITS = if (BuildConfig.PLAY) listOf(
     "Kotlin coroutines" to "Apache-2.0",
     "Shizuku (RikkaApps)" to "Apache-2.0",
     "OkHttp (Square)" to "Apache-2.0",
+    "SQLCipher (Zetetic), SQLite, LibTomCrypt" to "BSD-3, public domain",
     "Silero VAD on ONNX Runtime" to "MIT",
     "hev-socks5-tunnel (heiher), lwIP, libyaml" to "MIT, BSD",
     "libtorrent4j, libtorrent" to "MIT, BSD-3",
@@ -166,7 +168,7 @@ internal fun AboutScreen(onBack: () -> Unit) {
                             Text(stringResource(R.string.about_source_title), style = MaterialTheme.typography.titleMedium)
                         }
                         Text(stringResource(R.string.about_source_text), style = MaterialTheme.typography.bodyMedium)
-                        OutlinedButton({ open(if (BuildConfig.PLAY) "$REPO_URL/tree/v${BuildConfig.VERSION_NAME}" else REPO_URL) }, Modifier.fillMaxWidth()) { Text("GitHub") }
+                        OutlinedButton({ open(if (BuildConfig.PLAY) "$REPO_URL/blob/v${BuildConfig.VERSION_NAME}/docs/play-edition.md" else REPO_URL) }, Modifier.fillMaxWidth()) { Text("GitHub") }
                     }
                 }
 

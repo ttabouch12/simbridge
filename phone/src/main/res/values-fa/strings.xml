@@ -1011,4 +1011,9 @@
     <string name="wipe_now_q">SimBridge پاک شود؟</string>
     <string name="wipe_now_text">تمام پیام‌ها، رونوشت‌ها، ضبط‌ها، کلیدها و تنظیمات SimBridge پاک می‌شوند. این عملیات قابل بازگشت نیست.</string>
     <string name="wipe_both">گوشی سیم را نیز پاک کن</string>
+    <string name="lock_erase">حذف پس از ۱۰ بار PIN اشتباه</string>
+    <string name="lock_erase_n">SimBridge روی هر دو گوشی پس از ۱۰ بار PIN اشتباه پشت سر هم پاک می‌شود. زمان انتظار بین آن‌ها در مجموع حدود ۱۵ دقیقه است. یک PIN درست یا اثر انگشت شمارش را از نو شروع می‌کند.</string>
+    <string name="vpn_only">اتصال فقط از طریق VPN</string>
+    <string name="vpn_only_n">SimBridge هرگز مستقیماً از طریق Wi-Fi، هات‌اسپات یا بلوتوث وصل نمی‌شود، حتی در خانه. اگر VPN خاموش باشد، تماس و پیامکی وجود ندارد.</string>
+    <string name="link_no_vpn">VPN خود را روشن کنید: SimBridge روی اتصال فقط از طریق آن تنظیم شده است</string>
 </resources>

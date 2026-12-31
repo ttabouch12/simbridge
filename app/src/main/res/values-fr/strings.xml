@@ -331,4 +331,27 @@
     <string name="sg_batt_btn">Réglages de batterie</string>
     <string name="privacy_policy">Politique de confidentialité</string>
     <string name="source_licenses">Code source et licences</string>
+    <string name="lock_card">Verrouillage d\'app</string>
+    <string name="lock_switch">Verrouiller SimBridge</string>
+    <string name="lock_after">Verrouiller</string>
+    <string name="lock_now">Immédiatement</string>
+    <string name="lock_1m">Après 1 minute</string>
+    <string name="lock_30m">Après 30 minutes</string>
+    <string name="lock_title">SimBridge est verrouillé</string>
+    <string name="lock_unlock">Déverrouiller</string>
+    <string name="lock_use_pin">Utiliser le code PIN</string>
+    <string name="lock_use_finger">Utiliser l\'empreinte</string>
+    <string name="lock_pin">Code PIN SimBridge</string>
+    <string name="lock_wrong">Code PIN incorrect</string>
+    <string name="lock_wait">Trop de tentatives incorrectes. Attendez %1$d secondes.</string>
+    <string name="lock_add_pin">Définir un code PIN SimBridge</string>
+    <string name="lock_change_pin">Modifier le code PIN</string>
+    <string name="lock_pin_text">Un code PIN uniquement pour SimBridge. L\'empreinte digitale fonctionne toujours. Si vous oubliez le code PIN et n\'avez pas d\'empreinte, la seule solution est de réinitialiser les données de l\'application et de réappairer.</string>
+    <string name="lock_new_pin">Nouveau code PIN (au moins %1$d chiffres)</string>
+    <string name="lock_again">Saisissez-le à nouveau</string>
+    <string name="lock_differ">Les deux codes PIN sont différents</string>
+    <string name="lock_same">Le code PIN de déverrouillage et le code PIN d\'effacement doivent être différents</string>
+    <string name="remove">Retirer</string>
+    <string name="gw_lock_sub">Empreinte ou code PIN pour cette appli</string>
+    <string name="gw_lock_text">Demande votre empreinte ou un code PIN avant l\'ouverture de ces écrans. Les appels et SMS fonctionnent normalement.</string>
 </resources>

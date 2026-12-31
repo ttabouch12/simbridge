@@ -1011,4 +1011,9 @@
     <string name="wipe_now_q">¿Borrar SimBridge?</string>
     <string name="wipe_now_text">Todos los textos, transcripciones, grabaciones, claves y configuraciones de SimBridge se borrarán. Esta acción no se puede deshacer.</string>
     <string name="wipe_both">También borrar el teléfono SIM</string>
+    <string name="lock_erase">Borrar tras 10 PIN incorrectos</string>
+    <string name="lock_erase_n">SimBridge se borra en ambos teléfonos tras 10 PIN incorrectos seguidos. Las esperas entre intentos suman unos 15 minutos. Un PIN correcto o una huella digital reinician el conteo.</string>
+    <string name="vpn_only">Conectar solo por VPN</string>
+    <string name="vpn_only_n">SimBridge nunca se conecta directamente por Wi-Fi, hotspot ni Bluetooth, tampoco en casa. Si la VPN está desactivada, no hay llamadas ni mensajes.</string>
+    <string name="link_no_vpn">Activa tu VPN: SimBridge está configurado para conectarse solo a través de ella</string>
 </resources>

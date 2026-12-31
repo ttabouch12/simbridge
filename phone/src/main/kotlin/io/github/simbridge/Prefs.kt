@@ -6,6 +6,7 @@ import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
 import io.github.sparkcyf.voicesipagent.sip.GatewayAlertKind
+import io.github.sparkcyf.voicesipagent.voice.PinGuard
 import java.security.KeyStore
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
@@ -238,16 +239,16 @@ class Prefs(context: Context) {
     var wipeUnsent: Boolean
         get() = p.getBoolean("wipe_unsent", false)
         set(v) = p.edit().putBoolean("wipe_unsent", v).apply()
-    var lockFails: Int
-        get() = p.getInt("lock_fails", 0)
-        set(v) = p.edit().putInt("lock_fails", v).commit().let { }
-    /** The wait after wrong PINs: its length, when it ends (time since the phone started) and in which start of the phone. */
-    val lockWaitMs: Long get() = p.getLong("lock_wait", 0)
-    val lockUntil: Long get() = p.getLong("lock_until", 0)
-    val lockBoot: Int get() = p.getInt("lock_boot", 0)
-    fun setLockWait(ms: Long, until: Long, boot: Int) {
-        p.edit().putLong("lock_wait", ms).putLong("lock_until", until).putInt("lock_boot", boot).commit()
-    }
+    /** Wrong PINs in a row and the wait they caused. */
+    var lockState: PinGuard.State
+        get() = PinGuard.State(p.getInt("lock_fails", 0), p.getLong("lock_wait", 0), p.getLong("lock_until", 0), p.getInt("lock_boot", 0))
+        set(v) {
+            if (v != lockState) p.edit().putInt("lock_fails", v.fails).putLong("lock_wait", v.ms).putLong("lock_until", v.until).putInt("lock_boot", v.boot).commit()
+        }
+    /** Ten wrong PINs in a row erase SimBridge on both phones. */
+    var eraseAfterWrong: Boolean
+        get() = p.getBoolean("erase_after_wrong", false)
+        set(v) = p.edit().putBoolean("erase_after_wrong", v).apply()
     /** No screenshots, screen recording or preview in Recents. */
     var hideScreen: Boolean
         get() = p.getBoolean("hide_screen", false)
@@ -328,6 +329,11 @@ class Prefs(context: Context) {
     var updateCheck: Boolean
         get() = !privateMode && p.getBoolean("update_check", BuildConfig.UPDATE_CHECK_DEFAULT)
         set(v) = p.edit().putBoolean("update_check", v).apply()
+
+    /** Connect to the SIM phone only through the VPN ([remoteHost]), never directly over a Wi-Fi network. */
+    var vpnOnly: Boolean
+        get() = p.getBoolean("vpn_only", false)
+        set(v) = p.edit().putBoolean("vpn_only", v).apply()
 
     /** Send contact names to the SIM phone so it can show who's calling. */
     var shareContacts: Boolean

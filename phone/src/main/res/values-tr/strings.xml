@@ -1011,4 +1011,9 @@
     <string name="wipe_now_text">SimBridge\'in tüm mesajları, transkriptleri, kayıtları, anahtarları ve ayarları silinir. Geri alınamaz.</string>
     <string name="wipe_both">SIM telefonu da sil</string>
     <string name="lock_pin">SimBridge PIN\'i</string>
+    <string name="lock_erase">10 yanlış PIN\'den sonra sil</string>
+    <string name="lock_erase_n">Ardışık 10 yanlış PIN girilirse her iki telefondaki SimBridge silinir. Aradaki bekleme süreleri toplamda yaklaşık 15 dakika sürer. Doğru bir PIN veya parmak izi sayacı sıfırlar.</string>
+    <string name="vpn_only">Yalnızca VPN üzerinden bağlan</string>
+    <string name="vpn_only_n">SimBridge evde bile Wi-Fi, hotspot veya Bluetooth üzerinden doğrudan bağlanmaz. VPN kapalıysa arama ve mesaj yok.</string>
+    <string name="link_no_vpn">VPN\'inizi açın: SimBridge yalnızca VPN üzerinden bağlanacak şekilde ayarlandı</string>
 </resources>

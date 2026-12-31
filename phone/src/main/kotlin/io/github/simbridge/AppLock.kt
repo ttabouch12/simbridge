@@ -10,7 +10,7 @@ import android.view.WindowManager
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import io.github.sparkcyf.voicesipagent.voice.PinHash
+import io.github.sparkcyf.voicesipagent.voice.PinGuard
 
 /**
  * The optional app lock: SimBridge asks for the fingerprint (or its own PIN) when it is opened
@@ -33,40 +33,22 @@ object AppLock : Application.ActivityLifecycleCallbacks {
 
     fun unlock() { unlockedAt = SystemClock.elapsedRealtime(); locked = false; openedOnce = true }
 
-    enum class Entry { OK, WRONG, WIPE }
-
-    /** Checks a typed PIN. Slow on purpose (PBKDF2): call it from a worker thread. */
-    fun check(ctx: Context, prefs: Prefs, pin: String): Entry = when {
-        PinHash.matches(pin, prefs.wipePin) -> Entry.WIPE
-        PinHash.matches(pin, prefs.lockPin) -> { prefs.lockFails = 0; Entry.OK }
-        else -> {
-            // From the fifth wrong PIN on: 30 s, 1 min, 2 min … up to an hour.
-            val n = prefs.lockFails + 1
-            prefs.lockFails = n
-            if (n >= 5) startWait(ctx, prefs, minOf(30_000L shl minOf(n - 5, 7), 3_600_000L))
-            Entry.WRONG
-        }
+    /** Checks a typed PIN. Slow on purpose: call it from a worker thread. */
+    fun check(ctx: Context, prefs: Prefs, pin: String): PinGuard.Entry {
+        val (e, s) = PinGuard.check(pin, prefs.lockPin, prefs.wipePin, prefs.lockState, SystemClock.elapsedRealtime(), boot(ctx),
+            if (prefs.eraseAfterWrong) ERASE_AFTER else 0)
+        prefs.lockState = s
+        return e
     }
 
-    /**
-     * Counts the time since the phone started, not the clock: changing the date must not skip the wait.
-     * After a restart the whole wait starts again.
-     */
-    private fun startWait(ctx: Context, prefs: Prefs, ms: Long) =
-        prefs.setLockWait(ms, SystemClock.elapsedRealtime() + ms, bootCount(ctx))
+    /** Milliseconds until a PIN can unlock again, 0 when it can now. */
+    fun waitLeft(ctx: Context, prefs: Prefs): Long =
+        PinGuard.left(prefs.lockState, SystemClock.elapsedRealtime(), boot(ctx)).let { (s, left) -> prefs.lockState = s; left }
 
-    private fun bootCount(ctx: Context) = Settings.Global.getInt(ctx.contentResolver, Settings.Global.BOOT_COUNT, 0)
+    private fun boot(ctx: Context) = Settings.Global.getInt(ctx.contentResolver, Settings.Global.BOOT_COUNT, 0)
 
-    /** Milliseconds until the next PIN can be typed, 0 when it can be typed now. */
-    fun waitLeft(ctx: Context, prefs: Prefs): Long {
-        val ms = prefs.lockWaitMs
-        if (ms <= 0) return 0
-        if (prefs.lockBoot != bootCount(ctx)) startWait(ctx, prefs, ms)
-        val left = prefs.lockUntil - SystemClock.elapsedRealtime()
-        if (left > 0) return left
-        prefs.setLockWait(0, 0, 0)
-        return 0
-    }
+    /** With [Prefs.eraseAfterWrong]: this many wrong PINs in a row erase SimBridge. */
+    const val ERASE_AFTER = 10
 
     /** Screenshots, screen recording and the preview in Recents, for one window. */
     fun shield(a: Activity) {
