@@ -372,4 +372,28 @@
     <string name="skip">Пропустить</string>
     <string name="sg_ready_text">Оставьте этот телефон включённым, с Wi-Fi или мобильным интернетом. Это руководство можно открыть снова в разделе «О приложении» и помощи.</string>
     <string name="call_not_seen_where">Android на SIM-телефоне не показывает SimBridge его собственные звонки. Откройте там SimBridge Gateway &gt; О приложении и помощь &gt; Звонки и звук и задайте «Доступ к звонкам» → «Приложение звонков по умолчанию».</string>
+    <plurals name="forwarding_on_text">
+        <item quantity="one">Звонки и SMS идут на основные телефоны (%1$d). Связь есть.</item>
+        <item quantity="few">Звонки и SMS идут на основные телефоны (%1$d). Связь есть.</item>
+        <item quantity="many">Звонки и SMS идут на основные телефоны (%1$d). Связь есть.</item>
+        <item quantity="other">Звонки и SMS идут на основные телефоны (%1$d). Связь есть.</item>
+    </plurals>
+    <plurals name="phones_connected">
+        <item quantity="one">Подключён %1$d телефон</item>
+        <item quantity="few">Подключено %1$d телефона</item>
+        <item quantity="many">Подключено %1$d телефонов</item>
+        <item quantity="other">Подключено %1$d телефона</item>
+    </plurals>
+    <plurals name="needs_you">
+        <item quantity="one">%1$d пункт требует внимания</item>
+        <item quantity="few">%1$d пункта требуют внимания</item>
+        <item quantity="many">%1$d пунктов требуют внимания</item>
+        <item quantity="other">%1$d пункта требуют внимания</item>
+    </plurals>
+    <plurals name="things_fine">
+        <item quantity="one">%1$d пункт в порядке</item>
+        <item quantity="few">%1$d пункта в порядке</item>
+        <item quantity="many">%1$d пунктов в порядке</item>
+        <item quantity="other">%1$d пункта в порядке</item>
+    </plurals>
 </resources>

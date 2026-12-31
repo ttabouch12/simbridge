@@ -372,4 +372,24 @@
     <string name="call_not_seen_where">Android sur le téléphone SIM n\'affiche pas à SimBridge ses propres appels. Ouvrez-y SimBridge Gateway &gt; Appli et aide &gt; Appels et audio, puis réglez Accès aux appels sur Composeur par défaut.</string>
     <string name="version">Version %1$s</string>
     <string name="tests">Tests</string>
+    <plurals name="forwarding_on_text">
+        <item quantity="one">Les appels et les SMS vont vers votre téléphone principal. Il est connecté.</item>
+        <item quantity="many">Les appels et les SMS vont vers vos %1$d téléphones principaux. Ils sont connectés.</item>
+        <item quantity="other">Les appels et les SMS vont vers vos %1$d téléphones principaux. Ils sont connectés.</item>
+    </plurals>
+    <plurals name="phones_connected">
+        <item quantity="one">%1$d téléphone connecté</item>
+        <item quantity="many">%1$d téléphones connectés</item>
+        <item quantity="other">%1$d téléphones connectés</item>
+    </plurals>
+    <plurals name="needs_you">
+        <item quantity="one">%1$d point à régler</item>
+        <item quantity="many">%1$d points à régler</item>
+        <item quantity="other">%1$d points à régler</item>
+    </plurals>
+    <plurals name="things_fine">
+        <item quantity="one">%1$d point en ordre</item>
+        <item quantity="many">%1$d points en ordre</item>
+        <item quantity="other">%1$d points en ordre</item>
+    </plurals>
 </resources>

@@ -373,4 +373,20 @@ Metinler Linphone sohbetleri olarak gelir.</string>
     <string name="sg_ready_text">Bu telefonu Wi-Fi veya mobil veriyle açık tutun. Bu kılavuza Uygulama ve yardım bölümünden tekrar ulaşabilirsiniz.</string>
     <string name="call_not_seen_where">SIM telefondaki Android, SimBridge\'e kendi aramalarını göstermiyor. Orada SimBridge Gateway &gt; Uygulama ve yardım &gt; Aramalar ve ses bölümünü açıp Arama erişimi\'ni Varsayılan arayan olarak ayarlayın.</string>
     <string name="wait_moment">Lütfen bekleyin, bu telefon hazırlanıyor.</string>
+    <plurals name="forwarding_on_text">
+        <item quantity="one">Aramalar ve mesajlar ana telefonunuza gidiyor. Bağlı.</item>
+        <item quantity="other">Aramalar ve mesajlar %1$d ana telefonunuza gidiyor. Hepsi bağlı.</item>
+    </plurals>
+    <plurals name="phones_connected">
+        <item quantity="one">1 telefon bağlı</item>
+        <item quantity="other">%1$d telefon bağlı</item>
+    </plurals>
+    <plurals name="needs_you">
+        <item quantity="one">1 konu sizi bekliyor</item>
+        <item quantity="other">%1$d konu sizi bekliyor</item>
+    </plurals>
+    <plurals name="things_fine">
+        <item quantity="one">1 konuda sorun yok</item>
+        <item quantity="other">%1$d konuda sorun yok</item>
+    </plurals>
 </resources>

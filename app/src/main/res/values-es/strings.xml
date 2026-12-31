@@ -372,4 +372,24 @@
     <string name="skip">Omitir</string>
     <string name="sg_ready_text">Deja este teléfono encendido, con Wi-Fi o datos móviles. Puedes abrir esta guía de nuevo en App y ayuda.</string>
     <string name="call_not_seen_where">Android en el teléfono SIM no muestra a SimBridge sus propias llamadas. Ahí, abre SimBridge Gateway &gt; App y ayuda &gt; Llamadas y audio y establece Acceso a llamadas en Marcador predeterminado.</string>
+    <plurals name="forwarding_on_text">
+        <item quantity="one">Las llamadas y los SMS van a tu teléfono principal. Está conectado.</item>
+        <item quantity="many">Las llamadas y los SMS van a tus %1$d teléfonos principales. Están conectados.</item>
+        <item quantity="other">Las llamadas y los SMS van a tus %1$d teléfonos principales. Están conectados.</item>
+    </plurals>
+    <plurals name="phones_connected">
+        <item quantity="one">1 teléfono conectado</item>
+        <item quantity="many">%1$d teléfonos conectados</item>
+        <item quantity="other">%1$d teléfonos conectados</item>
+    </plurals>
+    <plurals name="needs_you">
+        <item quantity="one">1 cosa necesita tu atención</item>
+        <item quantity="many">%1$d cosas necesitan tu atención</item>
+        <item quantity="other">%1$d cosas necesitan tu atención</item>
+    </plurals>
+    <plurals name="things_fine">
+        <item quantity="one">1 cosa está bien</item>
+        <item quantity="many">%1$d cosas están bien</item>
+        <item quantity="other">%1$d cosas están bien</item>
+    </plurals>
 </resources>

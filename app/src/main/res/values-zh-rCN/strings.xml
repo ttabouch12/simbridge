@@ -373,4 +373,16 @@
     <string name="skip">跳过</string>
     <string name="sg_ready_text">请保持这台手机开机，并连接 Wi-Fi 或移动数据。你可以在“应用与帮助”中再次打开本指南。</string>
     <string name="call_not_seen_where">SIM 手机上的 Android 不会把通话显示给 SimBridge。请在那台手机上打开 SimBridge Gateway &gt; 应用与帮助 &gt; 通话与音频，将“通话访问”设为默认拨号器。</string>
+    <plurals name="forwarding_on_text">
+        <item quantity="other">来电和短信会转到你的主手机（%1$d 部），已连接。</item>
+    </plurals>
+    <plurals name="phones_connected">
+        <item quantity="other">已连接 %1$d 部手机</item>
+    </plurals>
+    <plurals name="needs_you">
+        <item quantity="other">%1$d 项需要处理</item>
+    </plurals>
+    <plurals name="things_fine">
+        <item quantity="other">%1$d 项正常</item>
+    </plurals>
 </resources>

@@ -2,6 +2,16 @@
 
 ## SimBridge 2.14.0-beta3
 
+**New interface, in both apps**
+- The main app opens on *Messages*. Signal and battery of the SIM phone are at the top of every tab.
+- *SIM phone* is one status card, four buttons and four rows. When something is wrong, the card says what it is
+  and has the button that fixes it.
+- *Settings* has six rows and a search. Rare settings are under *Advanced*.
+- *Keypad* on every phone, with your SIMs by name.
+- *SimBridge Gateway* starts with one switch and says in one sentence how it is doing. *Check* shows what needs a fix.
+- Updates now download by themselves on Wi-Fi only.
+- The main app should open faster: Android compiles its code earlier.
+
 **Our own and open code instead of Google's**
 - The main app has no closed Google code any more, in any edition, so all of it can be read and checked. It went from 65 MB to about 10 MB.
 - *Pairing code:* SimBridge reads it itself. It asks for the camera when you scan; pasting the link still works.

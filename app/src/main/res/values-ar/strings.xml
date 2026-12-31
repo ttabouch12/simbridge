@@ -372,4 +372,36 @@
     <string name="sg_ready_text">أبقِ هذا الهاتف مُشغَّلًا مع Wi-Fi أو بيانات الجوال. يمكنك فتح هذا الدليل مجددًا من \"التطبيق والمساعدة\".</string>
     <string name="call_not_seen_where">Android على هاتف SIM لا يُظهر لـ SimBridge مكالماته الخاصة. افتح هناك SimBridge Gateway &gt; التطبيق والمساعدة &gt; المكالمات والصوت واجعل \"الوصول إلى المكالمات\" على \"مُتصل الأفتراضي\".</string>
     <string name="wait_moment">لحظة من فضلك، جارٍ تهيئة هذا الهاتف.</string>
+    <plurals name="forwarding_on_text">
+        <item quantity="zero">المكالمات والرسائل تذهب إلى هاتفك الرئيسي.</item>
+        <item quantity="one">المكالمات والرسائل تذهب إلى هاتفك الرئيسي، وهو متصل.</item>
+        <item quantity="two">المكالمات والرسائل تذهب إلى هاتفيك الرئيسيين، وهما متصلان.</item>
+        <item quantity="few">المكالمات والرسائل تذهب إلى %1$d هواتف رئيسية، وكلها متصلة.</item>
+        <item quantity="many">المكالمات والرسائل تذهب إلى %1$d هاتفًا رئيسيًا، وكلها متصلة.</item>
+        <item quantity="other">المكالمات والرسائل تذهب إلى %1$d هاتف رئيسي، وكلها متصلة.</item>
+    </plurals>
+    <plurals name="phones_connected">
+        <item quantity="zero">لا يوجد هاتف متصل</item>
+        <item quantity="one">هاتف واحد متصل</item>
+        <item quantity="two">هاتفان متصلان</item>
+        <item quantity="few">%1$d هواتف متصلة</item>
+        <item quantity="many">%1$d هاتفًا متصلًا</item>
+        <item quantity="other">%1$d هاتف متصل</item>
+    </plurals>
+    <plurals name="needs_you">
+        <item quantity="zero">لا شيء يحتاج إليك</item>
+        <item quantity="one">أمر واحد يحتاج إليك</item>
+        <item quantity="two">أمران يحتاجان إليك</item>
+        <item quantity="few">%1$d أمور تحتاج إليك</item>
+        <item quantity="many">%1$d أمرًا يحتاج إليك</item>
+        <item quantity="other">%1$d أمر يحتاج إليك</item>
+    </plurals>
+    <plurals name="things_fine">
+        <item quantity="zero">لا شيء سليم بعد</item>
+        <item quantity="one">أمر واحد سليم</item>
+        <item quantity="two">أمران سليمان</item>
+        <item quantity="few">%1$d أمور سليمة</item>
+        <item quantity="many">%1$d أمرًا سليمًا</item>
+        <item quantity="other">%1$d أمر سليم</item>
+    </plurals>
 </resources>

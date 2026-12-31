@@ -372,4 +372,20 @@
     <string name="sg_ready_text">این گوشی را روشن نگه دارید، با Wi-Fi یا دادهٔ همراه. می‌توانید این راهنما را دوباره در «برنامه و راهنما» باز کنید.</string>
     <string name="call_not_seen_where">Android روی گوشی سیم تماس‌های خودش را به SimBridge نشان نمی‌دهد. آنجا SimBridge Gateway &gt; برنامه و راهنما &gt; تماس‌ها و صدا را باز کنید و «دسترسی به تماس» را روی «شماره‌گیر پیش‌فرض» بگذارید.</string>
     <string name="wait_moment">لطفاً صبر کنید، این گوشی در حال آماده‌سازی است.</string>
+    <plurals name="forwarding_on_text">
+        <item quantity="one">تماس‌ها و پیامک‌ها به گوشی اصلی شما می‌روند. گوشی متصل است.</item>
+        <item quantity="other">تماس‌ها و پیامک‌ها به %1$d گوشی اصلی شما می‌روند. همه متصل‌اند.</item>
+    </plurals>
+    <plurals name="phones_connected">
+        <item quantity="one">%1$d گوشی متصل</item>
+        <item quantity="other">%1$d گوشی متصل</item>
+    </plurals>
+    <plurals name="needs_you">
+        <item quantity="one">%1$d مورد نیاز به رسیدگی دارد</item>
+        <item quantity="other">%1$d مورد نیاز به رسیدگی دارد</item>
+    </plurals>
+    <plurals name="things_fine">
+        <item quantity="one">%1$d مورد مشکلی ندارد</item>
+        <item quantity="other">%1$d مورد مشکلی ندارد</item>
+    </plurals>
 </resources>
