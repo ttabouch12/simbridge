@@ -1037,4 +1037,14 @@
     <string name="offline_failed">Le téléchargement s\'est arrêté : %1$s</string>
     <string name="offline_delete">Supprimer</string>
     <string name="offline_unsupported">La traduction hors ligne nécessite un téléphone 64 bits.</string>
+    <string name="acct_through">via SimBridge</string>
+    <string name="acct_turn_on">Activez dans la liste : %1$s</string>
+    <string name="sim_name">Nom de cette SIM</string>
+    <string name="sim_name_hint">Affiché lors du choix d\'une SIM pour un appel, dans la liste d\'appels et dans les conversations.</string>
+    <string name="sim_name_reset">Nom par défaut</string>
+    <string name="sim_calls_from">Les appels SimBridge sortent sur</string>
+    <string name="sim_always_ask">Toujours demander</string>
+    <string name="sim_pick">Appeler avec</string>
+    <string name="sim_accounts_title">Choisissez la SIM dans l\'appli Téléphone</string>
+    <string name="sim_default_on">L\'appli Téléphone appelle toujours avec %1$s. Pour choisir la SIM à chaque appel, réglez le compte d\'appel par défaut sur « demander à chaque fois ».</string>
 </resources>

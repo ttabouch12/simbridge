@@ -1037,4 +1037,14 @@
     <string name="offline_failed">توقف التنزيل: %1$s</string>
     <string name="offline_delete">حذف</string>
     <string name="offline_unsupported">الترجمة دون اتصال تتطلب هاتفاً 64-بت.</string>
+    <string name="acct_through">عبر SimBridge</string>
+    <string name="acct_turn_on">فعّل من القائمة: %1$s</string>
+    <string name="sim_name">اسم هذه الشريحة</string>
+    <string name="sim_name_hint">يظهر عند اختيار شريحة للمكالمة، وفي قائمة المكالمات والمحادثات.</string>
+    <string name="sim_name_reset">الاسم الافتراضي</string>
+    <string name="sim_calls_from">تخرج مكالمات SimBridge عبر</string>
+    <string name="sim_always_ask">اسأل دائمًا</string>
+    <string name="sim_pick">الاتصال بـ</string>
+    <string name="sim_accounts_title">اختر الشريحة في تطبيق الهاتف</string>
+    <string name="sim_default_on">يتصل تطبيق الهاتف دائمًا بـ %1$s. لاختيار الشريحة لكل مكالمة، اجعل حساب الاتصال الافتراضي يسأل في كل مرة.</string>
 </resources>

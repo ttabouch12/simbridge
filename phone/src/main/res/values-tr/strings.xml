@@ -1037,4 +1037,14 @@
     <string name="offline_failed">İndirme durdu: %1$s</string>
     <string name="offline_delete">Sil</string>
     <string name="offline_unsupported">Çevrimdışı çeviri için 64-bit bir telefon gerekir.</string>
+    <string name="acct_through">SimBridge üzerinden</string>
+    <string name="acct_turn_on">Listede açın: %1$s</string>
+    <string name="sim_name">Bu SIM\'in adı</string>
+    <string name="sim_name_hint">Bir aramada SIM seçerken, aramalar listesinde ve sohbetlerde görünür.</string>
+    <string name="sim_name_reset">Varsayılan ad</string>
+    <string name="sim_calls_from">SimBridge aramaları şu hattan yapılır:</string>
+    <string name="sim_always_ask">Her zaman sor</string>
+    <string name="sim_pick">Şu hatla ara:</string>
+    <string name="sim_accounts_title">Telefon uygulamasında SIM\'i seçin</string>
+    <string name="sim_default_on">Telefon uygulaması her zaman %1$s ile arar. Her arama için SIM seçmek istiyorsanız varsayılan arama hesabını \"her seferinde sor\" olarak ayarlayın.</string>
 </resources>

@@ -1037,4 +1037,14 @@
     <string name="offline_failed">Загрузка прервана: %1$s</string>
     <string name="offline_delete">Удалить</string>
     <string name="offline_unsupported">Офлайн-перевод требует 64-битный телефон.</string>
+    <string name="acct_through">через SimBridge</string>
+    <string name="acct_turn_on">Включите в списке: %1$s</string>
+    <string name="sim_name">Название этой SIM</string>
+    <string name="sim_name_hint">Отображается при выборе SIM для звонка, в списке вызовов и в чатах.</string>
+    <string name="sim_name_reset">Имя по умолчанию</string>
+    <string name="sim_calls_from">Звонки из SimBridge отправляются через</string>
+    <string name="sim_always_ask">Всегда спрашивать</string>
+    <string name="sim_pick">Звонить с</string>
+    <string name="sim_accounts_title">Выберите SIM в приложении «Телефон»</string>
+    <string name="sim_default_on">Приложение «Телефон» всегда звонит с %1$s. Чтобы выбирать SIM для каждого звонка, задайте аккаунт по умолчанию: спрашивать каждый раз.</string>
 </resources>

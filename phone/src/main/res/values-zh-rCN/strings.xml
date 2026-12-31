@@ -1038,4 +1038,14 @@
     <string name="offline_failed">下载已停止：%1$s</string>
     <string name="offline_delete">删除</string>
     <string name="offline_unsupported">离线翻译需要 64 位手机。</string>
+    <string name="acct_through">通过 SimBridge</string>
+    <string name="acct_turn_on">在列表中启用：%1$s</string>
+    <string name="sim_name">此 SIM 的名称</string>
+    <string name="sim_name_hint">在为通话选择 SIM、通话记录和聊天中显示。</string>
+    <string name="sim_name_reset">默认名称</string>
+    <string name="sim_calls_from">SimBridge 的通话使用以下号码拨出</string>
+    <string name="sim_always_ask">始终询问</string>
+    <string name="sim_pick">使用以下号码拨打</string>
+    <string name="sim_accounts_title">在电话应用中选择 SIM</string>
+    <string name="sim_default_on">电话应用始终使用 %1$s 拨打电话。如需每次通话时选择 SIM，请将默认呼叫账户设为每次询问。</string>
 </resources>

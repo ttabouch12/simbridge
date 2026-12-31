@@ -1037,4 +1037,14 @@
     <string name="offline_failed">دریافت متوقف شد: %1$s</string>
     <string name="offline_delete">حذف</string>
     <string name="offline_unsupported">ترجمهٔ آفلاین به گوشی ۶۴ بیتی نیاز دارد.</string>
+    <string name="acct_through">از طریق SimBridge</string>
+    <string name="acct_turn_on">روشن کردن در فهرست: %1$s</string>
+    <string name="sim_name">نام این سیم‌کارت</string>
+    <string name="sim_name_hint">هنگام انتخاب سیم‌کارت برای تماس، در فهرست تماس‌ها و در گفتگوها نمایش داده می‌شود.</string>
+    <string name="sim_name_reset">نام پیش‌فرض</string>
+    <string name="sim_calls_from">تماس‌های SimBridge از طریق زیر ارسال می‌شوند</string>
+    <string name="sim_always_ask">همیشه بپرس</string>
+    <string name="sim_pick">تماس با</string>
+    <string name="sim_accounts_title">انتخاب سیم‌کارت در برنامه تلفن</string>
+    <string name="sim_default_on">برنامه تلفن همیشه با %1$s تماس می‌گیرد. برای انتخاب سیم‌کارت در هر تماس، حساب پیش‌فرض تماس را روی «هر بار بپرس» بگذارید.</string>
 </resources>
