@@ -645,7 +645,7 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
     fun callNotSeen() = rt.worker {
         val r = privilegedRaw("end-call", "")
         AppLog.w("a placed call was not shown to the gateway; ending it: $r")
-        reportPrivileged("call", "error: " + app.getString(R.string.call_not_seen))
+        reportPrivileged("call", "error: " + app.getString(R.string.call_not_seen_where))
         rt.refreshCallAccess()
     }
 

@@ -3,26 +3,28 @@ package io.github.sparkcyf.voicesipagent.app
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import io.github.sparkcyf.voicesipagent.app.ui.Hint
+import io.github.sparkcyf.voicesipagent.app.ui.PageScaffold
+import io.github.sparkcyf.voicesipagent.app.ui.Panel
+import io.github.sparkcyf.voicesipagent.app.ui.SwitchLine
 
 /**
  * iPhone support without an iPhone app: the SIM phone also signs in to a free SIP account
@@ -57,49 +59,38 @@ object IPhoneLink {
     }
 }
 
-/** Setup dialog on the SIM phone's home screen. Saving restarts the SIP side. */
+/** Main phones > iPhone. Saving restarts the SIP side. */
 @Composable
-fun IPhoneDialog(rt: GatewayRuntime, onDone: () -> Unit) {
+fun IPhonePage(rt: GatewayRuntime, onBack: () -> Unit) {
     val ctx = rt.app
     val cur = remember { IPhoneLink.config(ctx) }
-    var on by remember { mutableStateOf(cur.on) }
-    var user by remember { mutableStateOf(cur.user) }
+    var on by rememberSaveable { mutableStateOf(cur.on) }
+    var user by rememberSaveable { mutableStateOf(cur.user) }
     var pw by remember { mutableStateOf(cur.password) }
-    var iphone by remember { mutableStateOf(cur.iphone) }
-    var texts by remember { mutableStateOf(cur.texts) }
-    var server by remember { mutableStateOf(cur.server) }
-    AlertDialog(
-        onDismissRequest = onDone,
-        title = { Text(stringResource(R.string.iphone_title)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.iphone_how), style = MaterialTheme.typography.bodyMedium)
-                rt.iphoneStatus?.let { Text(stringResource(R.string.iphone_status, it.detail), style = MaterialTheme.typography.bodySmall) }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.iphone_on), Modifier.weight(1f)); Switch(on, { on = it })
-                }
-                OutlinedTextField(user, { user = it.trim() }, singleLine = true, modifier = Modifier.fillMaxWidth(),
-                    label = { Text(stringResource(R.string.iphone_user)) })
-                OutlinedTextField(pw, { pw = it }, singleLine = true, modifier = Modifier.fillMaxWidth(),
-                    visualTransformation = PasswordVisualTransformation(), label = { Text(stringResource(R.string.iphone_password)) })
-                OutlinedTextField(iphone, { iphone = it.trim() }, singleLine = true, modifier = Modifier.fillMaxWidth(),
-                    label = { Text(stringResource(R.string.iphone_account)) })
-                OutlinedTextField(server, { server = it.trim() }, singleLine = true, modifier = Modifier.fillMaxWidth(),
-                    label = { Text(stringResource(R.string.iphone_server)) })
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.iphone_texts), Modifier.weight(1f)); Switch(texts, { texts = it })
-                }
-                Text(stringResource(R.string.iphone_dial_how, user.ifBlank { "simphone" }, server.ifBlank { "sip.linphone.org" }),
-                    style = MaterialTheme.typography.bodySmall)
+    var iphone by rememberSaveable { mutableStateOf(cur.iphone) }
+    var texts by rememberSaveable { mutableStateOf(cur.texts) }
+    var server by rememberSaveable { mutableStateOf(cur.server) }
+    PageScaffold(stringResource(R.string.iphone_title), onBack) {
+        Panel {
+            Text(stringResource(R.string.iphone_how), style = MaterialTheme.typography.bodyMedium)
+            rt.iphoneStatus?.let { Text(stringResource(R.string.iphone_status, it.detail), Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyMedium) }
+        }
+        Panel {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SwitchLine(stringResource(R.string.iphone_on), on) { on = it }
+                OutlinedTextField(user, { user = it.trim() }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.iphone_user)) })
+                OutlinedTextField(pw, { pw = it }, Modifier.fillMaxWidth(), singleLine = true, visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), label = { Text(stringResource(R.string.iphone_password)) })
+                OutlinedTextField(iphone, { iphone = it.trim() }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.iphone_account)) })
+                OutlinedTextField(server, { server = it.trim() }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.iphone_server)) })
+                SwitchLine(stringResource(R.string.iphone_texts), texts) { texts = it }
             }
-        },
-        confirmButton = {
-            TextButton({
-                IPhoneLink.save(ctx, IPhoneLink.Config(on, server.ifBlank { "sip.linphone.org" }, cur.port, user, pw, iphone, texts))
-                rt.restartSip()
-                onDone()
-            }) { Text(stringResource(R.string.save)) }
-        },
-        dismissButton = { TextButton(onDone) { Text(stringResource(R.string.cancel)) } },
-    )
+        }
+        Hint(stringResource(R.string.iphone_dial_how, user.ifBlank { "simphone" }, server.ifBlank { "sip.linphone.org" }))
+        Button({
+            IPhoneLink.save(ctx, IPhoneLink.Config(on, server.ifBlank { "sip.linphone.org" }, cur.port, user, pw, iphone, texts))
+            rt.restartSip()
+            onBack()
+        }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.save)) }
+    }
 }

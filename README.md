@@ -209,12 +209,12 @@ steps below are the same setup by hand.
 5. **Make it the default phone app** when asked, or later in Settings → Apps → Default apps → Phone
    app → *SimBridge Gateway*. This lets it answer calls without the SIM phone's own call screen.
    While the main phone is not connected, it shows a simple call screen on the SIM phone.
-6. Under **Security**, tap **Pair a phone**. A QR code appears (you'll scan it in step 2).
-7. Optional, for picture messages and group texts: under **Picture & group messages** tap
-   **Make SMS app**. Android only delivers MMS to the default SMS app. Texts reach the main phone
+6. On the first page tap **Pair a phone**. A QR code appears (you'll scan it in step 2).
+7. Optional, for picture messages and group texts: under *Check* tap
+   **Picture & group messages**. Android only delivers MMS to the default SMS app. Texts reach the main phone
    either way.
-8. Leave **Forward calls & texts** on and **Keep this phone silent during calls** on. Optional:
-   **Companion power saver**, with its *No sounds*, *No vibration* and *Keep the screen off* options,
+8. Leave the switch on the first page on, and **Keep this phone silent during calls** (*Battery and quiet*) too. Optional:
+   **Save battery**, with its *No sounds*, *No vibration* and *Keep the screen off* options,
    for a phone that only bridges calls, texts and data.
 9. Turn on **Mobile hotspot** if the main phone will use it for internet. If both phones are on the
    same Wi-Fi, you don't need the hotspot.
@@ -404,8 +404,8 @@ call's audio and text: tell the caller where the law requires it.
 
 | Problem | Fix |
 |---|---|
-| Main phone says *Looking for your SIM phone…* | Both phones on the same Wi-Fi (or main phone on the hotspot)? Is SimBridge Gateway open, with **Forward calls & texts** on? Some routers block mDNS or isolate devices: use the hotspot, or turn off "AP/client isolation". |
-| *The SIM phone rejected this phone* / *key changed* | Scan the SIM phone's code again (*Pair a phone*). This is expected after *New key* on the SIM phone. After 5 wrong tries the gateway ignores that device for 10 minutes. |
+| Main phone says *Looking for your SIM phone…* | Both phones on the same Wi-Fi (or main phone on the hotspot)? Is SimBridge Gateway open, with its switch on (*Forwarding is on*)? Some routers block mDNS or isolate devices: use the hotspot, or turn off "AP/client isolation". |
+| *The SIM phone rejected this phone* / *key changed* | Scan the SIM phone's code again (*Pair a phone*). This is expected after *Disconnect all phones* on the SIM phone. After 5 wrong tries the gateway ignores that device for 10 minutes. |
 | **Hotspot is very slow** or stops until both phones restart | On the SIM phone open *Hotspot → Advanced* and turn off **Wi-Fi 6**. Some Samsung hotspots leave a Pixel's send rate stuck at a few Mbps on Wi-Fi 6 even with a strong signal. *Check everything* in SimBridge spots this. If it is still slow, run a speed test in the browser of both phones: if the SIM phone is much faster, your carrier slows tethering, so try *Carrier-friendly sharing*. |
 | *Your microphone is off for this call* | Tap the notification once. It happens on the first call after the main phone restarted or SimBridge was updated. |
 | Picture messages don't arrive | Make SimBridge Gateway the SIM phone's SMS app (*Picture & group messages*) and keep mobile data on. |
@@ -433,7 +433,7 @@ call's audio and text: tell the caller where the law requires it.
   owns the call. Repeated wrong passwords are blocked.
 - The gateway only accepts private LAN addresses, and only when the route back is over Wi-Fi or the
   hotspot, never mobile data. Its mDNS name is generic (`SimBridge-xxxxxx`).
-- *New key* on the SIM phone unpairs every main phone at once (e.g. if one was lost).
+- *Main phones > Disconnect all phones* on the SIM phone unpairs every main phone at once (e.g. if one was lost).
 - *Allow other SIP apps* (off by default) re-opens plain SIP/UDP on port 5062 for softphones like
   baresip. It's unencrypted: leave it off unless you need it.
 - **Remote screen:** the SIM phone opens a socket only after a request over the paired TLS link,
@@ -453,7 +453,7 @@ with a key in Android's Keystore. Pictures in messages and call recordings are n
 
 **On the main phone, all optional** (*Settings > Privacy and security*):
 - *App lock* with the fingerprint or a PIN, right away or after 1 or 30 minutes. Calls still ring. After 5
-  wrong PINs you wait longer each time. SimBridge Gateway has its own lock (*Advanced > App lock*).
+  wrong PINs you wait longer each time. SimBridge Gateway has its own lock (*App and help > App lock*).
 - *Erase after 10 wrong PINs*: erases SimBridge on both phones.
 - *Block screenshots* (on the same page as the lock): no screenshots, screen recording or preview in the recent apps.
 - *Private mode*: one switch that turns off everything below on both phones.
