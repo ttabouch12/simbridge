@@ -62,7 +62,6 @@ gives explicit permission to link pjproject with OpenSSL.
 | ZXing core | Apache-2.0 | https://github.com/zxing/zxing |
 | Google code scanner, `play-services-code-scanner` (SimBridge) | Google APIs ToS / ML Kit terms | https://developers.google.com/ml-kit/vision/barcode-scanning/code-scanner |
 | Material Icons Extended (`androidx.compose.material:material-icons-extended`) | Apache-2.0 | https://android.googlesource.com/platform/frameworks/support |
-| ONNX Runtime for Android (`com.microsoft.onnxruntime`, SimBridge) | MIT | https://github.com/microsoft/onnxruntime |
 | OkHttp (`com.squareup.okhttp3`, SimBridge) | Apache-2.0 | https://github.com/square/okhttp |
 | libtorrent4j (`org.libtorrent4j`, SimBridge Gateway download manager) | MIT | https://github.com/aldenml/libtorrent4j |
 | libtorrent, bundled inside libtorrent4j's native library | BSD-3-Clause | https://github.com/arvidn/libtorrent |
@@ -71,7 +70,7 @@ gives explicit permission to link pjproject with OpenSSL.
 
 | Component | License | Source |
 |---|---|---|
-| Silero VAD (`phone/src/main/assets/silero_vad.onnx`), voice activity detection | MIT | https://github.com/snakers4/silero-vad |
+| Silero VAD 6.3, voice activity detection: the 16 kHz weights in `phone/src/translate/assets/silero_vad_16k.bin`, written by `tools/export_silero_vad.py` | MIT, below | https://github.com/snakers4/silero-vad |
 
 The full text of the Apache License 2.0 is available at https://www.apache.org/licenses/LICENSE-2.0 and the
 GNU GPL at https://www.gnu.org/licenses/.
@@ -102,6 +101,32 @@ publishers' licenses.
 
 For each release, the corresponding source is the tagged commit of this repository together with the upstream
 tarballs listed above (exact versions and SHA-256 sums are in `build-pjsua2.sh`).
+
+## Silero VAD (main phone app, full and FOSS editions)
+
+```
+MIT License
+
+Copyright (c) 2020-present Silero Team
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
 
 ## SQLCipher (main phone app, all editions)
 

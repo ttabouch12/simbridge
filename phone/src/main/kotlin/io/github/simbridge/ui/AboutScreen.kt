@@ -89,7 +89,7 @@ private val CREDITS = if (BuildConfig.PLAY) listOf(
     "Shizuku (RikkaApps)" to "Apache-2.0",
     "OkHttp (Square)" to "Apache-2.0",
     "SQLCipher (Zetetic), SQLite, LibTomCrypt" to "BSD-3, public domain",
-    "Silero VAD on ONNX Runtime" to "MIT",
+    "Silero VAD (speech detector)" to "MIT",
     "hev-socks5-tunnel (heiher), lwIP, libyaml" to "MIT, BSD",
     "libtorrent4j, libtorrent" to "MIT, BSD-3",
     "Pi-hole (API and design inspiration)" to "EUPL-1.2",
