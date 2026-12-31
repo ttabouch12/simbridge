@@ -41,7 +41,7 @@
   [check this](docs/verify.md).
 
 **Contact**
-- *About* has a button to email the developer.
+- *About* has a button to email the developer. The donation button is gone from the app.
 
 **Removed**
 - *Photo and file backup.* SimBridge Gateway no longer asks for access to all files. Copies you already have

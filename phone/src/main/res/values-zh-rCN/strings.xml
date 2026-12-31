@@ -752,12 +752,8 @@
     <string name="abd_ld_target">目标</string>
     <string name="abd_q_detail">%1$s\n类型: %2$s\n设备: %3$s\n回复: %4$s 用时 %5$.1f ms</string>
     <string name="about_title">关于</string>
-    <string name="about_sub">致谢、支持和一点小惊喜</string>
     <string name="about_made_by">由 ttabouch12 用心制作</string>
     <string name="about_taps_left">再点 %1$d 次…</string>
-    <string name="about_support_title">支持项目</string>
-    <string name="about_support_text">SimBridge 是免费且开源的，无广告也无追踪。如果它为您省下了第二张电话费，且您想说声谢谢，可以请我喝杯咖啡。完全可选。</string>
-    <string name="about_kofi">在 Ko-fi 上捐赠</string>
     <string name="about_source_title">源代码</string>
     <string name="about_source_text">在 GitHub 上报告 Bug、提出功能建议或阅读代码。</string>
     <string name="about_credits_title">致谢</string>
@@ -1019,4 +1015,5 @@
     <string name="bt_turn_on">开启</string>
     <string name="link_bt_off">连接到 Wi-Fi，或开启蓝牙以通过蓝牙连接副卡手机</string>
     <string name="about_email">给开发者发邮件</string>
+    <string name="about_sub">致谢、联系方式和一个小惊喜</string>
 </resources>

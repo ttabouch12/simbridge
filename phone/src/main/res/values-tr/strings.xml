@@ -751,12 +751,8 @@
     <string name="abd_ld_ip">IP adresi</string>
     <string name="abd_ld_target">Hedef</string>
     <string name="about_title">Hakkında</string>
-    <string name="about_sub">Emeği geçenler, destek ve küçük bir sürpriz</string>
     <string name="about_made_by">ttabouch12 tarafından özenle yapıldı</string>
     <string name="about_taps_left">%1$d dokunuş daha…</string>
-    <string name="about_support_title">Projeyi destekle</string>
-    <string name="about_support_text">SimBridge ücretsiz ve açık kaynaklıdır; reklam ve takip yoktur. Size ikinci bir hat masrafından kurtardıysa ve teşekkür etmek isterseniz bana bir kahve ısmarlayabilirsiniz. Tamamen isteğe bağlı.</string>
-    <string name="about_kofi">Ko-fi\'de bağış yap</string>
     <string name="about_source_title">Kaynak kod</string>
     <string name="about_source_text">Hata bildirin, özellik önerin veya kodu GitHub\'da okuyun.</string>
     <string name="about_credits_title">Emeği geçenler</string>
@@ -1018,4 +1014,5 @@
     <string name="bt_turn_on">Aç</string>
     <string name="link_bt_off">Wi-Fi\'ya bağlanın ya da Bluetooth\'u açıp SIM telefona bu şekilde ulaşın</string>
     <string name="about_email">Geliştiriciye e-posta gönder</string>
+    <string name="about_sub">Emeği geçenler, iletişim ve küçük bir sürpriz</string>
 </resources>

@@ -44,7 +44,6 @@ languages, free cloud engines or fully on-device.
   <img src="docs/images/simbridge-forward-texts.png" width="200" alt="Forward texts: send received SMS to Telegram, WhatsApp, Discord and more">
 </p>
 <p align="center">
-  <img src="docs/images/simbridge-about.png" width="200" alt="About: credits, licenses, source code and Ko-fi">
   <img src="docs/images/simbridge-gateway.png" width="200" alt="SimBridge Gateway on the SIM phone">
 </p>
 <p align="center">
@@ -580,4 +579,8 @@ forked from. See [`LICENSE`](LICENSE). The software comes with **no warranty**. 
 This project is free and always will be. If it saved you time, or gave an old device a second life,
 you can buy me a coffee. It's completely optional: stars, bug reports and pull requests help just as much.
 
-<a href="https://ko-fi.com/ttabouch12"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support me on Ko-fi" height="36"></a>
+<p>
+  <a href="https://ko-fi.com/ttabouch12"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support me on Ko-fi" height="36"></a>
+  <a href="docs/donate.md#binance"><img src="docs/images/donate/binance.svg" alt="Support me on Binance" height="36"></a>
+  <a href="docs/donate.md#monero"><img src="docs/images/donate/monero.svg" alt="Support me with Monero" height="36"></a>
+</p>

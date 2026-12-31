@@ -29,8 +29,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Code
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -65,7 +63,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.random.Random
 
-private const val KOFI_URL = "https://ko-fi.com/ttabouch12"
 private const val REPO_URL = "https://github.com/ttabouch12/simbridge"
 private const val NOTICES_URL = "$REPO_URL/blob/main/THIRD_PARTY_NOTICES.md"
 private const val TAPS_FOR_POPCORN = 7
@@ -145,19 +142,6 @@ internal fun AboutScreen(onBack: () -> Unit) {
                     if (taps in 3 until TAPS_FOR_POPCORN) {
                         Text(stringResource(R.string.about_taps_left, TAPS_FOR_POPCORN - taps),
                             style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-                    }
-                }
-
-                // Support (donation links outside Play billing are not for the Play edition)
-                if (!BuildConfig.PLAY) FlatCard(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Filled.Favorite, null, tint = Color(0xFFE5534B))
-                            Spacer(Modifier.size(8.dp))
-                            Text(stringResource(R.string.about_support_title), style = MaterialTheme.typography.titleMedium)
-                        }
-                        Text(stringResource(R.string.about_support_text), style = MaterialTheme.typography.bodyMedium)
-                        Button({ open(KOFI_URL) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.about_kofi)) }
                     }
                 }
 

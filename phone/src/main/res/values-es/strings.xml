@@ -752,12 +752,8 @@
     <string name="abd_ld_target">Destino</string>
     <string name="abd_do_regex">Expresión regular</string>
     <string name="about_title">Acerca de</string>
-    <string name="about_sub">Créditos, apoyo y una pequeña sorpresa</string>
     <string name="about_made_by">Hecho con cariño por ttabouch12</string>
     <string name="about_taps_left">%1$d toques más…</string>
-    <string name="about_support_title">Apoya el proyecto</string>
-    <string name="about_support_text">SimBridge es gratuito y de código abierto, sin anuncios ni seguimiento. Si te ahorra una segunda línea telefónica y te gustaría agradecerme, puedes comprarme un café. Totalmente opcional.</string>
-    <string name="about_kofi">Donar en Ko-fi</string>
     <string name="about_source_title">Código fuente</string>
     <string name="about_source_text">Informa de errores, sugiere funciones o lee el código en GitHub.</string>
     <string name="about_credits_title">Créditos</string>
@@ -1018,4 +1014,5 @@
     <string name="bt_turn_on">Activar</string>
     <string name="link_bt_off">Conéctate a Wi-Fi o activa Bluetooth para llegar al teléfono con SIM por esa vía</string>
     <string name="about_email">Enviar un correo al desarrollador</string>
+    <string name="about_sub">Créditos, contacto y una pequeña sorpresa</string>
 </resources>

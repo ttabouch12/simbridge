@@ -746,12 +746,9 @@
     <string name="abd_ld_ip">IP address</string>
     <string name="abd_ld_target">Target</string>
     <string name="about_title">About</string>
-    <string name="about_sub">Credits, support and a little surprise</string>
+    <string name="about_sub">Credits, contact and a little surprise</string>
     <string name="about_made_by">Made with care by ttabouch12</string>
     <string name="about_taps_left">%1$d more taps…</string>
-    <string name="about_support_title">Support the project</string>
-    <string name="about_support_text">SimBridge is free and open source, with no ads and no tracking. If it saves you a second phone plan and you\'d like to say thanks, you can buy me a coffee. Totally optional.</string>
-    <string name="about_kofi">Donate on Ko-fi</string>
     <string name="about_source_title">Source code</string>
     <string name="about_email">Email the developer</string>
     <string name="about_source_text">Report bugs, suggest features or read the code on GitHub.</string>

@@ -752,12 +752,8 @@
     <string name="abd_ld_ip">آدرس IP</string>
     <string name="abd_ld_target">هدف</string>
     <string name="about_title">درباره</string>
-    <string name="about_sub">قدردانی، حمایت و یک غافلگیری کوچک</string>
     <string name="about_made_by">ساخته‌شده با دقت توسط ttabouch12</string>
     <string name="about_taps_left">%1$d ضربه‌ی دیگر…</string>
-    <string name="about_support_title">حمایت از پروژه</string>
-    <string name="about_support_text">SimBridge رایگان و متن‌باز است، بدون تبلیغ و بدون ردیابی. اگر شما را از خرید خط دوم بی‌نیاز کرده و می‌خواهید تشکر کنید، می‌توانید برایم یک قهوه بخرید. کاملاً اختیاری است.</string>
-    <string name="about_kofi">کمک مالی در Ko-fi</string>
     <string name="about_source_title">کد منبع</string>
     <string name="about_source_text">باگ‌ها را گزارش کنید، قابلیت پیشنهاد دهید یا کد را در GitHub بخوانید.</string>
     <string name="about_credits_title">قدردانی</string>
@@ -1018,4 +1014,5 @@
     <string name="bt_turn_on">روشن کردن</string>
     <string name="link_bt_off">به Wi-Fi وصل شوید یا بلوتوث را روشن کنید تا گوشی سیم از این راه پیدا شود</string>
     <string name="about_email">ارسال ایمیل به توسعه‌دهنده</string>
+    <string name="about_sub">تشکر، اطلاعات تماس و یک سورپرایز کوچک</string>
 </resources>
