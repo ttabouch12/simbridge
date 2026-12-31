@@ -1048,7 +1048,7 @@
     <string name="wipe_pin_text">Type this PIN on SimBridge\'s lock screen and everything is erased at once, on both phones. Nothing asks you to confirm, and it can\'t be undone.</string>
     <string name="wipe_need_pin">The wipe PIN is typed on the lock screen, so turn on the app lock with a SimBridge PIN first.</string>
     <string name="wipe_sms">Wipe by text</string>
-    <string name="wipe_sms_n">Text \"SB PIN wipe\" with your wipe PIN to the SIM phone\'s number, from any phone. A main phone out of reach isn\'t erased.</string>
+    <string name="wipe_sms_n">Text \"SB 123456 wipe\" to the SIM phone\'s number from any phone, with your wipe PIN in place of 123456. A main phone out of reach isn\'t erased.</string>
     <string name="wipe_pending">The SIM phone doesn\'t have this wipe PIN yet. It gets it when the phones connect.</string>
     <string name="wipe_now">Erase now</string>
     <string name="wipe_now_q">Erase SimBridge?</string>

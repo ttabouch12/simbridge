@@ -987,9 +987,9 @@
     <string name="sec_privacy">Конфиденциальность и безопасность</string>
     <string name="sec_privacy_sub">Блокировка приложений, приватный режим, автоудаление, PIN-код</string>
     <string name="lock_card">Блокировка приложений</string>
-    <string name="lock_card_text">Запрашивать отпечаток или PIN-код при открытии SimBridge. Вызовы продолжают поступать, и их можно принять, даже если приложение заблокировано.</string>
+    <string name="lock_card_text">Запрашивает отпечаток или PIN-код при открытии SimBridge. Звонки продолжают поступать, и на них можно ответить, даже если приложение заблокировано.</string>
     <string name="lock_switch">Блокировать SimBridge</string>
-    <string name="lock_after">Через время</string>
+    <string name="lock_after">Когда блокировать</string>
     <string name="lock_now">Сейчас</string>
     <string name="lock_1m">Через 1 минуту</string>
     <string name="lock_30m">Через 30 минут</string>
@@ -1035,7 +1035,7 @@
     <string name="wipe_pin_text">Введите этот PIN на экране блокировки SimBridge, и всё будет удалено на обоих телефонах. Никаких подтверждений, действие необратимо.</string>
     <string name="wipe_need_pin">PIN для стирания вводится на экране блокировки, поэтому сначала включите блокировку приложения с помощью PIN SimBridge.</string>
     <string name="wipe_sms">Стирание по SMS</string>
-    <string name="wipe_sms_n">Отправьте SMS «SB PIN wipe» со своим PIN для стирания на номер SIM-телефона с любого устройства. Основной телефон, если он недоступен, не будет удалён.</string>
+    <string name="wipe_sms_n">Отправьте SMS «SB 123456 wipe» на номер SIM-телефона с любого телефона, указав вместо 123456 свой PIN для стирания. Недоступный основной телефон стёрт не будет.</string>
     <string name="wipe_pending">SIM-телефон ещё не получил этот PIN для стирания. Он получит его при подключении телефонов.</string>
     <string name="wipe_now">Стереть сейчас</string>
     <string name="wipe_now_q">Стереть SimBridge?</string>

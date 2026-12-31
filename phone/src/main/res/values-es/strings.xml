@@ -989,7 +989,7 @@
     <string name="lock_card">Bloqueo de apps</string>
     <string name="lock_card_text">Pide tu huella digital o un PIN al abrir SimBridge. Las llamadas siguen sonando y se pueden contestar mientras está bloqueado.</string>
     <string name="lock_switch">Bloquear SimBridge</string>
-    <string name="lock_after">Bloquear después de</string>
+    <string name="lock_after">Bloquear</string>
     <string name="lock_now">Ahora mismo</string>
     <string name="lock_1m">Después de 1 minuto</string>
     <string name="lock_30m">Después de 30 minutos</string>
@@ -1035,7 +1035,7 @@
     <string name="wipe_pin_text">Introduce este PIN en la pantalla de bloqueo de SimBridge y todo se borrará a la vez en ambos teléfonos. No se pide confirmación y no se puede deshacer.</string>
     <string name="wipe_need_pin">El PIN de borrado se introduce en la pantalla de bloqueo, así que primero activa el bloqueo de la aplicación con un PIN de SimBridge.</string>
     <string name="wipe_sms">Borrado por mensaje</string>
-    <string name="wipe_sms_n">Envía un mensaje con \"SB PIN wipe\" seguido de tu PIN de borrado al número del teléfono SIM desde cualquier teléfono. Un teléfono principal fuera de alcance no se borrará.</string>
+    <string name="wipe_sms_n">Envía \"SB 123456 wipe\" al número del teléfono SIM desde cualquier teléfono, con tu PIN de borrado en lugar de 123456. Un teléfono principal fuera de alcance no se borra.</string>
     <string name="wipe_pending">El teléfono SIM aún no tiene este PIN de borrado. Lo recibirá cuando los teléfonos se conecten.</string>
     <string name="wipe_now">Borrar ahora</string>
     <string name="wipe_now_q">¿Borrar SimBridge?</string>

@@ -987,9 +987,9 @@
     <string name="sec_privacy">الخصوصية والأمان</string>
     <string name="sec_privacy_sub">قفل التطبيق، الوضع الخاص، الحذف التلقائي، مسح رمز PIN</string>
     <string name="lock_card">قفل التطبيق</string>
-    <string name="lock_card_text">اطلب بصمة الإصبع أو رمز PIN عند فتح SimBridge. لا تزال المكالمات تصل ويمكن الرد عليها أثناء القفل.</string>
+    <string name="lock_card_text">يطلب بصمة الإصبع أو رمز PIN عند فتح SimBridge. تستمر المكالمات في الرنين ويمكن الرد عليها أثناء القفل.</string>
     <string name="lock_switch">قفل SimBridge</string>
-    <string name="lock_after">قفلها</string>
+    <string name="lock_after">وقت القفل</string>
     <string name="lock_now">فوراً</string>
     <string name="lock_1m">بعد دقيقة واحدة</string>
     <string name="lock_30m">بعد 30 دقيقة</string>
@@ -1020,7 +1020,7 @@
     <string name="priv_updates">الوضع الخاص مفعّل: SimBridge لا يبحث عن تحديثات.</string>
     <string name="priv_translate">الوضع الخاص مفعّل: تُترجم المكالمات على هذا الهاتف فقط.</string>
     <string name="auto_title">الحذف التلقائي</string>
-    <string name="auto_text">يحذف النصوص القديمة، وسجلات المكالمات، والتسجيلات على هذا الهاتف. تبقى النصوص المميزة. كما يبقى النسخة الخاصة من Android للنصوص على هاتف SIM.</string>
+    <string name="auto_text">يحذف الرسائل ونصوص المكالمات والتسجيلات القديمة من هذا الهاتف. تبقى الرسائل المميزة بنجمة. وتبقى أيضاً نسخة Android من الرسائل على هاتف SIM.</string>
     <string name="auto_never">أبداً</string>
     <string name="auto_1d">يوم واحد</string>
     <string name="auto_1w">أسبوع واحد</string>
@@ -1028,14 +1028,14 @@
     <string name="auto_q_text">يُحذف كل شيء أقدم من ذلك الآن، ومن ثم كل ساعة. لا يمكن التراجع عن هذا الإجراء.</string>
     <string name="auto_yes">حذف</string>
     <string name="wipe_title">حذف</string>
-    <string name="wipe_text">يحذف SimBridge من الهاتفين دون طلب تأكيد: الرسائل، النصوص، التسجيلات، المفاتيح والإعدادات. لا يتم لمس بقية الهاتف.</string>
+    <string name="wipe_text">يمسح بيانات SimBridge على الهاتفين دون أن يسأل: الرسائل ونصوص المكالمات والتسجيلات والمفاتيح والإعدادات. لا يُمس باقي محتوى الهاتفين.</string>
     <string name="wipe_backup">يتم حذف نسخة الصور الاحتياطية على هاتف SIM أيضًا.</string>
     <string name="wipe_set">تعيين رمز PIN للحذف</string>
     <string name="wipe_change">تغيير رمز PIN للحذف</string>
     <string name="wipe_pin_text">أدخل هذا الرمز على شاشة قفل SimBridge وسيتم حذف كل شيء فورًا على الهاتفين. لا يُطلب منك تأكيد، ولا يمكن التراجع.</string>
     <string name="wipe_need_pin">يتم إدخال رمز PIN للحذف على شاشة القفل، لذا فعّل أولاً قفل التطبيق برمز PIN لـ SimBridge.</string>
     <string name="wipe_sms">الحذف عبر رسالة نصية</string>
-    <string name="wipe_sms_n">أرسل رسالة نصية تحتوي على \"SB PIN wipe\" متبوعة برمز PIN الخاص بك إلى رقم هاتف SIM، من أي هاتف. لن يتم حذف الهاتف الرئيسي إذا كان خارج النطاق.</string>
+    <string name="wipe_sms_n">أرسل \"SB 123456 wipe\" إلى رقم هاتف SIM من أي هاتف، مع كتابة رمز المسح الخاص بك بدلاً من 123456. لا يُمسح الهاتف الرئيسي إذا تعذّر الوصول إليه.</string>
     <string name="wipe_pending">هاتف SIM لم يتلقَ هذا الرمز بعد. سيحصل عليه عند اتصال الهاتفين.</string>
     <string name="wipe_now">حذف الآن</string>
     <string name="wipe_now_q">حذف SimBridge؟</string>

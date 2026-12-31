@@ -989,7 +989,7 @@
     <string name="lock_card">应用锁</string>
     <string name="lock_card_text">打开 SimBridge 时要求指纹或 PIN 码。锁定期间来电仍会响铃并可接听。</string>
     <string name="lock_switch">锁定 SimBridge</string>
-    <string name="lock_after">延迟锁定</string>
+    <string name="lock_after">锁定时间</string>
     <string name="lock_now">立即锁定</string>
     <string name="lock_1m">1 分钟后</string>
     <string name="lock_30m">30 分钟后</string>
@@ -1036,7 +1036,7 @@
     <string name="wipe_pin_text">在 SimBridge 锁屏界面输入此 PIN，两部手机上的所有数据将立即被清除。无需确认，且无法撤销。</string>
     <string name="wipe_need_pin">清除 PIN 需在锁屏界面输入，因此请先启用带有 SimBridge PIN 的应用锁。</string>
     <string name="wipe_sms">通过短信清除</string>
-    <string name="wipe_sms_n">从任意手机向 SIM 手机号发送短信“SB PIN wipe [您的清除 PIN]”。如果主手机无法连接，则不会被清除。</string>
+    <string name="wipe_sms_n">从任意手机向 SIM 手机的号码发送短信“SB 123456 wipe”，并将 123456 换成您的清除 PIN。无法连接的主手机不会被清除。</string>
     <string name="wipe_pending">SIM 手机尚未收到此清除 PIN。连接后将自动获取。</string>
     <string name="wipe_now">立即清除</string>
     <string name="wipe_now_q">清除 SimBridge？</string>

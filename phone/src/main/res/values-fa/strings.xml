@@ -989,13 +989,13 @@
     <string name="lock_card">قفل برنامه</string>
     <string name="lock_card_text">هنگام باز شدن SimBridge، اثر انگشت یا PIN را درخواست می‌کند. تماس‌ها همچنان زنگ می‌خورند و می‌توان در حالت قفل پاسخ داد.</string>
     <string name="lock_switch">قفل SimBridge</string>
-    <string name="lock_after">بعد از</string>
+    <string name="lock_after">زمان قفل شدن</string>
     <string name="lock_now">همین حالا</string>
     <string name="lock_1m">بعد از ۱ دقیقه</string>
     <string name="lock_30m">بعد از ۳۰ دقیقه</string>
     <string name="lock_preview">نمایش متن در اعلان‌ها</string>
     <string name="lock_preview_n">غیرفعال: اعلان‌ها فقط می‌گویند متن جدیدی وجود دارد.</string>
-    <string name="lock_new_text">متن جدید</string>
+    <string name="lock_new_text">پیام جدید</string>
     <string name="lock_title">SimBridge قفل است</string>
     <string name="lock_unlock">باز کردن قفل</string>
     <string name="lock_use_pin">استفاده از PIN</string>
@@ -1035,7 +1035,7 @@
     <string name="wipe_pin_text">این رمز را در صفحه قفل SimBridge وارد کنید تا همه چیز به‌طور همزمان روی هر دو گوشی پاک شود. هیچ تأییدی درخواست نمی‌شود و عملیات قابل بازگشت نیست.</string>
     <string name="wipe_need_pin">رمز پاک‌سازی در صفحه قفل وارد می‌شود، بنابراین ابتدا قفل برنامه را با یک رمز SimBridge فعال کنید.</string>
     <string name="wipe_sms">پاک‌سازی از طریق پیامک</string>
-    <string name="wipe_sms_n">پیام \"SB PIN wipe\" به همراه رمز پاک‌سازی خود را به شماره گوشی سیم ارسال کنید، از هر گوشی. اگر گوشی اصلی در دسترس نباشد، پاک نمی‌شود.</string>
+    <string name="wipe_sms_n">از هر گوشی پیامک \"SB 123456 wipe\" را به شماره گوشی سیم بفرستید و به‌جای 123456 رمز پاک‌سازی خود را بنویسید. گوشی اصلی اگر در دسترس نباشد پاک نمی‌شود.</string>
     <string name="wipe_pending">گوشی سیم هنوز این رمز پاک‌سازی را ندارد. هنگام اتصال گوشی‌ها، رمز را دریافت می‌کند.</string>
     <string name="wipe_now">اکنون پاک کن</string>
     <string name="wipe_now_q">SimBridge پاک شود؟</string>
