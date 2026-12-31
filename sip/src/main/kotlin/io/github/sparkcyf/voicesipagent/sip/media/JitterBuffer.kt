@@ -6,7 +6,9 @@ import java.util.TreeMap
 /**
  * Timestamp-ordered playout buffer. Packets of any size are reassembled into 20 ms frames.
  * Primes to [targetFrames] before playing, drops ahead when the backlog exceeds [maxFrames]
- * (sender clock faster than ours), and re-primes after a sustained underrun.
+ * (sender clock faster than ours), and re-primes after a sustained underrun. When it runs dry it waits
+ * for the late packet instead of skipping it, up to [targetFrames] frames in total, so a link that is late
+ * again and again (Bluetooth) costs a few gaps at the start of a call and not one every second.
  */
 class JitterBuffer(
     private val targetFrames: Int = 3,
@@ -23,6 +25,8 @@ class JitterBuffer(
     private var playing = false
     private var emptyReads = 0
     private var highFor = 0
+    /** Frames waited for late packets, not yet played off again. */
+    private var waited = 0
 
     var underruns = 0L
         private set
@@ -36,6 +40,7 @@ class JitterBuffer(
         playTs = -1
         playing = false
         emptyReads = 0
+        waited = 0
     }
 
     /** [ts32] is the raw 32-bit RTP timestamp (as unsigned). */
@@ -54,7 +59,7 @@ class JitterBuffer(
         out.fill(0)
         if (packets.isEmpty()) {
             if (playing && ++emptyReads >= targetFrames * 2) playing = false
-            if (playing) { underruns++; playTs += frame }
+            if (playing) { underruns++; if (waited < targetFrames) waited++ else playTs += frame }
             return false
         }
         val end = packets.lastKey() + packets.lastEntry().value.size
@@ -62,16 +67,18 @@ class JitterBuffer(
             if (end - packets.firstKey() < targetFrames * frame) return false
             playing = true
             playTs = packets.firstKey()
+            waited = 0
         }
         val backlog = (end - playTs) / frame
         if (backlog > maxFrames) {
             playTs = end - targetFrames * frame
             dropped++
             highFor = 0
+            waited = 0
         } else if (backlog > targetFrames + 2) {
             // Delay that crept in (a Wi-Fi burst, a sender clock a bit fast) is played off quietly:
             // after a second of extra backlog, skip one frame. Keeps calls near the target delay.
-            if (++highFor >= 50) { playTs += frame; dropped++; highFor = 0 }
+            if (++highFor >= 50) { playTs += frame; dropped++; highFor = 0; if (waited > 0) waited-- }
         } else highFor = 0
         var got = false
         for (i in 0 until frameSamples) {
