@@ -466,6 +466,9 @@ call's audio and text: tell the caller where the law requires it.
 The full main app also contains Google's ML Kit and code scanner, which send usage statistics to Google.
 The FOSS app has no Google code.
 
+**Is the APK really built from this code?** GitHub builds each release again and compares it with the
+published files: [how to check](docs/verify.md).
+
 See [SECURITY.md](SECURITY.md) to report a vulnerability.
 - Tests: `sip/src/test` checks SRTP against the RFC 3711 test vectors, tamper and replay rejection,
   pinned-TLS registration, refusal of wrong keys and passwords, forged UDP requests, HD voice and

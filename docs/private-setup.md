@@ -44,6 +44,8 @@ second phone, so your main phone doesn't need one. This page says how to set tha
 - What isn't: other apps, texts that Android or another SMS app keeps, files you exported yourself, and
   what your carrier has.
 - A phone that can't be reached is not erased. The answer to your text says if the main phone was.
+- Erasing a phone on purpose can be a crime in some countries, for example while the police want to
+  search it. Know your local law before you rely on this.
 
 If you need the whole phone erased, use a system that offers it, such as
 [GrapheneOS and its duress PIN](https://grapheneos.org/features#duress).

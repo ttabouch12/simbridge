@@ -1,0 +1,51 @@
+name: Verify release
+
+# Builds the APKs of a published release again from its public source and compares them with the
+# published ones. If every file is the same, GitHub signs a statement (attestation) for the
+# published APKs. The signing key is not needed here and stays off GitHub. See docs/verify.md.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag, e.g. v2.14.0
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    env:
+      TAG: ${{ inputs.tag || github.event.release.tag_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ inputs.tag || github.event.release.tag_name }}
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+      # No build cache: everything comes from the source.
+      - run: ./gradlew --no-daemon --max-workers=2 :app:assembleGithubRelease :phone:assembleFullRelease :phone:assembleFossRelease
+      - name: Compare with the published APKs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir published
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.apk' --dir published
+          v="${TAG#v}"
+          test "$(ls published | wc -l)" = 3
+          python3 tools/compare_apk.py "published/SimBridge-$v.apk" phone/build/outputs/apk/full/release/phone-full-release-unsigned.apk
+          python3 tools/compare_apk.py "published/SimBridge-FOSS-$v.apk" phone/build/outputs/apk/foss/release/phone-foss-release-unsigned.apk
+          python3 tools/compare_apk.py "published/SimBridge-Gateway-$v.apk" app/build/outputs/apk/github/release/app-github-release-unsigned.apk
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: published/*.apk

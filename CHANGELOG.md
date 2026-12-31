@@ -15,6 +15,10 @@
 - The README now lists everything that can leave your phones, cloud translation included, and there is a
   guide to [using SimBridge for privacy](docs/private-setup.md).
 
+**Proof of origin**
+- GitHub now builds every release again from the source and compares it with the published APKs. Anyone can
+  [check this](docs/verify.md).
+
 Update both apps: the SIM phone needs this version for private mode and the wipe PIN.
 
 ## SimBridge 2.14.0-beta1
