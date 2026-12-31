@@ -16,8 +16,11 @@ internal sealed interface Go {
 internal class Found(val title: Int, val where: Int, val go: Go, val words: String = "", val full: Boolean = true)
 
 internal object SettingsSearch {
-    private fun s(title: Int, section: Int, words: String = "", full: Boolean = true) = Found(title, Sections.title(section), Go.Section(section), words, full)
-    private fun t(title: Int, tool: Tool, words: String = "") = Found(title, tool.title, Go.Page(tool), words)
+    private fun s(title: Int, section: Int, words: String = "", full: Boolean = true) = Found(title,
+        if (title != Sections.title(section)) Sections.title(section) else Sections.parent(section)?.let(Sections::title) ?: R.string.tab_settings, Go.Section(section), words, full)
+    /** The page's own name says nothing about where it is: then the page above it. */
+    private fun t(title: Int, tool: Tool, words: String = "") = Found(title, if (title != tool.title) tool.title else tool.parent?.title
+        ?: if (tool.settings) R.string.tab_settings else R.string.tab_sim_phone, Go.Page(tool), words)
 
     private val ALL = listOf(
         s(R.string.set_pair, Sections.CONNECTION, "QR scan pair", full = false), s(R.string.unpair, Sections.CONNECTION, full = false),
