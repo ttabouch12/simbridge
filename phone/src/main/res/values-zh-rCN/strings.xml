@@ -525,7 +525,6 @@
     <string name="web_log_in">"登录"</string>
     <string name="web_wrong_code">"验证码错误"</string>
     <string name="web_photo">"📷 图片"</string>
-    <string name="recents_title">最近任务</string>
     <string name="recents_text">不在最近任务界面显示 SimBridge。图标、通知和连接保持不变。</string>
     <string name="recents_switch">从最近任务中隐藏</string>
     <string name="upd_auto">自动安装更新</string>
@@ -954,8 +953,6 @@
     <string name="home_phone">手机</string>
     <string name="tool_mobile">移动网络和数据</string>
     <string name="home_switching">SIM 手机正在切换到 %1$s…</string>
-    <string name="set_sec_display">显示与隐私</string>
-    <string name="sec_display_sub">主题、锁定、更改记录</string>
     <string name="sec_backup_sub">短信、设置、照片和文件</string>
     <string name="sec_updates_sub">两部手机，自动或手动</string>
     <string name="calls_missed">未接</string>

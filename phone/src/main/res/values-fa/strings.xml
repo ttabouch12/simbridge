@@ -493,7 +493,6 @@
     <string name="web_photo">📷 عکس</string>
     <string name="web_texts_title">پیامک‌های SimBridge</string>
     <string name="web_wrong_code">کد اشتباه است</string>
-    <string name="recents_title">برنامه‌های اخیر</string>
     <string name="recents_text">SimBridge را در صفحه برنامه‌های اخیر نشان نده. نماد، اعلان‌ها و اتصال باقی می‌مانند.</string>
     <string name="recents_switch">پنهان کردن از برنامه‌های اخیر</string>
     <string name="upd_auto">نصب خودکار به‌روزرسانی‌ها</string>
@@ -954,8 +953,6 @@
     <string name="home_phone">گوشی</string>
     <string name="tool_mobile">شبکه تلفن همراه و داده</string>
     <string name="home_switching">گوشی سیم‌کارت در حال رفتن به %1$s است…</string>
-    <string name="set_sec_display">نمایش و حریم خصوصی</string>
-    <string name="sec_display_sub">پوسته، قفل، تاریخچه تغییرات</string>
     <string name="sec_backup_sub">پیامک‌ها، تنظیمات، عکس‌ها و فایل‌ها</string>
     <string name="sec_updates_sub">هر دو گوشی، خودکار یا دستی</string>
     <string name="calls_missed">بی‌پاسخ</string>

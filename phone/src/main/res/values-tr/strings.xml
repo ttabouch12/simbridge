@@ -525,7 +525,6 @@
     <string name="web_photo">📷 Fotoğraf</string>
     <string name="web_texts_title">SimBridge mesajları</string>
     <string name="web_wrong_code">Yanlış kod</string>
-    <string name="recents_title">Son uygulamalar</string>
     <string name="recents_text">SimBridge\'i son uygulamalar ekranında gösterme. Simge, bildirimler ve bağlantı kalır.</string>
     <string name="recents_switch">Son uygulamalarda gizle</string>
     <string name="upd_auto">Güncellemeleri kendiliğinden yükle</string>
@@ -954,8 +953,6 @@
     <string name="home_phone">Telefon</string>
     <string name="tool_mobile">Mobil ağ ve veri</string>
     <string name="home_switching">SIM telefonu %1$s ağına geçiyor…</string>
-    <string name="set_sec_display">Görünüm ve gizlilik</string>
-    <string name="sec_display_sub">Tema, kilit, değişiklik geçmişi</string>
     <string name="sec_backup_sub">Mesajlar, ayarlar, fotoğraflar ve dosyalar</string>
     <string name="sec_updates_sub">Her iki telefon, otomatik veya elle</string>
     <string name="calls_missed">Cevapsız</string>

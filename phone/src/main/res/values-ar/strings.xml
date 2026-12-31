@@ -493,7 +493,6 @@
     <string name="web_photo">📷 صورة</string>
     <string name="web_texts_title">رسائل SimBridge</string>
     <string name="web_wrong_code">رمز غير صحيح</string>
-    <string name="recents_title">التطبيقات الأخيرة</string>
     <string name="recents_text">لا تُظهر SimBridge في شاشة التطبيقات الأخيرة. تبقى الأيقونة والإشعارات والاتصال.</string>
     <string name="recents_switch">إخفاء من التطبيقات الأخيرة</string>
     <string name="upd_auto">تثبيت التحديثات تلقائيًا</string>
@@ -954,8 +953,6 @@
     <string name="home_phone">الهاتف</string>
     <string name="tool_mobile">شبكة الجوال والبيانات</string>
     <string name="home_switching">هاتف الشريحة ينتقل إلى %1$s…</string>
-    <string name="set_sec_display">العرض والخصوصية</string>
-    <string name="sec_display_sub">المظهر والقفل وسجل التغييرات</string>
     <string name="sec_backup_sub">الرسائل والإعدادات والصور والملفات</string>
     <string name="sec_updates_sub">كلا الهاتفين، تلقائيًا أو يدويًا</string>
     <string name="calls_missed">الفائتة</string>

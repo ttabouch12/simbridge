@@ -493,7 +493,6 @@
     <string name="web_photo">📷 Photo</string>
     <string name="web_texts_title">Messages SimBridge</string>
     <string name="web_wrong_code">Code incorrect</string>
-    <string name="recents_title">Récents</string>
     <string name="recents_text">Ne pas afficher SimBridge dans l\'écran des apps récentes. L\'icône, les notifications et la connexion restent.</string>
     <string name="recents_switch">Masquer des récents</string>
     <string name="upd_auto">Installer les mises à jour automatiquement</string>
@@ -954,8 +953,6 @@
     <string name="home_phone">Téléphone</string>
     <string name="tool_mobile">Réseau mobile et données</string>
     <string name="home_switching">Le téléphone SIM passe sur %1$s…</string>
-    <string name="set_sec_display">Affichage et confidentialité</string>
-    <string name="sec_display_sub">Thème, verrouillage, historique des changements</string>
     <string name="sec_backup_sub">SMS, réglages, photos et fichiers</string>
     <string name="sec_updates_sub">Les deux téléphones, auto ou manuel</string>
     <string name="calls_missed">Manqués</string>

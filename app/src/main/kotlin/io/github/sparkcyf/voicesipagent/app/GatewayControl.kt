@@ -87,7 +87,7 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
             "privacy" -> rt.worker {
                 val was = Privacy.on(app)
                 send(Privacy.set(app, o), from)
-                if (was != Privacy.on(app)) { SmsForward.syncLocked(app); pingMs = null; rt.restartSip() }
+                if (was != Privacy.on(app)) { SmsForward.syncLocked(app); pingMs = null; rt.privateChanged() }
             }
             "wipe" -> Privacy.wipe(app, this)
             // A main phone read a conversation: tell every main phone, so the others drop its notification.

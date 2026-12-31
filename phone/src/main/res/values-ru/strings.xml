@@ -493,7 +493,6 @@
     <string name="web_photo">📷 Фото</string>
     <string name="web_texts_title">Сообщения SimBridge</string>
     <string name="web_wrong_code">Неверный код</string>
-    <string name="recents_title">Недавние</string>
     <string name="recents_text">Не показывать SimBridge на экране недавних приложений. Значок, уведомления и связь сохраняются.</string>
     <string name="recents_switch">Скрыть из недавних</string>
     <string name="upd_auto">Устанавливать обновления автоматически</string>
@@ -954,8 +953,6 @@
     <string name="home_phone">Телефон</string>
     <string name="tool_mobile">Мобильная сеть и данные</string>
     <string name="home_switching">Телефон с SIM переходит на %1$s…</string>
-    <string name="set_sec_display">Экран и приватность</string>
-    <string name="sec_display_sub">Тема, блокировка, история изменений</string>
     <string name="sec_backup_sub">Сообщения, настройки, фото и файлы</string>
     <string name="sec_updates_sub">Оба телефона, автоматически или вручную</string>
     <string name="calls_missed">Пропущенные</string>
