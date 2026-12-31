@@ -110,7 +110,7 @@ fun LockScreen(core: LinkCore) {
         busy = true
         val typed = pin
         scope.launch {
-            val r = withContext(Dispatchers.Default) { AppLock.check(prefs, typed) }
+            val r = withContext(Dispatchers.Default) { AppLock.check(a, prefs, typed) }
             pin = ""; wrong = r == AppLock.Entry.WRONG
             when (r) {
                 AppLock.Entry.OK -> { cancel.cancel(); AppLock.unlock() }
@@ -123,7 +123,7 @@ fun LockScreen(core: LinkCore) {
         // The phone's own lock was removed and there is no PIN: nothing left to ask for.
         if (!hasPin && !finger) { AppLock.unlock(); return@LaunchedEffect }
         ask()
-        while (true) { wait = ((prefs.lockUntil - System.currentTimeMillis() + 999) / 1000).coerceAtLeast(0); delay(500) }
+        while (true) { wait = (AppLock.waitLeft(a, prefs) + 999) / 1000; delay(500) }
     }
     Dialog({ a.moveTaskToBack(true) }, DialogProperties(dismissOnClickOutside = false, usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         // The clock and icons at the top follow the theme, as in the app itself.
@@ -133,6 +133,8 @@ fun LockScreen(core: LinkCore) {
         }
         val focus = remember { FocusRequester() }
         LaunchedEffect(Unit) { if (hasPin && !finger) { delay(300); runCatching { focus.requestFocus() } } }
+        // The field is off while a PIN is checked or during a wait, which drops the focus: give it back.
+        LaunchedEffect(wrong, busy, wait > 0) { if (wrong && !busy && wait == 0L) { delay(50); runCatching { focus.requestFocus() } } }
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
             Column(Modifier.fillMaxSize().safeDrawingPadding().imePadding().padding(32.dp),
                 Arrangement.spacedBy(16.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {

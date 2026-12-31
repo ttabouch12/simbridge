@@ -257,9 +257,13 @@ class Prefs(context: Context) {
     var lockFails: Int
         get() = p.getInt("lock_fails", 0)
         set(v) = p.edit().putInt("lock_fails", v).commit().let { }
-    var lockUntil: Long
-        get() = p.getLong("lock_until", 0)
-        set(v) = p.edit().putLong("lock_until", v).commit().let { }
+    /** The wait after wrong PINs: its length, when it ends (time since the phone started) and in which start of the phone. */
+    val lockWaitMs: Long get() = p.getLong("lock_wait", 0)
+    val lockUntil: Long get() = p.getLong("lock_until", 0)
+    val lockBoot: Int get() = p.getInt("lock_boot", 0)
+    fun setLockWait(ms: Long, until: Long, boot: Int) {
+        p.edit().putLong("lock_wait", ms).putLong("lock_until", until).putInt("lock_boot", boot).commit()
+    }
     /** No screenshots, screen recording or preview in Recents. */
     var hideScreen: Boolean
         get() = p.getBoolean("hide_screen", false)
