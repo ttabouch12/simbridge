@@ -31,6 +31,7 @@ import io.github.sparkcyf.voicesipagent.sip.LanSourceFilter
 import io.github.sparkcyf.voicesipagent.sip.SrtpMode
 import io.github.sparkcyf.voicesipagent.sip.TextMeta
 import io.github.sparkcyf.voicesipagent.sip.GatewayAlertKind
+import io.github.sparkcyf.voicesipagent.opus.AndroidOpus
 import io.github.sparkcyf.voicesipagent.sip.media.AudioCodec
 import io.github.sparkcyf.voicesipagent.telephony.CellularEndpoint
 import io.github.sparkcyf.voicesipagent.telephony.CallSnapshot
@@ -654,6 +655,7 @@ class GatewayRuntime private constructor(context: Context) {
                     appAccounts = { sipApps.all() },
                     codecs = if (s.serverMode && pairing.hdVoice) listOf(AudioCodec.L16_16K, AudioCodec.PCMU_16K, AudioCodec.PCMU, AudioCodec.PCMA)
                         else listOf(AudioCodec.PCMU, AudioCodec.PCMA),
+                    opus = if (s.serverMode && pairing.hdVoice) AndroidOpus.prepare() else null,
                 ),
                 sipLog,
             ).also { ua ->

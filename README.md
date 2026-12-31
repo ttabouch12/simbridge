@@ -504,9 +504,9 @@ cd simbridge
 ```
 
 Modules: `app` (SimBridge Gateway), `phone` (SimBridge), `sip` (pure-Kotlin SIP/RTP stack, shared),
-`voice-api`, `telephony`, `privileged` (Shizuku user service), `gateway`. Release signing reads a
-git-ignored `signing.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`) in the
-project root.
+`voice-api`, `opus` (call audio for the Bluetooth link), `telephony`, `privileged` (Shizuku user
+service), `gateway`. Release signing reads a git-ignored `signing.properties` (`storeFile`,
+`storePassword`, `keyAlias`, `keyPassword`) in the project root.
 
 ## Credits
 

@@ -27,6 +27,7 @@ include(":sip")
 include(":gateway")
 
 // Android modules
+include(":opus")
 include(":telephony")
 include(":privileged")
 include(":app")
