@@ -1,5 +1,10 @@
 package io.github.simbridge.ui
 
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -93,7 +98,7 @@ fun HomeScreen(
                         selected = selected,
                         onClick = { scope.launch { pager.animateScrollToPage(i) } },
                         icon = { TabIcon(i, selected, unread, link.state != LinkState.CONNECTED) },
-                        label = { Text(stringResource(d.label)) },
+                        label = { TabLabel(d) },
                     )
                 }
             }
@@ -110,6 +115,15 @@ fun HomeScreen(
                 else -> SettingsScreen(core, null, { s -> s?.let(onSettingsSection) }, { go(Tabs.SIM) }, onBlocked, { go(Tabs.CALLS) }, onTool)
             }
         }
+    }
+}
+
+/** The names under the tabs stop growing at 130 %, as in Android's own bars: four of them share one line. */
+@Composable
+internal fun TabLabel(d: Dest) {
+    val now = LocalDensity.current
+    CompositionLocalProvider(LocalDensity provides Density(now.density, minOf(now.fontScale, 1.3f))) {
+        Text(stringResource(d.label), textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 

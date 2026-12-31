@@ -236,7 +236,7 @@ private fun NetworkPage(core: LinkCore, s: GatewayStatus?, online: Boolean, pend
                     Spacer(Modifier.width(16.dp))
                     Column(Modifier.weight(1f)) {
                         names.firstOrNull { it.slot == sim.slot }?.let { SimNameRow(core, it) }
-                        Muted(listOf(sim.carrier.ifBlank { sim.name }, sim.number, sim.network, if (sim.dbm < 0) "${sim.dbm} dBm" else "", if (sim.esim) "eSIM" else "",
+                        Muted(listOf(sim.carrier.ifBlank { sim.name }, if (sim.number.isBlank()) "" else numberText(sim.number), sim.network, if (sim.dbm < 0) "${sim.dbm} dBm" else "", if (sim.esim) "eSIM" else "",
                             if (sim.roaming) stringResource(R.string.dash_roaming) else "").filter { it.isNotBlank() }.joinToString(" · ").ifBlank { "—" })
                     }
                 }

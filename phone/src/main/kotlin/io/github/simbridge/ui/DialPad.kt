@@ -32,7 +32,7 @@ private val KEYS = listOf("123", "456", "789", "*0#")
 
 /** A phone keypad: 12 round keys. */
 @Composable
-fun DialPad(modifier: Modifier = Modifier, onKey: (Char) -> Unit) {
+fun DialPad(modifier: Modifier = Modifier, onKey: (Char) -> Unit) = KeypadLayout {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         for (row in KEYS) Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             for (k in row) FilledTonalButton({ onKey(k) }, Modifier.size(64.dp)) { Text(k.toString(), fontSize = 24.sp) }

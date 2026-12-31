@@ -89,7 +89,7 @@ fun WideHome(core: LinkCore, s: Screen, go: (Screen) -> Unit) {
                     selected = tab == i,
                     onClick = { go(Screen.Home(i)) },
                     icon = { TabIcon(i, tab == i, unread, link.state != LinkState.CONNECTED) },
-                    label = { Text(stringResource(d.label)) },
+                    label = { io.github.simbridge.ui.TabLabel(d) },
                     modifier = Modifier.padding(vertical = 6.dp),
                 )
             }

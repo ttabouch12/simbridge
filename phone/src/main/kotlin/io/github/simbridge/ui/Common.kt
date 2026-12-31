@@ -95,6 +95,18 @@ fun Avatar(name: String, photo: Uri?, size: Dp = 48.dp, gateway: Boolean = false
     }
 }
 
+/** A phone number reads from left to right also in Arabic and Persian; names stay as they are. */
+fun numberText(s: String): String = if (s.any { it.isLetter() }) s else "\u2066$s\u2069"
+
+/** Runs [content] from left to right with text of at most 130 %: a keypad is the same in every language and has a fixed size. */
+@Composable
+fun KeypadLayout(content: @Composable () -> Unit) {
+    val now = androidx.compose.ui.platform.LocalDensity.current
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr,
+        androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(now.density, minOf(now.fontScale, 1.3f)), content = content)
+}
+
 fun shortTime(t: Long): String {
     val now = System.currentTimeMillis()
     return when {

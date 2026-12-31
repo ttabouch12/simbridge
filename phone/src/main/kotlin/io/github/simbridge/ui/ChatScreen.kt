@@ -1,5 +1,6 @@
 package io.github.simbridge.ui
 
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.foundation.background
 import androidx.compose.ui.input.pointer.pointerInput
@@ -196,8 +197,8 @@ fun ChatScreen(core: LinkCore, key: String, address: String, initialDraft: Strin
                         Avatar(name, contact?.photo, 40.dp, gateway)
                         Spacer(Modifier.width(12.dp))
                         Column {
-                            Text(name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            if (contact != null) Text(address, style = MaterialTheme.typography.bodySmall,
+                            Text(numberText(name), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            if (contact != null) Text(numberText(address), style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
@@ -437,7 +438,8 @@ private fun Bubble(item: Item.Bubble, core: LinkCore, group: Boolean, selected: 
                 shape = shape, color = bg, contentColor = fg,
                 modifier = Modifier.widthIn(max = 300.dp).combinedClickable(onClick = onClick, onLongClick = onLongClick),
             ) {
-                Text(linked(m.body, onCopy), Modifier.padding(horizontal = 16.dp, vertical = 10.dp), style = MaterialTheme.typography.bodyLarge)
+                // A text reads in its own direction, whatever the app's language is.
+                Text(linked(m.body, onCopy), Modifier.padding(horizontal = 16.dp, vertical = 10.dp), style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content))
             }
         }
         if (item.showStatus || failed || m.starred) {

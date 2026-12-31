@@ -117,7 +117,7 @@ fun CallsScreen(core: LinkCore, onSimPhone: () -> Unit, onChat: (String, String)
                             CallLog.Calls.OUTGOING_TYPE -> Icons.AutoMirrored.Filled.CallMade to null
                             else -> Icons.AutoMirrored.Filled.CallReceived to null
                         }
-                        GroupRow(icon, c.name ?: c.number.ifBlank { stringResource(R.string.missed_hidden) },
+                        GroupRow(icon, c.name ?: if (c.number.isBlank()) stringResource(R.string.missed_hidden) else numberText(c.number),
                             listOfNotNull(what, shortTime(c.at), if (c.durationSec > 0) duration((c.durationSec / 60).toInt().coerceAtLeast(1)) else null, core.sims.tag(c.sim)).joinToString(" · "),
                             if (what != null) Status.bad() else Tint.Green, if (c.number.isBlank()) null else ({ picked = c }), opens = false,
                             trailing = if (c.number.isBlank()) null else ({
@@ -160,8 +160,8 @@ private fun CallSheet(core: LinkCore, c: MissedCallLog.Entry, onChat: (String, S
     val blocked = c.number in core.prefs.blocked
     ModalBottomSheet(onClose) {
         Column(Modifier.fillMaxWidth().padding(horizontal = Space.page).padding(bottom = Space.page).navigationBarsPadding()) {
-            Text(c.name ?: c.number, style = MaterialTheme.typography.titleLarge)
-            if (c.name != null) Text(c.number, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(c.name ?: numberText(c.number), style = MaterialTheme.typography.titleLarge)
+            if (c.name != null) Text(numberText(c.number), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             VSpace()
             val call = if (sims.size < 2) listOf<@Composable () -> Unit> { GroupRow(Icons.Filled.Call, stringResource(R.string.call), null, Tint.Green, { onClose(); Telecom.call(ctx, c.number) }, opens = false) }
                 else sims.map<_, @Composable () -> Unit> { s -> { GroupRow(Icons.Filled.Call, stringResource(R.string.call), s.label, Tint.Green, { onClose(); Telecom.call(ctx, c.number, s.slot) }, opens = false) } }

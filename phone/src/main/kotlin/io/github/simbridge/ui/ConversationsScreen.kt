@@ -1,5 +1,6 @@
 package io.github.simbridge.ui
 
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.foundation.layout.heightIn
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -380,14 +381,14 @@ private fun ConversationRow(r: ConvRow, picked: Boolean, modifier: Modifier) {
         } else Avatar(r.name, r.photo, gateway = isGateway(r.conv.address))
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
-            Text(r.name, style = MaterialTheme.typography.titleMedium,
+            Text(numberText(r.name), style = MaterialTheme.typography.titleMedium,
                 fontWeight = if (unread) FontWeight.Bold else FontWeight.Normal, maxLines = 1, overflow = TextOverflow.Ellipsis)
             val prefix = when {
                 !m.outgoing -> ""
                 m.status == Msg.FAILED -> stringResource(R.string.not_sent_prefix)
                 else -> stringResource(R.string.you_prefix)
             }
-            Text((if (prefix.isEmpty()) "" else prefix.trim() + " ") + m.body.ifBlank { if (m.att.isNotBlank()) "📷 Photo" else "" }, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            Text((if (prefix.isEmpty()) "" else prefix.trim() + " ") + m.body.ifBlank { if (m.att.isNotBlank()) "📷 Photo" else "" }, style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content), maxLines = 1, overflow = TextOverflow.Ellipsis,
                 fontWeight = if (unread) FontWeight.SemiBold else FontWeight.Normal,
                 color = when {
                     m.outgoing && m.status == Msg.FAILED -> MaterialTheme.colorScheme.error

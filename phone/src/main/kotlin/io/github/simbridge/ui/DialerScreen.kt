@@ -139,7 +139,7 @@ fun DialerScreen(core: LinkCore, initial: String = "", onBack: () -> Unit) {
                         Avatar(c.name, c.photo, 40.dp)
                         Column(Modifier.weight(1f).padding(start = 16.dp)) {
                             Text(c.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text("${c.label} · ${c.number}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("${c.label} · ${numberText(c.number)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         IconButton({ Telecom.call(ctx, c.number, sim); onBack() }) { Icon(Icons.Filled.Call, stringResource(R.string.dial_call), tint = Color(0xFF1E8E3E)) }
                     }
@@ -149,13 +149,13 @@ fun DialerScreen(core: LinkCore, initial: String = "", onBack: () -> Unit) {
             AnimatedVisibility(asked && (ussd != null || ussdBusy), enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
                 UssdCard(core, ussdBusy) { ussdBusy = it; if (!it) asked = false }
             }
-            Text(number.ifEmpty { " " }, style = MaterialTheme.typography.displaySmall, textAlign = TextAlign.Center, maxLines = 1,
+            Text(numberText(number.ifEmpty { " " }), style = MaterialTheme.typography.displaySmall, textAlign = TextAlign.Center, maxLines = 1,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp))
-            Column(Modifier.widthIn(max = 420.dp).padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            KeypadLayout { Column(Modifier.widthIn(max = 420.dp).padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 for (row in listOf("123", "456", "789", "*0#")) Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     for (k in row) Key(k, LETTERS[k], Modifier.weight(1f), onLong = if (k == '0') ({ number += '+' }) else null) { press(k) }
                 }
-            }
+            } }
             if (sims.size > 1) Row(Modifier.padding(top = 8.dp).horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 sims.forEach { s -> FilterChip(sim == s.slot, { sim = if (sim == s.slot) 0 else s.slot }, { Text(s.label) }) }
             }

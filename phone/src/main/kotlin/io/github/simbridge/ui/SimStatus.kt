@@ -1,5 +1,9 @@
 package io.github.simbridge.ui
 
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -88,9 +92,9 @@ fun rememberLost(core: LinkCore, link: LinkStatus): Boolean {
     }
 }
 
-/** Four signal bars, [max] dp high; [level] 0..4 (-1 unknown). */
+/** Four signal bars, [max] dp high; [level] 0..4 (-1 unknown). They grow to the right in every language, as in the status bar. */
 @Composable
-fun Bars(level: Int, max: Int = 21) {
+fun Bars(level: Int, max: Int = 21) = CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
     Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
         for (i in 1..4) {
             Box(Modifier.width((max / 4).dp).height((max * (i + 1) / 5).dp)
@@ -177,7 +181,8 @@ fun StatusCard(core: LinkCore, s: GatewayStatus?, link: LinkStatus, moving: Stri
                     Text(listOfNotNull(name ?: stringResource(R.string.dash_sim_phone), if (online) link.network else null).joinToString(" · "),
                         style = MaterialTheme.typography.bodyMedium, color = soft)
                 }
-                if (s?.battery != null) Column(horizontalAlignment = Alignment.End) {
+                // With very large text it goes under the name instead of beside it.
+                if (s?.battery != null) Column(horizontalAlignment = if (LocalDensity.current.fontScale > 1.4f) Alignment.Start else Alignment.End) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (s.charging) Icon(Icons.Filled.BatteryChargingFull, stringResource(R.string.dash_charging), Modifier.size(22.dp), tint = soft)
                         Text("${s.battery}%", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Medium)
