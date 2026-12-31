@@ -1,0 +1,4 @@
+# Compile the app's own code at install, not after days of use (docs: Baseline Profiles).
+# The libraries (Compose, AndroidX) bring their own rules.
+Lio/github/simbridge/**;
+HSPLio/github/simbridge/**;->**(**)**
