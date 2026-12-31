@@ -9,7 +9,7 @@ private network (VPN). Your calls and texts stay encrypted end to end (TLS + SRT
 1. Install [Tailscale](https://tailscale.com/download/android) on **both** phones and sign in with
    the same account. Keep it on (on the SIM phone, set it to *Always-on VPN* in Android settings).
 2. In Tailscale on the SIM phone, note its address (`100.x.y.z`).
-3. On the main phone: SimBridge → Settings → *Contacts & remote access* → **SIM phone VPN address**
+3. On the main phone: SimBridge → Settings → *Connection* → *Away from home* → **SIM phone VPN address**
    → enter `100.x.y.z` → Save.
 4. Done. At home SimBridge still finds the SIM phone directly; away, it uses the VPN address.
 
@@ -56,7 +56,7 @@ to each other. Android runs one VPN at a time.
 
 <img src="images/simbridge-vpn-only.png" width="240" alt="The SIM phone's VPN address and the switch below it">
 
-*Settings > Connection > Connect only through the VPN* appears once the address is saved. SimBridge then
+*Settings > Connection > Away from home > Connect only through the VPN* appears once the address is saved. SimBridge then
 never talks to the SIM phone directly over Wi-Fi, the hotspot, Wi-Fi Direct or Bluetooth, and doesn't
 look for it on the network you are on. This hides from a cafe's or hotel's Wi-Fi that you use SimBridge.
 If the VPN is off, you get no calls or texts until it is back.
