@@ -167,7 +167,7 @@ main phone only ever uses Wi-Fi. See the [disclaimer](DISCLAIMER.md).
   call screen and dialer.
 - Up to **4 main phones or tablets** at once: scan the same pairing code on each.
 - Same Wi-Fi network as the SIM phone, **or** connected to the SIM phone's hotspot.
-- Google Play services for the QR scanner (or paste the pairing link instead).
+- A camera to scan the pairing code (or paste the pairing link instead).
 
 ## Downloads
 
@@ -177,7 +177,7 @@ From the [latest release](../../releases/latest):
 |---|---|
 | `SimBridge-Gateway-<version>.apk` | the **SIM phone** |
 | `SimBridge-<version>.apk` | the **main phone** |
-| `SimBridge-FOSS-<version>.apk` | the **main phone**, without any Google code (pair with the camera app) |
+| `SimBridge-FOSS-<version>.apk` | the **main phone**, without any Google code |
 
 To get updates automatically, add the repository to [Obtainium](docs/stores/README.md#obtainium).
 
@@ -228,7 +228,7 @@ also add both to *Never sleeping apps*.
    *nearby devices / local network*.
 2. Open **Settings** (⚙ in the search bar):
    - **Pair with SIM phone:** tap *Scan code* and scan the QR code from step 1.6, then confirm. (No
-     Play services? Tap *Paste link* and paste the `simbridge://pair?…` link, or open that link on
+     camera? Tap *Paste link* and paste the `simbridge://pair?…` link, or open that link on
      the main phone.) The status changes to **Connected via Wi-Fi** or **Connected via hotspot**.
    - **Calls in the Phone app:** tap *Open calling accounts* and turn on **SimBridge**. In Google
      Phone this is Settings → Calling accounts → All calling accounts. If the main phone has no SIM of
@@ -479,7 +479,7 @@ with a key in Android's Keystore. Pictures in messages and call recordings are n
   same key as the app. The FOSS app doesn't look by itself.
 - *Internet check:* the SIM phone pings 1.1.1.1 (Cloudflare) or Google to show if it is online.
 
-The full main app also contains Google's ML Kit and code scanner, which send usage statistics to Google.
+The full main app also contains Google's ML Kit (offline translation), which sends usage statistics to Google.
 The FOSS app has no Google code.
 
 **Is the APK really built from this code?** GitHub builds each release again and compares it with the
@@ -521,9 +521,7 @@ SimBridge stands on the work of others. Thank you to:
   through the Apache-2.0 [Shizuku-API](https://github.com/RikkaApps/Shizuku-API).
 - **[baresip](https://github.com/baresip/baresip) / [baresip-studio](https://github.com/juha-h/baresip-studio)**:
   the softphone used while developing and testing the gateway.
-- **[ZXing](https://github.com/zxing/zxing)** (Apache-2.0): the pairing QR code on the SIM phone.
-- **Google code scanner** ([ML Kit / Play services](https://developers.google.com/ml-kit/vision/barcode-scanning/code-scanner)):
-  scanning that code on the main phone, without a camera permission (not in the FOSS build).
+- **[ZXing](https://github.com/zxing/zxing)** (Apache-2.0): shows the pairing QR code on the SIM phone and reads it on the main phone.
 - **[Linphone](https://www.linphone.org/)** (Belledonne Communications): its remote-provisioning
   format is used to set up SIP apps from a QR code. Linphone isn't bundled.
 - **[hev-socks5-tunnel](https://github.com/heiher/hev-socks5-tunnel)** by hev (MIT), with lwIP and libyaml:

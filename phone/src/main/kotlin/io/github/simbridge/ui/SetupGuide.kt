@@ -90,6 +90,7 @@ fun SetupGuide(core: LinkCore, onDone: () -> Unit) {
         if (!allowed()) appPage(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
         tick++
     }
+    val scan = rememberPairingScanner(onPaste = { pasting = true }) { found = it }
 
     @Suppress("UNUSED_EXPRESSION") tick
     val paired = core.prefs.paired != null
@@ -109,7 +110,7 @@ fun SetupGuide(core: LinkCore, onDone: () -> Unit) {
             Buttons(R.string.sg_open_wifi to { open(Intent(Settings.ACTION_WIFI_SETTINGS)) })
         },
         GuideStep(stringResource(R.string.sg_scan), stringResource(R.string.sg_scan_sub), paired) {
-            Buttons(R.string.scan_code to { scanPairingCode(ctx) { found = it } }, R.string.paste_link to { pasting = !pasting })
+            Buttons(R.string.scan_code to scan, R.string.paste_link to { pasting = !pasting })
             if (pasting) OutlinedTextField(pasted, { pasted = it; PairedGateway.parse(it)?.let { g -> found = g } }, Modifier.fillMaxWidth(),
                 singleLine = true, label = { Text("simbridge://pair?…") })
         },

@@ -82,7 +82,6 @@ private val CREDITS = if (BuildConfig.PLAY) listOf(
     "android-voice-sip-agent (sparkcyf, csalinezh)" to "GPL-2.0+",
     "voice-sip-agent-selfhost (YANO Yasuhiro, Hndcdr)" to "GPL-2.0+",
     "ZXing" to "Apache-2.0",
-    "Google code scanner (ML Kit)" to "Google terms",
     "Linphone provisioning format" to "reference",
     "Jetpack Compose, Material 3, AndroidX" to "Apache-2.0",
     "Kotlin coroutines" to "Apache-2.0",

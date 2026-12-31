@@ -1,8 +1,8 @@
 # Getting SimBridge into app stores
 
 Each release on GitHub has three APKs: `SimBridge-Gateway-<v>.apk` (SIM phone), `SimBridge-<v>.apk`
-(main phone, with Google's QR scanner) and `SimBridge-FOSS-<v>.apk` (main phone, no Google code:
-scan the pairing code with the camera app). Store listings come from `app/fastlane` and
+(main phone, with Google's ML Kit for offline translation) and `SimBridge-FOSS-<v>.apk` (main phone, no
+Google code). Store listings come from `app/fastlane` and
 `phone/fastlane`.
 
 ## Obtainium

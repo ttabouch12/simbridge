@@ -1038,4 +1038,11 @@
     <string name="about_thanks">Thank you to everyone who has donated!</string>
     <string name="notif_all">All apps</string>
     <string name="notif_all_sub">Except calls, texts, system messages and silent notifications</string>
+    <string name="scan_hint">Point the camera at the pairing code on the SIM phone.</string>
+    <string name="scan_light">Light</string>
+    <string name="scan_camera_why">SimBridge needs the camera to read the pairing code. It only looks for that code. No picture is saved or sent.</string>
+    <string name="scan_camera_allow">Allow camera</string>
+    <string name="scan_camera_blocked">The camera is turned off for SimBridge. Allow it under Permissions in the app settings, or paste the pairing link instead.</string>
+    <string name="scan_open_settings">Open app settings</string>
+    <string name="scan_camera_failed">The camera doesn\'t work right now. Another app may be using it, or this device has none. Try again, or paste the pairing link instead.</string>
 </resources>

@@ -117,6 +117,8 @@ fun SettingsScreen(core: LinkCore, section: Int? = null, onSection: (Int?) -> Un
     val smsRole = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { tick++ }
 
+    val scan = rememberPairingScanner(onPaste = { pasting = true }) { pending = it }
+
     val tab = section
     PageScaffold(stringResource(SECTIONS[section].title), onBack = { onSection(null) }) {
             val connected = status.state == LinkState.CONNECTED
@@ -165,7 +167,7 @@ fun SettingsScreen(core: LinkCore, section: Int? = null, onSection: (Int?) -> Un
                     else stringResource(R.string.set_pair_how),
                     ok = paired != null) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button({ scanPairingCode(ctx) { pending = it } }) { Text(if (paired == null) stringResource(R.string.scan_code) else stringResource(R.string.scan_again)) }
+                        Button(scan) { Text(if (paired == null) stringResource(R.string.scan_code) else stringResource(R.string.scan_again)) }
                         TextButton({ pasting = !pasting }) { Text(stringResource(R.string.paste_link)) }
                         if (paired != null) TextButton({ confirmUnpair = true }) { Text(stringResource(R.string.unpair)) }
                     }

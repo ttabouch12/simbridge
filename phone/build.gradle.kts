@@ -53,8 +53,7 @@ android {
         buildConfig = true
     }
     // play: the Google Play edition, calls and texts only (docs/play-edition.md); no Google code either.
-    // full: Google's code scanner for pairing, update check on. foss: no Google code (F-Droid);
-    // pair with the camera app (it opens the simbridge://pair link) or paste the link.
+    // full: Google's ML Kit for offline translation, update check on. foss: no Google code (F-Droid).
     flavorDimensions += "store"
     productFlavors {
         create("full") {
@@ -111,15 +110,12 @@ dependencies {
     // Voice filter: runs the Silero speech detector (MIT) on the phone.
     for (f in listOf("full", "foss")) "${f}Implementation"("com.microsoft.onnxruntime:onnxruntime-android:1.26.0")
     "playCompileOnly"("com.microsoft.onnxruntime:onnxruntime-android:1.26.0")
-    // The setup guide's download code for the SIM phone (same library as the gateway's pairing code).
+    // Shows the setup guide's download code and reads the pairing code (same library as in the gateway).
     implementation("com.google.zxing:core:3.5.3")
     // WebSocket for Gemini Live Translate.
     for (f in listOf("full", "foss")) "${f}Implementation"("com.squareup.okhttp3:okhttp:4.12.0")
     "playCompileOnly"("com.squareup.okhttp3:okhttp:4.12.0")
-    // QR scanning for pairing via Google Play services (no camera permission needed).
-    "fullImplementation"("com.google.android.gms:play-services-code-scanner:16.1.0")
     // On-device Turkish/English translation for call captions (offline fallback).
     "fullImplementation"("com.google.mlkit:translate:17.0.3")
-    "fullImplementation"("com.google.mlkit:smart-reply:17.0.4")
 }
 
