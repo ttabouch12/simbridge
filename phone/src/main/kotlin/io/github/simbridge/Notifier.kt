@@ -250,7 +250,7 @@ class Notifier(private val context: Context, private val core: LinkCore) {
     }
 
     /** Tablets: a ringing call with Answer / Decline that opens SimBridge's call screen full screen. */
-    fun incomingCall(who: String) {
+    fun incomingCall(who: String, sim: String?) {
         val name = core.contacts.lookup(who)?.name ?: who.ifBlank { context.getString(R.string.call_unknown) }
         fun act(a: String, req: Int) = PendingIntent.getBroadcast(context, req, Intent(context, RecordReceiver::class.java).setAction(a),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
@@ -264,6 +264,7 @@ class Notifier(private val context: Context, private val core: LinkCore) {
                 PendingIntent.getActivity(context, 14, Intent(context, CallActivity::class.java).setAction(CallActivity.ANSWER)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)))
             .apply { if (core.prefs.fullScreenCalls) setFullScreenIntent(screen, true) }
+            .apply { sim?.let { setContentText(context.getString(R.string.call_incoming) + " · " + it) } }
             .setContentIntent(screen)
             .setCategory(Notification.CATEGORY_CALL)
             .setOngoing(true)
@@ -294,7 +295,7 @@ class Notifier(private val context: Context, private val core: LinkCore) {
         val b = Notification.Builder(context, CH_MISSED)
             .setSmallIcon(android.R.drawable.stat_notify_missed_call)
             .setContentTitle(context.getString(R.string.missed_call))
-            .setContentText("$who${if (sim > 0) " · SIM $sim" else ""}".let { if (offline) context.getString(R.string.n_missed_while_offline, it) else it })
+            .setContentText("$who${if (sim > 0) " · ${core.sims.label(sim)}" else ""}".let { if (offline) context.getString(R.string.n_missed_while_offline, it) else it })
             .setWhen(at).setShowWhen(true)
             .setCategory(Notification.CATEGORY_MISSED_CALL)
             .setAutoCancel(true)

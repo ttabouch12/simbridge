@@ -47,6 +47,7 @@ data class LinkStatus(
 /** Everything this phone side does: find the SIM phone, stay registered, route calls and texts. */
 class LinkCore(val context: Context) {
     val prefs = Prefs(context)
+    val sims = SimCards(prefs)
     val store = MessageStore(context)
     private val seen = SeenIds(context)
     val contacts = Contacts(context)
@@ -472,9 +473,7 @@ class LinkCore(val context: Context) {
             putParcelable(TelecomManager.EXTRA_INCOMING_CALL_ADDRESS, Uri.fromParts("tel", number, null))
             putBundle(TelecomManager.EXTRA_INCOMING_CALL_EXTRAS, inner)
         }
-        // Ring on that SIM's account when it's enabled, otherwise on the plain SimBridge account.
-        val simHandle = Telecom.handle(context, leg.remote.sim)
-        val target = if (leg.remote.sim != null && !Telecom.selfManaged(context) && Telecom.isEnabled(context, simHandle)) simHandle else Telecom.handle(context)
+        val target = Telecom.usable(context, leg.remote.sim)
         runCatching { tm.addNewIncomingCall(target, extras) }.onFailure {
             Log.w("telecom: can't ring (is the SIM phone calling account turned on?)", it)
             legs.remove(leg.id)

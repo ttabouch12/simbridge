@@ -86,6 +86,7 @@ fun CallsScreen(core: LinkCore, onSettings: (Int) -> Unit, onChat: (String, Stri
         PageScaffold(stringResource(R.string.tab_calls), onBack = null, actions = {
             IconButton({ onSettings(1) }) { Icon(Icons.Filled.Settings, stringResource(R.string.calls_features)) }
         }) {
+            SimAccountsNotice(core)
             ChipRow {
                 listOfNotNull(R.string.filter_all, R.string.calls_missed, if (io.github.simbridge.BuildConfig.PLAY) null else R.string.calls_voicemails).forEachIndexed { i, l ->
                     androidx.compose.material3.FilterChip(filter == i, { filter = i }, { Text(stringResource(l)) })
@@ -113,7 +114,7 @@ fun CallsScreen(core: LinkCore, onSettings: (Int) -> Unit, onChat: (String, Stri
                         else -> Icons.AutoMirrored.Filled.CallReceived to Status.ok()
                     }
                     GroupRow(icon, c.name ?: c.number.ifBlank { stringResource(R.string.missed_hidden) },
-                        shortTime(c.at) + if (c.durationSec > 0) " · " + duration((c.durationSec / 60).toInt().coerceAtLeast(1)) else "",
+                        shortTime(c.at) + (if (c.durationSec > 0) " · " + duration((c.durationSec / 60).toInt().coerceAtLeast(1)) else "") + (core.sims.tag(c.sim)?.let { " · $it" } ?: ""),
                         tint, onClick = if (c.number.isNotBlank()) ({ dial(c.number) }) else null, opens = false,
                         trailing = if (c.number.isNotBlank()) ({
                             IconButton({ onChat(MessageStore.keyOf(c.number), c.number) }) {

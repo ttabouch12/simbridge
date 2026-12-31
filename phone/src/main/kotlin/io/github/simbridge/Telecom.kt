@@ -8,12 +8,14 @@ import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
 
 /**
- * The "SimBridge" calling account. Once enabled (Phone app > Settings > Calling accounts), Google's
- * Phone app rings for SIM calls with its own call screen, logs them in its history, shows
+ * The calling accounts, named after the SIMs. Once enabled (Phone app > Settings > Calling accounts),
+ * Google's Phone app rings for SIM calls with its own call screen, logs them in its history, shows
  * contact names, and dials out through the SIM phone from its keypad.
  */
 object Telecom {
     const val EXTRA_LEG = "io.github.simbridge.LEG"
+    /** Outgoing call: the SIM slot to use, whatever account the call is on. */
+    const val EXTRA_SIM = "io.github.simbridge.SIM"
 
     /**
      * Tablets and other devices without Google's Phone app: SimBridge runs its own call screen
@@ -25,7 +27,6 @@ object Telecom {
     /** Switches between SimBridge's own call screen and the account in the Phone app. */
     fun setOwnCallScreen(context: Context, on: Boolean) {
         LinkApp.core(context).prefs.ownCallScreen = on
-        syncSims(context, emptyList())   // per-SIM accounts come back with the next status from the SIM phone
         register(context)
     }
 
@@ -45,83 +46,158 @@ object Telecom {
     fun handle(context: Context) =
         PhoneAccountHandle(ComponentName(context, GatewayConnectionService::class.java), if (selfManaged(context)) "simbridge-app" else "simbridge")
 
-    /** Calls [number] through the SIM phone: SimBridge's own screen on tablets, the Phone app otherwise. */
-    fun call(context: Context, number: String) {
+    /**
+     * Calls [number] through the SIM phone: SimBridge's own screen on tablets, the Phone app otherwise.
+     * [sim]: the slot to call with, 0 = ask when there are two; null = as chosen in the settings.
+     */
+    fun call(context: Context, number: String, sim: Int? = null) {
+        val core = LinkApp.core(context)
+        val sims = core.sims.all.value
+        val slot = (sim ?: core.prefs.callSim).takeIf { c -> sims.size > 1 && sims.any { it.slot == c } } ?: 0
+        // The SIM goes along, in case the call has to run on another account.
+        val extras = android.os.Bundle().apply { if (slot > 0) putInt(EXTRA_SIM, slot) }
         if (!selfManaged(context)) {
             val granted = context.checkSelfPermission(android.Manifest.permission.CALL_PHONE) == android.content.pm.PackageManager.PERMISSION_GRANTED
-            runCatching { context.startActivity(android.content.Intent(if (granted) android.content.Intent.ACTION_CALL else android.content.Intent.ACTION_DIAL,
-                android.net.Uri.fromParts("tel", number, null)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            val i = android.content.Intent(if (granted) android.content.Intent.ACTION_CALL else android.content.Intent.ACTION_DIAL,
+                android.net.Uri.fromParts("tel", number, null)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+            // No SIM chosen: Android asks, or uses the user's default calling account.
+            if (slot > 0 && isEnabled(context)) i.putExtra(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, usable(context, slot))
+                .putExtra(TelecomManager.EXTRA_OUTGOING_CALL_EXTRAS, extras)
+            runCatching { context.startActivity(i) }
             return
+        }
+        if (sims.size > 1 && slot == 0) {
+            // Nobody else asks here. From a notification there is no screen to ask on: the SIM phone's default.
+            activity(context)?.let { a ->
+                android.app.AlertDialog.Builder(a).setTitle(R.string.sim_pick)
+                    .setItems(sims.map { it.label }.toTypedArray()) { _, i -> call(a, number, sims[i].slot) }.show()
+                return
+            }
         }
         register(context)
         runCatching {
             context.getSystemService(TelecomManager::class.java).placeCall(android.net.Uri.fromParts("tel", number, null),
-                android.os.Bundle().apply { putParcelable(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, handle(context)) })
+                android.os.Bundle().apply {
+                    putParcelable(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, handle(context))
+                    putBundle(TelecomManager.EXTRA_OUTGOING_CALL_EXTRAS, extras)
+                })
         }.onSuccess { CallActivity.open(context) }.onFailure { Log.w("telecom: can't place call", it) }
     }
 
-    /** Per-SIM account on a dual-SIM gateway ("SIM 2 · Carrier"); [handle] when [sim] is 0 / null. */
+    private fun activity(c: Context): android.app.Activity? =
+        generateSequence(c) { (it as? android.content.ContextWrapper)?.baseContext }.filterIsInstance<android.app.Activity>().firstOrNull()
+
+    private fun account(context: Context, id: Int) =
+        PhoneAccountHandle(ComponentName(context, GatewayConnectionService::class.java), if (id == SimNames.PLAIN) "simbridge" else "simbridge-$id")
+
+    /** The calling account of the SIM in slot [sim] (see [SimNames.accountOf]); the plain one when it is 0 / null. */
     fun handle(context: Context, sim: Int?): PhoneAccountHandle =
-        if (sim == null || sim <= 0) handle(context)
-        else PhoneAccountHandle(ComponentName(context, GatewayConnectionService::class.java), "simbridge-$sim")
+        if (selfManaged(context)) handle(context)
+        else account(context, SimNames.accountOf(sim ?: 0, LinkApp.core(context).sims.all.value.map { it.slot }))
 
-    /** SIM slot of one of our accounts (0 = the plain SimBridge account). */
-    fun simOf(h: PhoneAccountHandle?): Int = h?.id?.removePrefix("simbridge-")?.toIntOrNull() ?: 0
-
-    private var lastSims = ""
+    /** The SIM slot an account stands for, by its id (also as Android's call log keeps it); 0 = can't say. */
+    fun slotOf(context: Context, id: String?): Int =
+        if (id == "simbridge") LinkApp.core(context).sims.all.value.map { it.slot }.takeIf { it.size > 1 }?.min() ?: 0
+        else id?.takeIf { it.startsWith("simbridge-") }?.removePrefix("simbridge-")?.toIntOrNull() ?: 0
 
     /**
-     * Dual-SIM gateway: one calling account per SIM so the Phone app asks which SIM to use, and
-     * history shows the line. Single SIM: only the plain account.
+     * An account that rings or dials right now, best first: the SIM's own, the plain one, any other. A
+     * call on the wrong account shows the wrong name, a call on one that is turned off doesn't ring.
      */
-    fun syncSims(context: Context, sims: List<SimInfo>) {
+    fun usable(context: Context, sim: Int?): PhoneAccountHandle {
+        if (selfManaged(context)) return handle(context)
+        val on = turnedOn(context).orEmpty()
+        return on.firstOrNull { it == handle(context, sim) } ?: on.firstOrNull { it == handle(context) } ?: on.firstOrNull() ?: handle(context)
+    }
+
+    private val SLOTS = 1..4
+    /** What each account was last registered as in this process; empty = removed. */
+    private val written = HashMap<String, String>()
+
+    /**
+     * Brings the calling accounts in line with the SIM phone's SIMs and their names: one per SIM, so
+     * the Phone app asks which one to use when there are two.
+     *
+     * An account is always replaced under its id, never removed first: Android then keeps it turned on
+     * and keeps it as the default. Removed and added again it counts as new, and is turned off.
+     */
+    @Synchronized fun register(context: Context) {
         if (selfManaged(context)) {
-            // One account on tablets; remove per-SIM ones an older version registered.
-            if (lastSims != "self") { lastSims = "self"; val tm = context.getSystemService(TelecomManager::class.java)
-                for (slot in 1..2) runCatching { tm.unregisterPhoneAccount(handle(context, slot)) } }
+            // Android shows the app's name for such an account, whatever its label: only our own screens can name the SIM.
+            put(context, handle(context), "SimBridge", 1)
+            (listOf(SimNames.PLAIN) + SLOTS).forEach { drop(context, account(context, it)) }
             return
         }
-        val key = if (sims.size > 1) sims.joinToString { "${it.slot}:${it.carrier}" } else ""
-        if (key == lastSims) return
-        lastSims = key
-        val tm = context.getSystemService(TelecomManager::class.java)
-        for (slot in 1..2) runCatching { tm.unregisterPhoneAccount(handle(context, slot)) }
-        if (sims.size < 2) return
-        for (s in sims) {
-            val label = "SIM ${s.slot}${s.carrier.takeIf { it.isNotBlank() }?.let { " · $it" } ?: ""}"
-            val account = PhoneAccount.builder(handle(context, s.slot), label)
-                .setCapabilities(PhoneAccount.CAPABILITY_CALL_PROVIDER)
-                .setShortDescription("$label through your SIM phone")
-                .setSupportedUriSchemes(listOf(PhoneAccount.SCHEME_TEL))
-                .setIcon(Icon.createWithResource(context, R.drawable.ic_link).setTint(if (s.slot == 1) 0xFF1A73E8.toInt() else 0xFF188038.toInt()))
-                .setHighlightColor(if (s.slot == 1) 0xFF1A73E8.toInt() else 0xFF188038.toInt())
-                .build()
-            runCatching { tm.registerPhoneAccount(account) }.onFailure { Log.w("telecom: SIM account failed", it) }
+        val sims = LinkApp.core(context).sims.all.value
+        if (sims.isEmpty()) put(context, handle(context), "SimBridge", 1)
+        for (s in sims) put(context, handle(context, s.slot), s.label, s.slot, s.card.number)
+        drop(context, PhoneAccountHandle(handle(context).componentName, "simbridge-app"))
+        // No SIM known yet (new pairing, first start of this version): leave the other accounts alone.
+        if (sims.isEmpty()) return
+        val want = sims.map { handle(context, it.slot) }
+        val on = turnedOn(context).orEmpty()
+        for (slot in SLOTS) {
+            val h = account(context, slot)
+            if (h in want) continue
+            // The user turned on this one but not the plain one: without it no call would ring. It goes once the plain one is on.
+            val s = sims.firstOrNull { it.slot == slot } ?: sims.first()
+            if (h in on && on.none { it in want }) put(context, h, s.label, slot, s.card.number) else drop(context, h)
         }
-        Log.i("telecom: ${sims.size} SIM accounts registered")
     }
 
-    fun register(context: Context) {
-        val tm = context.getSystemService(TelecomManager::class.java)
-        val self = selfManaged(context)
-        // Drop the other kind of account (left over from an older version or a dialer change).
-        runCatching { tm.unregisterPhoneAccount(PhoneAccountHandle(ComponentName(context, GatewayConnectionService::class.java),
-            if (self) "simbridge" else "simbridge-app")) }
-        val account = PhoneAccount.builder(handle(context), "SimBridge")
-            .setCapabilities(if (self) SELF_MANAGED else PhoneAccount.CAPABILITY_CALL_PROVIDER)
-            .setShortDescription("Calls through your SIM phone")
+    private fun put(context: Context, h: PhoneAccountHandle, label: String, slot: Int, number: String = "") {
+        // "SimBridge" is in the second line, so it can still be found in Android's list of calling accounts.
+        val about = if (number.isNotBlank()) "$number · SimBridge" else context.getString(R.string.acct_through)
+        val now = "$slot\n$label\n$about"
+        if (written[h.id] == now) return
+        val color = if (slot == 2) 0xFF188038.toInt() else 0xFF1A73E8.toInt()
+        val account = PhoneAccount.builder(h, label)
+            .setCapabilities(if (h.id == "simbridge-app") SELF_MANAGED else PhoneAccount.CAPABILITY_CALL_PROVIDER)
+            .setShortDescription(about)
             .setSupportedUriSchemes(listOf(PhoneAccount.SCHEME_TEL))
-            .setIcon(Icon.createWithResource(context, R.drawable.ic_link).setTint(0xFF1A73E8.toInt()))
-            .setHighlightColor(0xFF1A73E8.toInt())
+            .setIcon(Icon.createWithResource(context, R.drawable.ic_link).setTint(color))
+            .setHighlightColor(color)
             .build()
-        runCatching { tm.registerPhoneAccount(account) }.onFailure { Log.w("telecom: register failed", it) }
+        runCatching { context.getSystemService(TelecomManager::class.java).registerPhoneAccount(account) }
+            .onSuccess { written[h.id] = now; Log.i("telecom: account ${h.id} registered") }
+            .onFailure { Log.w("telecom: register ${h.id} failed", it) }
     }
 
-    /** Enabled accounts are the ones Telecom lists as call-capable (needs READ_PHONE_STATE). */
+    private fun drop(context: Context, h: PhoneAccountHandle) {
+        if (written[h.id] == "") return
+        runCatching { context.getSystemService(TelecomManager::class.java).unregisterPhoneAccount(h) }.onSuccess { written[h.id] = "" }
+    }
+
+    /** Our accounts the user turned on: the ones Telecom lists as call-capable. Null without READ_PHONE_STATE. */
     @android.annotation.SuppressLint("MissingPermission")
-    fun isEnabled(context: Context, h: PhoneAccountHandle = handle(context)): Boolean = selfManaged(context) || runCatching {
-        context.getSystemService(TelecomManager::class.java).callCapablePhoneAccounts.contains(h)
-    }.getOrDefault(false)
+    private fun turnedOn(context: Context): List<PhoneAccountHandle>? = runCatching {
+        context.getSystemService(TelecomManager::class.java).callCapablePhoneAccounts.filter { it.componentName.packageName == context.packageName }
+    }.getOrNull()
+
+    /** Calls can ring here: at least one of our accounts is turned on. */
+    fun isEnabled(context: Context): Boolean = selfManaged(context) || !turnedOn(context).isNullOrEmpty()
+
+    /** The names of our accounts that are registered but not turned on. A new one starts like that, and only the user can change it. */
+    fun turnedOff(context: Context): List<String> {
+        if (selfManaged(context)) return emptyList()
+        val on = turnedOn(context).orEmpty()
+        val sims = LinkApp.core(context).sims.all.value
+        return if (sims.isEmpty()) listOf("SimBridge").filter { handle(context) !in on }
+            else sims.filter { handle(context, it.slot) !in on }.map { it.label }
+    }
+
+    /** Two SIMs, but the Phone app always calls with this one instead of asking: the user's default calling account. */
+    @android.annotation.SuppressLint("MissingPermission")
+    fun alwaysOn(context: Context): String? {
+        val core = LinkApp.core(context)
+        if (selfManaged(context) || core.sims.all.value.size < 2) return null
+        return runCatching { context.getSystemService(TelecomManager::class.java).getDefaultOutgoingPhoneAccount(PhoneAccount.SCHEME_TEL) }.getOrNull()
+            ?.takeIf { it.componentName.packageName == context.packageName }?.let { core.sims.label(slotOf(context, it.id)) }
+    }
+
+    fun openAccounts(context: Context) {
+        runCatching { context.startActivity(android.content.Intent(TelecomManager.ACTION_CHANGE_PHONE_ACCOUNTS).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+    }
 }
 
 private fun voiceCapable(tm: android.telephony.TelephonyManager): Boolean =

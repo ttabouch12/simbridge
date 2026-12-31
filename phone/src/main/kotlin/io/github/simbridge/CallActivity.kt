@@ -118,6 +118,7 @@ private fun CallScreen(ui: CallUi) {
             Spacer(Modifier.height(16.dp))
             Text(ui.who.ifBlank { stringResource(R.string.call_unknown) }, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
             if (ui.number.isNotBlank() && ui.number != ui.who) Text(ui.number, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            ui.sim?.let { Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             Text(status, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 8.dp))
             Spacer(Modifier.weight(1f))
             if (ui.state == CallUi.State.ACTIVE) {

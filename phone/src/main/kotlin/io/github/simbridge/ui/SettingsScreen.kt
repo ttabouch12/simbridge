@@ -218,7 +218,8 @@ fun SettingsScreen(core: LinkCore, section: Int? = null, onSection: (Int?) -> Un
                 var own by remember { mutableStateOf(Telecom.selfManaged(ctx)) }
                 val ready = own || accountOn
                 Card(Icons.Filled.Phone, stringResource(if (own) R.string.own_calls_title else R.string.set_calls),
-                    stringResource(if (own) R.string.own_calls_on else if (ready) R.string.set_calls_on else R.string.set_calls_off), ok = ready) {
+                    stringResource(if (own) R.string.own_calls_on else if (ready) R.string.set_calls_on else R.string.set_calls_off) +
+                        (if (ready) "" else "\n" + stringResource(R.string.acct_turn_on, Telecom.turnedOff(ctx).joinToString(", "))), ok = ready) {
                     if (!ready) Button({
                         runCatching { ctx.startActivity(Intent(TelecomManager.ACTION_CHANGE_PHONE_ACCOUNTS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                     }) { Text(stringResource(R.string.set_open_accounts)) }
@@ -227,6 +228,7 @@ fun SettingsScreen(core: LinkCore, section: Int? = null, onSection: (Int?) -> Un
                         Telecom.setOwnCallScreen(ctx, it); own = it
                     }
                 }
+                SimCallsCard(core, tick)
                 Card(Icons.Filled.Mic, stringResource(R.string.set_audio),
                     if (LinkService.micReady) stringResource(R.string.ready) else stringResource(R.string.set_audio_off),
                     ok = LinkService.micReady) {}

@@ -27,7 +27,10 @@ class GatewayConnectionService : ConnectionService() {
             Log.w("telecom: incoming call vanished before Telecom picked it up")
             return Connection.createFailedConnection(DisconnectCause(DisconnectCause.MISSED))
         }
-        val c = GatewayConnection(core, leg, incoming = true)
+        val sim = leg.remote.sim ?: 0
+        val c = GatewayConnection(core, leg, incoming = true, sim)
+        // The SIM's own account is turned off, so the call rings on another one: name the SIM here.
+        core.sims.tag(sim)?.takeIf { Telecom.slotOf(this, account?.id) != sim }?.let { c.statusHints = android.telecom.StatusHints(it, null, null) }
         val num = leg.remote.number
         c.setAddress(Uri.fromParts("tel", num ?: "", null),
             if (num.isNullOrBlank()) TelecomManager.PRESENTATION_UNKNOWN else TelecomManager.PRESENTATION_ALLOWED)
@@ -59,9 +62,10 @@ class GatewayConnectionService : ConnectionService() {
             return Connection.createFailedConnection(DisconnectCause(DisconnectCause.ERROR, "SIM phone not connected",
                 "Your SIM phone isn't reachable. Check Wi-Fi or the SIM phone's hotspot.", "gateway offline"))
         }
-        val leg = ua.dial(number, Party(null, sim = Telecom.simOf(account).takeIf { it > 0 }))
+        val sim = request.extras?.getInt(Telecom.EXTRA_SIM)?.takeIf { it in 1..4 } ?: Telecom.slotOf(this, account?.id)
+        val leg = ua.dial(number, Party(null, sim = sim.takeIf { it > 0 }))
         core.legs[leg.id] = leg
-        val c = GatewayConnection(core, leg, incoming = false)
+        val c = GatewayConnection(core, leg, incoming = false, sim)
         c.setAddress(request.address, TelecomManager.PRESENTATION_ALLOWED)
         c.setDialing()
         c.watch()
@@ -74,7 +78,8 @@ class GatewayConnectionService : ConnectionService() {
     }
 }
 
-class GatewayConnection(private val core: LinkCore, private val leg: CallLeg, private val incoming: Boolean) : Connection() {
+/** [sim]: the SIM slot the call runs on, 0 when not known. */
+class GatewayConnection(private val core: LinkCore, private val leg: CallLeg, private val incoming: Boolean, private val sim: Int) : Connection() {
     private val main = android.os.Handler(android.os.Looper.getMainLooper())
     private var rang = false
 
@@ -172,12 +177,12 @@ class GatewayConnection(private val core: LinkCore, private val leg: CallLeg, pr
         if (!ownScreen || ActiveCall.shown !== this) return
         val num = leg.remote.number?.takeIf { it.isNotBlank() } ?: leg.target ?: ""
         val name = leg.remote.displayName?.takeIf { it.isNotBlank() } ?: core.contacts.lookup(num)?.name ?: num
-        ActiveCall.ui.value = CallUi(name, num, incoming, state, since, audio.muted, ActiveCall.ui.value?.speaker == true)
+        ActiveCall.ui.value = CallUi(name, num, incoming, state, since, audio.muted, ActiveCall.ui.value?.speaker == true, core.sims.tag(sim))
     }
 
     /** Ringing on a tablet: a full-screen call notification with Answer and Decline. */
     override fun onShowIncomingCallUi() {
-        core.notifier.incomingCall(ActiveCall.ui.value?.who ?: label)
+        core.notifier.incomingCall(ActiveCall.ui.value?.who ?: label, core.sims.tag(sim))
         // Without the full-screen permission Android only shows a small notification: open the
         // call screen directly (works while SimBridge is on screen).
         // Like WhatsApp: locked or screen off -> the full call screen; in use -> a pop-up notification.
@@ -303,9 +308,9 @@ class GatewayConnection(private val core: LinkCore, private val leg: CallLeg, pr
         if (!ownScreen && !BuildConfig.PLAY) return   // Android logs calls of its own Phone app
         val sec = if (activeAt > 0) (System.currentTimeMillis() - activeAt).coerceAtLeast(0) / 1000 else 0
         kotlin.concurrent.thread {
-            core.control.addToCallLog(number, createdAt, type, sec)
+            core.control.addToCallLog(number, createdAt, type, sec, sim)
             if (missed && ownScreen) core.notifier.missedCall(number, core.contacts.lookup(number)?.name ?: leg.remote.displayName?.ifBlank { null },
-                createdAt, leg.remote.sim ?: 0, offline = false)
+                createdAt, sim, offline = false)
         }
     }
 
@@ -363,6 +368,7 @@ object ActiveCall {
 data class CallUi(
     val who: String, val number: String, val incoming: Boolean, val state: State,
     val since: Long = 0, val muted: Boolean = false, val speaker: Boolean = false,
+    /** The SIM's name when there are two. */ val sim: String? = null,
 ) { enum class State { RINGING, DIALING, ACTIVE, ENDED } }
 
 class RecordReceiver : android.content.BroadcastReceiver() {

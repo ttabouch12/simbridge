@@ -47,7 +47,7 @@ object Backup {
 
     /** Settings that make this phone feel like yours again (no keys or passwords). */
     private val SETTING_KEYS = listOf("swipe_right", "swipe_left", "rules", "spam_filter", "quiet_on", "quiet_start", "quiet_end",
-        "otp_copy", "live_captions", "lock_controls")
+        "otp_copy", "live_captions", "lock_controls", "sim_names", "call_sim")
 
     fun isEncrypted(ctx: Context, uri: Uri): Boolean =
         ctx.contentResolver.openInputStream(uri)!!.use { s -> ByteArray(4).also { s.read(it) }.contentEquals(MAGIC) }
@@ -97,6 +97,8 @@ object Backup {
             core.prefs.autoRecord = s.optBoolean("autoRecord", core.prefs.autoRecord)
             core.prefs.blockHidden = s.optBoolean("blockHidden", core.prefs.blockHidden)
             s.optJSONObject("more")?.let { core.prefs.import(it, SETTING_KEYS) }
+            core.sims.load()
+            Telecom.register(ctx)
             s.optJSONArray("vip")?.let { a -> core.prefs.vip = core.prefs.vip + (0 until a.length()).map { a.getString(it) } }
         }
         o.optJSONObject("files")?.let { files ->

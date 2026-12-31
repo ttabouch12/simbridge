@@ -1038,4 +1038,14 @@
     <string name="about_thanks">Thank you to everyone who has donated!</string>
     <string name="notif_all">All apps</string>
     <string name="notif_all_sub">Except calls, texts, system messages and silent notifications</string>
+    <string name="acct_through">through SimBridge</string>
+    <string name="acct_turn_on">Turn on in the list: %1$s</string>
+    <string name="sim_name">Name of this SIM</string>
+    <string name="sim_name_hint">Shown when you choose a SIM for a call, in the call list and in chats.</string>
+    <string name="sim_name_reset">Default name</string>
+    <string name="sim_calls_from">Calls from SimBridge go out on</string>
+    <string name="sim_always_ask">Always ask</string>
+    <string name="sim_pick">Call with</string>
+    <string name="sim_accounts_title">Choose the SIM in the Phone app</string>
+    <string name="sim_default_on">The Phone app always calls with %1$s. To choose the SIM for each call, set the default calling account to ask every time.</string>
 </resources>

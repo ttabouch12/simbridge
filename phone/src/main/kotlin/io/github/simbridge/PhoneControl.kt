@@ -175,7 +175,8 @@ class PhoneControl(private val core: LinkCore) {
                 settle(it)
                 core.prefs.lanHost = o.optJSONObject("wifi")?.optString("ip").orEmpty()
                 if (!contactsAsked) { contactsAsked = true; send(JSONObject().put("op", "contacts-get")) }
-                Telecom.syncSims(ctx, it.sims)
+                core.sims.seen(it.sims)
+                Telecom.register(ctx)
                 if (!BuildConfig.PLAY) sendBeta(it.beta)
                 if (!BuildConfig.PLAY) { core.prefs.btLink = it.btBackup; it.risks?.btAddr?.takeIf { a -> a.isNotEmpty() }?.let { a -> core.prefs.btAddr = a } }
                 sendPrivacy()
@@ -504,7 +505,7 @@ class PhoneControl(private val core: LinkCore) {
         val tm = ctx.getSystemService(android.telecom.TelecomManager::class.java)
         runCatching {
             tm.placeCall(android.net.Uri.fromParts("tel", number, null), android.os.Bundle().apply {
-                putParcelable(android.telecom.TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, Telecom.handle(ctx))
+                putParcelable(android.telecom.TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, Telecom.usable(ctx, 0))
             })
         }.onFailure { _audioTest.value = "Couldn't place the call: ${it.message}"; return }
         android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
@@ -575,14 +576,14 @@ class PhoneControl(private val core: LinkCore) {
         val number = o.optString("from")
         val at = o.optLong("at", System.currentTimeMillis())
         val sim = o.optInt("sim", 0)
-        addToCallLog(number, at, if (blocked) CallLog.Calls.BLOCKED_TYPE else CallLog.Calls.MISSED_TYPE)
+        addToCallLog(number, at, if (blocked) CallLog.Calls.BLOCKED_TYPE else CallLog.Calls.MISSED_TYPE, sim = sim)
         if (!blocked) core.notifier.missedCall(number, core.contacts.lookup(number)?.name ?: o.optString("name").ifBlank { null }, at, sim)
         Log.i("${if (blocked) "blocked" else "missed"} call reported by the SIM phone")
     }
 
     /** Adds the call to the Phone app's history (needs the call log permission). */
-    fun addToCallLog(number: String, at: Long, type: Int, durationSec: Long = 0) {
-        if (BuildConfig.PLAY) { MissedCallLog.add(ctx, number, core.contacts.lookup(number)?.name, at, type, durationSec); core.store.touch(); return }
+    fun addToCallLog(number: String, at: Long, type: Int, durationSec: Long = 0, sim: Int = 0) {
+        if (BuildConfig.PLAY) { MissedCallLog.add(ctx, number, core.contacts.lookup(number)?.name, at, type, durationSec, sim); core.store.touch(); return }
         if (ctx.checkSelfPermission(Manifest.permission.WRITE_CALL_LOG) != PackageManager.PERMISSION_GRANTED) return
         val v = ContentValues().apply {
             put(CallLog.Calls.NUMBER, number.ifBlank { "" })
@@ -593,9 +594,10 @@ class PhoneControl(private val core: LinkCore) {
             put(CallLog.Calls.TYPE, type)
             put(CallLog.Calls.NEW, if (type == CallLog.Calls.MISSED_TYPE) 1 else 0)
             put(CallLog.Calls.IS_READ, if (type == CallLog.Calls.MISSED_TYPE) 0 else 1)
-            Telecom.handle(ctx).let { h ->
+            Telecom.handle(ctx, sim).let { h ->
                 put(CallLog.Calls.PHONE_ACCOUNT_COMPONENT_NAME, h.componentName.flattenToString())
-                put(CallLog.Calls.PHONE_ACCOUNT_ID, h.id)
+                // With two SIMs the history says which one it was, also for calls on our own screen (one account for both).
+                put(CallLog.Calls.PHONE_ACCOUNT_ID, if (Telecom.selfManaged(ctx) && core.sims.tag(sim) != null) "simbridge-$sim" else h.id)
             }
         }
         runCatching { ctx.contentResolver.insert(CallLog.Calls.CONTENT_URI, v) }.onFailure { Log.w("call log write failed", it) }

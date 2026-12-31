@@ -50,7 +50,7 @@ fun RulesCard(core: LinkCore) {
             SwitchRow(stringResource(R.string.rules_spam), spam) { spam = it; prefs.spamFilter = it }
             rules.forEach { r ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(listOfNotNull(r.from.ifBlank { null }, r.word.ifBlank { null }?.let { "“$it”" }, if (r.sim > 0) "SIM ${r.sim}" else null)
+                    Text(listOfNotNull(r.from.ifBlank { null }, r.word.ifBlank { null }?.let { "“$it”" }, if (r.sim > 0) core.sims.label(r.sim) else null)
                         .joinToString(" · ").ifEmpty { stringResource(R.string.rules_anyone) } + "  →  " + stringResource(actionLabel(r.action)),
                         Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                     IconButton({ save(rules - r) }) { Icon(Icons.Filled.Close, stringResource(R.string.remove)) }
@@ -72,7 +72,7 @@ fun RulesCard(core: LinkCore) {
                     OutlinedTextField(from, { from = it }, singleLine = true, label = { Text(stringResource(R.string.rules_from)) })
                     OutlinedTextField(word, { word = it }, singleLine = true, label = { Text(stringResource(R.string.rules_word)) })
                     ChipRow {
-                        listOf(0, 1, 2).forEach { n -> FilterChip(sim == n, { sim = n }, label = { Text(if (n == 0) stringResource(R.string.rules_any_sim) else "SIM $n") }) }
+                        listOf(0, 1, 2).forEach { n -> FilterChip(sim == n, { sim = n }, label = { Text(if (n == 0) stringResource(R.string.rules_any_sim) else core.sims.label(n)) }) }
                     }
                     ChipRow {
                         Rules.Action.entries.forEach { a -> FilterChip(action == a, { action = a }, label = { Text(stringResource(actionLabel(a))) }) }
