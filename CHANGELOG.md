@@ -19,6 +19,11 @@
 - GitHub now builds every release again from the source and compares it with the published APKs. Anyone can
   [check this](docs/verify.md).
 
+**Removed**
+- *Photo and file backup.* SimBridge Gateway no longer asks for access to all files. Copies you already have
+  stay in the "SimBridge Backup" folder on the SIM phone: move or delete them yourself, a wipe doesn't.
+- *Internet speed test* with fast.com. The speed test between the two phones stays.
+
 Update both apps: the SIM phone needs this version for private mode and the wipe PIN.
 
 ## SimBridge 2.14.0-beta1

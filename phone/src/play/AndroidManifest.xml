@@ -19,8 +19,6 @@
     <application android:usesCleartextTraffic="false" tools:replace="android:usesCleartextTraffic">
         <activity android:name=".CaptionActivity" tools:node="remove" />
         <receiver android:name=".UpdateReceiver" tools:node="remove" />
-        <receiver android:name=".BackupReceiver" tools:node="remove" />
-        <service android:name=".PhotoBackupJob" tools:node="remove" />
         <service android:name=".HotspotTile" tools:node="remove" />
         <service android:name=".MobileDataTile" tools:node="remove" />
         <service android:name=".SaverTile" tools:node="remove" />

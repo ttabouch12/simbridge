@@ -93,7 +93,6 @@ These are fetched at run time or only used as references. They're not part of th
 | HaGeZi DNS block lists (suggested lists) | GPL-3.0 | https://github.com/hagezi/dns-blocklists |
 | OISD block lists (suggested lists) | see site | https://oisd.nl |
 | OpenStreetMap map tiles (location view) | ODbL; © OpenStreetMap contributors | https://www.openstreetmap.org/copyright |
-| fast.com speed test (Netflix) | Netflix terms of use | https://fast.com |
 | SMS forwarding services the user configures (Telegram Bot API, CallMeBot for WhatsApp, Discord, Slack, ntfy, Gotify, Pushbullet, Matrix) | each service's own terms | their websites |
 
 Block lists are downloaded by the user's own phone from their publishers and stay under their

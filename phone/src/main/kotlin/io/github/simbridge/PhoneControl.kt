@@ -200,11 +200,6 @@ class PhoneControl(private val core: LinkCore) {
             "missed", "blocked" -> callEvent(o)
             "mms" -> core.onIncomingMms(o)
             "read" -> core.readElsewhere(o.optString("key"))
-            "backup-ready" -> {
-                val roots = o.optJSONArray("roots") ?: JSONArray()
-                val free = (0 until roots.length()).associate { roots.getJSONObject(it).optString("id") to roots.getJSONObject(it).optLong("free") }
-                BackupOffer(o.optBoolean("ok"), o.optInt("port"), o.optString("token"), free).also { _backup.value = it; _backupRoots.value = free }
-            }
             "history-part" -> {
                 val a = o.optJSONArray("items") ?: JSONArray()
                 for (i in 0 until a.length()) {
@@ -240,7 +235,6 @@ class PhoneControl(private val core: LinkCore) {
             "audit" -> _audit.value = (o.optJSONArray("list") ?: JSONArray()).let { a ->
                 (0 until a.length()).map { a.getJSONObject(it).let { e -> AuditEntry(e.optLong("t"), e.optString("what"), e.optString("from")) } }
             }
-            "speed-net" -> _simSpeed.value = o.optDouble("mbps", 0.0)
             "speed-ready" -> _speed.value = o.optInt("port") to o.optString("token")
             "wifi-saved" -> _savedWifi.value = (o.optJSONArray("list") ?: JSONArray()).let { a -> (0 until a.length()).map { a.getString(it) } }
             "apns" -> _apns.value = (o.optJSONArray("list") ?: JSONArray()).let { a ->
@@ -265,23 +259,6 @@ class PhoneControl(private val core: LinkCore) {
     /** The SIM phone's contacts are fetched once per app start, in parts. */
     @Volatile private var contactsAsked = false
     private var contactParts = JSONArray()
-
-    /** Asks the SIM phone to download and install the latest SimBridge Gateway now. */
-    data class BackupOffer(val ok: Boolean, val port: Int, val token: String, val free: Map<String, Long>) {
-        val roots: Set<String> get() = free.keys
-    }
-    private val _backup = kotlinx.coroutines.flow.MutableStateFlow<BackupOffer?>(null)
-    private val _backupRoots = kotlinx.coroutines.flow.MutableStateFlow<Map<String, Long>>(emptyMap())
-    /** Where the SIM phone can keep backups ("internal", "sd") and its free bytes, from the last session. */
-    val backupRoots: kotlinx.coroutines.flow.StateFlow<Map<String, Long>> = _backupRoots
-
-    /** Opens a backup session on the SIM phone; null when it doesn't answer in 10 s. Worker thread. */
-    fun startBackup(device: String): BackupOffer? {
-        _backup.value = null
-        if (!send(JSONObject().put("op", "backup-start").put("device", device))) return null
-        repeat(100) { _backup.value?.let { return it }; Thread.sleep(100) }
-        return null
-    }
 
     private val _historyLoading = kotlinx.coroutines.flow.MutableStateFlow<Set<String>>(emptySet())
     private val _historyEnd = kotlinx.coroutines.flow.MutableStateFlow<Set<String>>(emptySet())
@@ -485,11 +462,6 @@ class PhoneControl(private val core: LinkCore) {
     fun setNight(n: NightMode) = send(JSONObject().put("op", "night").put("on", n.on).put("start", n.start).put("end", n.end).put("data", n.data).put("saver", n.saver))
     fun setDataLimit(gb: Double) = send(JSONObject().put("op", "data-limit").put("gb", gb))
     fun setProxy(on: Boolean) = send(JSONObject().put("op", "proxy").put("on", on))
-
-    /** The SIM phone's own download speed (Mb/s), measured on request; -1 while measuring. */
-    private val _simSpeed = MutableStateFlow<Double?>(null)
-    val simSpeed: StateFlow<Double?> = _simSpeed
-    fun measureSimSpeed() { _simSpeed.value = -1.0; send(JSONObject().put("op", "speed-net")) }
 
     fun setHotspotBand(band: Int) = send(JSONObject().put("op", "hotspot-band").put("band", band))
     fun setTetherOffload(on: Boolean) = send(JSONObject().put("op", "tether-offload").put("on", on))

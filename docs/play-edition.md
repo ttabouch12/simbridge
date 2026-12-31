@@ -13,7 +13,7 @@ phones and nothing else, so that it fits Google Play's rules. The GitHub edition
 | Ad blocking, downloads and torrents, proxy | yes | no |
 | Remote screen, remote switches, hotspot control, find my phone, USSD | yes | no |
 | Call recording, voicemail, call translation | yes | no |
-| Forwarding texts to other services, text commands, texts in a browser, photo backup | yes | no |
+| Forwarding texts to other services, text commands, texts in a browser | yes | no |
 | Android's own SMS and call log on the main phone | yes | not touched |
 
 - App IDs end in `.play`, so both editions can be installed side by side. They can't update each other.

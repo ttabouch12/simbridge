@@ -308,7 +308,6 @@ fun SettingsScreen(core: LinkCore, section: Int? = null, onSection: (Int?) -> Un
                         TextButton({ importLauncher.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }) { Text(stringResource(R.string.backup_import)) }
                     }
                 }
-                if (!BuildConfig.PLAY) BackupCard()
                 pwAsk?.let { (mode, uri) ->
                     var pw by remember { mutableStateOf("") }
                     androidx.compose.material3.AlertDialog(

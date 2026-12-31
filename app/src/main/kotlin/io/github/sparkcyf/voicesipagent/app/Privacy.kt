@@ -58,8 +58,6 @@ object Privacy {
             val sent = control.sendWipe { r -> ok.set(r); done.countDown() }
             if (sent) done.await(6, TimeUnit.SECONDS)
             replyTo?.let { SmsCommands.send(ctx, it, "SimBridge: SIM phone erased. Main phone " + if (ok.get()) "erased." else "NOT reached.") }
-            // Copies outside the app's own storage first: clearing the app's data ends this process.
-            if (!BuildConfig.PLAY) runCatching { BackupServer.folders(ctx).forEach { it.deleteRecursively() } }
             // Android only lets the default SMS app delete texts.
             if (Telephony.Sms.getDefaultSmsPackage(ctx) == ctx.packageName) {
                 runCatching { ctx.contentResolver.delete(Telephony.Sms.CONTENT_URI, null, null) }

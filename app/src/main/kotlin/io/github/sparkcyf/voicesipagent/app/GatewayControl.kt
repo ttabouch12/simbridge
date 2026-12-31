@@ -131,7 +131,6 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
             }
             "tether-offload" -> rt.worker { privileged("tether-offload", if (o.optBoolean("on")) "on" else "off"); send(status(), from) }
             // This phone's own internet speed (for comparing with the main phone's, through the hotspot).
-            "speed-net" -> rt.worker { send(JSONObject().put("op", "speed-net").put("mbps", ownDownloadMbps()), from) }
             "smart-net" -> { prefs.edit().putBoolean("smart_net", o.optBoolean("on")).apply(); smartNetApplied = null; smartNet(); send(status(), from) }
             "smart-hotspot" -> { prefs.edit().putBoolean("smart_hotspot", o.optBoolean("on")).apply(); send(status(), from) }
             "night" -> {
@@ -184,15 +183,6 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
                 GatewayUpdater.setBeta(app, o.optBoolean("beta"))
                 send(status(), from)
                 if (o.optBoolean("beta")) updateNow()
-            }
-            // A main phone starts a photo / file backup to this phone (Wi-Fi, charging).
-            "backup-start" -> rt.worker {
-                // Writing into shared storage needs "all files access"; Shizuku grants it.
-                if (!android.os.Environment.isExternalStorageManager()) privilegedRaw("all-files", "")
-                val token = java.util.UUID.randomUUID().toString().replace("-", "")
-                val ok = runCatching { BackupServer.start(app, token, o.optString("device")) }.isSuccess
-                send(JSONObject().put("op", "backup-ready").put("ok", ok && android.os.Environment.isExternalStorageManager())
-                    .put("port", BackupServer.PORT).put("token", token).put("roots", BackupServer.roots(app)), from)
             }
             "data-detail" -> send(dataDetail(), from)
             "adblock-state" -> rt.worker { send(adblockState(), from) }
@@ -833,10 +823,6 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
         JSONObject().put("ssid", i.ssid.trim('"')).put("freq", i.frequency).put("rssi", i.rssi)
             .put("tx", i.txLinkSpeedMbps).put("rx", i.rxLinkSpeedMbps)
     }.getOrNull()
-
-    /** This phone's own download speed to the nearest fast.com (Netflix) servers. */
-    private fun ownDownloadMbps(): Double =
-        io.github.sparkcyf.voicesipagent.voice.FastSpeed.run(upload = false, seconds = 6).downMbps ?: 0.0
 
     private var noClientsSince = 0L
     private var nightApplied = false

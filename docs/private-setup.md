@@ -38,10 +38,9 @@ second phone, so your main phone doesn't need one. This page says how to set tha
 
 - Type it on SimBridge's lock screen instead of your PIN: SimBridge is erased on both phones at once.
 - With *Wipe by text* on, send `SB <wipe PIN> wipe` to the SIM phone's number from any phone.
-- What is erased: SimBridge's texts, transcripts, recordings, settings, pairing keys, downloads and the
-  photo backup on the SIM phone. If SimBridge is the default SMS app on a phone, all texts on that phone
-  are erased.
-- What isn't: other apps, texts that Android or another SMS app keeps, files you exported yourself, and
+- What is erased: SimBridge's texts, transcripts, recordings, settings, pairing keys and downloads.
+  If SimBridge is the default SMS app on a phone, all texts on that phone are erased.
+- What isn't: other apps, a "SimBridge Backup" folder made by the photo backup of older versions, texts that Android or another SMS app keeps, files you exported yourself, and
   what your carrier has.
 - A phone that can't be reached is not erased. The answer to your text says if the main phone was.
 - Erasing a phone on purpose can be a crime in some countries, for example while the police want to

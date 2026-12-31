@@ -253,7 +253,6 @@ fun PrivacyCards(core: LinkCore) {
     }
     Card(Icons.Filled.DeleteForever, stringResource(R.string.wipe_title), stringResource(R.string.wipe_text), ok = true) {
         Column {
-            if (!BuildConfig.PLAY) Text(stringResource(R.string.wipe_backup), style = MaterialTheme.typography.bodyMedium)
             if (wipeSet) {
                 val seen by core.control.status.collectAsState()   // looks again when the SIM phone answers
                 if (seen.let { prefs.wipeUnsent }) Text(stringResource(R.string.wipe_pending), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)

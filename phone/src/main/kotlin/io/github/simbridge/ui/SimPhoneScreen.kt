@@ -179,7 +179,7 @@ fun SimPhoneScreen(core: LinkCore, tool: Tool? = null, onTool: (Tool?) -> Unit =
                 s?.dataToday?.let { stringResource(R.string.home_data_sub, bytes(it), bytes(s.dataMonth ?: 0)) }
                     ?: sims.joinToString(" · ") { "SIM ${it.slot} " + it.carrier.ifBlank { it.name } + " " + it.network }.ifBlank { null },
                 Tint.Blue, { onTool(Tool.NETWORK) }) },
-            { GroupRow(Icons.Filled.Speed, stringResource(R.string.speed_title), stringResource(R.string.home_speed_sub), Tint.Orange, { onTool(Tool.SPEED) }) },
+            { GroupRow(Icons.Filled.Speed, stringResource(R.string.speed_title), stringResource(R.string.speed_link), Tint.Orange, { onTool(Tool.SPEED) }) },
         ))
         Group(stringResource(R.string.home_phone), listOf(
             { GroupRow(Icons.Filled.BatteryChargingFull, stringResource(R.string.tool_battery),

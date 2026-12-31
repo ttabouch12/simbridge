@@ -94,7 +94,6 @@ private val CREDITS = if (BuildConfig.PLAY) listOf(
     "Pi-hole (API and design inspiration)" to "EUPL-1.2",
     "StevenBlack hosts, HaGeZi, OISD block lists" to "MIT, GPL-3.0",
     "OpenStreetMap map data" to "ODbL",
-    "fast.com speed test (Netflix)" to "service",
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
