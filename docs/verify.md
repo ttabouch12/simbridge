@@ -31,3 +31,10 @@ and `app/build/outputs/apk/github/release`.
 
 Android checks this for you: an update installs only if it has the same signature as the app you
 already have. `SHA256SUMS.txt` on each release page lists the checksums.
+
+For the first install you can compare the SHA-256 fingerprint of the certificate yourself,
+with an app such as AppVerifier or with `apksigner verify --print-certs SimBridge-*.apk`:
+
+```
+CA:31:BA:04:A7:22:56:F4:B7:78:63:30:89:0B:D6:C9:AB:00:B7:2E:AE:66:06:BC:2A:E7:AE:1E:05:46:BD:57
+```

@@ -346,19 +346,30 @@ internal object RemoteActions {
      * (no permission) even though the shell holds TETHER_PRIVILEGED.
      */
     private fun shellTethering(ctx: Context): Any {
-        val shellCtx = object : android.content.ContextWrapper(ctx) {
-            override fun getOpPackageName() = "com.android.shell"
-            override fun getPackageName() = "com.android.shell"
-            override fun getAttributionTag(): String? = null
-            override fun getApplicationContext(): Context = this
-        }
+        val shellCtx = asShell(ctx)
         val getService = Class.forName("android.os.ServiceManager").getMethod("getService", String::class.java)
         val ctor = Class.forName("android.net.TetheringManager")
             .getDeclaredConstructor(Context::class.java, java.util.function.Supplier::class.java).apply { isAccessible = true }
         return ctor.newInstance(shellCtx, java.util.function.Supplier { getService.invoke(null, "tethering") as android.os.IBinder })
     }
 
-    private fun wifi(ctx: Context) = ctx.getSystemService(android.net.wifi.WifiManager::class.java)
+    /** [ctx], naming the package that really belongs to this process. */
+    private fun asShell(ctx: Context) = object : android.content.ContextWrapper(ctx) {
+        override fun getOpPackageName() = "com.android.shell"
+        override fun getPackageName() = "com.android.shell"
+        override fun getAttributionTag(): String? = null
+        override fun getApplicationContext(): Context = this
+    }
+
+    /**
+     * WifiManager names its context's package as the caller. That is "android" here, which isn't ours, so
+     * changing the hotspot settings failed: "Package android does not belong to 2000" (#35).
+     */
+    private fun wifi(ctx: Context) = ctx.getSystemService(android.net.wifi.WifiManager::class.java).also { w ->
+        if (android.os.Process.myUid() == android.os.Process.SHELL_UID) runCatching {
+            android.net.wifi.WifiManager::class.java.getDeclaredField("mContext").apply { isAccessible = true }.set(w, asShell(ctx))
+        }.onFailure { Log.w(TAG, "wifi caller name", it) }
+    }
 
     private fun softApConfig(ctx: Context): Any = wifi(ctx).javaClass.getMethod("getSoftApConfiguration").invoke(wifi(ctx))!!
 

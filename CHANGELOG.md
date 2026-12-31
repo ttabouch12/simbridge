@@ -24,7 +24,8 @@
   guide to [using SimBridge for privacy](docs/private-setup.md).
 
 **Bluetooth and Wi-Fi Direct, by themselves**
-- *Bluetooth backup is new and automatic.* Pair the two phones once and leave Bluetooth on. When there is no
+- *Bluetooth backup is new and automatic.* Pair the two phones once, turn on *Bluetooth backup* once and leave
+  Bluetooth on. When there is no
   Wi-Fi, SimBridge connects over Bluetooth in a few seconds and goes back when Wi-Fi returns. No more
   "Internet access" switch in the Bluetooth settings. It carries calls (in HD), texts and controls, not
   internet: Bluetooth only manages about 1 Mbit/s.
@@ -32,13 +33,14 @@
   faster. SimBridge now leaves it again when both phones are back on the same Wi-Fi.
 - *Hotspot only when needed* and Wi-Fi Direct work again after a device left the hotspot. It used to stay
   listed as connected, so the hotspot never turned off.
+- Fixed: changing the hotspot band failed with "Package android does not belong to 2000" (#35).
 - With the screen on, the main phone notices within about 30 seconds that the SIM phone left the Wi-Fi. It
   could take minutes before.
 - *Captions + voice* on a call without internet: the other person now hears your own voice, not silence.
 
 **Proof of origin**
 - GitHub now builds every release again from the source and compares it with the published APKs. Anyone can
-  [check this](docs/verify.md).
+  [check this](docs/verify.md). The fingerprint of the signing key is on that page too.
 
 **Contact**
 - *About* has a button to email the developer. The donation button is gone from the app.
