@@ -501,8 +501,6 @@
     <string name="upd_gw_now">Обновить SIM-телефон</string>
     <string name="upd_gw_asked">SIM-телефон обновляется…</string>
     <string name="eng_cerebras_n">Так же точен, как Groq 120B, часто быстрее. Нужен бесплатный ключ Cerebras.</string>
-    <string name="eng_device">На устройстве (Google ML Kit)</string>
-    <string name="eng_device_n">Офлайн и конфиденциально, наименее точно. Нет в сборке F-Droid.</string>
     <string name="eng_gemini_n">Самый естественный для редких языков, медленнее (около 0,6–1,2 с). Бесплатный ключ Google; Google может использовать данные бесплатного тарифа.</string>
     <string name="eng_groq120">Groq · GPT-OSS 120B (рекомендуется)</string>
     <string name="eng_groq120_n">Точно и быстро (около 0,3–0,6 с). Использует ключ Groq.</string>

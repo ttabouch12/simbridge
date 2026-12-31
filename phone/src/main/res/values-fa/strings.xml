@@ -501,8 +501,6 @@
     <string name="upd_gw_now">به‌روزرسانی گوشی سیم‌کارت</string>
     <string name="upd_gw_asked">گوشی سیم‌کارت در حال به‌روزرسانی است…</string>
     <string name="eng_cerebras_n">به دقت Groq 120B و اغلب سریع‌تر. به کلید رایگان Cerebras نیاز دارد.</string>
-    <string name="eng_device">روی دستگاه (Google ML Kit)</string>
-    <string name="eng_device_n">آفلاین و خصوصی، کم‌دقت‌ترین. در نسخه F-Droid نیست.</string>
     <string name="eng_gemini_n">طبیعی‌ترین برای زبان‌های کم‌کاربرد، کندتر (حدود ۰٫۶ تا ۱٫۲ ثانیه). کلید رایگان Google؛ Google ممکن است از داده‌های طرح رایگان استفاده کند.</string>
     <string name="eng_groq120">Groq · GPT-OSS 120B (پیشنهادی)</string>
     <string name="eng_groq120_n">دقیق و سریع (حدود ۰٫۳ تا ۰٫۶ ثانیه). از کلید Groq استفاده می‌کند.</string>

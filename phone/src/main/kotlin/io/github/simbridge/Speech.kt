@@ -32,7 +32,7 @@ enum class Engine(val base: String, val model: String, @StringRes val title: Int
     ON_DEVICE("", "", R.string.eng_device, R.string.eng_device_n, ""),
 }
 
-/** Languages every engine handles (Whisper, the LLMs, ML Kit, Android TTS and recognizer). */
+/** Languages every engine handles (Whisper, the LLMs, the offline models, Android TTS and recognizer). */
 object Langs {
     val all = listOf("tr", "en", "ar", "fa", "ru", "uk", "fr", "de", "es", "it", "pt", "nl", "pl", "zh", "ja", "ko", "hi", "ur", "id")
     private val region = mapOf("tr" to "tr-TR", "en" to "en-US", "ar" to "ar-SA", "fa" to "fa-IR", "ru" to "ru-RU", "uk" to "uk-UA",

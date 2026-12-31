@@ -501,8 +501,6 @@
     <string name="upd_gw_now">Actualizar el teléfono SIM ahora</string>
     <string name="upd_gw_asked">El teléfono SIM se está actualizando…</string>
     <string name="eng_cerebras_n">Tan preciso como Groq 120B, a menudo más rápido. Necesita una clave gratuita de Cerebras.</string>
-    <string name="eng_device">En el dispositivo (Google ML Kit)</string>
-    <string name="eng_device_n">Sin conexión y privado, el menos preciso. No está en la versión de F-Droid.</string>
     <string name="eng_gemini_n">El más natural para idiomas poco comunes, más lento (unos 0,6–1,2 s). Clave gratuita de Google; Google puede usar los datos del plan gratuito.</string>
     <string name="eng_groq120">Groq · GPT-OSS 120B (recomendado)</string>
     <string name="eng_groq120_n">Preciso y rápido (unos 0,3–0,6 s). Usa la clave de Groq.</string>

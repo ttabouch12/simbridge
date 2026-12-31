@@ -224,8 +224,6 @@
     <string name="eng_groq20_n">"速度最快（约 0.2–0.4 秒），准确度略低。使用 Groq 密钥。"</string>
     <string name="eng_cerebras_n">"准确度与 Groq 120B 相当，通常更快。需要免费的 Cerebras 密钥。"</string>
     <string name="eng_gemini_n">"小语种译文更自然，速度稍慢（约 0.6–1.2 秒）。使用免费 Google 密钥。Google 可能会使用免费层的数据。"</string>
-    <string name="eng_device">"在本机处理（Google ML Kit）"</string>
-    <string name="eng_device_n">"离线运行，数据留在本机，准确度相对最低。F-Droid 版不含此功能。"</string>
     <string name="on">"开启"</string>
     <string name="dash_data_details">"流量用量详情"</string>
     <string name="dash_data_30">"过去 30 天"</string>

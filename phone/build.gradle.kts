@@ -83,7 +83,12 @@ android {
         getByName("play").kotlin.directories.add("src/foss/kotlin")
         // The voice filter's model: only where call translation is.
         for (f in listOf("full", "foss")) getByName(f).assets.directories.add("src/translate/assets")
+        // Offline translation with Mozilla's models, for the same two; play has a stub.
+        for (f in listOf("full", "foss")) getByName(f).kotlin.directories.add("src/translate/kotlin")
     }
+    // The translation engine (C++), see src/translate/cpp. 64-bit phones only.
+    externalNativeBuild { cmake { path = file("src/translate/cpp/CMakeLists.txt"); version = "3.22.1" } }
+    ndkVersion = "27.2.12479018"
     // JVM unit tests for the translation logic; android.util.Log calls return defaults there.
     testOptions { unitTests.isReturnDefaultValues = true }
     packaging {
@@ -118,8 +123,6 @@ dependencies {
     "playCompileOnly"("com.squareup.okhttp3:okhttp:4.12.0")
     // QR scanning for pairing via Google Play services (no camera permission needed).
     "fullImplementation"("com.google.android.gms:play-services-code-scanner:16.1.0")
-    // On-device Turkish/English translation for call captions (offline fallback).
-    "fullImplementation"("com.google.mlkit:translate:17.0.3")
     "fullImplementation"("com.google.mlkit:smart-reply:17.0.4")
 }
 

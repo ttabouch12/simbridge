@@ -224,8 +224,6 @@
     <string name="eng_groq20_n">En hızlı (yaklaşık 0,2–0,4 sn), biraz daha az doğru. Groq anahtarını kullanır.</string>
     <string name="eng_cerebras_n">Groq 120B kadar doğru, çoğu zaman daha hızlı. Ücretsiz Cerebras anahtarı gerekir.</string>
     <string name="eng_gemini_n">Az yaygın dillerde en doğal, daha yavaş (yaklaşık 0,6–1,2 sn). Ücretsiz Google anahtarı; Google ücretsiz katman verilerini kullanabilir.</string>
-    <string name="eng_device">Cihazda (Google ML Kit)</string>
-    <string name="eng_device_n">Çevrimdışı ve gizli, en az doğru. F-Droid sürümünde yok.</string>
     <string name="on">Açık</string>
     <string name="dash_data_details">Mobil veri ayrıntıları</string>
     <string name="dash_data_30">Son 30 gün</string>

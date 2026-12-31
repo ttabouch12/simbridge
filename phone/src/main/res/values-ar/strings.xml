@@ -501,8 +501,6 @@
     <string name="upd_gw_now">تحديث هاتف SIM الآن</string>
     <string name="upd_gw_asked">جارٍ تحديث هاتف SIM…</string>
     <string name="eng_cerebras_n">دقيق مثل Groq 120B وغالبًا أسرع. يحتاج إلى مفتاح Cerebras مجاني.</string>
-    <string name="eng_device">على الجهاز (Google ML Kit)</string>
-    <string name="eng_device_n">دون اتصال وخاص، الأقل دقة. غير متوفر في إصدار F-Droid.</string>
     <string name="eng_gemini_n">الأكثر طبيعية للغات الأقل شيوعًا، وأبطأ (نحو 0.6–1.2 ث). مفتاح Google مجاني؛ قد تستخدم Google بيانات الخطة المجانية.</string>
     <string name="eng_groq120">Groq · GPT-OSS 120B (مُوصى به)</string>
     <string name="eng_groq120_n">دقيق وسريع (نحو 0.3–0.6 ث). يستخدم مفتاح Groq.</string>
