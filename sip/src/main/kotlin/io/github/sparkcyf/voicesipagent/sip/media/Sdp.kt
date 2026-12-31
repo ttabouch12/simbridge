@@ -18,11 +18,11 @@ data class SdpAudio(
         val parts = map.split('/')
         val rate = parts.getOrNull(1)?.trim()?.toIntOrNull() ?: return null
         val channels = parts.getOrNull(2)?.trim()?.toIntOrNull() ?: 1
-        return if (channels == 1) AudioCodec.byName(parts[0].trim(), rate) else null
+        return AudioCodec.byName(parts[0].trim(), rate, channels)
     }
 
     /** First payload type in the peer's preference order that we can decode and are allowed to use. */
-    fun firstSupportedCodec(allowed: Collection<AudioCodec> = AudioCodec.entries): AudioCodec? =
+    fun firstSupportedCodec(allowed: Collection<AudioCodec> = AudioCodec.BUILT_IN): AudioCodec? =
         payloadTypes.firstNotNullOfOrNull { pt -> codecFor(pt)?.takeIf { it in allowed } }
 
     fun payloadFor(codec: AudioCodec): Int = payloadTypes.firstOrNull { codecFor(it) == codec } ?: codec.payloadType
@@ -57,7 +57,15 @@ object Sdp {
         /** With [crypto]: true = RTP/SAVP (SRTP required), false = RTP/AVP + a=crypto (best effort). */
         savp: Boolean = true,
     ): String {
-        val pts = codecs.map { it.first } + listOfNotNull(telephoneEventPt)
+        // Events use the clock of the first (preferred) codec. After Opus that would be 48 kHz for everyone,
+        // so there each other clock gets a type of its own, for a phone that takes one of the other codecs.
+        val clocks = codecs.map { it.second.clockRate }.distinct().ifEmpty { listOf(8000) }
+        val events = when {
+            telephoneEventPt == null -> emptyList()
+            codecs.any { it.second == AudioCodec.OPUS } -> clocks.mapIndexed { i, rate -> telephoneEventPt + i to rate }
+            else -> listOf(telephoneEventPt to clocks[0])
+        }
+        val pts = codecs.map { it.first } + events.map { it.first }
         val sb = StringBuilder()
         sb.append("v=0\r\n")
         sb.append("o=- $sessionId $version IN IP4 $localIp\r\n")
@@ -65,11 +73,13 @@ object Sdp {
         sb.append("c=IN IP4 $localIp\r\n")
         sb.append("t=0 0\r\n")
         sb.append("m=audio $rtpPort ${if (crypto != null && savp) "RTP/SAVP" else "RTP/AVP"} ${pts.joinToString(" ")}\r\n")
-        for ((pt, codec) in codecs) sb.append("a=rtpmap:$pt ${codec.encodingName}/${codec.clockRate}\r\n")
-        if (telephoneEventPt != null) {
-            // Events use the clock of the first (preferred) codec.
-            sb.append("a=rtpmap:$telephoneEventPt telephone-event/${codecs.firstOrNull()?.second?.clockRate ?: 8000}\r\n")
-            sb.append("a=fmtp:$telephoneEventPt 0-16\r\n")
+        for ((pt, codec) in codecs) {
+            sb.append("a=rtpmap:$pt ${codec.encodingName}/${codec.clockRate}${if (codec.channels > 1) "/${codec.channels}" else ""}\r\n")
+            if (codec == AudioCodec.OPUS) sb.append("a=fmtp:$pt maxplaybackrate=16000;sprop-maxcapturerate=16000;cbr=1\r\n")
+        }
+        for ((pt, rate) in events) {
+            sb.append("a=rtpmap:$pt telephone-event/$rate\r\n")
+            sb.append("a=fmtp:$pt 0-16\r\n")
         }
         if (crypto != null) sb.append("a=crypto:${crypto.tag} ${SrtpContext.SUITE} inline:${crypto.inlineKey}\r\n")
         sb.append("a=ptime:20\r\n")

@@ -15,6 +15,7 @@ import io.github.sparkcyf.voicesipagent.sip.SipConfig
 import io.github.sparkcyf.voicesipagent.sip.SipLog
 import io.github.sparkcyf.voicesipagent.sip.SipUserAgent
 import io.github.sparkcyf.voicesipagent.sip.SrtpMode
+import io.github.sparkcyf.voicesipagent.opus.AndroidOpus
 import io.github.sparkcyf.voicesipagent.sip.media.AudioCodec
 import io.github.sparkcyf.voicesipagent.sip.TlsPinning
 import io.github.sparkcyf.voicesipagent.sip.TlsSettings
@@ -397,8 +398,9 @@ class LinkCore(val context: Context) {
             tls = TlsSettings(TlsPinning.clientContext(pg.fingerprint), 0),
             srtp = SrtpMode.REQUIRED,
             // HD voice first (16 kHz linear PCM); G.711 if the gateway has it turned off.
-            // Over Bluetooth the same HD sound in half the data, or it stutters.
+            // Over Bluetooth that stutters: Opus, or if either phone can't, the same HD sound in half the data.
             codecs = listOf(if (mux != null) AudioCodec.PCMU_16K else AudioCodec.L16_16K, AudioCodec.PCMU),
+            opus = if (mux != null) AndroidOpus.prepare() else null,
             rtpPortRange = if (mux != null) LinkMux.CLIENT_RTP else 10000..20000,
             onMedia = mux?.let { it::media },
         ),

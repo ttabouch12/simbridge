@@ -107,6 +107,7 @@ dependencies {
     implementation(project(":voice-api"))
     implementation(project(":sip"))
     implementation(project(":gateway"))
+    implementation(project(":opus"))
     implementation(project(":telephony"))
     implementation(project(":privileged"))
     // Declared by this module's manifest; keep it on the app compile classpath for lint.

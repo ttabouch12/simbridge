@@ -3,13 +3,16 @@ package io.github.sparkcyf.voicesipagent.sip.media
 import io.github.sparkcyf.voicesipagent.voice.FrameClockListener
 import io.github.sparkcyf.voicesipagent.voice.MediaPort
 import io.github.sparkcyf.voicesipagent.voice.PcmFormat
+import java.io.Closeable
 import java.net.DatagramPacket
 import java.net.DatagramSocket
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.SocketException
 import java.security.SecureRandom
+import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.ConcurrentLinkedQueue
+import java.util.concurrent.TimeUnit
 
 data class RtpParams(
     val remote: InetSocketAddress,
@@ -23,12 +26,13 @@ data class RtpParams(
 )
 
 /**
- * One RTP audio stream (G.711 + RFC 4733). Clockless: [writeFrame] calls pace the outgoing
- * stream, and [readFrame] drains the jitter buffer, so whoever drives the bridge owns the clock.
+ * One RTP audio stream (G.711, linear PCM or Opus, + RFC 4733). Clockless: [writeFrame] calls pace the
+ * outgoing stream, and [readFrame] drains the jitter buffer, so whoever drives the bridge owns the clock.
  */
 class RtpSession(
     val socket: DatagramSocket,
     params: RtpParams,
+    opus: OpusFactory? = null,
     private val onDtmf: (Char, Int) -> Unit,
 ) : MediaPort {
     @Volatile private var params = params
@@ -36,12 +40,13 @@ class RtpSession(
     private var seq = SecureRandom().nextInt(0xffff)
     private var ts = SecureRandom().nextInt().toLong() and 0xffffffffL
     private val frameSamples = params.codec.frameSamples
-    private val samplesPerMs = params.codec.clockRate / 1000
-    override val format: PcmFormat = PcmFormat(params.codec.clockRate)
+    private val frameTicks = params.codec.frameTicks
+    private val ticksPerMs = params.codec.clockRate / 1000
+    override val format: PcmFormat = PcmFormat(params.codec.pcmRate)
     // A call to this phone itself runs over the Bluetooth link (LinkMux), which delivers audio in bursts:
     // 140 ms of buffer instead of 60.
-    private val jitter = if (params.remote.address?.isLoopbackAddress == true) JitterBuffer(7, 16, frameSamples)
-        else JitterBuffer(frameSamples = frameSamples)
+    private val jitter = if (params.remote.address?.isLoopbackAddress == true) JitterBuffer(7, 16, frameSamples, frameTicks / frameSamples)
+        else JitterBuffer(frameSamples = frameSamples, ticksPerSample = frameTicks / frameSamples)
     private val sendBuf = ByteArray(12 + 2048 + SrtpContext.TAG_LEN)
     private val dtmfQueue = ConcurrentLinkedQueue<Pair<Char, Int>>()
     private var dtmfTx: DtmfTx? = null
@@ -51,7 +56,11 @@ class RtpSession(
     @Volatile private var closed = false
     private var remoteSsrc: Int? = null
     private val rxDtmf = DtmfRx(params.codec.clockRate / 1000)
-    private val rxThread = Thread(::receiveLoop, "rtp-rx-${socket.localPort}").apply { isDaemon = true }
+    private val opusTx = opus?.takeIf { params.codec == AudioCodec.OPUS }?.let { OpusTx(it) }
+    private val opusRx = opus?.takeIf { params.codec == AudioCodec.OPUS }?.let { Renewing(it::decoder) }
+    private val rxThread = Thread({
+        try { opusRx?.prepare(); receiveLoop() } finally { opusRx?.close() }
+    }, "rtp-rx-${socket.localPort}").apply { isDaemon = true; if (opusRx != null) priority = Thread.MAX_PRIORITY }
 
     @Volatile var packetsSent = 0L
         private set
@@ -63,6 +72,14 @@ class RtpSession(
     @Volatile var authFailures = 0L
         private set
 
+    /** Opus: frames of ours that waited too long for the encoder. */
+    val opusLate: Long get() = opusTx?.late ?: 0
+    /** Opus: packets refused before they reached the decoder. */
+    @Volatile var opusBad = 0L
+        private set
+    /** Opus: how often the phone's encoder or decoder broke. */
+    val opusFailures: Long get() = (opusTx?.failures ?: 0) + (opusRx?.failures ?: 0)
+
     val localPort: Int get() = socket.localPort
     val jitterUnderruns: Long get() = jitter.underruns
     /** Late or surplus audio dropped to keep the delay down. */
@@ -71,6 +88,7 @@ class RtpSession(
     fun start() {
         lastReceiveAtMs = System.currentTimeMillis()
         rxThread.start()
+        opusTx?.start()
     }
 
     fun update(newParams: RtpParams) {
@@ -95,12 +113,12 @@ class RtpSession(
         if (closed) return
         val p = params
         if (dtmfTx == null && dtmfGapFrames == 0 && p.telephoneEventPt != null) {
-            dtmfQueue.poll()?.let { (d, ms) -> dtmfTx = DtmfTx(DtmfRx.eventCode(d)!!, ts, ms * samplesPerMs) }
+            dtmfQueue.poll()?.let { (d, ms) -> dtmfTx = DtmfTx(DtmfRx.eventCode(d)!!, ts, ms * ticksPerMs) }
         }
         val tx = dtmfTx
         if (tx != null && p.telephoneEventPt != null) {
-            tx.elapsed += frameSamples
-            val ending = tx.elapsed >= tx.totalSamples
+            tx.elapsed += frameTicks
+            val ending = tx.elapsed >= tx.totalTicks
             val reps = if (ending) 3 else 1
             repeat(reps) {
                 writeHeader(p.telephoneEventPt, marker = tx.first, timestamp = tx.startTs)
@@ -115,12 +133,34 @@ class RtpSession(
             if (ending) { dtmfTx = null; dtmfGapFrames = 3 }
         } else {
             if (dtmfGapFrames > 0) dtmfGapFrames--
-            writeHeader(p.payloadType, marker = firstPacket, timestamp = ts)
-            firstPacket = false
-            p.codec.encode(frame, sendBuf, 12)
-            send(12 + frame.size * p.codec.bytesPerSample, p)
+            if (opusTx != null) opusTx.offer(ts, frame) else sendPcm(frame, p)
         }
-        ts = (ts + frameSamples) and 0xffffffffL
+        ts = (ts + frameTicks) and 0xffffffffL
+    }
+
+    private fun sendPcm(frame: ShortArray, p: RtpParams) {
+        if (p.codec == AudioCodec.OPUS) return
+        writeHeader(p.payloadType, marker = firstPacket, timestamp = ts)
+        firstPacket = false
+        p.codec.encode(frame, sendBuf, 12)
+        send(12 + frame.size * p.codec.bytesPerSample, p)
+    }
+
+    /** From the encoder's thread. */
+    @Synchronized
+    private fun sendOpus(timestamp: Long, data: ByteArray, len: Int) {
+        if (closed || len !in 1..OpusPacket.MAX_BYTES) return
+        val p = params
+        writeHeader(p.payloadType, marker = firstPacket, timestamp = timestamp)
+        firstPacket = false
+        System.arraycopy(data, 0, sendBuf, 12, len)
+        send(12 + len, p)
+    }
+
+    /** A lost, late or refused packet leaves a gap, which the jitter buffer plays as silence. */
+    private fun receiveOpus(timestamp: Long, buf: ByteArray, off: Int, len: Int) {
+        if (!OpusPacket.valid(buf, off, len)) { opusBad++; return }
+        opusRx?.use { it.decode(buf, off, len, timestamp) { ts, pcm -> jitter.put(ts, pcm) } }
     }
 
     private fun writeHeader(pt: Int, marker: Boolean, timestamp: Long) {
@@ -190,6 +230,7 @@ class RtpSession(
             lastReceiveAtMs = System.currentTimeMillis()
             when {
                 pt == p.telephoneEventPt && end - off >= 4 -> rxDtmf.onPacket(timestamp, buf, off).forEach { (d, ms) -> onDtmf(d, ms) }
+                (pt == p.payloadType || pt == p.codec.payloadType) && p.codec == AudioCodec.OPUS -> receiveOpus(timestamp, buf, off, end - off)
                 pt == p.payloadType || pt == p.codec.payloadType -> jitter.put(timestamp, p.codec.decode(buf, off, end - off))
                 else -> AudioCodec.entries.firstOrNull { !it.isDynamic && it.payloadType == pt && it.clockRate == p.codec.clockRate }
                     ?.let { jitter.put(timestamp, it.decode(buf, off, end - off)) }
@@ -204,13 +245,79 @@ class RtpSession(
         socket.close()
     }
 
-    private class DtmfTx(val event: Int, val startTs: Long, val totalSamples: Int) {
+    /**
+     * Encodes on its own thread: the phone's codec may take its time, and the audio clock (which calls
+     * [offer]) can't wait for it. When it falls behind, the oldest sound goes. 120 ms may wait: enough for
+     * an audio clock that catches up after a hiccup, and still within the other phone's jitter buffer.
+     */
+    private inner class OpusTx(factory: OpusFactory) {
+        private val waiting = ArrayBlockingQueue<Pair<Long, ShortArray>>(6)
+        private val encoder = Renewing(factory::encoder)
+        @Volatile var late = 0L
+            private set
+        val failures: Long get() = encoder.failures
+
+        fun start() = Thread(::run, "rtp-opus-${socket.localPort}").apply { isDaemon = true; priority = Thread.MAX_PRIORITY }.start()
+
+        fun offer(timestamp: Long, frame: ShortArray) {
+            if (frame.size != frameSamples) return
+            val f = timestamp to frame.copyOf()
+            while (!waiting.offer(f)) if (waiting.poll() != null) late++
+        }
+
+        private fun run() {
+            try {
+                encoder.prepare()
+                // Making it took a few frames' time. Sent now, all at once, they would stay in the other
+                // phone's jitter buffer as extra delay for the whole call.
+                waiting.clear()
+                while (!closed) {
+                    val (timestamp, pcm) = waiting.poll(200, TimeUnit.MILLISECONDS) ?: continue
+                    // Silence rather than nothing: the other phone hangs up when no audio comes at all.
+                    if (!encoder.use { it.encode(pcm, timestamp, ::sendOpus) }) sendOpus(timestamp, OpusPacket.SILENCE, OpusPacket.SILENCE.size)
+                }
+            } finally { encoder.close() }
+        }
+    }
+
+    /** One codec for one thread. When it breaks it is closed and made again, at most once a second. */
+    private class Renewing<T : Closeable>(private val make: () -> T) {
+        private var codec: T? = null
+        private var madeAt = 0L
+        @Volatile var failures = 0L
+            private set
+
+        /** Makes it ahead of the first frame, as that takes a while. */
+        fun prepare() { use {} }
+
+        /** False if there is no working codec for this frame. */
+        fun use(block: (T) -> Unit): Boolean {
+            val now = System.nanoTime()
+            if (codec == null && madeAt != 0L && now - madeAt < 1_000_000_000L) return false
+            try {
+                block(codec ?: run { madeAt = now; make().also { codec = it } })
+                return true
+            } catch (e: Exception) {
+                failures++
+                close()
+                return false
+            }
+        }
+
+        fun close() {
+            val c = codec ?: return
+            codec = null
+            try { c.close() } catch (_: Exception) { /* already broken */ }
+        }
+    }
+
+    private class DtmfTx(val event: Int, val startTs: Long, val totalTicks: Int) {
         var elapsed = 0
         var first = true
     }
 
     /** RFC 4733 receiver: reports each event once, at its end packet. */
-    private class DtmfRx(private val samplesPerMs: Int) {
+    private class DtmfRx(private val ticksPerMs: Int) {
         private var currentTs = -1L
         private var reportedTs = -1L
         private var currentEvent = -1
@@ -223,14 +330,14 @@ class RtpSession(
             val out = ArrayList<Pair<Char, Int>>(2)
             if (ts != currentTs) {
                 // A new event began before we saw the previous one's end packets: report it now.
-                if (currentTs >= 0 && reportedTs != currentTs) digit(currentEvent)?.let { out += it to maxOf(currentDuration / samplesPerMs, 40) }
+                if (currentTs >= 0 && reportedTs != currentTs) digit(currentEvent)?.let { out += it to maxOf(currentDuration / ticksPerMs, 40) }
                 currentTs = ts
                 currentEvent = event
             }
             currentDuration = duration
             if (endBit && reportedTs != ts) {
                 reportedTs = ts
-                digit(event)?.let { out += it to maxOf(duration / samplesPerMs, 40) }
+                digit(event)?.let { out += it to maxOf(duration / ticksPerMs, 40) }
             }
             return out
         }

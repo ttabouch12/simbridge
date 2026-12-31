@@ -97,6 +97,7 @@ android {
 dependencies {
     implementation(project(":voice-api"))
     implementation(project(":sip"))
+    implementation(project(":opus"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))

@@ -12,8 +12,11 @@ class JitterBuffer(
     private val targetFrames: Int = 3,
     private val maxFrames: Int = 8,
     private val frameSamples: Int = VoiceFormat.FRAME_SAMPLES,
+    /** RTP clock ticks per PCM sample: 3 for Opus, whose timestamps run at 48 kHz. */
+    private val ticksPerSample: Int = 1,
 ) {
     private val frame = frameSamples.toLong()
+    /** By position in samples; [highestTs] alone counts in RTP ticks, which is where the 32 bits wrap. */
     private val packets = TreeMap<Long, ShortArray>()
     private var highestTs = -1L
     private var playTs = -1L
@@ -38,10 +41,11 @@ class JitterBuffer(
     /** [ts32] is the raw 32-bit RTP timestamp (as unsigned). */
     @Synchronized
     fun put(ts32: Long, samples: ShortArray) {
-        val ts = extend(ts32)
+        val ticks = extend(ts32)
+        val ts = Math.floorDiv(ticks, ticksPerSample.toLong())
         if (playing && ts + samples.size <= playTs) { dropped++; return }
         packets[ts] = samples
-        if (ts > highestTs) highestTs = ts
+        if (ticks > highestTs) highestTs = ticks
     }
 
     /** Fills [out] with the next frame; returns false (and silence) when nothing was playable. */

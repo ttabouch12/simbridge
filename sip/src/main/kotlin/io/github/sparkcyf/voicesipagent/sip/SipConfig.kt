@@ -1,6 +1,7 @@
 package io.github.sparkcyf.voicesipagent.sip
 
 import io.github.sparkcyf.voicesipagent.sip.media.AudioCodec
+import io.github.sparkcyf.voicesipagent.sip.media.OpusFactory
 import java.net.InetAddress
 import javax.net.ssl.SSLContext
 
@@ -25,6 +26,11 @@ data class SipConfig(
     val registerExpiresSec: Int = 300,
     val userAgent: String = "voice-sip-agent/0.1",
     val codecs: List<AudioCodec> = listOf(AudioCodec.PCMU, AudioCodec.PCMA),
+    /**
+     * Opus, preferred to all of [codecs] on calls over the Bluetooth link ([LinkMux]), where data is scarce.
+     * Not used on any other link. Null or not ready = not offered and not accepted.
+     */
+    val opus: OpusFactory? = null,
     val rtpPortRange: IntRange = 10000..20000,
     /** Told the local and remote port when a call's audio starts (for [LinkMux]). */
     val onMedia: ((Int, Int) -> Unit)? = null,
