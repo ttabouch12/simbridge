@@ -98,6 +98,8 @@ private val CREDITS = if (BuildConfig.PLAY) listOf(
     "OpenStreetMap map data" to "ODbL",
 )
 
+private const val EMAIL = "simbridge.dev@gmail.com"
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AboutScreen(onBack: () -> Unit) {
@@ -169,6 +171,9 @@ internal fun AboutScreen(onBack: () -> Unit) {
                         }
                         Text(stringResource(R.string.about_source_text), style = MaterialTheme.typography.bodyMedium)
                         OutlinedButton({ open(if (BuildConfig.PLAY) "$REPO_URL/blob/v${BuildConfig.VERSION_NAME}/docs/play-edition.md" else REPO_URL) }, Modifier.fillMaxWidth()) { Text("GitHub") }
+                        OutlinedButton({ open("mailto:$EMAIL?subject=" + Uri.encode("SimBridge ${BuildConfig.VERSION_NAME}")) }, Modifier.fillMaxWidth()) {
+                            Text(stringResource(R.string.about_email))
+                        }
                     }
                 }
 

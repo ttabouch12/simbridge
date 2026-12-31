@@ -864,7 +864,6 @@
     <string name="links_offline">No conectado al teléfono SIM. Estos enlaces se activan cuando los teléfonos no pueden conectarse por Wi-Fi normal.</string>
     <string name="direct_sub">Enlace rápido directo al teléfono SIM cuando este teléfono está en otra red Wi-Fi. Este teléfono mantiene su propio Wi-Fi para internet.</string>
     <string name="direct_error">Teléfono SIM: %1$s</string>
-    <string name="bt_sub">Último recurso cuando no hay Wi-Fi en absoluto. Solo llamadas y mensajes: Bluetooth es lento (aprox. 1–2 Mbit/s).</string>
     <string name="smart_net">Ahorro de batería 4G/5G</string>
     <string name="smart_net_sub">4G en reposo, 5G solo mientras dispositivos de hotspot o descargas usen datos. El 5G cuesta un 6–11 % más de batería.</string>
     <string name="chk_restart">Reinicia solo</string>
@@ -881,13 +880,9 @@
     <string name="wa_title">WhatsApp con el número de SIM</string>
     <string name="wa_text">Mantenga WhatsApp registrado en el teléfono SIM. En este teléfono instale WhatsApp, elija Enlace como dispositivo companion y escanee el código que aparece en el teléfono SIM bajo Configuración, Dispositivos vinculados. Las conversaciones funcionan aquí también; abra WhatsApp en el teléfono SIM ahora y luego para que el enlace permanezca activo.</string>
     <string name="bt_sim_phone">el teléfono SIM</string>
-    <string name="bt_step_share">El teléfono SIM comparte su conexión por Bluetooth</string>
     <string name="bt_step_pair">Emparejado con %1$s</string>
     <string name="bt_pair_now">Emparejar</string>
     <string name="bt_pair_toast">Toca Emparejar en ambos teléfonos cuando te lo pidan</string>
-    <string name="bt_step_internet">Acceso a Internet a través de %1$s</string>
-    <string name="bt_open_settings">Configuración</string>
-    <string name="bt_internet_toast">Toca el engranaje junto a %1$s y activa el acceso a Internet</string>
     <string name="bt_ready">Listo: si se va el Wi-Fi, las llamadas y los mensajes continúan por Bluetooth.</string>
     <string name="pair_replace_warning">Esto reemplaza el teléfono SIM que usa ahora. Sus llamadas y mensajes irían por el nuevo. Si un enlace o mensaje le pide tocar esto, cancele.</string>
     <string name="pair_replace">Reemplazar</string>
@@ -1017,4 +1012,10 @@
     <string name="vpn_only_n">SimBridge nunca se conecta directamente por Wi-Fi, hotspot ni Bluetooth, tampoco en casa. Si la VPN está desactivada, no hay llamadas ni mensajes.</string>
     <string name="link_no_vpn">Activa tu VPN: SimBridge está configurado para conectarse solo a través de ella</string>
     <string name="wipe_all_texts">Si SimBridge es la app de SMS en un teléfono, se borran todos los mensajes de ese teléfono, no solo los que están en SimBridge.</string>
+    <string name="bt_step_share">El teléfono con SIM ofrece el enlace Bluetooth</string>
+    <string name="bt_sub">Toma el control solo cuando no hay Wi-Fi y el teléfono con SIM está a pocos metros. Solo para llamadas y textos: Bluetooth es lento.</string>
+    <string name="bt_step_on">Bluetooth activado</string>
+    <string name="bt_turn_on">Activar</string>
+    <string name="link_bt_off">Conéctate a Wi-Fi o activa Bluetooth para llegar al teléfono con SIM por esa vía</string>
+    <string name="about_email">Enviar un correo al desarrollador</string>
 </resources>

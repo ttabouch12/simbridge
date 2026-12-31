@@ -57,7 +57,7 @@ fun SpeedTest(core: LinkCore, online: Boolean) {
                         var offer: Pair<Int, String>? = null
                         repeat(50) { if (offer == null) { delay(100); offer = core.control.speed.value } }
                         val (port, token) = offer ?: error("no answer from the SIM phone")
-                        withContext(Dispatchers.IO) { linkTest(core.prefs.lastHost.orEmpty(), port, token) }
+                        withContext(Dispatchers.IO) { linkTest(core.linkHost.orEmpty(), port, token) }
                     }.getOrElse { Speed(error = it.message) }
                     running = null
                 }
@@ -111,9 +111,9 @@ private fun linkTest(host: String, port: Int, token: String): Speed {
         s.soTimeout = 1500
         try { while (true) { val n = inp.read(buf); if (n < 0) break; got += n } } catch (_: java.net.SocketTimeoutException) {}
         val down = mbps(got, System.nanoTime() - t0 - 1_500_000_000L)
-        // Upload: a fixed 20 MB burst.
-        s.soTimeout = 30_000
-        val size = 20L shl 20
+        // Upload: a fixed burst, small enough for Bluetooth.
+        s.soTimeout = 60_000
+        val size = if (io.github.sparkcyf.voicesipagent.sip.LinkMux.isMuxHost(host)) 512L shl 10 else 20L shl 20
         out.write('u'.code); out.writeLong(size)
         val t1 = System.nanoTime()
         var left = size

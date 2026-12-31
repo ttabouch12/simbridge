@@ -330,6 +330,18 @@ class Prefs(context: Context) {
         get() = !privateMode && p.getBoolean("update_check", BuildConfig.UPDATE_CHECK_DEFAULT)
         set(v) = p.edit().putBoolean("update_check", v).apply()
 
+    /** The Bluetooth link: turned on, and the SIM phone's Bluetooth address, both as the SIM phone last said. */
+    var btLink: Boolean
+        get() = p.getBoolean("bt_link", false)
+        set(v) { if (v != btLink) p.edit().putBoolean("bt_link", v).apply() }
+    /** The SIM phone's address on its own Wi-Fi, as it last said: the way back from Bluetooth or Wi-Fi Direct. */
+    var lanHost: String
+        get() = p.getString("lan_host", "") ?: ""
+        set(v) { if (v != lanHost) p.edit().putString("lan_host", v).apply() }
+    var btAddr: String
+        get() = p.getString("bt_addr", "") ?: ""
+        set(v) { if (v != btAddr) p.edit().putString("bt_addr", v).apply() }
+
     /** Connect to the SIM phone only through the VPN ([remoteHost]), never directly over a Wi-Fi network. */
     var vpnOnly: Boolean
         get() = p.getBoolean("vpn_only", false)

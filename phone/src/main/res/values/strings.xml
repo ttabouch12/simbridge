@@ -753,6 +753,7 @@
     <string name="about_support_text">SimBridge is free and open source, with no ads and no tracking. If it saves you a second phone plan and you\'d like to say thanks, you can buy me a coffee. Totally optional.</string>
     <string name="about_kofi">Donate on Ko-fi</string>
     <string name="about_source_title">Source code</string>
+    <string name="about_email">Email the developer</string>
     <string name="about_source_text">Report bugs, suggest features or read the code on GitHub.</string>
     <string name="about_credits_title">Credits</string>
     <string name="about_credits_text">SimBridge is built on these open-source projects, models, lists and services. Thank you to everyone behind them.</string>
@@ -888,13 +889,10 @@
     <string name="wa_title">WhatsApp with the SIM number</string>
     <string name="wa_text">Keep WhatsApp registered on the SIM phone. On this phone install WhatsApp, choose Link as companion device and scan the code shown on the SIM phone under Settings, Linked devices. Chats then work here too; open WhatsApp on the SIM phone now and then so the link stays active.</string>
     <string name="bt_sim_phone">the SIM phone</string>
-    <string name="bt_step_share">The SIM phone shares its connection over Bluetooth</string>
+    <string name="bt_step_share">The SIM phone offers the Bluetooth link</string>
     <string name="bt_step_pair">Paired with %1$s</string>
     <string name="bt_pair_now">Pair</string>
     <string name="bt_pair_toast">Tap Pair on both phones when they ask</string>
-    <string name="bt_step_internet">Internet access through %1$s</string>
-    <string name="bt_open_settings">Settings</string>
-    <string name="bt_internet_toast">Tap the gear next to %1$s and turn on Internet access</string>
     <string name="bt_ready">Ready: if Wi-Fi is gone, calls and texts carry on over Bluetooth.</string>
     <string name="links_title">Backup links</string>
     <string name="links_now">Now connected over %1$s. These links take over when the phones can\'t meet on normal Wi-Fi.</string>
@@ -902,7 +900,7 @@
     <string name="direct_title" translatable="false">Wi-Fi Direct</string>
     <string name="direct_sub">Fast link straight to the SIM phone when this phone is on another Wi-Fi network. This phone keeps its own Wi-Fi for internet.</string>
     <string name="direct_error">SIM phone: %1$s</string>
-    <string name="bt_sub">Last resort when there is no Wi-Fi at all. Calls and texts only: Bluetooth is slow (about 1–2 Mbit/s).</string>
+    <string name="bt_sub">Takes over by itself when there is no Wi-Fi and the SIM phone is within a few metres. Only for calls and texts: Bluetooth is slow.</string>
     <string name="pair_replace_warning">This replaces the SIM phone you use now. Your calls and texts would go through the new one. If a link or a message asked you to tap this, cancel.</string>
     <string name="pair_replace">Replace</string>
     <string name="link_repair">Update: scan your SIM phone\'s code once to turn on encryption</string>
@@ -1030,4 +1028,7 @@
     <string name="vpn_only_n">SimBridge never connects directly over Wi-Fi, the hotspot or Bluetooth, also at home. If the VPN is off, there are no calls or texts.</string>
     <string name="link_no_vpn">Turn on your VPN: SimBridge is set to connect only through it</string>
     <string name="wipe_all_texts">If SimBridge is the SMS app on a phone, all texts on that phone are erased, not only the ones in SimBridge.</string>
+    <string name="bt_step_on">Bluetooth is on</string>
+    <string name="bt_turn_on">Turn on</string>
+    <string name="link_bt_off">Connect to Wi-Fi, or turn on Bluetooth to reach the SIM phone that way</string>
 </resources>

@@ -545,6 +545,26 @@ The full upstream commit history is kept in this repository. The upstream README
 [2.13.1 source](https://github.com/ttabouch12/simbridge/tree/v2.13.1/docs). See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
 for licenses.
 
+## When there is no shared Wi-Fi
+
+The two phones find each other by themselves. Nothing to switch by hand after the first setup:
+
+| Situation | What SimBridge uses | Good for |
+|---|---|---|
+| Both on the same Wi-Fi | That Wi-Fi | Everything |
+| Your main phone is on another Wi-Fi, the SIM phone is near | **Wi-Fi Direct** | Everything; your main phone keeps its own internet |
+| No Wi-Fi at all, the SIM phone is near | **Bluetooth** within seconds, then the SIM phone's **hotspot** if *Hotspot only when needed* is on | Bluetooth: calls and texts. Hotspot: also internet |
+| You are somewhere else | Your **VPN** ([guide](docs/remote-access.md)) | Everything |
+
+For Bluetooth, pair the two phones once in Android's settings, keep Bluetooth on, and turn on *Bluetooth
+backup* in the main app under *Backup links*. The Google Play edition has no Bluetooth or Wi-Fi Direct link.
+
+## Contact
+
+Questions, ideas or feedback: **[simbridge.dev@gmail.com](mailto:simbridge.dev@gmail.com)**. For bugs, an
+[issue](https://github.com/ttabouch12/simbridge/issues) is better, so others can find the answer too.
+Security problems: see [SECURITY.md](SECURITY.md).
+
 ## AI use
 
 Built with AI tools, reviewed and maintained by me.

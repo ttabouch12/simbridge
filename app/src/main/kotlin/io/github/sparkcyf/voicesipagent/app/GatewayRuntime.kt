@@ -269,7 +269,7 @@ class GatewayRuntime private constructor(context: Context) {
                     if (pendingDialerChange?.acquire == true) attemptDialerChange()
                     runSetup()
                     // Usage access (data used) and location (find my phone).
-                    worker.execute { runCatching { svc.remoteAction("grant-extras", "") } }
+                    worker.execute { runCatching { svc.remoteAction("grant-extras", ""); control.btLink() } }
                 } else {
                     updatePrivileged(null, detail)
                 }
@@ -652,7 +652,7 @@ class GatewayRuntime private constructor(context: Context) {
                     srtp = if (s.serverMode && !pairing.legacyUdp) SrtpMode.REQUIRED else SrtpMode.OPTIONAL,
                     authEveryRequest = true,
                     appAccounts = { sipApps.all() },
-                    codecs = if (s.serverMode && pairing.hdVoice) listOf(AudioCodec.L16_16K, AudioCodec.PCMU, AudioCodec.PCMA)
+                    codecs = if (s.serverMode && pairing.hdVoice) listOf(AudioCodec.L16_16K, AudioCodec.PCMU_16K, AudioCodec.PCMU, AudioCodec.PCMA)
                         else listOf(AudioCodec.PCMU, AudioCodec.PCMA),
                 ),
                 sipLog,

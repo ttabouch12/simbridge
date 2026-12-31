@@ -507,6 +507,7 @@ internal class SipCall(
             return
         }
         val sock = rtpSocket ?: return
+        config.onMedia?.invoke(sock.localPort, p.remote.port)
         rtp = RtpSession(sock, p) { d, ms -> publishDtmf(d, ms) }.also { it.start() }
     }
 
@@ -518,7 +519,7 @@ internal class SipCall(
     private fun localSdp(
         codecs: List<Pair<Int, io.github.sparkcyf.voicesipagent.sip.media.AudioCodec>>, tePt: Int?, direction: String,
         crypto: SdpCrypto? = null, savp: Boolean = true,
-    ): String = Sdp.build(sdpSessionId, sdpVersion++, ua.localIp, rtpSocket?.localPort ?: 0, codecs, tePt, direction, crypto, savp)
+    ): String = Sdp.build(sdpSessionId, sdpVersion++, ua.localIpFor(peer), rtpSocket?.localPort ?: 0, codecs, tePt, direction, crypto, savp)
 
     private fun parseDtmfInfo(req: SipRequest): Pair<Char, Int>? {
         val type = req.contentType ?: return null

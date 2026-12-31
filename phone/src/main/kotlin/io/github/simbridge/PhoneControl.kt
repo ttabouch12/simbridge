@@ -172,9 +172,11 @@ class PhoneControl(private val core: LinkCore) {
         when (o.optString("op")) {
             "status" -> _status.value = GatewayStatus.parse(o).also {
                 settle(it)
+                core.prefs.lanHost = o.optJSONObject("wifi")?.optString("ip").orEmpty()
                 if (!contactsAsked) { contactsAsked = true; send(JSONObject().put("op", "contacts-get")) }
                 Telecom.syncSims(ctx, it.sims)
                 if (!BuildConfig.PLAY) sendBeta(it.beta)
+                if (!BuildConfig.PLAY) { core.prefs.btLink = it.btBackup; it.risks?.btAddr?.takeIf { a -> a.isNotEmpty() }?.let { a -> core.prefs.btAddr = a } }
                 sendPrivacy()
                 if (!BuildConfig.PLAY) followUpdate(it.version)
                 Log.i("SIM phone: battery ${it.battery}% data=${it.dataOn} hotspot=${it.hotspot} saver=${it.powerSaver} " +
@@ -254,7 +256,12 @@ class PhoneControl(private val core: LinkCore) {
         return true
     }
 
-    fun refresh() = send(JSONObject().put("op", "status"))
+    fun refresh() = send(JSONObject().put("op", "status").apply {
+        // Our Wi-Fi's channel: the SIM phone opens its Wi-Fi Direct group on the same one.
+        if (core.onSimPhonesHotspot) return@apply
+        @Suppress("DEPRECATION") val i = ctx.applicationContext.getSystemService(android.net.wifi.WifiManager::class.java).connectionInfo
+        if (i != null && i.frequency > 0 && i.rssi > -127) put("mhz", i.frequency)
+    })
 
     /** The SIM phone's contacts are fetched once per app start, in parts. */
     @Volatile private var contactsAsked = false

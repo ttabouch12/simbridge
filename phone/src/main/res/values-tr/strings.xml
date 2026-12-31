@@ -863,7 +863,6 @@
     <string name="links_offline">SIM telefonuna bağlı değil. Bu bağlantılar, telefonlar normal Wi-Fi\'da buluşamadığında devreye girer.</string>
     <string name="direct_sub">Bu telefon başka bir Wi-Fi ağındayken SIM telefona doğrudan hızlı bağlantı. Bu telefon internet için kendi Wi-Fi\'sını kullanmaya devam eder.</string>
     <string name="direct_error">SIM telefon: %1$s</string>
-    <string name="bt_sub">Hiç Wi-Fi yoksa son çare. Sadece arama ve mesaj: Bluetooth yavaştır (yaklaşık 1–2 Mbit/s).</string>
     <string name="smart_net">Bateri tasarrufu 4G/5G</string>
     <string name="smart_net_sub">4G uyku modunda, 5G sadece hotspot cihazları veya dosya indirmeleri veri kullandığında. 5G, yaklaşık %6-11 daha fazla batarya tüketir.</string>
     <string name="chk_restart">Kendiliğinden yeniden başlat</string>
@@ -880,13 +879,9 @@
     <string name="wa_title">SIM numarasıyla WhatsApp</string>
     <string name="wa_text">SIM telefonunda WhatsApp\'ı kayıtlı tutun. Bu telefonu WhatsApp kurun, Bağlantı olarak takip cihazı seçin ve Ayarlar, Bağlantılı cihazlar altında gösterilen kodu SIM telefonunda tarayın. Sohbetler burada da çalışır; SIM telefonunda WhatsApp\'i şimdi ve ardından açın ki bağlantı aktif kalı.</string>
     <string name="bt_sim_phone">SIM telefonu</string>
-    <string name="bt_step_share">SIM telefonu Bluetooth üzerinden bağlantısını paylaşıyor</string>
     <string name="bt_step_pair">%1$s ile eşleştirildi</string>
     <string name="bt_pair_now">Eşleştir</string>
     <string name="bt_pair_toast">Her iki telefonda da Pair\'a dokunun</string>
-    <string name="bt_step_internet">%1$s üzerinden internet erişimi</string>
-    <string name="bt_open_settings">Ayarlar</string>
-    <string name="bt_internet_toast">%1$s yanındaki dişli simgesine dokunun ve İnternet erişimi\'ni açın</string>
     <string name="bt_ready">Hazır: Wi-Fi giderse aramalar ve mesajlar Bluetooth üzerinden devam eder.</string>
     <string name="pair_replace_warning">Bu işlem, şu anda kullandığınız SIM telefonunuzu değiştirir. Aramalarınız ve mesajlarınız yeni telefon üzerinden yönlendirilir. Bir bağlantı veya mesaj size bunu tıklamanızı istediyse iptal edin.</string>
     <string name="pair_replace">Değiştir</string>
@@ -1017,4 +1012,10 @@
     <string name="vpn_only_n">SimBridge evde bile Wi-Fi, hotspot veya Bluetooth üzerinden doğrudan bağlanmaz. VPN kapalıysa arama ve mesaj yok.</string>
     <string name="link_no_vpn">VPN\'inizi açın: SimBridge yalnızca VPN üzerinden bağlanacak şekilde ayarlandı</string>
     <string name="wipe_all_texts">SimBridge bir telefondaki varsayılan SMS uygulamasıysa, o telefondaki tüm mesajlar silinir; yalnızca SimBridge\'tekiler değil.</string>
+    <string name="bt_step_share">SIM telefon Bluetooth bağlantısını sunuyor</string>
+    <string name="bt_sub">Wi-Fi yokken ve SIM telefon birkaç metre mesafedeyken kendiliğinden devreye girer. Yalnızca arama ve mesaj için: Bluetooth yavaştır.</string>
+    <string name="bt_step_on">Bluetooth açık</string>
+    <string name="bt_turn_on">Aç</string>
+    <string name="link_bt_off">Wi-Fi\'ya bağlanın ya da Bluetooth\'u açıp SIM telefona bu şekilde ulaşın</string>
+    <string name="about_email">Geliştiriciye e-posta gönder</string>
 </resources>

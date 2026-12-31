@@ -865,7 +865,6 @@
     <string name="links_offline">Не подключено к SIM-телефону. Эти каналы используются, когда телефоны не могут соединиться по обычному Wi-Fi.</string>
     <string name="direct_sub">Быстрое соединение напрямую с SIM-телефоном, когда этот телефон находится в другой сети Wi-Fi. Этот телефон сохраняет свой Wi-Fi для интернета.</string>
     <string name="direct_error">SIM-телефон: %1$s</string>
-    <string name="bt_sub">Последний вариант при полном отсутствии Wi-Fi. Только звонки и сообщения: Bluetooth медленный (около 1–2 Мбит/с).</string>
     <string name="smart_net">Экономия заряда батареи 4G/5G</string>
     <string name="smart_net_sub">4G в режиме простоя, 5G только при использовании точки доступа или загрузок. 5G расходует примерно на 6–11 % больше энергии.</string>
     <string name="chk_restart">Перезагрузка происходит сама</string>
@@ -882,13 +881,9 @@
     <string name="wa_title">WhatsApp с номером SIM</string>
     <string name="wa_text">Оставьте WhatsApp зарегистрированным на SIM-teleфоне. На этом телефоне установите WhatsApp, выберите «Сопровождающее устройство» и отсканируйте код, отображаемый на SIM-teleфоне в Настройках, Связанные устройства. Чаты будут работать и здесь; откройте WhatsApp на SIM-teleфоне из времени в время, чтобы ссылка оставалась активной.</string>
     <string name="bt_sim_phone">SIM-фон</string>
-    <string name="bt_step_share">SIM-фон делится соединением через Bluetooth</string>
     <string name="bt_step_pair">Привязано к %1$s</string>
     <string name="bt_pair_now">Привязать</string>
     <string name="bt_pair_toast">Нажмите Привязать на обоих телефонах, когда они запросят</string>
-    <string name="bt_step_internet">Интернет через %1$s</string>
-    <string name="bt_open_settings">Настройки</string>
-    <string name="bt_internet_toast">Нажмите на шестеренку рядом с %1$s и включите доступ к интернету</string>
     <string name="bt_ready">Готово: если Wi-Fi исчезнет, звонки и смс пойдут через Bluetooth.</string>
     <string name="pair_replace_warning">Это заменяет SIM-карту, которую вы используете сейчас. Входящие звонки и сообщения будут идти через новую. Если ссылка или сообщение попросило вас нажать это, отмените.</string>
     <string name="pair_replace">Заменить</string>
@@ -1017,4 +1012,10 @@
     <string name="vpn_only_n">SimBridge никогда не подключается напрямую через Wi-Fi, точку доступа или Bluetooth, даже дома. Если VPN выключен, звонков и сообщений нет.</string>
     <string name="link_no_vpn">Включите VPN: SimBridge настроен на подключение только через него</string>
     <string name="wipe_all_texts">Если SimBridge — это приложение SMS на телефоне, будут удалены все сообщения на этом телефоне, а не только те, что в SimBridge.</string>
+    <string name="bt_step_share">SIM-телефон предлагает подключение по Bluetooth</string>
+    <string name="bt_sub">Подхватывает сам, когда нет Wi-Fi и SIM-телефон в нескольких метрах. Только для звонков и сообщений: Bluetooth медленный.</string>
+    <string name="bt_step_on">Bluetooth включён</string>
+    <string name="bt_turn_on">Включить</string>
+    <string name="link_bt_off">Подключитесь к Wi-Fi или включите Bluetooth, чтобы достучаться до SIM-телефона через него</string>
+    <string name="about_email">Написать разработчику по эл. почте</string>
 </resources>

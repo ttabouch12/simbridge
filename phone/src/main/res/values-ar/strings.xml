@@ -865,7 +865,6 @@
     <string name="links_offline">غير متصل بهاتف SIM. تتولى هذه الروابط العمل عندما لا يمكن للهواتف الاتصال عبر Wi-Fi العادي.</string>
     <string name="direct_sub">رابط سريع مباشر لهاتف SIM عندما يكون هذا الهاتف على شبكة Wi-Fi أخرى. يحتفظ هذا الهاتف بشبكة Wi-Fi الخاصة به للإنترنت.</string>
     <string name="direct_error">هاتف SIM: %1$s</string>
-    <string name="bt_sub">الحل الأخير عند عدم وجود Wi-Fi إطلاقاً. المكالمات والرسائل فقط: البلوتوث بطيء (حوالي 1–2 ميجابت/ثانية).</string>
     <string name="smart_net">حفظ البطارية 4G/5G</string>
     <string name="smart_net_sub">4G أثناء الخمول، 5G فقط أثناء استخدام أجهزة الحصة أو التحميل. تستهلك 5G طاقة بنسبة 6–11 % أكثر.</string>
     <string name="chk_restart">إعادة التشغيل تلقائياً</string>
@@ -882,13 +881,9 @@
     <string name="wa_title">واتساب برقم الشريحة</string>
     <string name="wa_text">احتفظ بتسجيل دخول واتساب على هاتف الشريحة. قم بتثبيت واتساب على هذا الهاتف، اختر كجهاز رفيق ومسح الرمز المعروض على هاتف الشريحة تحت الإعدادات، الأجهزة المقترنة. ستعمل المحادثات هنا أيضاً؛ افتح واتساب على هاتف الشريحة من وقت لآخر للحفاظ على الاتصال نشطاً.</string>
     <string name="bt_sim_phone">الهاتف الذكي</string>
-    <string name="bt_step_share">يشارك الهاتف الذكي اتصاله عبر البلوتوث</string>
     <string name="bt_step_pair">متصل بـ %1$s</string>
     <string name="bt_pair_now">ربط</string>
     <string name="bt_pair_toast">اضغط على ربط في كلا الهاتفين عند الطلب</string>
-    <string name="bt_step_internet">وصول إنترنت عبر %1$s</string>
-    <string name="bt_open_settings">إعدادات</string>
-    <string name="bt_internet_toast">اضغط على الترس بجانب %1$s وقم بتفعيل الوصول للإنترنت</string>
     <string name="bt_ready">جاهز: إذا انقطعت الواي فاي، ستستمر المكالمات والرسائل عبر البلوتوث.</string>
     <string name="pair_replace_warning">هذا يستبدل الهاتف الذي تستخدمه الآن. ستذهب مكالماتك ورسائلك عبر الجديد. إذا طلب منك ارتباط أو رسالة النقر، ألغ.</string>
     <string name="pair_replace">استبدال</string>
@@ -1017,4 +1012,10 @@
     <string name="vpn_only_n">لا يتصل SimBridge مباشرة عبر Wi-Fi أو نقطة الاتصال أو Bluetooth، حتى في المنزل. إذا كان VPN معطلاً، لا توجد مكالمات ولا رسائل.</string>
     <string name="link_no_vpn">شغّل VPN لديك: تم ضبط SimBridge للاتصال من خلاله فقط</string>
     <string name="wipe_all_texts">إذا كان SimBridge هو تطبيق SMS على أحد الهاتفين، فسيتم حذف جميع الرسائل النصية على ذلك الهاتف، وليس فقط الموجودة في SimBridge.</string>
+    <string name="bt_step_share">هاتف الشريحة يوفّر رابط البلوتوث</string>
+    <string name="bt_sub">ينتقل تلقائيًا عند عدم وجود Wi-Fi وكان هاتف الشريحة على بُعد أمتار قليلة. للمكالمات والرسائل فقط: البلوتوث بطيء.</string>
+    <string name="bt_step_on">البلوتوث مُفعّل</string>
+    <string name="bt_turn_on">تشغيل</string>
+    <string name="link_bt_off">اتصل بشبكة Wi-Fi أو فعّل البلوتوث للوصول إلى هاتف الشريحة عبره</string>
+    <string name="about_email">أرسل بريدًا إلى المطوّر</string>
 </resources>

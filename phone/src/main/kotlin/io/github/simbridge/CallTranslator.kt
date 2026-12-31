@@ -141,9 +141,20 @@ class CallTranslator(private val ctx: Context, private val prefs: Prefs, private
         return out
     }
 
+    private var frames = 0
+    @Volatile private var offline = false
+
+    private fun noInternet(): Boolean = !prefs.translateOnDevice && runCatching {
+        val cm = ctx.getSystemService(android.net.ConnectivityManager::class.java)
+        cm.activeNetwork?.let(cm::getNetworkCapabilities)?.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED) != true
+    }.getOrDefault(false)
+
     /** Audio thread: one frame from my mic; returns what the caller hears instead. */
     fun uplink(mic: ShortArray): ShortArray {
-        if (mode != TranslateMode.VOICE) { toCaller.clear(); return mic }
+        if (frames++ % 100 == 0) offline = noInternet()
+        // Without internet (on the Bluetooth link, for example) no translation would come: the caller
+        // must hear my own voice then, not silence.
+        if (mode != TranslateMode.VOICE || offline) { toCaller.clear(); return mic }
         // Only my own voice is translated, not the caller or a translation leaking from the earpiece.
         val me = echo.isMe(Pcm.rms(mic))
         if (useLive) liveSession(fromCaller = false)?.push(if (me) gated(mic, myVad, 1) else ShortArray(mic.size))

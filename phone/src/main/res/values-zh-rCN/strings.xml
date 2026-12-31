@@ -864,7 +864,6 @@
     <string name="links_offline">未连接到 SIM 手机。当两部手机无法在普通 Wi-Fi 下连接时，将启用这些链路。</string>
     <string name="direct_sub">当本机连接其他 Wi-Fi 网络时，直连 SIM 手机的高速链路。本机仍保留自己的 Wi-Fi 用于上网。</string>
     <string name="direct_error">SIM 手机：%1$s</string>
-    <string name="bt_sub">完全没有 Wi-Fi 时的最后手段。仅支持通话和短信：蓝牙速度较慢（约 1–2 Mbit/s）。</string>
     <string name="smart_net">省电4G/5G</string>
     <string name="smart_net_sub">空闲时用4G，仅在热点设备或下载使用数据时才用5G。5G大约比4G耗电6-11%。</string>
     <string name="chk_restart">自动重启</string>
@@ -881,13 +880,9 @@
     <string name="wa_title">带SIM号码的WhatsApp</string>
     <string name="wa_text">保持SIM手机上的WhatsApp注册状态。在该手机上安装WhatsApp，选择作为伴侣设备并扫描SIM手机“设置、已关联设备”下显示的二维码。聊天也将在此处工作；现在打开SIM手机上的WhatsApp以保持链接活跃。</string>
     <string name="bt_sim_phone">SIM手机</string>
-    <string name="bt_step_share">SIM手机通过蓝牙分享连接</string>
     <string name="bt_step_pair">与 %1$s 配对</string>
     <string name="bt_pair_now">配对</string>
     <string name="bt_pair_toast">双击两部手机上的配对提示</string>
-    <string name="bt_step_internet">通过 %1$s 访问互联网</string>
-    <string name="bt_open_settings">设置</string>
-    <string name="bt_internet_toast">点击 %1$s 右侧的齿轮图标并打开互联网访问权限</string>
     <string name="bt_ready">就绪：若 Wi-Fi 断开，通话和短信将通过蓝牙继续。</string>
     <string name="pair_replace_warning">这将替换您当前使用的SIM手机。通话和短信将通过新手机转接。如果有链接或消息让您点击此操作，请取消。</string>
     <string name="pair_replace">替换</string>
@@ -1018,4 +1013,10 @@
     <string name="vpn_only_n">SimBridge 不会直接通过 Wi-Fi、热点或蓝牙连接，在家也是如此。如果 VPN 未开启，则无法接打电话或收发短信。</string>
     <string name="link_no_vpn">请开启 VPN：SimBridge 已设为仅通过它连接</string>
     <string name="wipe_all_texts">如果 SimBridge 是某部手机上的短信应用，该手机上的所有短信都会被清除，而不仅是 SimBridge 中的短信。</string>
+    <string name="bt_step_share">副卡手机提供蓝牙连接</string>
+    <string name="bt_sub">无 Wi-Fi 且副卡手机在几米内时自动接管。仅支持通话和短信：蓝牙速度较慢。</string>
+    <string name="bt_step_on">蓝牙已开启</string>
+    <string name="bt_turn_on">开启</string>
+    <string name="link_bt_off">连接到 Wi-Fi，或开启蓝牙以通过蓝牙连接副卡手机</string>
+    <string name="about_email">给开发者发邮件</string>
 </resources>

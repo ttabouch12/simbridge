@@ -23,9 +23,25 @@
 - The README now lists everything that can leave your phones, cloud translation included, and there is a
   guide to [using SimBridge for privacy](docs/private-setup.md).
 
+**Bluetooth and Wi-Fi Direct, by themselves**
+- *Bluetooth backup is new and automatic.* Pair the two phones once and leave Bluetooth on. When there is no
+  Wi-Fi, SimBridge connects over Bluetooth in a few seconds and goes back when Wi-Fi returns. No more
+  "Internet access" switch in the Bluetooth settings. It carries calls (in HD), texts and controls, not
+  internet: Bluetooth only manages about 1 Mbit/s.
+- *Wi-Fi Direct* opens on the same channel as the main phone's Wi-Fi when it can, which cuts delay and makes it
+  faster. SimBridge now leaves it again when both phones are back on the same Wi-Fi.
+- *Hotspot only when needed* and Wi-Fi Direct work again after a device left the hotspot. It used to stay
+  listed as connected, so the hotspot never turned off.
+- With the screen on, the main phone notices within about 30 seconds that the SIM phone left the Wi-Fi. It
+  could take minutes before.
+- *Captions + voice* on a call without internet: the other person now hears your own voice, not silence.
+
 **Proof of origin**
 - GitHub now builds every release again from the source and compares it with the published APKs. Anyone can
   [check this](docs/verify.md).
+
+**Contact**
+- *About* has a button to email the developer.
 
 **Removed**
 - *Photo and file backup.* SimBridge Gateway no longer asks for access to all files. Copies you already have
