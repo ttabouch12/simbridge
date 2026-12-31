@@ -295,7 +295,7 @@ fun ChatScreen(core: LinkCore, key: String, address: String, initialDraft: Strin
             }
         }
     }
-    details?.let { m -> DetailsDialog(m) { details = null } }
+    details?.let { m -> DetailsDialog(m, core) { details = null } }
     // A reaction goes as a short text quoting the message, which every phone can show.
     react?.let { m ->
         AlertDialog(onDismissRequest = { react = null }, title = { Text(stringResource(R.string.react)) },
@@ -321,7 +321,7 @@ private fun scheduleTime(t: Long): String =
     java.text.SimpleDateFormat(if (sameDay(t, System.currentTimeMillis())) "HH:mm" else "EEE d MMM, HH:mm", java.util.Locale.getDefault()).format(java.util.Date(t))
 
 @Composable
-private fun DetailsDialog(m: Msg, onDismiss: () -> Unit) {
+private fun DetailsDialog(m: Msg, core: LinkCore, onDismiss: () -> Unit) {
     val whenText = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT).format(java.util.Date(m.time))
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -331,7 +331,7 @@ private fun DetailsDialog(m: Msg, onDismiss: () -> Unit) {
                 stringResource(if (m.att.isNotBlank()) R.string.details_mms else R.string.details_sms),
                 (if (m.outgoing) stringResource(R.string.details_to) else stringResource(R.string.details_from)) + " " + m.address,
                 whenText,
-                if (m.sim > 0) "SIM ${m.sim}" else null,
+                if (m.sim > 0) core.sims.label(m.sim) else null,
                 if (m.outgoing) stringResource(when (m.status) {
                     Msg.DELIVERED -> R.string.details_delivered; Msg.FAILED -> R.string.details_failed
                     Msg.SENDING -> R.string.sending; else -> R.string.details_sent
@@ -441,7 +441,7 @@ private fun Bubble(item: Item.Bubble, core: LinkCore, group: Boolean, selected: 
                 m.status == Msg.DELIVERED -> "Delivered · ${clockTime(m.time)}"
                 m.outgoing -> "Sent · ${clockTime(m.time)}"
                 else -> clockTime(m.time)
-            } + (if (m.sim > 0) " · SIM ${m.sim}" else "")
+            } + (if (m.sim > 0) " · ${core.sims.label(m.sim)}" else "")
             Text(label, Modifier.padding(horizontal = 8.dp, vertical = 4.dp), style = MaterialTheme.typography.labelSmall,
                 color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
         }

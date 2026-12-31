@@ -125,8 +125,11 @@ fun DiagnosticsPage(core: LinkCore, s: GatewayStatus?, online: Boolean, onTool: 
             if (Telecom.selfManaged(ctx) && core.prefs.fullScreenCalls) Check(ctx.getSystemService(android.app.NotificationManager::class.java).canUseFullScreenIntent(),
                 ctx.getString(R.string.chk_fsi), ctx.getString(R.string.chk_fsi_fix),
                 open(Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, android.net.Uri.parse("package:" + ctx.packageName))), ctx.getString(R.string.chk_allow))
-            else             Check(Telecom.isEnabled(ctx), ctx.getString(R.string.chk_account), ctx.getString(R.string.chk_account_fix),
-                open(Intent(android.telecom.TelecomManager.ACTION_CHANGE_PHONE_ACCOUNTS)), ctx.getString(R.string.chk_open)),
+            else             Telecom.turnedOff(ctx).let { off -> Check(off.isEmpty(), ctx.getString(R.string.chk_account),
+                if (off.isEmpty()) ctx.getString(R.string.chk_account_fix)
+                else if (Telecom.isEnabled(ctx)) ctx.getString(R.string.acct_turn_on, off.joinToString(", "))
+                else ctx.getString(R.string.chk_account_fix) + "\n" + ctx.getString(R.string.acct_turn_on, off.joinToString(", ")),
+                open(Intent(android.telecom.TelecomManager.ACTION_CHANGE_PHONE_ACCOUNTS)), ctx.getString(R.string.chk_open)) },
             Check(ctx.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(ctx.packageName), ctx.getString(R.string.chk_battery),
                 ctx.getString(R.string.chk_battery_fix),
                 open(batterySettings(ctx)), ctx.getString(R.string.chk_allow)),
@@ -155,7 +158,7 @@ fun DiagnosticsPage(core: LinkCore, s: GatewayStatus?, online: Boolean, onTool: 
             s?.let { st ->
                 val best = st.sims.maxOfOrNull { it.level } ?: -1
                 Check(best > 0, ctx.getString(R.string.chk_signal),
-                    if (st.sims.isEmpty()) ctx.getString(R.string.dash_no_sim) else st.sims.joinToString(" · ") { "SIM ${it.slot}: ${it.level}/4 ${it.network}" })
+                    if (st.sims.isEmpty()) ctx.getString(R.string.dash_no_sim) else st.sims.joinToString(" · ") { "${core.sims.label(it.slot)}: ${it.level}/4 ${it.network}" })
             },
             s?.takeIf { it.hotspot }?.let { st ->
                 Check(st.apBand != 2, ctx.getString(R.string.chk_band),

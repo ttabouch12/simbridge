@@ -117,7 +117,8 @@ fun SetupGuide(core: LinkCore, onDone: () -> Unit) {
         GuideStep(stringResource(R.string.chk_link), link.detail.ifBlank { stringResource(R.string.chk_link_fix) }, online) {
             Buttons(R.string.reconnect to { core.reconnect() })
         },
-        GuideStep(stringResource(R.string.chk_account), stringResource(R.string.chk_account_fix), Telecom.isEnabled(ctx)) {
+        GuideStep(stringResource(R.string.chk_account), stringResource(R.string.chk_account_fix) +
+            Telecom.turnedOff(ctx).let { if (it.isEmpty()) "" else "\n" + stringResource(R.string.acct_turn_on, it.joinToString(", ")) }, Telecom.turnedOff(ctx).isEmpty()) {
             Buttons(R.string.chk_open to { open(Intent(android.telecom.TelecomManager.ACTION_CHANGE_PHONE_ACCOUNTS)) },
                 // Tablets and some ROMs don't list SimBridge there (#32).
                 R.string.own_calls_title to { Telecom.setOwnCallScreen(ctx, true); tick++ })

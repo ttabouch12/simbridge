@@ -177,7 +177,7 @@ fun SimPhoneScreen(core: LinkCore, tool: Tool? = null, onTool: (Tool?) -> Unit =
                 (if (online) stringResource(R.string.dash_connected) + " · " + (link.network ?: "Wi-Fi") else null) ?: stringResource(R.string.places_title), Tint.Teal, { onTool(Tool.HOTSPOT) }) },
             { GroupRow(Icons.Filled.SimCard, stringResource(R.string.tool_mobile),
                 s?.dataToday?.let { stringResource(R.string.home_data_sub, bytes(it), bytes(s.dataMonth ?: 0)) }
-                    ?: sims.joinToString(" · ") { "SIM ${it.slot} " + it.carrier.ifBlank { it.name } + " " + it.network }.ifBlank { null },
+                    ?: sims.joinToString(" · ") { core.sims.label(it.slot) + " " + it.network }.ifBlank { null },
                 Tint.Blue, { onTool(Tool.NETWORK) }) },
             { GroupRow(Icons.Filled.Speed, stringResource(R.string.speed_title), stringResource(R.string.speed_link), Tint.Orange, { onTool(Tool.SPEED) }) },
         ))
@@ -202,7 +202,7 @@ fun SimPhoneScreen(core: LinkCore, tool: Tool? = null, onTool: (Tool?) -> Unit =
             Spacer(Modifier.height(8.dp))
             if ((s?.sims?.size ?: 0) > 1) ChipRow {
                 s!!.sims.forEach { sim -> FilterChip(ussdSim == sim.slot, { ussdSim = if (ussdSim == sim.slot) null else sim.slot },
-                    label = { Text("SIM ${sim.slot}") }) }
+                    label = { Text(core.sims.label(sim.slot)) }) }
             }
             // The network's answer first, like the phone's own USSD dialog; menus can be answered.
             val inMenu = ussd?.session == true
@@ -230,6 +230,7 @@ fun SimPhoneScreen(core: LinkCore, tool: Tool? = null, onTool: (Tool?) -> Unit =
         }            }
             Tool.NETWORK -> {
         Section(Icons.Filled.SimCard, stringResource(R.string.dash_sims), Tint.Blue) {
+            val names by core.sims.all.collectAsState()
             if (s == null) Muted(stringResource(R.string.dash_waiting))
             else if (s.sims.isEmpty()) Muted(stringResource(R.string.dash_no_sim))
             else s.sims.forEachIndexed { i, sim ->
@@ -244,6 +245,7 @@ fun SimPhoneScreen(core: LinkCore, tool: Tool? = null, onTool: (Tool?) -> Unit =
                             if (sim.roaming) stringResource(R.string.dash_roaming) else "").filter { it.isNotBlank() }.joinToString(" · ").ifBlank { "—" })
                     }
                 }
+                names.firstOrNull { it.slot == sim.slot }?.let { SimNameRow(core, it) }
                 Spacer(Modifier.height(6.dp))
                 Muted(stringResource(R.string.dash_network_mode))
                 ChipRow {
@@ -272,8 +274,9 @@ fun SimPhoneScreen(core: LinkCore, tool: Tool? = null, onTool: (Tool?) -> Unit =
                 Muted(stringResource(R.string.dash_text_sim))
                 ChipRow {
                     FilterChip(def == 0, { def = 0; core.prefs.outgoingSim = 0 }, label = { Text(stringResource(R.string.dash_default)) })
-                    s.sims.forEach { sim -> FilterChip(def == sim.slot, { def = sim.slot; core.prefs.outgoingSim = sim.slot }, label = { Text("SIM ${sim.slot}") }) }
+                    s.sims.forEach { sim -> FilterChip(def == sim.slot, { def = sim.slot; core.prefs.outgoingSim = sim.slot }, label = { Text(core.sims.label(sim.slot)) }) }
                 }
+                CallSimChoice(core)
             }
         }
 
@@ -522,7 +525,7 @@ private fun Hero(core: LinkCore, s: GatewayStatus?, online: Boolean, detail: Str
                     Row(Modifier.background(MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically) {
                         Bars(sim.level, 12)
-                        Text("  " + sim.carrier.ifBlank { sim.name.ifBlank { "SIM ${sim.slot}" } } + (if (sim.network.isNotBlank()) " " + sim.network else ""),
+                        Text("  " + core.sims.label(sim.slot) + (if (sim.network.isNotBlank()) " " + sim.network else ""),
                             style = MaterialTheme.typography.labelMedium)
                     }
                 }

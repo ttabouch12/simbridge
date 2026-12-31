@@ -90,9 +90,9 @@ fun DialerScreen(core: LinkCore, initial: String = "", onBack: () -> Unit) {
     var number by remember { mutableStateOf(initial) }
     var all by remember { mutableStateOf(emptyList<ContactEntry>()) }
     LaunchedEffect(Unit) { all = withContext(Dispatchers.IO) { core.contacts.all() } }
-    val st by core.control.status.collectAsState()
-    val sims = st?.sims.orEmpty()
-    var sim by remember { mutableStateOf(0) }
+    val sims by core.sims.all.collectAsState()
+    // Starts with the SIM chosen in the settings; none picked: a call asks.
+    var sim by remember { mutableStateOf(core.prefs.callSim) }
     val ussd by core.control.ussd.collectAsState()
     var ussdBusy by remember { mutableStateOf(false) }
     // Only replies to codes sent from this page (not one left from the USSD tool earlier).
@@ -111,7 +111,7 @@ fun DialerScreen(core: LinkCore, initial: String = "", onBack: () -> Unit) {
     fun go() {
         if (number.isBlank()) return
         if (isUssd(number)) { asked = true; ussdBusy = core.control.ussd(number, sim.takeIf { it > 0 }); return }
-        Telecom.call(ctx, number)
+        Telecom.call(ctx, number, sim)
         onBack()
     }
 
@@ -135,7 +135,7 @@ fun DialerScreen(core: LinkCore, initial: String = "", onBack: () -> Unit) {
                             Text(c.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text("${c.label} · ${c.number}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        IconButton({ Telecom.call(ctx, c.number); onBack() }) { Icon(Icons.Filled.Call, stringResource(R.string.dial_call), tint = Color(0xFF1E8E3E)) }
+                        IconButton({ Telecom.call(ctx, c.number, sim); onBack() }) { Icon(Icons.Filled.Call, stringResource(R.string.dial_call), tint = Color(0xFF1E8E3E)) }
                     }
                 }
             }
@@ -151,7 +151,7 @@ fun DialerScreen(core: LinkCore, initial: String = "", onBack: () -> Unit) {
                 }
             }
             if (sims.size > 1) Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                sims.forEach { s -> FilterChip(sim == s.slot, { sim = if (sim == s.slot) 0 else s.slot }, { Text("SIM ${s.slot}") }) }
+                sims.forEach { s -> FilterChip(sim == s.slot, { sim = if (sim == s.slot) 0 else s.slot }, { Text(s.label) }) }
             }
             Row(Modifier.fillMaxWidth().widthIn(max = 420.dp).padding(vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Spacer(Modifier.weight(1f))
