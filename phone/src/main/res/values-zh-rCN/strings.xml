@@ -1041,4 +1041,20 @@
     <string name="chk_metered">热点流量</string>
     <string name="chk_metered_ok">按流量计费：应用会推迟大型下载和同步。</string>
     <string name="chk_metered_fix">Android 把此热点当作家庭 Wi-Fi，应用可能会同步并消耗你的移动数据。请在 Wi-Fi 设置中打开该热点，并将其设为按流量计费。</string>
+    <string name="demo_offer">手边没有第二部手机？</string>
+    <string name="demo_offer_text">用虚构联系人和模拟 SIM 手机试用本应用。不会发送任何内容，也不会拨打真实电话。</string>
+    <string name="demo_start">试用演示</string>
+    <string name="demo_on">当前为演示模式</string>
+    <string name="demo_on_text">联系人均为虚构。不会发送任何内容，也不会拨打真实电话。</string>
+    <string name="demo_leave">退出演示</string>
+    <string name="demo_ring">模拟来电</string>
+    <string name="demo_calling">正在呼叫</string>
+    <string name="demo_incoming">来电</string>
+    <string name="demo_no_call">演示：这不是真实通话。</string>
+    <string name="demo_answer">接听</string>
+    <string name="demo_decline">拒接</string>
+    <string name="demo_hang_up">挂断</string>
+    <string name="demo_reply_1">知道了，谢谢！</string>
+    <string name="demo_reply_2">好的</string>
+    <string name="demo_reply_3">太好了，回头聊</string>
 </resources>

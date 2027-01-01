@@ -396,4 +396,17 @@
         <item quantity="many">%1$d пунктов в порядке</item>
         <item quantity="other">%1$d пункта в порядке</item>
     </plurals>
+    <string name="demo_offer">Нет второго телефона?</string>
+    <string name="demo_start">Открыть демо</string>
+    <string name="demo_title">Демо</string>
+    <string name="demo_about">Это демо</string>
+    <string name="demo_about_text">Посмотрите, что происходит, когда основной телефон подключён. Ничего не отправляется, и настоящий звонок не совершается.</string>
+    <string name="demo_text_in">Приходит сообщение</string>
+    <string name="demo_call_in">Вам звонят</string>
+    <string name="demo_text_1">SIM в этом телефоне получает сообщение.</string>
+    <string name="demo_text_2">SimBridge отправляет его на ваш основной телефон — в зашифрованном виде и без сервера.</string>
+    <string name="demo_text_3">На основном телефоне оно появляется. Ваш ответ уйдёт через эту SIM.</string>
+    <string name="demo_call_1">SIM в этом телефоне получает звонок.</string>
+    <string name="demo_call_2">Звук идёт на ваш основной телефон — в зашифрованном виде и без сервера.</string>
+    <string name="demo_call_3">Основной телефон звонит, и вы отвечаете там.</string>
 </resources>

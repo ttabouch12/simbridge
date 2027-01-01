@@ -6,4 +6,6 @@
     <string name="sec_backup_sub">Mesajlar ve ayarlar</string>
     <string name="sec_display_sub">Tema</string>
     <string name="sec_privacy_sub">Uygulama kilidi, otomatik silme, silme PIN\'i</string>
+    <string name="sec_notifications_sub">Sessiz saatler, SIM telefon uyarıları</string>
+    <string name="sec_app_sub">Görünüm, yedekleme, hakkında</string>
 </resources>

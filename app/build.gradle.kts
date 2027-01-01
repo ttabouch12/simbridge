@@ -15,8 +15,8 @@ android {
         applicationId = "io.github.simbridge.gateway"
         minSdk = 30
         targetSdk = 36
-        versionCode = 544
-        versionName = "2.14.0"
+        versionCode = 545
+        versionName = "2.14.1"
         // Filter all transitive JNI libraries as well as PJSIP's own module outputs.
         ndk {
             //abiFilters += listOf("arm64-v8a", "x86_64")
@@ -52,6 +52,9 @@ android {
             buildConfigField("boolean", "PLAY", "true")
         }
     }
+
+    // The GPL asks for a copy of the license with the program.
+    sourceSets { getByName("main").assets.directories.add("../legal") }
 
     // Release signing comes from ~/.gradle/gradle.properties (vsa.signing.*) or a git-ignored
     // signing.properties in the project root (never from the repo); without it the release APK is

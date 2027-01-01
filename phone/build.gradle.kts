@@ -14,8 +14,8 @@ android {
         applicationId = "io.github.simbridge"
         minSdk = 34
         targetSdk = 36
-        versionCode = 344
-        versionName = "2.14.0"
+        versionCode = 345
+        versionName = "2.14.1"
         externalNativeBuild { cmake { abiFilters += "arm64-v8a"; targets += "simbridge_translate" } }
     }
     // Same signing source as the gateway app: a git-ignored signing.properties in the project root.
@@ -80,6 +80,8 @@ android {
         }
     }
     sourceSets {
+        // The GPL asks for a copy of the license with the program.
+        getByName("main").assets.directories.add("../legal")
         // The voice filter's model: only where call translation is.
         for (f in listOf("full", "foss")) getByName(f).assets.directories.add("src/translate/assets")
         // Offline translation with Mozilla's models, for the same two; play has a stub.

@@ -135,6 +135,7 @@ fun SetupGuide(core: LinkCore, onDone: () -> Unit) {
     if (steps.all { it.done }) Notice(Icons.Filled.CheckCircle, stringResource(R.string.sg_ready), stringResource(R.string.sg_ready_sub),
         stringResource(R.string.done), Status.ok(), onDone)
     else Text(stringResource(R.string.sg_intro), style = MaterialTheme.typography.bodyLarge)
+    if (BuildConfig.PLAY && !paired) DemoOffer(core)
     GuideSteps(steps)
     if (paired && !rang) TextButton(onDone, Modifier.fillMaxWidth()) { Text(stringResource(R.string.sg_later)) }
     ConfirmPairing(core, found) { found = null; pasting = false; pasted = "" }

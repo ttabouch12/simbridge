@@ -6,4 +6,6 @@
     <string name="sec_backup_sub">SMS et réglages</string>
     <string name="sec_display_sub">Thème</string>
     <string name="sec_privacy_sub">Verrouillage, suppression auto, code PIN d\'effacement</string>
+    <string name="sec_notifications_sub">Heures calmes, alertes du téléphone SIM</string>
+    <string name="sec_app_sub">Apparence, sauvegarde, à propos</string>
 </resources>

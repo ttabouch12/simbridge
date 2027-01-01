@@ -6,4 +6,6 @@
     <string name="sec_backup_sub">Сообщения и настройки</string>
     <string name="sec_display_sub">Тема</string>
     <string name="sec_privacy_sub">Блокировка приложений, автоудаление, PIN для стирания</string>
+    <string name="sec_notifications_sub">Тихие часы, уведомления SIM-телефона</string>
+    <string name="sec_app_sub">Вид, резервная копия, о приложении</string>
 </resources>

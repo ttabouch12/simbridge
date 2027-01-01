@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.PlayCircle
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -140,7 +141,7 @@ private fun Buttons(vararg b: Pair<Int, () -> Unit>) = FlowRow(horizontalArrange
 }
 
 @Composable
-fun SetupGuidePage(rt: GatewayRuntime, onDone: () -> Unit) {
+fun SetupGuidePage(rt: GatewayRuntime, onDemo: () -> Unit, onDone: () -> Unit) {
     val ctx = rt.app
     var tick by remember { mutableIntStateOf(0) }
     LaunchedEffect(Unit) { while (true) { delay(1500); tick++ } }
@@ -230,6 +231,8 @@ fun SetupGuidePage(rt: GatewayRuntime, onDone: () -> Unit) {
         if (steps.all { it.done }) Notice(Icons.Rounded.CheckCircle, stringResource(R.string.sg_ready), stringResource(R.string.sg_ready_text),
             tint = Tint.Green, fixes = listOf(Fix(stringResource(R.string.done), onDone)))
         else Text(stringResource(R.string.sg_intro), style = MaterialTheme.typography.bodyLarge)
+        if (BuildConfig.PLAY && cur.registrarPassword.isEmpty()) Notice(Icons.Rounded.PlayCircle, stringResource(R.string.demo_offer), stringResource(R.string.demo_about_text),
+            tint = Tint.Violet, fixes = listOf(Fix(stringResource(R.string.demo_start), onDemo)))
         GuideSteps(steps)
     }
 }

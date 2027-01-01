@@ -67,6 +67,7 @@ class DemoActivity : Activity() {
         Transcripts.save(this, "Nora Test", nora, now - 26 * 3_600_000L, listOf(Caption(1, true, "Merhaba, yarın geliyor musun?", "Hi, are you coming tomorrow?"), Caption(2, false, "Yes, at noon.", "Evet, öğlen.")))
         listOf(Triple(mert, CallLog.Calls.MISSED_TYPE, 0), Triple(elif, CallLog.Calls.OUTGOING_TYPE, 260), Triple("+12025550199", CallLog.Calls.INCOMING_TYPE, 55),
             Triple(nora, CallLog.Calls.INCOMING_TYPE, 720), Triple(aylin, CallLog.Calls.OUTGOING_TYPE, 95)).forEachIndexed { i, (n, t, d) ->
+            if (BuildConfig.PLAY) MissedCallLog.add(this, n, people.firstOrNull { it.second == n }?.first, now - (i * 5 + 2) * 3_600_000L, t, d.toLong(), if (i == 1) 2 else 1)
             runCatching { contentResolver.insert(CallLog.Calls.CONTENT_URI, ContentValues().apply {
                 put(CallLog.Calls.NUMBER, n); put(CallLog.Calls.TYPE, t); put(CallLog.Calls.DURATION, d); put(CallLog.Calls.DATE, now - (i * 5 + 2) * 3_600_000L); put(CallLog.Calls.NEW, 0)
                 put(CallLog.Calls.CACHED_NAME, people.firstOrNull { it.second == n }?.first); put(CallLog.Calls.PHONE_ACCOUNT_ID, if (i == 1) "simbridge-2" else "simbridge")

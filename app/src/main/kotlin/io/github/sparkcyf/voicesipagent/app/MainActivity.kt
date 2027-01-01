@@ -39,7 +39,8 @@ class MainActivity : DialerRoleActivity() {
                         pages.SaveableStateProvider(p) {
                             when (GwPage.valueOf(p)) {
                                 GwPage.HOME -> HomeScreen(runtime, dialer, open)
-                                GwPage.GUIDE -> SetupGuidePage(runtime) { SetupGuide.close(runtime.app); back() }
+                                GwPage.GUIDE -> SetupGuidePage(runtime, { open(GwPage.DEMO) }) { SetupGuide.close(runtime.app); back() }
+                                GwPage.DEMO -> DemoPage(back)
                                 GwPage.PHONES -> PhonesPage(runtime, open, back)
                                 GwPage.IPHONE -> IPhonePage(runtime, back)
                                 GwPage.APPS -> SipAppsPage(runtime, back)

@@ -1040,4 +1040,20 @@
     <string name="chk_metered">داده هات‌اسپات</string>
     <string name="chk_metered_ok">با مصرف محدود: برنامه‌ها دانلودهای بزرگ و همگام‌سازی را عقب می‌اندازند.</string>
     <string name="chk_metered_fix">Android این هات‌اسپات را مثل Wi-Fi خانه می‌بیند، پس برنامه‌ها ممکن است همگام‌سازی کنند و از داده موبایل شما مصرف کنند. در تنظیمات Wi-Fi، هات‌اسپات را باز کنید و آن را روی شبکه محدود (حجمی) بگذارید.</string>
+    <string name="demo_offer">گوشی دوم ندارید؟</string>
+    <string name="demo_offer_text">اپ را با افراد ساختگی و یک گوشی SIM آزمایشی امتحان کنید. چیزی ارسال نمی‌شود و تماس واقعی برقرار نمی‌شود.</string>
+    <string name="demo_start">امتحان دمو</string>
+    <string name="demo_on">حالت دمو فعال است</string>
+    <string name="demo_on_text">افراد ساختگی هستند. چیزی ارسال نمی‌شود و تماس واقعی برقرار نمی‌شود.</string>
+    <string name="demo_leave">خروج از دمو</string>
+    <string name="demo_ring">بگذار زنگ بزند</string>
+    <string name="demo_calling">در حال تماس</string>
+    <string name="demo_incoming">تماس ورودی</string>
+    <string name="demo_no_call">دمو: این تماس واقعی نیست.</string>
+    <string name="demo_answer">پاسخ</string>
+    <string name="demo_decline">رد کردن</string>
+    <string name="demo_hang_up">پایان تماس</string>
+    <string name="demo_reply_1">فهمیدم، ممنون!</string>
+    <string name="demo_reply_2">خوبه</string>
+    <string name="demo_reply_3">عالیه، بعداً حرف می‌زنیم</string>
 </resources>

@@ -107,7 +107,7 @@ import kotlinx.coroutines.delay
  * The pages of this app. ADVANCED is "App and help" and DIAG is "Check": the names are kept because
  * Android may still hold a page of an older version when the app is updated.
  */
-enum class GwPage { HOME, GUIDE, POWER, ADVANCED, CALLS, APPS, SERVER, DIAG, LOCK, PHONES, IPHONE, LOG }
+enum class GwPage { HOME, GUIDE, DEMO, POWER, ADVANCED, CALLS, APPS, SERVER, DIAG, LOCK, PHONES, IPHONE, LOG }
 
 /** What only the activity can do: change the phone app of this phone, and the main switch (it may ask for that role). */
 class DialerActions(val become: () -> Unit, val restore: () -> Unit, val choose: () -> Unit, val cancel: () -> Unit, val forward: (Boolean) -> Unit)

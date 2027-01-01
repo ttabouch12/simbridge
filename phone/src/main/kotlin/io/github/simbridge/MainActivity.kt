@@ -82,7 +82,7 @@ class MainActivity : ComponentActivity() {
         LinkService.start(this, fromUi = true)
         // Before pairing, the setup guide explains the permissions and asks for them itself.
         if (core.prefs.paired != null) askPermissions()
-        if (core.prefs.paired == null || core.prefs.setupOpen) { firstTab = io.github.simbridge.ui.Tabs.SIM; lastTab = firstTab; screen.value = Screen.Home(firstTab) }
+        if (core.prefs.paired == null && !Demo.on(core) || core.prefs.setupOpen) { firstTab = io.github.simbridge.ui.Tabs.SIM; lastTab = firstTab; screen.value = Screen.Home(firstTab) }
         handle(intent)
         setContent {
             LinkTheme {
@@ -156,6 +156,8 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 }
+                // Over the app, so that it covers every page.
+                if (BuildConfig.PLAY && !AppLock.locked) io.github.simbridge.ui.DemoCallLayer()
             }
         }
     }

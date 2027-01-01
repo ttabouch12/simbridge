@@ -52,6 +52,7 @@ object Telecom {
      */
     fun call(context: Context, number: String, sim: Int? = null) {
         val core = LinkApp.core(context)
+        if (BuildConfig.PLAY && Demo.on(core)) { Demo.dial(number); return }
         val sims = core.sims.all.value
         val slot = (sim ?: core.prefs.callSim).takeIf { c -> sims.size > 1 && sims.any { it.slot == c } } ?: 0
         // The SIM goes along, in case the call has to run on another account.
@@ -122,6 +123,8 @@ object Telecom {
      * and keeps it as the default. Removed and added again it counts as new, and is turned off.
      */
     @Synchronized fun register(context: Context) {
+        // The demo's SIMs are no calling accounts.
+        if (BuildConfig.PLAY && Demo.on(LinkApp.core(context))) return
         if (selfManaged(context)) {
             // Android shows the app's name for such an account, whatever its label: only our own screens can name the SIM.
             put(context, handle(context), "SimBridge", 1)
@@ -179,6 +182,7 @@ object Telecom {
 
     /** The names of our accounts that are registered but not turned on. A new one starts like that, and only the user can change it. */
     fun turnedOff(context: Context): List<String> {
+        if (BuildConfig.PLAY && Demo.on(LinkApp.core(context))) return emptyList()
         if (selfManaged(context)) return emptyList()
         val on = turnedOn(context).orEmpty()
         val sims = LinkApp.core(context).sims.all.value

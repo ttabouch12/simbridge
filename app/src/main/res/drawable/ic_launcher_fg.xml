@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A SIM card with the waves of the main app's icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="30" android:translateY="30" android:scaleX="2" android:scaleY="2">
+        <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
+            android:pathData="M17.5,1.5H10L4.5,7v13.5c0,1.1 0.9,2 2,2h11c1.1,0 2,-0.9 2,-2v-17c0,-1.1 -0.9,-2 -2,-2zM17.5,20.5h-11V7.83L10.83,3.5h6.67v17z"/>
+        <path android:fillColor="#FFFFFFFF"
+            android:pathData="M12,8.6c-1.6,0 -3.05,0.63 -4.12,1.66l0.85,0.85c0.85,-0.81 2,-1.31 3.27,-1.31s2.42,0.5 3.27,1.31l0.85,-0.85C15.05,9.23 13.6,8.6 12,8.6zM12,11c-0.93,0 -1.78,0.37 -2.41,0.97l0.85,0.85c0.41,-0.38 0.96,-0.62 1.56,-0.62s1.15,0.24 1.56,0.62l0.85,-0.85C13.78,11.37 12.93,11 12,11zM12,13.4a1,1 0,1 0,0 2a1,1 0,1 0,0 -2z"/>
+    </group>
+</vector>

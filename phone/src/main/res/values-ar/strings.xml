@@ -1040,4 +1040,20 @@
     <string name="chk_metered">بيانات نقطة الاتصال</string>
     <string name="chk_metered_ok">محدودة الاستخدام: تؤجّل التطبيقات التنزيلات الكبيرة والمزامنة.</string>
     <string name="chk_metered_fix">يتعامل Android مع نقطة الاتصال هذه كشبكة Wi-Fi منزلية، لذا قد تزامن التطبيقات وتستهلك بيانات الجوال. في إعدادات Wi-Fi، افتح نقطة الاتصال واضبطها على أنها محدودة الاستخدام.</string>
+    <string name="demo_offer">لا يوجد هاتف ثانٍ هنا؟</string>
+    <string name="demo_offer_text">جرّب التطبيق مع أشخاص افتراضيين وهاتف SIM وهمي. لن يُرسل شيء ولن تُجرى مكالمة حقيقية.</string>
+    <string name="demo_start">جرّب العرض التجريبي</string>
+    <string name="demo_on">أنت في الوضع التجريبي</string>
+    <string name="demo_on_text">الأشخاص افتراضيون. لن يُرسل شيء ولن تُجرى مكالمة حقيقية.</string>
+    <string name="demo_leave">الخروج من العرض</string>
+    <string name="demo_ring">دعه يرن</string>
+    <string name="demo_calling">جارٍ الاتصال</string>
+    <string name="demo_incoming">مكالمة واردة</string>
+    <string name="demo_no_call">تجربة: هذه ليست مكالمة حقيقية.</string>
+    <string name="demo_answer">رد</string>
+    <string name="demo_decline">رفض</string>
+    <string name="demo_hang_up">إنهاء المكالمة</string>
+    <string name="demo_reply_1">تمام، شكرًا!</string>
+    <string name="demo_reply_2">يبدو جيدًا</string>
+    <string name="demo_reply_3">ممتاز، نتحدث لاحقًا</string>
 </resources>

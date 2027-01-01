@@ -389,4 +389,17 @@ Metinler Linphone sohbetleri olarak gelir.</string>
         <item quantity="one">1 konuda sorun yok</item>
         <item quantity="other">%1$d konuda sorun yok</item>
     </plurals>
+    <string name="demo_offer">Yanınızda ikinci bir telefon yok mu?</string>
+    <string name="demo_start">Demoyu deneyin</string>
+    <string name="demo_about">Bu bir demodur</string>
+    <string name="demo_about_text">Ana telefonunuz eşleştirildiğinde neler olduğunu görün. Hiçbir şey gönderilmez ve gerçek bir arama yapılmaz.</string>
+    <string name="demo_text_in">Bir mesaj geliyor</string>
+    <string name="demo_call_in">Biri arıyor</string>
+    <string name="demo_text_1">Bu telefondaki SIM\'e bir mesaj gelir.</string>
+    <string name="demo_text_2">SimBridge bunu şifreleyip sunucusuz şekilde ana telefonunuza gönderir.</string>
+    <string name="demo_text_3">Ana telefonunuzda görünür. Yanıtınız bu SIM üzerinden gider.</string>
+    <string name="demo_call_1">Bu telefondaki SIM\'e bir arama gelir.</string>
+    <string name="demo_call_2">Ses şifrelenir ve sunucusuz şekilde ana telefonunuza gider.</string>
+    <string name="demo_call_3">Ana telefonunuz çalar ve oradan cevap verirsiniz.</string>
+    <string name="demo_title">Demo</string>
 </resources>
