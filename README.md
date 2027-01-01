@@ -48,7 +48,8 @@ languages, free cloud engines or fully on-device.
   <img src="docs/images/simbridge-forward-texts.png" width="200" alt="Forward texts: send received SMS to Telegram, WhatsApp, Discord and more">
 </p>
 <p align="center">
-  <img src="docs/images/simbridge-gateway.png" width="200" alt="SimBridge Gateway on the SIM phone">
+  <img src="docs/images/simbridge-gateway.png" width="200" alt="SimBridge Gateway on the SIM phone: the setup guide">
+  <img src="docs/images/simbridge-gateway-check.png" width="200" alt="SimBridge Gateway: Check shows what needs a fix, with the button for it">
 </p>
 <p align="center">
   <img src="docs/images/simbridge-locked.png" width="200" alt="App lock: SimBridge asks for a PIN or fingerprint">
