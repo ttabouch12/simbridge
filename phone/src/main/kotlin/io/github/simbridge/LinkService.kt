@@ -86,7 +86,10 @@ class LinkService : Service() {
         runCatching { startForeground(Notifier.ID_STATUS, n, base or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE) }
             .onSuccess {
                 micReady = true; Log.i("service: microphone granted for the call")
-                LinkApp.core(this).let { it.prefs.micInCalls = true; it.notifier.micAllowed() }
+                LinkApp.core(this).let {
+                    it.prefs.micInCalls = true; it.notifier.micAllowed()
+                    getSystemService(NotificationManager::class.java).notify(Notifier.ID_STATUS, it.notifier.statusNotification(it.status.value))
+                }
             }
             .onFailure { Log.w("service: microphone refused in the background"); warnIfSilent() }
     }
