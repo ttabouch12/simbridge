@@ -27,6 +27,9 @@
 - Fixed: the SIMs in the Phone app turned themselves off after a restart, and the SIM choice on SimBridge's own
   keypad was ignored for calls.
 - *Calls over Bluetooth* use Opus: the same HD sound with about a third of the data. Both apps need this version.
+- Small gaps that came back every second in calls over Bluetooth: the app now waits for late sound instead of
+  skipping it each time.
+- When your phone is on another Wi-Fi than the SIM phone, Bluetooth takes over after about 15 seconds instead of 50.
 
 **More**
 - *Never use 2G:* a switch for each SIM under *SIM phone > Mobile network and data*. Fake cell towers use 2G to

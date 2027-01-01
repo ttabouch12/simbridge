@@ -36,13 +36,13 @@ languages, free cloud engines or fully on-device.
 [Disclaimer](DISCLAIMER.md)
 
 <p align="center">
-  <img src="docs/images/simbridge-sim-phone.png" width="200" alt="SIM phone page: status, quick tiles and tools">
-  <img src="docs/images/simbridge-check.png" width="200" alt="Check everything: what is wrong and how to fix it">
-  <img src="docs/images/simbridge-calls.png" width="200" alt="Calls: voicemail, translation, quiet hours and recent calls">
-  <img src="docs/images/simbridge-settings-hub.png" width="200" alt="Settings: connection, calls, messages and app">
+  <img src="docs/images/simbridge-messages.png" width="200" alt="Messages: the app opens here, with the SIM phone's signal and battery at the top">
+  <img src="docs/images/simbridge-sim-phone.png" width="200" alt="SIM phone page: one status card, four buttons and four rows">
+  <img src="docs/images/simbridge-calls.png" width="200" alt="Calls: all, missed, voicemail and recorded">
+  <img src="docs/images/simbridge-settings-hub.png" width="200" alt="Settings: six rows and a search">
 </p>
 <p align="center">
-  <img src="docs/images/simbridge-tools.png" width="200" alt="SIM phone tools: data use, networks, speed, ad blocking, downloads, forward texts">
+  <img src="docs/images/simbridge-keypad.png" width="200" alt="Keypad with your SIMs by name">
   <img src="docs/images/simbridge-adblock.png" width="200" alt="Ad blocking on the hotspot: switch, pause, overview, query log, lists, domains">
   <img src="docs/images/simbridge-downloads.png" width="200" alt="Downloads: web and magnet links downloaded by the SIM phone">
   <img src="docs/images/simbridge-forward-texts.png" width="200" alt="Forward texts: send received SMS to Telegram, WhatsApp, Discord and more">
@@ -107,7 +107,7 @@ main phone only ever uses Wi-Fi. See the [disclaimer](DISCLAIMER.md).
 | 🌍 **7 languages** | English, Arabic, Farsi, French, Russian, Spanish and Turkish (main phone app). |
 | 🌍 **Live call translation** | Captions of the caller's words in your language, in a floating window over the call screen. Optionally your words are spoken to them in their language. 19 languages (Turkish, English, Arabic, Persian, Russian, French, German, Spanish…). Free engines: Groq, Cerebras, Google Gemini, or on-device (Google ML Kit). See [Call translation](#call-translation). |
 | 🎙️ **Call recording** | A **Record** button in the call notification, or record every call. Recordings are saved on the main phone (Recordings/SimBridge). |
-| 📱📱 **Dual SIM and several main phones** | A dual-SIM gateway shows up as *SIM 1* and *SIM 2* calling accounts; texts reply on the line they came in on. Pair up to four main phones: calls ring on all of them, the first to answer gets the call. |
+| 📱📱 **Dual SIM and several main phones** | With two SIMs, each has its own entry in your Phone app, such as *Turkcell SB*, and you can change the names; texts reply on the line they came in on. Pair up to four main phones: calls ring on all of them, the first to answer gets the call. |
 | ⌚ **Watch and car friendly** | Conversation notifications work on Wear OS and Android Auto (read aloud, reply by voice). |
 | 💾 **Backup** | Export texts, blocked numbers and settings to a file, and import them on a new phone. |
 | 🔍 **Finds the SIM phone automatically** | mDNS/DNS-SD (`_simbridge._udp`), the last address that worked, and the hotspot's gateway address. No IP addresses to type. |
@@ -226,7 +226,7 @@ also add both to *Never sleeping apps*.
 
 1. **Install `SimBridge.apk`** and open it. Allow microphone, contacts, phone, notifications and
    *nearby devices / local network*.
-2. Open **Settings** (⚙ in the search bar):
+2. Open **Settings**:
    - **Pair with SIM phone:** tap *Scan code* and scan the QR code from step 1.6, then confirm. (No
      camera? Tap *Paste link* and paste the `simbridge://pair?…` link, or open that link on
      the main phone.) The status changes to **Connected via Wi-Fi** or **Connected via hotspot**.
@@ -238,9 +238,9 @@ also add both to *Never sleeping apps*.
      up in the Phone app.
 3. That's it. Call from the Phone app as usual, and text from SimBridge.
 
-To use **several main phones**, scan the same QR code on each (up to four). A dual-SIM gateway adds
-*SIM 1* and *SIM 2* calling accounts on the main phone: turn them on in the Phone app's calling
-accounts to choose the SIM per call.
+To use **several main phones**, scan the same QR code on each (up to four). With two
+SIMs, the Phone app has an entry for each, such as *Turkcell SB*: turn both on once under *Calling
+accounts* to choose the SIM for each call. You can change the names in *Settings > Calls > SIM cards*.
 
 > **Upgrading from 1.x?** The connection is now encrypted, so the old password setting is gone.
 > Open *Pair a phone* on the SIM phone and scan the code once on the main phone.
@@ -349,8 +349,7 @@ SimBridge works on Android tablets without a SIM or a Phone app (2.9 and newer):
   both, and a chat read on one stops notifying on the other.
 
 <p align="center">
-  <img src="docs/images/simbridge-tablet-landscape.png" width="560" alt="Tablet in landscape: SIM phone controls next to Check everything">
-  <img src="docs/images/simbridge-tablet-portrait.png" width="220" alt="Tablet in portrait: side rail and the SIM phone page">
+  <img src="docs/images/simbridge-tablet-landscape.png" width="560" alt="Tablet in landscape: the settings next to the open page">
 </p>
 
 ## Limitations
@@ -410,7 +409,7 @@ call's audio and text: tell the caller where the law requires it.
 | *Your microphone is off for this call* | Tap the notification once. It happens on the first call after the main phone restarted or SimBridge was updated. |
 | Picture messages don't arrive | Make SimBridge Gateway the SIM phone's SMS app (*Picture & group messages*) and keep mobile data on. |
 | Missed calls don't appear in the Phone app | Allow SimBridge's *call log* permission (Android settings → Apps → SimBridge → Permissions). |
-| Calls connect but **no sound** | On the SIM phone: SimBridge Gateway → ⚙ (top right) → **Cellular audio** → try *Direct telephony*, then *Call redirection*. Check that Shizuku is running. |
+| Calls connect but **no sound** | On the SIM phone: SimBridge Gateway → App and help → Calls and audio → **Audio method** → try *Direct telephony*, then *Call redirection*. Check that Shizuku is running. |
 | Calls don't ring on the main phone | Turn on the **SimBridge** calling account (main phone Settings → Calls → How calls ring). |
 | No microphone after a main-phone reboot | Open SimBridge once. |
 | Shizuku isn't running after a SIM-phone reboot | Use thedjchi's Shizuku with *Start on boot* + *Watchdog*, and keep Wi-Fi on. Otherwise open Shizuku and tap *Start*. |
@@ -558,7 +557,7 @@ The two phones find each other by themselves. Nothing to switch by hand after th
 | Situation | What SimBridge uses | Good for |
 |---|---|---|
 | Both on the same Wi-Fi | That Wi-Fi | Everything |
-| Your main phone is on another Wi-Fi, the SIM phone is near | **Wi-Fi Direct** | Everything; your main phone keeps its own internet |
+| Your main phone is on another Wi-Fi, the SIM phone is near | **Bluetooth** first if it is set up, then **Wi-Fi Direct** | Wi-Fi Direct: everything; your main phone keeps its own internet |
 | No Wi-Fi at all, the SIM phone is near | **Bluetooth** within seconds, then the SIM phone's **hotspot** if *Hotspot only when needed* is on | Bluetooth: calls and texts. Hotspot: also internet |
 | You are somewhere else | Your **VPN** ([guide](docs/remote-access.md)) | Everything |
 

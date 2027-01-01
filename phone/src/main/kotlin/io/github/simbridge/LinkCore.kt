@@ -281,6 +281,9 @@ class LinkCore(val context: Context) {
                 }
                 Thread { u.stop(500) }.start()
             }
+            // On a Wi-Fi where the SIM phone isn't: Bluetooth first, it takes a few seconds and looking for a
+            // Wi-Fi Direct group half a minute. Once connected, [betterThanBt] moves to Wi-Fi Direct if it can.
+            if (ua == null && searchedMs > 10_000 && discovery.onWifi() && tryBluetooth(pg)) { searchingSince = 0; continue }
             // Different networks (this phone on another Wi-Fi): join the SIM phone's Wi-Fi Direct
             // group. Only with a working Wi-Fi of our own, so this phone keeps its internet; with
             // no Wi-Fi at all the SIM phone's hotspot is the better link.
@@ -307,8 +310,6 @@ class LinkCore(val context: Context) {
                 directNext = System.currentTimeMillis() + directPause
                 directPause = minOf(directPause * 2, 5 * 60_000L)
             }
-            // On a Wi-Fi where the SIM phone isn't: Bluetooth, once Wi-Fi Direct had its chance.
-            if (ua == null && (searchedMs > 40_000 || !prefs.directLink) && discovery.onWifi() && tryBluetooth(pg)) { searchingSince = 0; continue }
             // Quick retries at first (a restart or a network change), then calmer.
             if (ua == null) waitKick(if (searchedMs < 60_000) 3_000 else 15_000)
         }
