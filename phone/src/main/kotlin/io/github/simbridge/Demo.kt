@@ -57,6 +57,7 @@ object Demo {
             JSONObject().put("slot", i + 1).put("name", name).put("carrier", "$name Mobil").put("level", 4 - i).put("network", net).put("number", "+1202555012${i + 1}") })
         val status = JSONObject().put("op", "status").put("battery", 82).put("batteryMin", 1680).put("dataOn", true).put("version", BuildConfig.VERSION_NAME)
             .put("model", "Demo").put("deviceName", "Demo").put("android", "16").put("sims", sims)
+            .put("wifi", JSONObject().put("ssid", "Home").put("freq", 5180).put("rssi", -52).put("tx", 400).put("rx", 433))
         core.control.pretend(status)
         core.sims.seen(core.control.status.value?.sims.orEmpty())
     }
