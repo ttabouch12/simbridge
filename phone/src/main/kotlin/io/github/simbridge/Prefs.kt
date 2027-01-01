@@ -135,6 +135,11 @@ class Prefs(context: Context) {
         get() = p.getBoolean("update_beta_unsent", false)
         set(v) = p.edit().putBoolean("update_beta_unsent", v).apply()
 
+    /** This phone gave us the microphone during a call although the app was never opened since the restart. */
+    var micInCalls: Boolean
+        get() = p.getBoolean("mic_in_calls", false)
+        set(v) { if (v != micInCalls) p.edit().putBoolean("mic_in_calls", v).apply() }
+
     /** Updates: a version the user chose to skip. */
     var skippedVersion: String
         get() = p.getString("skipped_version", null) ?: ""

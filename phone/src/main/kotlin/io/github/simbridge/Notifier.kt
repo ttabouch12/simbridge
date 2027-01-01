@@ -53,7 +53,8 @@ class Notifier(private val context: Context, private val core: LinkCore) {
             LinkState.NO_WIFI -> context.getString(R.string.n_unreachable) to s.detail
             LinkState.NEEDS_PASSWORD -> context.getString(R.string.n_setup) to s.detail
         }
-        val needsMic = !LinkService.micReady && s.state == LinkState.CONNECTED
+        // Not on a phone that is known to give the microphone during the call itself.
+        val needsMic = !LinkService.micReady && s.state == LinkState.CONNECTED && !core.prefs.micInCalls
         return Notification.Builder(context, CH_STATUS)
             .setSmallIcon(R.drawable.ic_link)
             .setContentTitle(title).setContentText(if (needsMic) context.getString(R.string.n_tap_mic) else text)

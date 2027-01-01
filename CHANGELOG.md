@@ -41,6 +41,8 @@
   that someone moved your number to another SIM. You can turn it off with the other SIM phone notifications.
 - *Hotspot only when needed* now also turns the hotspot off when the SIM phone is back on your home Wi-Fi and only
   your main phone uses the hotspot. If your main phone doesn't know that Wi-Fi, the hotspot comes back after 2 to 3 minutes (#34).
+- After a restart or an update, SimBridge no longer asks you to open it once if your phone allows the microphone during
+  calls without that. The warning that the microphone is off now only shows when it really is.
 - *Check* says when your phone treats the SIM phone's hotspot like home Wi-Fi, so apps would sync over the SIM's data,
   and opens the setting to change it (#35).
 - Fixed: the chosen network mode (5G, 4G...) wasn't shown on phones that list the network types by name, such as
