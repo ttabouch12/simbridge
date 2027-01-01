@@ -53,6 +53,9 @@ android {
         }
     }
 
+    // The GPL asks for a copy of the license with the program.
+    sourceSets { getByName("main").assets.directories.add("../legal") }
+
     // Release signing comes from ~/.gradle/gradle.properties (vsa.signing.*) or a git-ignored
     // signing.properties in the project root (never from the repo); without it the release APK is
     // built unsigned.

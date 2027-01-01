@@ -80,6 +80,8 @@ android {
         }
     }
     sourceSets {
+        // The GPL asks for a copy of the license with the program.
+        getByName("main").assets.directories.add("../legal")
         // The voice filter's model: only where call translation is.
         for (f in listOf("full", "foss")) getByName(f).assets.directories.add("src/translate/assets")
         // Offline translation with Mozilla's models, for the same two; play has a stub.

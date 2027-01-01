@@ -47,7 +47,7 @@ internal object SettingsSearch {
         s(R.string.wipe_title, Sections.WIPE, "PIN", full = false), s(R.string.audit_title, Sections.PRIVACY),
         s(R.string.set_display_title, Sections.APP, "AMOLED dark light", full = false), s(R.string.set_backup, Sections.APP, full = false),
         s(R.string.set_updates, Sections.UPDATES, "GitHub"), s(R.string.upd_beta, Sections.UPDATES), s(R.string.wa_title, Sections.APP, "WhatsApp"),
-        s(R.string.about_title, Sections.ABOUT, "GitHub", full = false), s(R.string.about_support_title, Sections.ABOUT, "Ko-fi Binance Monero"),
+        s(R.string.about_title, Sections.ABOUT, "GitHub", full = false), s(R.string.about_support_title, Sections.ABOUT, if (io.github.simbridge.BuildConfig.PLAY) "" else "Ko-fi Binance Monero"),
         t(R.string.smart_on, Tool.HOTSPOT), t(R.string.places_title, Tool.HOTSPOT), t(R.string.dash_hotspot_clients, Tool.HOTSPOT),
         t(R.string.hs_band, Tool.HOTSPOT_MORE, "5 GHz 2.4 GHz"), t(R.string.hs_offload, Tool.HOTSPOT_MORE), t(R.string.proxy_on, Tool.HOTSPOT_MORE, "proxy"),
         t(R.string.dash_network_mode, Tool.NETWORK, "5G 4G 3G 2G LTE"), t(R.string.net_no2g, Tool.NETWORK, "2G"), t(R.string.dash_text_sim, Tool.NETWORK),
