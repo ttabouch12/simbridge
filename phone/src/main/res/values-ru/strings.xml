@@ -1037,4 +1037,7 @@
     <string name="abd_tab_activity">Активность</string>
     <string name="abd_tab_rules">Правила</string>
     <string name="links_sub">Wi-Fi Direct, Bluetooth</string>
+    <string name="chk_metered">Трафик точки доступа</string>
+    <string name="chk_metered_ok">Лимитная сеть: приложения откладывают большие загрузки и синхронизацию.</string>
+    <string name="chk_metered_fix">Android считает эту точку доступа домашним Wi-Fi, поэтому приложения могут синхронизироваться и тратить мобильный трафик. В настройках Wi-Fi откройте точку доступа и отметьте её как лимитную.</string>
 </resources>

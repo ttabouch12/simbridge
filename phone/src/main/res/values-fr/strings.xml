@@ -1037,4 +1037,7 @@
     <string name="chk_tests">Tests</string>
     <string name="sec_notifications">Notifications</string>
     <string name="links_sub">Wi-Fi Direct, Bluetooth</string>
+    <string name="chk_metered">Données du hotspot</string>
+    <string name="chk_metered_ok">Connexion limitée : les applis retardent les gros téléchargements et la synchronisation.</string>
+    <string name="chk_metered_fix">Android traite ce hotspot comme le Wi-Fi de la maison : les applis peuvent synchroniser et utiliser vos données mobiles. Dans les paramètres Wi-Fi, ouvrez le hotspot et définissez-le comme réseau facturé à l\'usage.</string>
 </resources>

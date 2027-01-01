@@ -1037,4 +1037,7 @@
     <string name="dial_phone_app">باز کردن در برنامه تلفن</string>
     <string name="abd_tab_activity">فعالیت</string>
     <string name="abd_tab_rules">قوانین</string>
+    <string name="chk_metered">داده هات‌اسپات</string>
+    <string name="chk_metered_ok">با مصرف محدود: برنامه‌ها دانلودهای بزرگ و همگام‌سازی را عقب می‌اندازند.</string>
+    <string name="chk_metered_fix">Android این هات‌اسپات را مثل Wi-Fi خانه می‌بیند، پس برنامه‌ها ممکن است همگام‌سازی کنند و از داده موبایل شما مصرف کنند. در تنظیمات Wi-Fi، هات‌اسپات را باز کنید و آن را روی شبکه محدود (حجمی) بگذارید.</string>
 </resources>

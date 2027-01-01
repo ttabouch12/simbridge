@@ -1037,4 +1037,7 @@
     <string name="abd_tab_activity">Actividad</string>
     <string name="abd_tab_rules">Reglas</string>
     <string name="links_sub">Wi-Fi Direct, Bluetooth</string>
+    <string name="chk_metered">Datos del hotspot</string>
+    <string name="chk_metered_ok">Con límite de datos: las apps aplazan las descargas grandes y la sincronización.</string>
+    <string name="chk_metered_fix">Android trata este hotspot como el Wi-Fi de casa, así que las apps pueden sincronizar y gastar tus datos móviles. En los ajustes de Wi-Fi, abre el hotspot y márcalo como red de uso medido.</string>
 </resources>

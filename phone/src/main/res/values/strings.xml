@@ -1050,4 +1050,7 @@
     <string name="dial_phone_app">Open in the Phone app</string>
     <string name="abd_tab_activity">Activity</string>
     <string name="abd_tab_rules">Rules</string>
+    <string name="chk_metered">Hotspot data</string>
+    <string name="chk_metered_ok">Metered: apps hold back their big downloads and syncing.</string>
+    <string name="chk_metered_fix">Android treats this hotspot like home Wi-Fi, so apps may sync and use your mobile data. In the Wi-Fi settings, open the hotspot and set it to metered.</string>
 </resources>

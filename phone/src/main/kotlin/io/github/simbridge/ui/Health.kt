@@ -150,6 +150,11 @@ internal fun simChecks(ctx: android.content.Context, core: LinkCore, s: GatewayS
             Check(if (st.apBand == 2) null else true, ctx.getString(R.string.chk_band),
                 if (st.apBand == 2) ctx.getString(R.string.chk_band_fix) else ctx.getString(R.string.chk_band_ok), { core.control.setHotspotBand(5) }, "5 GHz", fixText = false)
         },
+        // Android marks a phone's hotspot as metered, but not between all phones: then every app syncs over the SIM's data.
+        if (!core.onSimPhonesHotspot) null else ctx.getSystemService(android.net.ConnectivityManager::class.java).isActiveNetworkMetered.let { metered ->
+            Check(if (metered) true else null, ctx.getString(R.string.chk_metered), ctx.getString(if (metered) R.string.chk_metered_ok else R.string.chk_metered_fix),
+                open(Intent(Settings.ACTION_WIFI_SETTINGS)), ctx.getString(R.string.chk_open))
+        },
         // Turned off on purpose, mostly: worth a line, not an alarm.
         s?.let { st -> Check(if (st.dataOn) true else null, ctx.getString(R.string.dash_mobile_data), if (st.dataOn) ctx.getString(R.string.on) else ctx.getString(R.string.chk_data_fix)) },
         // Restarts: Samsung's / Google's 72-hour inactivity restart leaves the SIM phone locked.

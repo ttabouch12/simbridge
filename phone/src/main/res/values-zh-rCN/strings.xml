@@ -1038,4 +1038,7 @@
     <string name="dial_phone_app">在电话应用中打开</string>
     <string name="abd_tab_activity">活动</string>
     <string name="abd_tab_rules">规则</string>
+    <string name="chk_metered">热点流量</string>
+    <string name="chk_metered_ok">按流量计费：应用会推迟大型下载和同步。</string>
+    <string name="chk_metered_fix">Android 把此热点当作家庭 Wi-Fi，应用可能会同步并消耗你的移动数据。请在 Wi-Fi 设置中打开该热点，并将其设为按流量计费。</string>
 </resources>

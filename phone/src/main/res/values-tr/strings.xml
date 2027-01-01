@@ -1037,4 +1037,7 @@
     <string name="abd_tab_activity">Etkinlik</string>
     <string name="abd_tab_rules">Kurallar</string>
     <string name="links_sub">Wi-Fi Direct, Bluetooth</string>
+    <string name="chk_metered">Hotspot verisi</string>
+    <string name="chk_metered_ok">Sayaçlı: uygulamalar büyük indirmeleri ve eşitlemeyi bekletir.</string>
+    <string name="chk_metered_fix">Android bu hotspot\'u ev Wi-Fi\'ı gibi görüyor; uygulamalar eşitleme yapıp mobil verinizi kullanabilir. Wi-Fi ayarlarında hotspot\'u açın ve sayaçlı olarak ayarlayın.</string>
 </resources>

@@ -1037,4 +1037,7 @@
     <string name="dial_phone_app">فتح في تطبيق الهاتف</string>
     <string name="abd_tab_activity">النشاط</string>
     <string name="abd_tab_rules">القواعد</string>
+    <string name="chk_metered">بيانات نقطة الاتصال</string>
+    <string name="chk_metered_ok">محدودة الاستخدام: تؤجّل التطبيقات التنزيلات الكبيرة والمزامنة.</string>
+    <string name="chk_metered_fix">يتعامل Android مع نقطة الاتصال هذه كشبكة Wi-Fi منزلية، لذا قد تزامن التطبيقات وتستهلك بيانات الجوال. في إعدادات Wi-Fi، افتح نقطة الاتصال واضبطها على أنها محدودة الاستخدام.</string>
 </resources>
