@@ -611,7 +611,7 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
             "power-saver" -> rt.setCompanionPower(on)
             "mobile-data" -> privileged(action, if (on) "on" else "off")
             "hotspot" -> rt.worker {
-                hotspotOffByHand = !on
+                hotspotOffByHand = !on; hotspotOnByHand = on
                 if (on) startHotspot(from) else { reportPrivileged(action, wifiSwitch.hotspotOff()); send(status(), from) }
             }
             "bt-backup" -> { prefs.edit().putBoolean("bt_backup", on).apply(); btLink() }
@@ -748,6 +748,25 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
 
     /** The hotspot was turned off by hand: the automation leaves it off until Wi-Fi was used again. */
     @Volatile private var hotspotOffByHand = false
+
+    /** The hotspot was turned on by hand: then it isn't turned off only to bring the phones together on a Wi-Fi. */
+    @Volatile private var hotspotOnByHand = false
+    private val meet = HotspotMeet()
+
+    /** Both phones could use the Wi-Fi this phone is on, but the main phone holds on to the hotspot: see [HotspotMeet]. */
+    private fun meetOnWifi() {
+        val on = hotspotOn()
+        if (!on) hotspotOnByHand = false
+        if (!prefs.getBoolean("smart_hotspot", false) || hotspotOnByHand || wifiSwitch.busy || rt.health.value.session != null || (!on && !meet.trying)) return
+        val wifi = privilegedRaw("wifi-ssid", "").let { if (it.startsWith("error") || wifiClientIface() == null) "" else it }
+        val clients = hotspotClients().let { a -> (0 until a.length()).map { a.getJSONObject(it).getBoolean("simbridge") } }
+        val reached = rt.sipAgent?.phoneAddresses.orEmpty().any { !LinkMux.isMuxHost(it) }
+        when (meet.tick(android.os.SystemClock.elapsedRealtime(), on, wifi, clients.isNotEmpty() && clients.all { it }, reached)) {
+            HotspotMeet.Do.OFF -> { AppLog.i("smart hotspot: on a Wi-Fi again, turning the hotspot off so the main phone can follow"); reportPrivileged("hotspot", wifiSwitch.hotspotOff()) }
+            HotspotMeet.Do.ON -> { AppLog.i("smart hotspot: the main phone didn't come to this Wi-Fi, hotspot on again"); startHotspot() }
+            HotspotMeet.Do.NOTHING -> Unit
+        }
+    }
 
     /** Switching takes up to a minute: on its own thread, so calls and texts are not held up. */
     private val switcher = java.util.concurrent.Executors.newSingleThreadExecutor()
@@ -937,6 +956,7 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
         GatewayUpdater.check(app, force = false, privileged = { a, x -> rt.shizuku.service?.let { privilegedRaw(a, x) } }) { rt.alerts.post(GatewayAlertKind.UPDATE, it) }
         BatteryInfo.read(app)?.let { BatteryMeter.sample(app, it.charging) }
         checkInternet()
+        runCatching { meetOnWifi() }.onFailure { AppLog.w("smart hotspot: ${it.message}") }
         // Smart hotspot: off when the main phones reach us some other way and nobody uses it.
         if (prefs.getBoolean("smart_hotspot", false) && hotspotOn()) {
             // A phone on Bluetooth still needs the hotspot for its internet.

@@ -39,6 +39,8 @@
 - *About* has donation buttons again, now with Binance and Monero too. Thank you to everyone who has donated!
 - *SIM without service:* the main phone gets a message when a SIM has had no service for 10 minutes. It can mean
   that someone moved your number to another SIM. You can turn it off with the other SIM phone notifications.
+- *Hotspot only when needed* now also turns the hotspot off when the SIM phone is back on your home Wi-Fi and only
+  your main phone uses the hotspot. If your main phone doesn't know that Wi-Fi, the hotspot comes back after 2 to 3 minutes (#34).
 - Fixed: the chosen network mode (5G, 4G...) wasn't shown on phones that list the network types by name, such as
   the Galaxy A56.
 
