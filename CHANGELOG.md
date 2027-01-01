@@ -1,5 +1,11 @@
 # Changelog
 
+## SimBridge 2.14.1
+
+- First version for Google Play: calls and texts only, see [the Google Play edition](docs/play-edition.md).
+- SimBridge Gateway has an icon like the main app's.
+- The text of the license is now inside both apps.
+
 ## SimBridge 2.14.0
 
 The main changes since 2.13.1. More about some of them is in the beta sections below. **Update both apps.**

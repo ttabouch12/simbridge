@@ -6,4 +6,6 @@
     <string name="sec_backup_sub">Texts and settings</string>
     <string name="sec_display_sub">Theme</string>
     <string name="sec_privacy_sub">App lock, auto-delete, wipe PIN</string>
+    <string name="sec_notifications_sub">Quiet hours, SIM phone alerts</string>
+    <string name="sec_app_sub">Look, backup, about</string>
 </resources>

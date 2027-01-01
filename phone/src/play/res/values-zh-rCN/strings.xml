@@ -6,4 +6,6 @@
     <string name="sec_backup_sub">短信和设置</string>
     <string name="sec_display_sub">主题</string>
     <string name="sec_privacy_sub">应用锁、自动删除、擦除 PIN</string>
+    <string name="sec_notifications_sub">免打扰时段、SIM 手机提醒</string>
+    <string name="sec_app_sub">外观、备份、关于</string>
 </resources>

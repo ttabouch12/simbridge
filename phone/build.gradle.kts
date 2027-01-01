@@ -14,8 +14,8 @@ android {
         applicationId = "io.github.simbridge"
         minSdk = 34
         targetSdk = 36
-        versionCode = 344
-        versionName = "2.14.0"
+        versionCode = 345
+        versionName = "2.14.1"
         externalNativeBuild { cmake { abiFilters += "arm64-v8a"; targets += "simbridge_translate" } }
     }
     // Same signing source as the gateway app: a git-ignored signing.properties in the project root.

@@ -6,4 +6,6 @@
     <string name="sec_backup_sub">Mensajes y ajustes</string>
     <string name="sec_display_sub">Tema</string>
     <string name="sec_privacy_sub">Bloqueo de apps, borrado automático, PIN de borrado</string>
+    <string name="sec_notifications_sub">Horario de silencio, avisos del teléfono SIM</string>
+    <string name="sec_app_sub">Apariencia, copia de seguridad, información</string>
 </resources>

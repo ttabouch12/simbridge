@@ -6,4 +6,6 @@
     <string name="sec_backup_sub">پیام‌ها و تنظیمات</string>
     <string name="sec_display_sub">پوسته</string>
     <string name="sec_privacy_sub">قفل برنامه، حذف خودکار، پین پاک‌سازی</string>
+    <string name="sec_notifications_sub">ساعات بی‌صدا، هشدارهای تلفن سیم‌کارتی</string>
+    <string name="sec_app_sub">ظاهر، پشتیبان‌گیری، درباره</string>
 </resources>

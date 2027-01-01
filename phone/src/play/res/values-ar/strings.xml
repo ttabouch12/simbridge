@@ -6,4 +6,6 @@
     <string name="sec_backup_sub">الرسائل والإعدادات</string>
     <string name="sec_display_sub">المظهر</string>
     <string name="sec_privacy_sub">قفل التطبيق، الحذف التلقائي، رمز PIN للمسح</string>
+    <string name="sec_notifications_sub">ساعات الهدوء، تنبيهات هاتف SIM</string>
+    <string name="sec_app_sub">المظهر، النسخ الاحتياطي، حول</string>
 </resources>

@@ -5,7 +5,7 @@ Only describe what the [Play edition](../play-edition.md) does.
 
 ## SimBridge (main phone)
 
-**Name:** SimBridge
+**Name:** SimBridge: SIM over Wi-Fi
 
 **Short description:** Calls and texts from the SIM in your other phone, over your own Wi-Fi.
 
