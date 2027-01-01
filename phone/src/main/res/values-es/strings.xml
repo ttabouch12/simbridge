@@ -1040,4 +1040,20 @@
     <string name="chk_metered">Datos del hotspot</string>
     <string name="chk_metered_ok">Con límite de datos: las apps aplazan las descargas grandes y la sincronización.</string>
     <string name="chk_metered_fix">Android trata este hotspot como el Wi-Fi de casa, así que las apps pueden sincronizar y gastar tus datos móviles. En los ajustes de Wi-Fi, abre el hotspot y márcalo como red de uso medido.</string>
+    <string name="demo_offer">¿No tienes un segundo teléfono?</string>
+    <string name="demo_offer_text">Prueba la app con personas inventadas y un teléfono SIM simulado. No se envía nada y no se hace ninguna llamada real.</string>
+    <string name="demo_start">Probar la demo</string>
+    <string name="demo_on">Estás en la demo</string>
+    <string name="demo_on_text">Las personas son inventadas. No se envía nada y no se hace ninguna llamada real.</string>
+    <string name="demo_leave">Salir de la demo</string>
+    <string name="demo_ring">Hacer que suene</string>
+    <string name="demo_calling">Llamando</string>
+    <string name="demo_incoming">Llamada entrante</string>
+    <string name="demo_no_call">Demo: esta no es una llamada real.</string>
+    <string name="demo_answer">Responder</string>
+    <string name="demo_decline">Rechazar</string>
+    <string name="demo_hang_up">Colgar</string>
+    <string name="demo_reply_1">¡Entendido, gracias!</string>
+    <string name="demo_reply_2">Me parece bien</string>
+    <string name="demo_reply_3">Genial, hablamos luego</string>
 </resources>

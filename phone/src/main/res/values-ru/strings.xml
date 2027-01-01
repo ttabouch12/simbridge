@@ -1040,4 +1040,20 @@
     <string name="chk_metered">Трафик точки доступа</string>
     <string name="chk_metered_ok">Лимитная сеть: приложения откладывают большие загрузки и синхронизацию.</string>
     <string name="chk_metered_fix">Android считает эту точку доступа домашним Wi-Fi, поэтому приложения могут синхронизироваться и тратить мобильный трафик. В настройках Wi-Fi откройте точку доступа и отметьте её как лимитную.</string>
+    <string name="demo_offer">Нет рядом второго телефона?</string>
+    <string name="demo_offer_text">Попробуйте приложение с вымышленными контактами и фиктивным SIM-телефоном. Ничего не отправляется, реальных звонков нет.</string>
+    <string name="demo_start">Открыть демо</string>
+    <string name="demo_on">Это демо</string>
+    <string name="demo_on_text">Контакты вымышленные. Ничего не отправляется, реальных звонков нет.</string>
+    <string name="demo_leave">Выйти из демо</string>
+    <string name="demo_ring">Показать звонок</string>
+    <string name="demo_calling">Вызов</string>
+    <string name="demo_incoming">Входящий вызов</string>
+    <string name="demo_no_call">Демо: это не настоящий звонок.</string>
+    <string name="demo_answer">Ответить</string>
+    <string name="demo_decline">Отклонить</string>
+    <string name="demo_hang_up">Завершить</string>
+    <string name="demo_reply_1">Понял, спасибо!</string>
+    <string name="demo_reply_2">Договорились</string>
+    <string name="demo_reply_3">Отлично, до связи</string>
 </resources>

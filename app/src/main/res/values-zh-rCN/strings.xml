@@ -385,4 +385,17 @@
     <plurals name="things_fine">
         <item quantity="other">%1$d 项正常</item>
     </plurals>
+    <string name="demo_offer">手边没有第二部手机？</string>
+    <string name="demo_start">试试演示</string>
+    <string name="demo_title">演示</string>
+    <string name="demo_about">这是演示</string>
+    <string name="demo_about_text">看看主手机配对后会发生什么。不会发送任何内容，也不会真正拨打电话。</string>
+    <string name="demo_text_in">收到一条短信</string>
+    <string name="demo_call_in">有人来电</string>
+    <string name="demo_text_1">这部手机里的 SIM 卡收到一条短信。</string>
+    <string name="demo_text_2">SimBridge 会加密后直接发到你的主手机，不经过服务器。</string>
+    <string name="demo_text_3">主手机上会显示这条短信，你的回复会通过这张 SIM 卡发出。</string>
+    <string name="demo_call_1">这部手机里的 SIM 卡有来电。</string>
+    <string name="demo_call_2">通话声音会加密后直接传到你的主手机，不经过服务器。</string>
+    <string name="demo_call_3">主手机会响铃，你可以直接在那里接听。</string>
 </resources>

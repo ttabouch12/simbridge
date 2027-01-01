@@ -392,4 +392,17 @@
         <item quantity="many">%1$d points en ordre</item>
         <item quantity="other">%1$d points en ordre</item>
     </plurals>
+    <string name="demo_offer">Pas de second téléphone ?</string>
+    <string name="demo_start">Essayer la démo</string>
+    <string name="demo_title">Démo</string>
+    <string name="demo_about">Ceci est la démo</string>
+    <string name="demo_about_text">Découvrez ce qui se passe quand votre téléphone principal est appairé. Rien n\'est envoyé et aucun appel réel n\'est passé.</string>
+    <string name="demo_text_in">Un SMS arrive</string>
+    <string name="demo_call_in">Quelqu\'un appelle</string>
+    <string name="demo_text_1">La SIM de ce téléphone reçoit un SMS.</string>
+    <string name="demo_text_2">SimBridge l\'envoie à votre téléphone principal, chiffré et sans serveur.</string>
+    <string name="demo_text_3">Votre téléphone principal l\'affiche. Votre réponse part via cette SIM.</string>
+    <string name="demo_call_1">La SIM de ce téléphone reçoit un appel.</string>
+    <string name="demo_call_2">Le son va vers votre téléphone principal, chiffré et sans serveur.</string>
+    <string name="demo_call_3">Votre téléphone principal sonne, et vous répondez depuis celui-ci.</string>
 </resources>

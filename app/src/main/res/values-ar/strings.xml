@@ -404,4 +404,17 @@
         <item quantity="many">%1$d أمرًا سليمًا</item>
         <item quantity="other">%1$d أمر سليم</item>
     </plurals>
+    <string name="demo_offer">لا يوجد هاتف ثانٍ هنا؟</string>
+    <string name="demo_start">جرّب العرض التجريبي</string>
+    <string name="demo_title">نسخة تجريبية</string>
+    <string name="demo_about">هذه نسخة تجريبية</string>
+    <string name="demo_about_text">شاهد ما يحدث عند ربط الهاتف الرئيسي. لا يُرسل شيء ولا تُجرى مكالمة حقيقية.</string>
+    <string name="demo_text_in">وصلت رسالة نصية</string>
+    <string name="demo_call_in">شخص ما يتصل</string>
+    <string name="demo_text_1">تصل رسالة نصية إلى شريحة SIM في هذا الهاتف.</string>
+    <string name="demo_text_2">يرسلها SimBridge إلى هاتفك الرئيسي مشفّرة وبدون خادم.</string>
+    <string name="demo_text_3">يظهرها هاتفك الرئيسي، وردّك يُرسل عبر هذه الشريحة.</string>
+    <string name="demo_call_1">تصل مكالمة إلى شريحة SIM في هذا الهاتف.</string>
+    <string name="demo_call_2">يذهب الصوت إلى هاتفك الرئيسي مشفّراً وبدون خادم.</string>
+    <string name="demo_call_3">يرنّ هاتفك الرئيسي وتردّ عليه من هناك.</string>
 </resources>

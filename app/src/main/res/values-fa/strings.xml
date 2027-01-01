@@ -388,4 +388,17 @@
         <item quantity="one">%1$d مورد مشکلی ندارد</item>
         <item quantity="other">%1$d مورد مشکلی ندارد</item>
     </plurals>
+    <string name="demo_offer">گوشی دوم ندارید؟</string>
+    <string name="demo_start">امتحان دمو</string>
+    <string name="demo_title">دمو</string>
+    <string name="demo_about">این دمو است</string>
+    <string name="demo_about_text">ببینید وقتی گوشی اصلی جفت می‌شود چه اتفاقی می‌افتد. چیزی ارسال نمی‌شود و تماس واقعی هم برقرار نمی‌شود.</string>
+    <string name="demo_text_in">یک پیامک می‌رسد</string>
+    <string name="demo_call_in">کسی تماس می‌گیرد</string>
+    <string name="demo_text_1">به سیم‌کارت این گوشی یک پیامک می‌رسد.</string>
+    <string name="demo_text_2">SimBridge آن را رمزنگاری‌شده و بدون سرور به گوشی اصلی شما می‌فرستد.</string>
+    <string name="demo_text_3">گوشی اصلی شما آن را نشان می‌دهد. پاسخ شما از طریق همین سیم‌کارت ارسال می‌شود.</string>
+    <string name="demo_call_1">به سیم‌کارت این گوشی تماس می‌آید.</string>
+    <string name="demo_call_2">صدا رمزنگاری‌شده و بدون سرور به گوشی اصلی شما می‌رود.</string>
+    <string name="demo_call_3">گوشی اصلی شما زنگ می‌خورد و همان‌جا پاسخ می‌دهید.</string>
 </resources>

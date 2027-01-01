@@ -1040,4 +1040,20 @@
     <string name="chk_metered">Hotspot verisi</string>
     <string name="chk_metered_ok">Sayaçlı: uygulamalar büyük indirmeleri ve eşitlemeyi bekletir.</string>
     <string name="chk_metered_fix">Android bu hotspot\'u ev Wi-Fi\'ı gibi görüyor; uygulamalar eşitleme yapıp mobil verinizi kullanabilir. Wi-Fi ayarlarında hotspot\'u açın ve sayaçlı olarak ayarlayın.</string>
+    <string name="demo_offer">İkinci telefon yok mu?</string>
+    <string name="demo_offer_text">Uygulamayı uydurma kişiler ve sahte bir SIM telefonla deneyin. Hiçbir şey gönderilmez, gerçek bir arama yapılmaz.</string>
+    <string name="demo_start">Demoyu dene</string>
+    <string name="demo_on">Bu bir demo</string>
+    <string name="demo_on_text">Kişiler uydurmadır. Hiçbir şey gönderilmez, gerçek bir arama yapılmaz.</string>
+    <string name="demo_leave">Demodan çık</string>
+    <string name="demo_ring">Telefonu çaldır</string>
+    <string name="demo_calling">Aranıyor</string>
+    <string name="demo_incoming">Gelen arama</string>
+    <string name="demo_no_call">Demo: bu gerçek bir arama değil.</string>
+    <string name="demo_answer">Yanıtla</string>
+    <string name="demo_decline">Reddet</string>
+    <string name="demo_hang_up">Kapat</string>
+    <string name="demo_reply_1">Anladım, teşekkürler!</string>
+    <string name="demo_reply_2">Olur, güzel</string>
+    <string name="demo_reply_3">Süper, sonra görüşürüz</string>
 </resources>

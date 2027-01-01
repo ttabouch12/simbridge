@@ -1040,4 +1040,20 @@
     <string name="chk_metered">Données du hotspot</string>
     <string name="chk_metered_ok">Connexion limitée : les applis retardent les gros téléchargements et la synchronisation.</string>
     <string name="chk_metered_fix">Android traite ce hotspot comme le Wi-Fi de la maison : les applis peuvent synchroniser et utiliser vos données mobiles. Dans les paramètres Wi-Fi, ouvrez le hotspot et définissez-le comme réseau facturé à l\'usage.</string>
+    <string name="demo_offer">Pas de deuxième téléphone ?</string>
+    <string name="demo_offer_text">Essayez l\'appli avec des personnes inventées et un faux téléphone SIM. Rien n\'est envoyé et aucun appel réel n\'est passé.</string>
+    <string name="demo_start">Essayer la démo</string>
+    <string name="demo_on">Vous êtes en démo</string>
+    <string name="demo_on_text">Les personnes sont inventées. Rien n\'est envoyé et aucun appel réel n\'est passé.</string>
+    <string name="demo_leave">Quitter la démo</string>
+    <string name="demo_ring">Faire sonner</string>
+    <string name="demo_calling">Appel en cours</string>
+    <string name="demo_incoming">Appel entrant</string>
+    <string name="demo_no_call">Démo : cet appel n\'est pas réel.</string>
+    <string name="demo_answer">Répondre</string>
+    <string name="demo_decline">Refuser</string>
+    <string name="demo_hang_up">Raccrocher</string>
+    <string name="demo_reply_1">Bien reçu, merci !</string>
+    <string name="demo_reply_2">Ça me va</string>
+    <string name="demo_reply_3">Super, à plus tard</string>
 </resources>

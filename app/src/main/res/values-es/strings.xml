@@ -392,4 +392,17 @@
         <item quantity="many">%1$d cosas están bien</item>
         <item quantity="other">%1$d cosas están bien</item>
     </plurals>
+    <string name="demo_offer">¿No tienes otro teléfono a mano?</string>
+    <string name="demo_start">Probar la demo</string>
+    <string name="demo_about">Esto es la demo</string>
+    <string name="demo_about_text">Mira lo que pasa cuando tu teléfono principal está emparejado. No se envía nada y no se hace ninguna llamada real.</string>
+    <string name="demo_text_in">Llega un mensaje</string>
+    <string name="demo_call_in">Alguien llama</string>
+    <string name="demo_text_1">La SIM de este teléfono recibe un mensaje.</string>
+    <string name="demo_text_2">SimBridge lo envía a tu teléfono principal, cifrado y sin servidor.</string>
+    <string name="demo_text_3">Tu teléfono principal lo muestra. Tu respuesta sale por esta SIM.</string>
+    <string name="demo_call_1">La SIM de este teléfono recibe una llamada.</string>
+    <string name="demo_call_2">El sonido va a tu teléfono principal, cifrado y sin servidor.</string>
+    <string name="demo_call_3">Tu teléfono principal suena y contestas ahí.</string>
+    <string name="demo_title">Demostración</string>
 </resources>
