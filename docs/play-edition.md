@@ -7,6 +7,7 @@ phones and nothing else, so that it fits Google Play's rules. The GitHub edition
 |---|---|---|
 | Calls, texts, MMS, contact names, call list, blocked numbers, quiet hours | yes | yes |
 | Pairing, encryption, setup guide, test call, checks | yes | yes |
+| Suggested replies, made on the phone | yes | yes |
 | Shizuku | thedjchi's version, from GitHub | the official one, from Google Play |
 | Permissions on the SIM phone | granted through Shizuku | asked in Android's own dialogs |
 | Updates | from GitHub, by itself | from Google Play |

@@ -32,7 +32,7 @@ import org.json.JSONObject
  * persistent queue while no phone is registered.
  */
 /** Control operations that change something on this phone; each is written to the [Audit] log. */
-private val AUDITED = setOf("hotspot-band", "tether-offload", "machine", "control", "ussd", "ussd-reply", "screen-start", "network-mode", "apn-select", "apn-add", "sms-app",
+private val AUDITED = setOf("hotspot-band", "tether-offload", "machine", "control", "ussd", "ussd-reply", "screen-start", "network-mode", "no-2g", "apn-select", "apn-add", "sms-app",
     "at-place", "charge-limit", "locate", "block-rules", "voicemail", "dl-add", "fwd-set")
 
 /** Who changed what on this phone, and when (the last 200 entries). */
@@ -162,7 +162,16 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
                 val slot = o.optInt("sim", 1)
                 // A choice made by hand wins over the automatic 4G/5G switching.
                 if (prefs.getBoolean("smart_net", false)) { prefs.edit().putBoolean("smart_net", false).apply(); AppLog.i("smart network: off (set by hand)") }
-                privileged("network-mode", "${slot - 1}:${o.optString("mode")}")
+                val mode = o.optString("mode")
+                if (mode == "2g") prefs.edit().putBoolean("no_2g_$slot", false).apply()
+                privileged("network-mode", networkArg(slot - 1, mode))
+                main.postDelayed({ send(status(), from) }, 3000)
+            }
+            "no-2g" -> rt.worker {
+                val slot = o.optInt("sim", 1)
+                prefs.edit().putBoolean("no_2g_$slot", o.optBoolean("on")).apply()
+                val now = privilegedRaw("network-mode-get", "${slot - 1}").removeSuffix("-no2g")
+                privileged("network-mode", networkArg(slot - 1, now.takeIf { it in setOf("5g", "4g", "3g") } ?: "5g"))
                 main.postDelayed({ send(status(), from) }, 3000)
             }
             "apn-list" -> send(apns(), from)
@@ -431,7 +440,11 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
                 .put("roaming", runCatching { t.isNetworkRoaming }.getOrDefault(false))
                 .put("number", ownNumber(app, s.subId) ?: "")
                 .put("esim", s.esim)
-                .put("mode", if (BuildConfig.PLAY) "" else rt.shizuku.service?.let { svc -> runCatching { svc.remoteAction("network-mode-get", "${s.slot - 1}") }.getOrNull() } ?: ""))
+                .apply {
+                    val mode = if (BuildConfig.PLAY) null else rt.shizuku.service?.let { svc -> runCatching { svc.remoteAction("network-mode-get", "${s.slot - 1}") }.getOrNull() }
+                    put("mode", mode?.removeSuffix("-no2g") ?: "")
+                    if (mode != null) put("no2g", mode.endsWith("-no2g"))
+                })
         } })
         return o
     }
@@ -598,7 +611,7 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
             "power-saver" -> rt.setCompanionPower(on)
             "mobile-data" -> privileged(action, if (on) "on" else "off")
             "hotspot" -> rt.worker {
-                hotspotOffByHand = !on
+                hotspotOffByHand = !on; hotspotOnByHand = on
                 if (on) startHotspot(from) else { reportPrivileged(action, wifiSwitch.hotspotOff()); send(status(), from) }
             }
             "bt-backup" -> { prefs.edit().putBoolean("bt_backup", on).apply(); btLink() }
@@ -632,7 +645,7 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
     fun callNotSeen() = rt.worker {
         val r = privilegedRaw("end-call", "")
         AppLog.w("a placed call was not shown to the gateway; ending it: $r")
-        reportPrivileged("call", "error: " + app.getString(R.string.call_not_seen))
+        reportPrivileged("call", "error: " + app.getString(R.string.call_not_seen_where))
         rt.refreshCallAccess()
     }
 
@@ -735,6 +748,25 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
 
     /** The hotspot was turned off by hand: the automation leaves it off until Wi-Fi was used again. */
     @Volatile private var hotspotOffByHand = false
+
+    /** The hotspot was turned on by hand: then it isn't turned off only to bring the phones together on a Wi-Fi. */
+    @Volatile private var hotspotOnByHand = false
+    private val meet = HotspotMeet()
+
+    /** Both phones could use the Wi-Fi this phone is on, but the main phone holds on to the hotspot: see [HotspotMeet]. */
+    private fun meetOnWifi() {
+        val on = hotspotOn()
+        if (!on) hotspotOnByHand = false
+        if (!prefs.getBoolean("smart_hotspot", false) || hotspotOnByHand || wifiSwitch.busy || rt.health.value.session != null || (!on && !meet.trying)) return
+        val wifi = privilegedRaw("wifi-ssid", "").let { if (it.startsWith("error") || wifiClientIface() == null) "" else it }
+        val clients = hotspotClients().let { a -> (0 until a.length()).map { a.getJSONObject(it).getBoolean("simbridge") } }
+        val reached = rt.sipAgent?.phoneAddresses.orEmpty().any { !LinkMux.isMuxHost(it) }
+        when (meet.tick(android.os.SystemClock.elapsedRealtime(), on, wifi, clients.isNotEmpty() && clients.all { it }, reached)) {
+            HotspotMeet.Do.OFF -> { AppLog.i("smart hotspot: on a Wi-Fi again, turning the hotspot off so the main phone can follow"); reportPrivileged("hotspot", wifiSwitch.hotspotOff()) }
+            HotspotMeet.Do.ON -> { AppLog.i("smart hotspot: the main phone didn't come to this Wi-Fi, hotspot on again"); startHotspot() }
+            HotspotMeet.Do.NOTHING -> Unit
+        }
+    }
 
     /** Switching takes up to a minute: on its own thread, so calls and texts are not held up. */
     private val switcher = java.util.concurrent.Executors.newSingleThreadExecutor()
@@ -886,7 +918,34 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
     /** Also run from the wake-up alarm (GatewayWake), as the CPU may sleep between calls. */
     fun housekeepingNow() = rt.worker { runCatching { housekeeping() }.onFailure { AppLog.w("housekeeping: ${it.message}") } }
 
+    private val service = ServiceWatch()
+
+    /** Tells the main phone when a SIM has had no service for a while: nothing arrives, and it can mean a SIM swap. */
+    @android.annotation.SuppressLint("MissingPermission")
+    private fun checkService() {
+        val airplane = android.provider.Settings.Global.getInt(app.contentResolver, android.provider.Settings.Global.AIRPLANE_MODE_ON, 0) != 0
+        val tm = app.getSystemService(TelephonyManager::class.java)
+        Sims.list(app).forEach { s ->
+            val state = runCatching {
+                val t = tm.createForSubscriptionId(s.subId)
+                (if (android.os.Build.VERSION.SDK_INT >= 33) t.getServiceState(TelephonyManager.INCLUDE_LOCATION_DATA_NONE) else t.serviceState)?.state
+            }.getOrNull()
+            val lost = when {
+                airplane || state == null || state == android.telephony.ServiceState.STATE_POWER_OFF -> null
+                else -> state != android.telephony.ServiceState.STATE_IN_SERVICE
+            }
+            val name = "SIM ${s.slot}" + s.carrier.ifBlank { s.name }.let { if (it.isBlank()) "" else " ($it)" }
+            when (service.sample(s.slot, lost, android.os.SystemClock.elapsedRealtime())) {
+                ServiceWatch.Event.LOST -> rt.alerts.post(GatewayAlertKind.SERVICE, "📵 $name has had no service for 10 minutes. Calls and texts can't arrive. " +
+                    "If the coverage there is normally fine, call your carrier: someone may have moved your number to another SIM.")
+                ServiceWatch.Event.BACK -> rt.alerts.post(GatewayAlertKind.SERVICE, "✅ $name has service again.")
+                null -> Unit
+            }
+        }
+    }
+
     private fun housekeeping() {
+        runCatching { checkService() }.onFailure { AppLog.w("service check: ${it.message}") }
         if (BuildConfig.PLAY) { BatteryInfo.read(app)?.let { BatteryMeter.sample(app, it.charging) }; checkInternet(); return }
         directTick()
         runCatching { checkRisks() }
@@ -897,6 +956,7 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
         GatewayUpdater.check(app, force = false, privileged = { a, x -> rt.shizuku.service?.let { privilegedRaw(a, x) } }) { rt.alerts.post(GatewayAlertKind.UPDATE, it) }
         BatteryInfo.read(app)?.let { BatteryMeter.sample(app, it.charging) }
         checkInternet()
+        runCatching { meetOnWifi() }.onFailure { AppLog.w("smart hotspot: ${it.message}") }
         // Smart hotspot: off when the main phones reach us some other way and nobody uses it.
         if (prefs.getBoolean("smart_hotspot", false) && hotspotOn()) {
             // A phone on Bluetooth still needs the hotspot for its internet.
@@ -940,6 +1000,9 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
     @Volatile private var smartNetApplied: String? = null
     private var smartNetBusyAt = 0L
 
+    /** The argument for the "network-mode" action; keeps "never use 2G" for this SIM. [slot] is 0-based. */
+    private fun networkArg(slot: Int, mode: String) = "$slot:$mode" + if (prefs.getBoolean("no_2g_${slot + 1}", false)) ":no2g" else ""
+
     /**
      * 5G costs 6-11 % more battery than 4G (Ookla), more on a weak 5G signal, and a SIM phone in a
      * bag mostly idles. So: 4G while idle, 5G while hotspot devices or downloads use the data,
@@ -955,7 +1018,7 @@ class GatewayControl(private val app: Context, private val rt: GatewayRuntime) {
         if (want == smartNetApplied) return
         val sub = android.telephony.SubscriptionManager.getDefaultDataSubscriptionId()
         val slot = runCatching { app.getSystemService(android.telephony.SubscriptionManager::class.java).getActiveSubscriptionInfo(sub)?.simSlotIndex }.getOrNull() ?: 0
-        val r = privilegedRaw("network-mode", "$slot:$want")
+        val r = privilegedRaw("network-mode", networkArg(slot, want))
         AppLog.i("smart network: $want (${if (busy) "in use" else "idle"}) -> $r")
         if (!r.startsWith("error")) smartNetApplied = want
     }

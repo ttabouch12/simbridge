@@ -1,5 +1,6 @@
 package io.github.simbridge.ui
 
+import androidx.compose.material3.FilterChip
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -54,11 +55,18 @@ import io.github.simbridge.R
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/** The tabs of the ad-blocking dashboard; each is its own file (AdbXxxTab.kt). */
-internal enum class AdbTab(val title: Int) {
-    OVERVIEW(R.string.abd_tab_overview), QUERIES(R.string.abd_tab_queries), LISTS(R.string.abd_tab_lists),
-    DOMAINS(R.string.abd_tab_domains), CLIENTS(R.string.abd_tab_clients), LOCAL_DNS(R.string.abd_tab_localdns),
-    SETTINGS(R.string.abd_tab_settings), TOOLS(R.string.abd_tab_tools),
+/** The pages of the ad-blocking dashboard; each is its own file (AdbXxxTab.kt). */
+internal enum class AdbPage(val title: Int) {
+    OVERVIEW(R.string.abd_tab_overview), QUERIES(R.string.abd_tab_queries), CLIENTS(R.string.abd_tab_clients), LISTS(R.string.abd_tab_lists),
+    DOMAINS(R.string.abd_tab_domains), SETTINGS(R.string.abd_tab_settings), LOCAL_DNS(R.string.abd_tab_localdns), TOOLS(R.string.abd_tab_tools),
+}
+
+/** Four tabs; the ones with several pages have chips to choose. */
+private enum class AdbTab(val title: Int, vararg val pages: AdbPage) {
+    OVERVIEW(R.string.abd_tab_overview, AdbPage.OVERVIEW),
+    ACTIVITY(R.string.abd_tab_activity, AdbPage.QUERIES, AdbPage.CLIENTS),
+    RULES(R.string.abd_tab_rules, AdbPage.LISTS, AdbPage.DOMAINS),
+    ADVANCED(R.string.advanced, AdbPage.SETTINGS, AdbPage.LOCAL_DNS, AdbPage.TOOLS),
 }
 
 /**
@@ -72,7 +80,7 @@ internal fun AdblockScreen(core: LinkCore) {
     var warn by remember { mutableStateOf(false) }
     var api by remember { mutableStateOf<AdblockApi?>(null) }
     var unreachable by remember { mutableStateOf(false) }
-    var tab by rememberSaveable { mutableStateOf(AdbTab.OVERVIEW) }
+    var page by rememberSaveable { mutableStateOf(AdbPage.OVERVIEW) }
     var blocking by remember { mutableStateOf<AdblockApi.Blocking?>(null) }
     var poke by remember { mutableIntStateOf(0) }
     val scope = rememberCoroutineScope()
@@ -113,24 +121,28 @@ internal fun AdblockScreen(core: LinkCore) {
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             else -> {
-                ScrollableTabRow(selectedTabIndex = tab.ordinal, edgePadding = 12.dp) {
-                    AdbTab.entries.forEach { t -> Tab(tab == t, { tab = t }, text = { Text(stringResource(t.title)) }) }
+                val tab = AdbTab.entries.first { page in it.pages }
+                ScrollableTabRow(selectedTabIndex = tab.ordinal, edgePadding = 0.dp) {
+                    AdbTab.entries.forEach { t -> Tab(tab == t, { if (tab != t) page = t.pages.first() }, text = { Text(stringResource(t.title)) }) }
+                }
+                if (tab.pages.size > 1) ChipRow(Modifier.padding(top = 4.dp)) {
+                    tab.pages.forEach { p -> FilterChip(page == p, { page = p }, { Text(stringResource(p.title)) }) }
                 }
                 val a = api!!
-                AnimatedContent(tab, Modifier.fillMaxSize(), label = "adb-tab", transitionSpec = {
+                AnimatedContent(page, Modifier.fillMaxSize(), label = "adb-tab", transitionSpec = {
                     val dir = if (targetState.ordinal > initialState.ordinal) 1 else -1
                     (slideInHorizontally(tween(260)) { it / 6 * dir } + fadeIn(tween(260))) togetherWith
                         (slideOutHorizontally(tween(200)) { -it / 6 * dir } + fadeOut(tween(160)))
                 }) { t ->
                     when (t) {
-                        AdbTab.OVERVIEW -> AdbOverviewTab(a)
-                        AdbTab.QUERIES -> AdbQueriesTab(a)
-                        AdbTab.LISTS -> AdbListsTab(a)
-                        AdbTab.DOMAINS -> AdbDomainsTab(a)
-                        AdbTab.CLIENTS -> AdbClientsTab(a)
-                        AdbTab.LOCAL_DNS -> AdbLocalDnsTab(a)
-                        AdbTab.SETTINGS -> AdbSettingsTab(a, st?.optString("password").orEmpty())
-                        AdbTab.TOOLS -> AdbToolsTab(a, bases.firstOrNull { it == a.base }.orEmpty() + "/admin/?sid=" + sid)
+                        AdbPage.OVERVIEW -> AdbOverviewTab(a)
+                        AdbPage.QUERIES -> AdbQueriesTab(a)
+                        AdbPage.LISTS -> AdbListsTab(a)
+                        AdbPage.DOMAINS -> AdbDomainsTab(a)
+                        AdbPage.CLIENTS -> AdbClientsTab(a)
+                        AdbPage.LOCAL_DNS -> AdbLocalDnsTab(a)
+                        AdbPage.SETTINGS -> AdbSettingsTab(a, st?.optString("password").orEmpty())
+                        AdbPage.TOOLS -> AdbToolsTab(a, bases.firstOrNull { it == a.base }.orEmpty() + "/admin/?sid=" + sid)
                     }
                 }
             }

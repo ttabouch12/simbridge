@@ -59,17 +59,32 @@ object G711 {
  * Payload formats. G.711 is 8 kHz narrowband. L16/16000 (RFC 3551 linear PCM, big-endian) is
  * uncompressed 16 kHz wideband ("HD voice"): ~256 kbit/s, fine on Wi-Fi between two phones.
  * PCMU/16000 is the same 16 kHz sound in half the data (mu-law samples), for the Bluetooth link.
+ * Opus takes a quarter of that. It is the only one with a memory, so it needs an [OpusFactory] instead of
+ * [encode] and [decode], and its RTP clock always runs at 48 kHz (RFC 7587) while our PCM stays at 16 kHz.
  */
-enum class AudioCodec(val payloadType: Int, val encodingName: String, val clockRate: Int) {
+enum class AudioCodec(
+    val payloadType: Int,
+    val encodingName: String,
+    /** RTP timestamps (and DTMF durations) count in this. */
+    val clockRate: Int,
+    /** Sample rate of the PCM that goes in and comes out. */
+    val pcmRate: Int = clockRate,
+    /** As written in SDP; Opus says 2 even for mono. */
+    val channels: Int = 1,
+) {
     PCMU(0, "PCMU", 8000),
     PCMA(8, "PCMA", 8000),
     L16_16K(118, "L16", 16000),
-    PCMU_16K(119, "PCMU", 16000);
+    PCMU_16K(119, "PCMU", 16000),
+    OPUS(120, "opus", 48000, 16000, 2);
 
-    /** Samples per 20 ms frame. */
-    val frameSamples: Int get() = clockRate / 50
+    /** PCM samples per 20 ms frame. */
+    val frameSamples: Int get() = pcmRate / 50
 
-    /** Bytes one sample takes on the wire. */
+    /** RTP clock ticks per 20 ms frame. */
+    val frameTicks: Int get() = clockRate / 50
+
+    /** Bytes one sample takes on the wire (not for Opus). */
     val bytesPerSample: Int get() = if (this == L16_16K) 2 else 1
 
     val isDynamic: Boolean get() = payloadType >= 96
@@ -82,6 +97,7 @@ enum class AudioCodec(val payloadType: Int, val encodingName: String, val clockR
                 val v = pcm[i].toInt()
                 out[offset + 2 * i] = (v shr 8).toByte(); out[offset + 2 * i + 1] = v.toByte()
             }
+            OPUS -> error("needs an OpusEncoder")
         }
     }
 
@@ -89,10 +105,14 @@ enum class AudioCodec(val payloadType: Int, val encodingName: String, val clockR
         PCMU, PCMU_16K -> ShortArray(length) { G711.ulawDecode(data[offset + it]) }
         PCMA -> ShortArray(length) { G711.alawDecode(data[offset + it]) }
         L16_16K -> ShortArray(length / 2) { ((data[offset + 2 * it].toInt() shl 8) or (data[offset + 2 * it + 1].toInt() and 0xff)).toShort() }
+        OPUS -> error("needs an OpusDecoder")
     }
 
     companion object {
-        fun byName(name: String, rate: Int = 8000): AudioCodec? =
-            entries.firstOrNull { it.encodingName.equals(name, ignoreCase = true) && it.clockRate == rate }
+        /** Those that work everywhere, without an [OpusFactory]. */
+        val BUILT_IN: List<AudioCodec> = entries - OPUS
+
+        fun byName(name: String, rate: Int = 8000, channels: Int = 1): AudioCodec? =
+            entries.firstOrNull { it.encodingName.equals(name, ignoreCase = true) && it.clockRate == rate && it.channels == channels }
     }
 }

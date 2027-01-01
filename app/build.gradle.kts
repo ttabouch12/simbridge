@@ -15,8 +15,8 @@ android {
         applicationId = "io.github.simbridge.gateway"
         minSdk = 30
         targetSdk = 36
-        versionCode = 542
-        versionName = "2.14.0-beta2"
+        versionCode = 544
+        versionName = "2.14.0"
         // Filter all transitive JNI libraries as well as PJSIP's own module outputs.
         ndk {
             //abiFilters += listOf("arm64-v8a", "x86_64")
@@ -107,6 +107,7 @@ dependencies {
     implementation(project(":voice-api"))
     implementation(project(":sip"))
     implementation(project(":gateway"))
+    implementation(project(":opus"))
     implementation(project(":telephony"))
     implementation(project(":privileged"))
     // Declared by this module's manifest; keep it on the app compile classpath for lint.

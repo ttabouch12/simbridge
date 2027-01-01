@@ -15,5 +15,5 @@ Reports are collected under the [`compatibility`](../../../issues?q=label%3Acomp
 | Motorola (model not stated) | 16 | ✅ | — | upstream |
 | Nubia NX769J | 16 | ✅ | — | upstream |
 
-If calls connect with no sound: SIM phone → ⚙ → **Cellular audio** → try *Direct telephony*, then
+If calls connect with no sound: SIM phone → App and help → Calls and audio → **Audio method** → try *Direct telephony*, then
 *Call redirection*, run the test again, and report what worked.

@@ -169,7 +169,6 @@ class CallTranslator(private val ctx: Context, private val prefs: Prefs, private
             voice?.shutdown(); voice = null
             liveCaller?.close(); liveCaller = null; liveMine?.close(); liveMine = null
         }
-        callerVad?.close(); myVad?.close()
     }
 
     @Synchronized private fun voice(): Voice = voice ?: Voice(ctx).also { voice = it }

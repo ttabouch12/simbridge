@@ -29,42 +29,24 @@ import io.github.simbridge.LinkCore
 import io.github.simbridge.LinkState
 import io.github.simbridge.R
 
-/** Settings → Connection: the backup links used when the phones can't meet on normal Wi-Fi. */
+/** Settings > Connection > Backup links: used when the phones can't meet on normal Wi-Fi. */
 @Composable
 fun BackupLinksCard(core: LinkCore) {
-    val ctx = LocalContext.current
     val link by core.status.collectAsState()
     val st by core.control.status.collectAsState()
     val pending by core.control.pending.collectAsState()
     val online = link.state == LinkState.CONNECTED
     var direct by remember { mutableStateOf(core.prefs.directLink) }
     val bt = pending["bt-backup"] as Boolean? ?: st?.btBackup == true
-    val now = if (online) stringResource(R.string.links_now, link.network ?: "") else stringResource(R.string.links_offline)
-    Card(Icons.Filled.SettingsEthernet, stringResource(R.string.links_title), now, ok = online) {
-        Column {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.direct_title), style = MaterialTheme.typography.bodyLarge)
-                    Text(stringResource(R.string.direct_sub), style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    st?.directError?.takeIf { direct && it.isNotBlank() }?.let {
-                        Text(stringResource(R.string.direct_error, it), style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.error)
-                    }
-                }
-                Switch(direct, { direct = it; core.setDirectLink(it) })
-            }
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 12.dp)) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.bt_backup), style = MaterialTheme.typography.bodyLarge)
-                    Text(stringResource(R.string.bt_sub), style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                Switch(bt, { core.control.control("bt-backup", it) }, enabled = online)
-            }
-            if (bt) BtSteps(st?.risks?.btAddr.orEmpty(), st?.risks?.btName.orEmpty(), shared = st?.btBackup == true)
-        }
-    }
+    Text(if (online) stringResource(R.string.links_now, link.network ?: "") else stringResource(R.string.links_offline),
+        Modifier.padding(horizontal = 4.dp), style = MaterialTheme.typography.bodyMedium)
+    Group(null, rows(
+        { GroupSwitch(stringResource(R.string.direct_title), direct, stringResource(R.string.direct_sub), lines = 6) { direct = it; core.setDirectLink(it) } },
+        st?.directError?.takeIf { direct && it.isNotBlank() }?.let { e -> { GroupRow(null, stringResource(R.string.direct_error, e)) } },
+        { GroupSwitch(stringResource(R.string.bt_backup), bt, stringResource(R.string.bt_sub), enabled = online, busy = pending.containsKey("bt-backup"), lines = 6) {
+            core.control.control("bt-backup", it) } },
+        if (!bt) null else ({ Column(Modifier.padding(16.dp)) { BtSteps(st?.risks?.btAddr.orEmpty(), st?.risks?.btName.orEmpty(), shared = st?.btBackup == true) } }),
+    ))
 }
 
 /**

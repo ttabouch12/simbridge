@@ -135,10 +135,10 @@ class Prefs(context: Context) {
         get() = p.getBoolean("update_beta_unsent", false)
         set(v) = p.edit().putBoolean("update_beta_unsent", v).apply()
 
-    /** Updates: download automatically only on Wi-Fi or another unmetered network. */
-    var updateWifiOnly: Boolean
-        get() = p.getBoolean("update_wifi_only", true)
-        set(v) = p.edit().putBoolean("update_wifi_only", v).apply()
+    /** This phone gave us the microphone during a call although the app was never opened since the restart. */
+    var micInCalls: Boolean
+        get() = p.getBoolean("mic_in_calls", false)
+        set(v) { if (v != micInCalls) p.edit().putBoolean("mic_in_calls", v).apply() }
 
     /** Updates: a version the user chose to skip. */
     var skippedVersion: String
@@ -168,6 +168,24 @@ class Prefs(context: Context) {
     var outgoingSim: Int
         get() = p.getInt("outgoing_sim", 0)   // 0 = SIM phone's default
         set(v) = p.edit().putInt("outgoing_sim", v).apply()
+
+    /** SIM slot for calls started in SimBridge; 0 = always ask. */
+    var callSim: Int
+        get() = p.getInt("call_sim", 0)
+        set(v) = p.edit().putInt("call_sim", v).apply()
+
+    /** The calling accounts the user was already sent to turn on from the Calls tab, so it doesn't ask again. */
+    var accountsAsked: String
+        get() = p.getString("accounts_asked", "")!!
+        set(v) = p.edit().putString("accounts_asked", v).apply()
+
+    /** The SIM phone's SIMs as last seen, and the names the user gave them (JSON, see [SimCards]). */
+    var simCards: String
+        get() = p.getString("sim_cards", "[]")!!
+        set(v) = p.edit().putString("sim_cards", v).apply()
+    var simNames: String
+        get() = p.getString("sim_names", "[]")!!
+        set(v) = p.edit().putString("sim_names", v).apply()
 
     /** Numbers whose calls and texts are refused at the SIM phone. */
     var blocked: Set<String>

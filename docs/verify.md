@@ -10,7 +10,7 @@ GitHub signs a statement for those exact files.
 With the [GitHub CLI](https://cli.github.com):
 
 ```
-gh attestation verify SimBridge-2.14.0-beta2.apk --repo ttabouch12/simbridge
+gh attestation verify SimBridge-2.14.0.apk --repo ttabouch12/simbridge
 ```
 
 It fails for any file that didn't pass. The runs are public under
@@ -19,12 +19,12 @@ It fails for any file that didn't pass. The runs are public under
 ## Build it yourself
 
 ```
-git clone -b v2.14.0-beta2 https://github.com/ttabouch12/simbridge && cd simbridge
+git clone --recurse-submodules -b v2.14.0 https://github.com/ttabouch12/simbridge && cd simbridge
 ./gradlew :app:assembleGithubRelease :phone:assembleFullRelease :phone:assembleFossRelease
-python3 tools/compare_apk.py SimBridge-2.14.0-beta2.apk phone/build/outputs/apk/full/release/phone-full-release-unsigned.apk
+python3 tools/compare_apk.py SimBridge-2.14.0.apk phone/build/outputs/apk/full/release/phone-full-release-unsigned.apk
 ```
 
-You need JDK 17 and the Android SDK. The other two APKs are in `phone/build/outputs/apk/foss/release`
+You need JDK 17 and the Android SDK (Gradle fetches the NDK and CMake). The other two APKs are in `phone/build/outputs/apk/foss/release`
 and `app/build/outputs/apk/github/release`.
 
 ## Is it signed by the same person?

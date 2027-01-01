@@ -16,8 +16,8 @@ import kotlinx.coroutines.launch
 /**
  * Keeps this phone registered with the SIM phone in the background.
  * Started from the app's own screen it also carries the microphone type, which Android requires
- * before a background app may capture call audio; after a reboot it starts without it until the
- * app (or its notification) is opened once.
+ * before a background app may capture call audio; after a reboot it starts without it and asks
+ * again during the first call. Where Android refuses that, the app has to be opened once.
  */
 class LinkService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
@@ -82,10 +82,25 @@ class LinkService : Service() {
         val base = ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE or ServiceInfo.FOREGROUND_SERVICE_TYPE_PHONE_CALL
         // phoneCall first: an active Telecom call may make the app eligible for the microphone.
         runCatching { startForeground(Notifier.ID_STATUS, n, base) }
-            .onFailure { Log.w("service: phoneCall type refused (${it.message})"); LinkApp.core(this).notifier.micBlocked(); return }
+            .onFailure { Log.w("service: phoneCall type refused (${it.message})"); warnIfSilent(); return }
         runCatching { startForeground(Notifier.ID_STATUS, n, base or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE) }
-            .onSuccess { micReady = true; Log.i("service: microphone granted for the call") }
-            .onFailure { Log.w("service: microphone refused in the background"); LinkApp.core(this).notifier.micBlocked() }
+            .onSuccess {
+                micReady = true; Log.i("service: microphone granted for the call")
+                LinkApp.core(this).let {
+                    it.prefs.micInCalls = true; it.notifier.micAllowed()
+                    getSystemService(NotificationManager::class.java).notify(Notifier.ID_STATUS, it.notifier.statusNotification(it.status.value))
+                }
+            }
+            .onFailure { Log.w("service: microphone refused in the background"); warnIfSilent() }
+    }
+
+    /** Android often refuses at first and allows it a moment later, when the call counts as active: warn only if it stays off. */
+    private fun warnIfSilent() {
+        scope.launch {
+            kotlinx.coroutines.delay(2_500)
+            if (micReady || ActiveCall.current == null) return@launch
+            LinkApp.core(this@LinkService).let { it.prefs.micInCalls = false; it.notifier.micBlocked() }
+        }
     }
 
     private var placesJob: kotlinx.coroutines.Job? = null

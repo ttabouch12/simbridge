@@ -15,6 +15,7 @@ import io.github.sparkcyf.voicesipagent.sip.SipConfig
 import io.github.sparkcyf.voicesipagent.sip.SipLog
 import io.github.sparkcyf.voicesipagent.sip.SipUserAgent
 import io.github.sparkcyf.voicesipagent.sip.SrtpMode
+import io.github.sparkcyf.voicesipagent.opus.AndroidOpus
 import io.github.sparkcyf.voicesipagent.sip.media.AudioCodec
 import io.github.sparkcyf.voicesipagent.sip.TlsPinning
 import io.github.sparkcyf.voicesipagent.sip.TlsSettings
@@ -47,6 +48,7 @@ data class LinkStatus(
 /** Everything this phone side does: find the SIM phone, stay registered, route calls and texts. */
 class LinkCore(val context: Context) {
     val prefs = Prefs(context)
+    val sims = SimCards(prefs)
     val store = MessageStore(context)
     private val seen = SeenIds(context)
     val contacts = Contacts(context)
@@ -105,7 +107,12 @@ class LinkCore(val context: Context) {
             WakeKeeper.scheduleTexts(context, store)
         }
         scope.launch { connectLoop() }
+        scope.launch { status.collect { offlineSince = if (it.state == LinkState.CONNECTED) 0 else offlineSince.takeIf { t -> t > 0 } ?: System.currentTimeMillis() } }
     }
+
+    /** When the link was lost (0 = connected), so a short search doesn't look like a problem. */
+    @Volatile var offlineSince = System.currentTimeMillis()
+        private set
 
     private val power by lazy { context.getSystemService(android.os.PowerManager::class.java) }
 
@@ -274,6 +281,9 @@ class LinkCore(val context: Context) {
                 }
                 Thread { u.stop(500) }.start()
             }
+            // On a Wi-Fi where the SIM phone isn't: Bluetooth first, it takes a few seconds and looking for a
+            // Wi-Fi Direct group half a minute. Once connected, [betterThanBt] moves to Wi-Fi Direct if it can.
+            if (ua == null && searchedMs > 10_000 && discovery.onWifi() && tryBluetooth(pg)) { searchingSince = 0; continue }
             // Different networks (this phone on another Wi-Fi): join the SIM phone's Wi-Fi Direct
             // group. Only with a working Wi-Fi of our own, so this phone keeps its internet; with
             // no Wi-Fi at all the SIM phone's hotspot is the better link.
@@ -300,8 +310,6 @@ class LinkCore(val context: Context) {
                 directNext = System.currentTimeMillis() + directPause
                 directPause = minOf(directPause * 2, 5 * 60_000L)
             }
-            // On a Wi-Fi where the SIM phone isn't: Bluetooth, once Wi-Fi Direct had its chance.
-            if (ua == null && (searchedMs > 40_000 || !prefs.directLink) && discovery.onWifi() && tryBluetooth(pg)) { searchingSince = 0; continue }
             // Quick retries at first (a restart or a network change), then calmer.
             if (ua == null) waitKick(if (searchedMs < 60_000) 3_000 else 15_000)
         }
@@ -397,8 +405,9 @@ class LinkCore(val context: Context) {
             tls = TlsSettings(TlsPinning.clientContext(pg.fingerprint), 0),
             srtp = SrtpMode.REQUIRED,
             // HD voice first (16 kHz linear PCM); G.711 if the gateway has it turned off.
-            // Over Bluetooth the same HD sound in half the data, or it stutters.
+            // Over Bluetooth that stutters: Opus, or if either phone can't, the same HD sound in half the data.
             codecs = listOf(if (mux != null) AudioCodec.PCMU_16K else AudioCodec.L16_16K, AudioCodec.PCMU),
+            opus = if (mux != null) AndroidOpus.prepare() else null,
             rtpPortRange = if (mux != null) LinkMux.CLIENT_RTP else 10000..20000,
             onMedia = mux?.let { it::media },
         ),
@@ -472,9 +481,7 @@ class LinkCore(val context: Context) {
             putParcelable(TelecomManager.EXTRA_INCOMING_CALL_ADDRESS, Uri.fromParts("tel", number, null))
             putBundle(TelecomManager.EXTRA_INCOMING_CALL_EXTRAS, inner)
         }
-        // Ring on that SIM's account when it's enabled, otherwise on the plain SimBridge account.
-        val simHandle = Telecom.handle(context, leg.remote.sim)
-        val target = if (leg.remote.sim != null && !Telecom.selfManaged(context) && Telecom.isEnabled(context, simHandle)) simHandle else Telecom.handle(context)
+        val target = Telecom.usable(context, leg.remote.sim)
         runCatching { tm.addNewIncomingCall(target, extras) }.onFailure {
             Log.w("telecom: can't ring (is the SIM phone calling account turned on?)", it)
             legs.remove(leg.id)

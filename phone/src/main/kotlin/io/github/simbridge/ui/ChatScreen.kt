@@ -1,5 +1,7 @@
 package io.github.simbridge.ui
 
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.foundation.background
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -111,7 +113,7 @@ private sealed interface Item {
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
-fun ChatScreen(core: LinkCore, key: String, address: String, initialDraft: String = "", onBack: () -> Unit) {
+fun ChatScreen(core: LinkCore, key: String, address: String, initialDraft: String = "", onAlerts: () -> Unit = {}, onBack: () -> Unit) {
     val ctx = LocalContext.current
     val version by core.store.version.collectAsState()
     val status by core.status.collectAsState()
@@ -123,7 +125,11 @@ fun ChatScreen(core: LinkCore, key: String, address: String, initialDraft: Strin
     }
     var draft by remember(key) { mutableStateOf(initialDraft) }
     var menu by remember { mutableStateOf(false) }
-    var gatewayNotificationSettings by remember(key) { mutableStateOf(false) }
+    var deleteAsk by remember { mutableStateOf(false) }
+    val sims by core.sims.all.collectAsState()
+    // The SIM this chat answers on: the one the last text came in on, until another is picked here.
+    var sim by remember(key) { mutableStateOf<Int?>(null) }
+    val sendSim = sim ?: remember(msgs, sims) { core.simFor(address) }
     // Long-press a bubble to select it; then tap others (copy, star, forward, details, delete).
     var picked by remember(key) { mutableStateOf(emptySet<Long>()) }
     var details by remember { mutableStateOf<Msg?>(null) }
@@ -146,9 +152,9 @@ fun ChatScreen(core: LinkCore, key: String, address: String, initialDraft: Strin
     val contact = remember(address) { core.contacts.lookup(address) }
     val name = contact?.name ?: address
     val gateway = isGateway(address)
-    if (gateway && gatewayNotificationSettings) {
-        GatewayNotificationSettings(core, key) { gatewayNotificationSettings = false }
-    }
+    if (deleteAsk) AlertDialog({ deleteAsk = false }, title = { Text(stringResource(R.string.delete_conv)) }, text = { Text(name) },
+        confirmButton = { TextButton({ deleteAsk = false; core.deleteConversation(key); onBack() }) { Text(stringResource(R.string.delete)) } },
+        dismissButton = { TextButton({ deleteAsk = false }) { Text(stringResource(R.string.cancel)) } })
 
     LaunchedEffect(version, key) {
         msgs = withContext(Dispatchers.IO) { core.store.thread(key) }
@@ -191,8 +197,8 @@ fun ChatScreen(core: LinkCore, key: String, address: String, initialDraft: Strin
                         Avatar(name, contact?.photo, 40.dp, gateway)
                         Spacer(Modifier.width(12.dp))
                         Column {
-                            Text(name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            if (contact != null) Text(address, style = MaterialTheme.typography.bodySmall,
+                            Text(numberText(name), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            if (contact != null) Text(numberText(address), style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
@@ -204,13 +210,13 @@ fun ChatScreen(core: LinkCore, key: String, address: String, initialDraft: Strin
                         if (gateway) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.gateway_notifications)) },
-                                onClick = { menu = false; gatewayNotificationSettings = true },
+                                onClick = { menu = false; onAlerts() },
                             )
                         }
                         DropdownMenuItem(text = { Text(stringResource(R.string.search_chat)) }, onClick = { menu = false; find = "" })
                         DropdownMenuItem(text = { Text(stringResource(R.string.copy_number)) }, onClick = { menu = false; copy(ctx, address) })
                         DropdownMenuItem(text = { Text(stringResource(R.string.delete_conv)) }, onClick = {
-                            menu = false; core.deleteConversation(key); onBack()
+                            menu = false; deleteAsk = true
                         })
                     }
                 },
@@ -238,10 +244,11 @@ fun ChatScreen(core: LinkCore, key: String, address: String, initialDraft: Strin
                 Row(Modifier.fillMaxWidth().horizontalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = 12.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     suggestions.forEach { t ->
-                        androidx.compose.material3.SuggestionChip({ core.sendText(address, t); suggestions = emptyList() }, label = { Text(t) })
+                        androidx.compose.material3.SuggestionChip({ draft = t }, label = { Text(t) })
                     }
                 }
             Composer(draft, { draft = it }, connected = status.state == LinkState.CONNECTED,
+                sims = if (sims.size > 1) sims.map { it.slot to it.label } else emptyList(), sim = sendSim, onSim = { sim = it },
                 onSchedule = { if (draft.isNotBlank() && pending.isEmpty()) scheduleAsk = true },
                 pending = pending, onAttach = {
                     picker.launch(androidx.activity.result.PickVisualMediaRequest(
@@ -249,8 +256,8 @@ fun ChatScreen(core: LinkCore, key: String, address: String, initialDraft: Strin
                 }, onRemove = { a -> pending = pending - a }, onVoice = { a -> pending = pending + a }) {
                 val text = draft.trim()
                 when {
-                    pending.isNotEmpty() -> { core.sendMms(address, text, pending); pending = emptyList(); draft = "" }
-                    text.isNotEmpty() -> { core.sendText(address, text); draft = "" }
+                    pending.isNotEmpty() -> { core.sendMms(address, text, pending, sendSim); pending = emptyList(); draft = "" }
+                    text.isNotEmpty() -> { core.sendText(address, text, sendSim); draft = "" }
                 }
             }
             }
@@ -295,7 +302,7 @@ fun ChatScreen(core: LinkCore, key: String, address: String, initialDraft: Strin
             }
         }
     }
-    details?.let { m -> DetailsDialog(m) { details = null } }
+    details?.let { m -> DetailsDialog(m, core) { details = null } }
     // A reaction goes as a short text quoting the message, which every phone can show.
     react?.let { m ->
         AlertDialog(onDismissRequest = { react = null }, title = { Text(stringResource(R.string.react)) },
@@ -303,7 +310,7 @@ fun ChatScreen(core: LinkCore, key: String, address: String, initialDraft: Strin
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     listOf("👍", "❤️", "😂", "😮", "😢", "🙏").forEach { e ->
                         TextButton({
-                            core.sendText(address, "$e “" + m.body.take(60) + (if (m.body.length > 60) "…" else "") + "”")
+                            core.sendText(address, "$e “" + m.body.take(60) + (if (m.body.length > 60) "…" else "") + "”", sendSim)
                             react = null; picked = emptySet()
                         }) { Text(e, style = MaterialTheme.typography.headlineSmall) }
                     }
@@ -312,7 +319,7 @@ fun ChatScreen(core: LinkCore, key: String, address: String, initialDraft: Strin
             confirmButton = {}, dismissButton = { TextButton({ react = null }) { Text(stringResource(R.string.cancel)) } })
     }
     if (scheduleAsk) ScheduleDialog(onPick = { t ->
-        core.store.schedule(address, draft.trim(), t, core.simFor(address)); io.github.simbridge.WakeKeeper.scheduleTexts(ctx, core.store); draft = ""; scheduleAsk = false
+        core.store.schedule(address, draft.trim(), t, sendSim); io.github.simbridge.WakeKeeper.scheduleTexts(ctx, core.store); draft = ""; scheduleAsk = false
     }, onDismiss = { scheduleAsk = false })
 }
 
@@ -321,7 +328,7 @@ private fun scheduleTime(t: Long): String =
     java.text.SimpleDateFormat(if (sameDay(t, System.currentTimeMillis())) "HH:mm" else "EEE d MMM, HH:mm", java.util.Locale.getDefault()).format(java.util.Date(t))
 
 @Composable
-private fun DetailsDialog(m: Msg, onDismiss: () -> Unit) {
+private fun DetailsDialog(m: Msg, core: LinkCore, onDismiss: () -> Unit) {
     val whenText = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT).format(java.util.Date(m.time))
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -331,7 +338,7 @@ private fun DetailsDialog(m: Msg, onDismiss: () -> Unit) {
                 stringResource(if (m.att.isNotBlank()) R.string.details_mms else R.string.details_sms),
                 (if (m.outgoing) stringResource(R.string.details_to) else stringResource(R.string.details_from)) + " " + m.address,
                 whenText,
-                if (m.sim > 0) "SIM ${m.sim}" else null,
+                if (m.sim > 0) core.sims.label(m.sim) else null,
                 if (m.outgoing) stringResource(when (m.status) {
                     Msg.DELIVERED -> R.string.details_delivered; Msg.FAILED -> R.string.details_failed
                     Msg.SENDING -> R.string.sending; else -> R.string.details_sent
@@ -431,7 +438,8 @@ private fun Bubble(item: Item.Bubble, core: LinkCore, group: Boolean, selected: 
                 shape = shape, color = bg, contentColor = fg,
                 modifier = Modifier.widthIn(max = 300.dp).combinedClickable(onClick = onClick, onLongClick = onLongClick),
             ) {
-                Text(linked(m.body, onCopy), Modifier.padding(horizontal = 16.dp, vertical = 10.dp), style = MaterialTheme.typography.bodyLarge)
+                // A text reads in its own direction, whatever the app's language is.
+                Text(linked(m.body, onCopy), Modifier.padding(horizontal = 16.dp, vertical = 10.dp), style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content))
             }
         }
         if (item.showStatus || failed || m.starred) {
@@ -441,7 +449,7 @@ private fun Bubble(item: Item.Bubble, core: LinkCore, group: Boolean, selected: 
                 m.status == Msg.DELIVERED -> "Delivered · ${clockTime(m.time)}"
                 m.outgoing -> "Sent · ${clockTime(m.time)}"
                 else -> clockTime(m.time)
-            } + (if (m.sim > 0) " · SIM ${m.sim}" else "")
+            } + (if (m.sim > 0) " · ${core.sims.label(m.sim)}" else "")
             Text(label, Modifier.padding(horizontal = 8.dp, vertical = 4.dp), style = MaterialTheme.typography.labelSmall,
                 color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -450,7 +458,7 @@ private fun Bubble(item: Item.Bubble, core: LinkCore, group: Boolean, selected: 
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun Composer(text: String, onText: (String) -> Unit, connected: Boolean, onSchedule: () -> Unit,
+private fun Composer(text: String, onText: (String) -> Unit, connected: Boolean, sims: List<Pair<Int, String>>, sim: Int, onSim: (Int) -> Unit, onSchedule: () -> Unit,
                      pending: List<io.github.simbridge.Attachment>, onAttach: () -> Unit,
                      onRemove: (io.github.simbridge.Attachment) -> Unit, onVoice: (io.github.simbridge.Attachment) -> Unit,
                      onSend: () -> Unit) {
@@ -476,11 +484,20 @@ private fun Composer(text: String, onText: (String) -> Unit, connected: Boolean,
             Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            IconButton(onAttach, Modifier.padding(bottom = 4.dp)) { Icon(Icons.Filled.AddPhotoAlternate, stringResource(R.string.add_picture)) }
+            var add by remember { mutableStateOf(false) }
+            Box(Modifier.padding(bottom = 4.dp)) {
+                IconButton({ add = true }) { Icon(Icons.Filled.Add, stringResource(R.string.more)) }
+                DropdownMenu(add, { add = false }) {
+                    DropdownMenuItem({ Text(stringResource(R.string.add_picture)) }, { add = false; onAttach() }, leadingIcon = { Icon(Icons.Filled.AddPhotoAlternate, null) })
+                    DropdownMenuItem({ Text(stringResource(R.string.schedule_title)) }, { add = false; onSchedule() }, leadingIcon = { Icon(Icons.Filled.Schedule, null) },
+                        enabled = text.isNotBlank() && pending.isEmpty())
+                }
+            }
             TextField(
                 value = text, onValueChange = onText,
                 placeholder = { Text(if (connected) stringResource(R.string.text_hint) else stringResource(R.string.text_hint_offline)) },
                 shape = RoundedCornerShape(28.dp), maxLines = 6,
+                trailingIcon = if (sims.isEmpty()) null else ({ SimPick(sims, sim, onSim) }),
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 colors = TextFieldDefaults.colors(
                     focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -511,6 +528,19 @@ private fun Composer(text: String, onText: (String) -> Unit, connected: Boolean,
             }
         }
       }
+    }
+}
+
+/** With two SIMs: the one this text goes out on. Tap to use the other. */
+@Composable
+private fun SimPick(sims: List<Pair<Int, String>>, sim: Int, onSim: (Int) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box(Modifier.padding(end = 8.dp)) {
+        Surface({ open = true }, shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest) {
+            Text(sims.firstOrNull { it.first == sim }?.second ?: "SIM", Modifier.widthIn(max = 110.dp).padding(horizontal = 12.dp, vertical = 8.dp),
+                style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        DropdownMenu(open, { open = false }) { sims.forEach { (slot, label) -> DropdownMenuItem({ Text(label) }, { onSim(slot); open = false }) } }
     }
 }
 
@@ -576,56 +606,3 @@ private fun copy(ctx: android.content.Context, text: String) {
 
 fun call(ctx: android.content.Context, number: String) = io.github.simbridge.Telecom.call(ctx, number)
 
-@Composable
-private fun GatewayNotificationSettings(core: LinkCore, key: String, onClose: () -> Unit) {
-    val prefs = core.prefs
-    var enabled by remember { mutableStateOf(prefs.gatewayNotifications) }
-    var categories by remember {
-        mutableStateOf(GatewayAlertKind.entries.associateWith(prefs::gatewayAlertEnabled))
-    }
-    AlertDialog(
-        onDismissRequest = onClose,
-        title = { Text(stringResource(R.string.gateway_notifications)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.gateway_notifications_summary))
-                GatewayNotificationSwitch(stringResource(R.string.gateway_notifications_all), enabled, true) {
-                    enabled = it
-                    prefs.gatewayNotifications = it
-                    if (!it) core.notifier.cancel(key)
-                }
-                GatewayAlertKind.entries.forEach { kind ->
-                    val label = when (kind) {
-                        GatewayAlertKind.DAILY_REPORT -> R.string.dash_report
-                        GatewayAlertKind.POWER_DISCONNECTED -> R.string.gateway_notification_power
-                        GatewayAlertKind.LOW_BATTERY -> R.string.gateway_notification_battery
-                        GatewayAlertKind.RESTART -> R.string.gateway_notification_restart
-                        GatewayAlertKind.SHIZUKU -> R.string.gateway_notification_shizuku
-                        GatewayAlertKind.DATA_LIMIT -> R.string.gateway_notification_data_limit
-                        GatewayAlertKind.UPDATE -> R.string.gateway_notification_update
-                        GatewayAlertKind.OTHER -> R.string.gateway_notification_other
-                    }
-                    GatewayNotificationSwitch(stringResource(label), categories.getValue(kind), enabled) {
-                        categories = categories + (kind to it)
-                        prefs.setGatewayAlertEnabled(kind, it)
-                        if (!it) core.notifier.cancel(key)
-                    }
-                }
-            }
-        },
-        confirmButton = { TextButton(onClose) { Text(stringResource(R.string.close)) } },
-    )
-}
-
-@Composable
-private fun GatewayNotificationSwitch(title: String, checked: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().toggleable(checked, enabled = enabled, role = Role.Switch, onValueChange = onChange)
-            .padding(vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Text(title, Modifier.weight(1f))
-        Switch(checked, onCheckedChange = null, enabled = enabled)
-    }
-}

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="sg_perms_sub">通话需要麦克风和通知权限，电话权限用于在电话应用中显示来电。通讯录用于显示姓名，附近设备用于在 Wi-Fi 上找到 SIM 手机。</string>
-    <string name="sg_scan_sub">SIM 手机上的向导最后会显示配对码。点“扫描二维码”打开相机，对准二维码并打开出现的链接。</string>
     <string name="sec_calls_sub">免打扰时段、已屏蔽号码、通话界面</string>
     <string name="sec_messages_sub">规则、滑动操作、短信保留时间</string>
     <string name="sec_backup_sub">短信和设置</string>

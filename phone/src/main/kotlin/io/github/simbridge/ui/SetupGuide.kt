@@ -90,6 +90,7 @@ fun SetupGuide(core: LinkCore, onDone: () -> Unit) {
         if (!allowed()) appPage(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
         tick++
     }
+    val scan = rememberPairingScanner(onPaste = { pasting = true }) { found = it }
 
     @Suppress("UNUSED_EXPRESSION") tick
     val paired = core.prefs.paired != null
@@ -109,14 +110,15 @@ fun SetupGuide(core: LinkCore, onDone: () -> Unit) {
             Buttons(R.string.sg_open_wifi to { open(Intent(Settings.ACTION_WIFI_SETTINGS)) })
         },
         GuideStep(stringResource(R.string.sg_scan), stringResource(R.string.sg_scan_sub), paired) {
-            Buttons(R.string.scan_code to { scanPairingCode(ctx) { found = it } }, R.string.paste_link to { pasting = !pasting })
+            Buttons(R.string.scan_code to scan, R.string.paste_link to { pasting = !pasting })
             if (pasting) OutlinedTextField(pasted, { pasted = it; PairedGateway.parse(it)?.let { g -> found = g } }, Modifier.fillMaxWidth(),
                 singleLine = true, label = { Text("simbridge://pair?…") })
         },
         GuideStep(stringResource(R.string.chk_link), link.detail.ifBlank { stringResource(R.string.chk_link_fix) }, online) {
             Buttons(R.string.reconnect to { core.reconnect() })
         },
-        GuideStep(stringResource(R.string.chk_account), stringResource(R.string.chk_account_fix), Telecom.isEnabled(ctx)) {
+        GuideStep(stringResource(R.string.chk_account), stringResource(R.string.chk_account_fix) +
+            Telecom.turnedOff(ctx).let { if (it.isEmpty()) "" else "\n" + stringResource(R.string.acct_turn_on, it.joinToString(", ")) }, Telecom.turnedOff(ctx).isEmpty()) {
             Buttons(R.string.chk_open to { open(Intent(android.telecom.TelecomManager.ACTION_CHANGE_PHONE_ACCOUNTS)) },
                 // Tablets and some ROMs don't list SimBridge there (#32).
                 R.string.own_calls_title to { Telecom.setOwnCallScreen(ctx, true); tick++ })

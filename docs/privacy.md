@@ -14,6 +14,7 @@ receive them and runs no server.** There are no ads, no analytics, no accounts a
 | Text and picture messages (SMS, MMS), also older ones of a conversation you open | both phones | to show and send texts on your main phone |
 | Contact names and numbers | both phones | to show who is calling or writing |
 | Microphone | main phone | your voice during a call |
+| Camera | main phone | only while you scan the pairing code. The picture is read on the phone and never saved or sent. You can paste the pairing link instead |
 | Battery level, signal, network names and Wi-Fi speed of the SIM phone | both phones | to show the state of the SIM phone |
 
 SimBridge Gateway does this while it is closed or not in use, because calls and texts can arrive at any

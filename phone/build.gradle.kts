@@ -14,8 +14,9 @@ android {
         applicationId = "io.github.simbridge"
         minSdk = 34
         targetSdk = 36
-        versionCode = 342
-        versionName = "2.14.0-beta2"
+        versionCode = 344
+        versionName = "2.14.0"
+        externalNativeBuild { cmake { abiFilters += "arm64-v8a"; targets += "simbridge_translate" } }
     }
     // Same signing source as the gateway app: a git-ignored signing.properties in the project root.
     val localSigning = Properties().apply {
@@ -53,22 +54,21 @@ android {
         buildConfig = true
     }
     // play: the Google Play edition, calls and texts only (docs/play-edition.md); no Google code either.
-    // full: Google's code scanner for pairing, update check on. foss: no Google code (F-Droid);
-    // pair with the camera app (it opens the simbridge://pair link) or paste the link.
+    // full and foss are the same app, all open source; foss doesn't look for updates (F-Droid).
     flavorDimensions += "store"
     productFlavors {
         create("full") {
             dimension = "store"
             buildConfigField("boolean", "UPDATE_CHECK_DEFAULT", "true")
             buildConfigField("boolean", "PLAY", "false")
-            // ML Kit translation ships a ~16 MB native lib per ABI; Android 14+ phones are arm64.
+            // Android 14+ phones are 64-bit.
             ndk { abiFilters += "arm64-v8a" }
         }
         create("foss") {
             dimension = "store"
             buildConfigField("boolean", "UPDATE_CHECK_DEFAULT", "false")
             buildConfigField("boolean", "PLAY", "false")
-            // The voice filter's ONNX runtime ships a native lib per ABI: keep only phones and tablets.
+            // SQLCipher ships a native lib per ABI: keep only phones and tablets.
             ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
         }
         create("play") {
@@ -80,10 +80,14 @@ android {
         }
     }
     sourceSets {
-        getByName("play").kotlin.directories.add("src/foss/kotlin")
         // The voice filter's model: only where call translation is.
         for (f in listOf("full", "foss")) getByName(f).assets.directories.add("src/translate/assets")
+        // Offline translation with Mozilla's models, for the same two; play has a stub.
+        for (f in listOf("full", "foss")) getByName(f).kotlin.directories.add("src/translate/kotlin")
     }
+    // The translation engine (C++), see src/translate/cpp. 64-bit phones only, and not in play (below).
+    externalNativeBuild { cmake { path = file("src/translate/cpp/CMakeLists.txt"); version = "3.22.1" } }
+    ndkVersion = "27.2.12479018"
     // JVM unit tests for the translation logic; android.util.Log calls return defaults there.
     testOptions { unitTests.isReturnDefaultValues = true }
     packaging {
@@ -94,9 +98,14 @@ android {
     }
 }
 
+androidComponents {
+    onVariants(selector().withFlavor("store" to "play")) { it.packaging.jniLibs.excludes.add("**/libsimbridge_translate.so") }
+}
+
 dependencies {
     implementation(project(":voice-api"))
     implementation(project(":sip"))
+    implementation(project(":opus"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))
@@ -108,18 +117,10 @@ dependencies {
     // Encrypts the saved texts (BSD; 16 KB pages; its native library is about 2 MB).
     implementation("net.zetetic:sqlcipher-android:4.18.0")
     implementation("androidx.sqlite:sqlite:2.7.0")
-    // Voice filter: runs the Silero speech detector (MIT) on the phone.
-    for (f in listOf("full", "foss")) "${f}Implementation"("com.microsoft.onnxruntime:onnxruntime-android:1.26.0")
-    "playCompileOnly"("com.microsoft.onnxruntime:onnxruntime-android:1.26.0")
-    // The setup guide's download code for the SIM phone (same library as the gateway's pairing code).
+    // Shows the setup guide's download code and reads the pairing code (same library as in the gateway).
     implementation("com.google.zxing:core:3.5.3")
     // WebSocket for Gemini Live Translate.
     for (f in listOf("full", "foss")) "${f}Implementation"("com.squareup.okhttp3:okhttp:4.12.0")
     "playCompileOnly"("com.squareup.okhttp3:okhttp:4.12.0")
-    // QR scanning for pairing via Google Play services (no camera permission needed).
-    "fullImplementation"("com.google.android.gms:play-services-code-scanner:16.1.0")
-    // On-device Turkish/English translation for call captions (offline fallback).
-    "fullImplementation"("com.google.mlkit:translate:17.0.3")
-    "fullImplementation"("com.google.mlkit:smart-reply:17.0.4")
 }
 

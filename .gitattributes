@@ -4,4 +4,4 @@
 *.jar binary
 *.so binary
 *.dll binary
-*.onnx binary
+*.bin binary

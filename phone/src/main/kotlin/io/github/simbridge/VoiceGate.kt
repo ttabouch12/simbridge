@@ -1,11 +1,6 @@
 package io.github.simbridge
 
-import ai.onnxruntime.OnnxTensor
-import ai.onnxruntime.OrtEnvironment
-import ai.onnxruntime.OrtSession
 import android.content.Context
-import java.nio.FloatBuffer
-import java.nio.LongBuffer
 import kotlin.math.sqrt
 
 /**
@@ -13,11 +8,9 @@ import kotlin.math.sqrt
  * Unlike a loudness threshold it ignores music, clicks and hiss, so Whisper is not fed noise to
  * "hear" words in. One instance per audio stream; not thread-safe.
  */
-class SileroVad private constructor(private val session: OrtSession, private val rate: Int) {
-    private val env = OrtEnvironment.getEnvironment()
-    private val state = FloatArray(2 * 128)
-    private val input = FloatArray(CONTEXT + CHUNK)
-    private var filled = 0
+class SileroVad private constructor(private val net: SileroNet, private val rate: Int) {
+    private val input = FloatArray(SileroNet.INPUT)
+    private var filled = CONTEXT
 
     /** Speech probability (0..1) of the latest 32 ms. */
     var prob = 0f
@@ -27,47 +20,32 @@ class SileroVad private constructor(private val session: OrtSession, private val
     fun push(x: ShortArray) {
         val s = if (rate == 16000) x else Pcm.resample(x, rate, 16000)
         for (v in s) {
-            input[CONTEXT + filled++] = v / 32768f
-            if (filled == CHUNK) { run(); filled = 0 }
+            input[filled++] = v / 32768f
+            if (filled == input.size) run()
         }
     }
 
     private fun run() {
-        try {
-            OnnxTensor.createTensor(env, FloatBuffer.wrap(input), longArrayOf(1, input.size.toLong())).use { inT ->
-                OnnxTensor.createTensor(env, FloatBuffer.wrap(state), longArrayOf(2, 1, 128)).use { stT ->
-                    OnnxTensor.createTensor(env, LongBuffer.wrap(longArrayOf(16000)), longArrayOf()).use { srT ->
-                        session.run(mapOf("input" to inT, "state" to stT, "sr" to srT)).use { out ->
-                            @Suppress("UNCHECKED_CAST")
-                            prob = (out[0].value as Array<FloatArray>)[0][0]
-                            @Suppress("UNCHECKED_CAST")
-                            val st = out[1].value as Array<Array<FloatArray>>
-                            System.arraycopy(st[0][0], 0, state, 0, 128)
-                            System.arraycopy(st[1][0], 0, state, 128, 128)
-                        }
-                    }
-                }
-            }
-        } catch (e: Exception) {
-            prob = 1f   // never block speech because the filter failed
-        }
+        val p = net.run(input)
+        // Never block speech because the filter failed. NaN would stay in the network's memory, so forget it.
+        prob = if (p.isNaN()) { net.reset(); 1f } else p
         // The model reads the last 64 samples of the previous chunk as context.
         System.arraycopy(input, input.size - CONTEXT, input, 0, CONTEXT)
+        filled = CONTEXT
     }
 
-    fun close() { runCatching { session.close() } }
-
     companion object {
-        private const val CHUNK = 512
         private const val CONTEXT = 64
-        @Volatile private var model: ByteArray? = null
+        @Volatile private var model: SileroWeights? = null
 
-        /** Null when the model or the ONNX runtime can't load: the caller falls back to loudness. */
-        fun create(ctx: Context, rate: Int): SileroVad? = runCatching {
-            val bytes = model ?: ctx.assets.open("silero_vad.onnx").use { it.readBytes() }.also { model = it }
-            val opts = OrtSession.SessionOptions().apply { setIntraOpNumThreads(1); setInterOpNumThreads(1) }
-            SileroVad(OrtEnvironment.getEnvironment().createSession(bytes, opts), rate)
-        }.onFailure { Log.w("translate: voice filter unavailable, using loudness", it) }.getOrNull()
+        /** Null when the model can't load: the caller falls back to loudness. */
+        fun create(ctx: Context, rate: Int): SileroVad? = create(rate) {
+            model ?: SileroWeights(ctx.assets.open("silero_vad_16k.bin").use { it.readBytes() }).also { model = it }
+        }
+
+        internal fun create(rate: Int, weights: () -> SileroWeights): SileroVad? =
+            runCatching { SileroVad(SileroNet(weights()), rate) }
+                .onFailure { Log.w("translate: voice filter unavailable, using loudness", it) }.getOrNull()
     }
 }
 

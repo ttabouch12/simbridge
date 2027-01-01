@@ -26,6 +26,25 @@ internal object RemoteActions {
     private val NR = bits(20)
     private val NET_MASKS = linkedMapOf("5g" to (G2 or G3 or G4 or NR), "4g" to (G2 or G3 or G4), "3g" to (G2 or G3), "2g" to G2)
 
+    /**
+     * The highest generation allowed ("5g" to "2g"), with "-no2g" at the end when 2G isn't; "?" when unknown.
+     * Phones print the types as a bit mask or by name (GPRS|EDGE|UMTS|...|LTE).
+     */
+    internal fun networkMode(out: String): String {
+        val mask = Regex("[01]{8,}").find(out)?.value?.toLongOrNull(2)
+        val names = out.trim().uppercase().split('|').map { it.trim() }
+        fun any(bits: Long, vararg n: String) = if (mask != null) mask and bits != 0L else n.any { it in names }
+        val g2 = any(G2, "GSM", "GPRS", "EDGE")
+        val mode = when {
+            any(NR, "NR") -> "5g"
+            any(bits(13, 19), "LTE", "LTE_CA") -> "4g"
+            any(G3, "UMTS", "HSDPA", "HSUPA", "HSPA", "HSPA+", "TD_SCDMA") -> "3g"
+            g2 -> "2g"
+            else -> return "?"
+        }
+        return if (g2) mode else "$mode-no2g"
+    }
+
     fun run(ctx: Context, self: String, action: String, arg: String): String = when (action) {
         // Silent self-update: install a downloaded APK of this same app. Only from the app's own
         // external files folder; Android still refuses an APK not signed with the installed key.
@@ -174,18 +193,18 @@ internal object RemoteActions {
             // One line per device, by its IPv4 address when it has one.
             seen.sortedBy { ':' in it.substringBefore(' ') }.distinctBy { it.substringAfter("lladdr ", it).substringBefore(' ') }.joinToString("\n")
         }
-        // arg "slot:mode", slot 0-based, mode 5g / 4g / 3g / 2g = highest generation allowed.
+        // arg "slot:mode" or "slot:mode:no2g", slot 0-based, mode 5g / 4g / 3g / 2g = highest generation allowed.
         "network-mode" -> {
-            val (slot, mode) = arg.split(':', limit = 2).let { it[0].toInt() to it.getOrElse(1) { "" } }
-            val mask = NET_MASKS[mode] ?: error("bad mode")
+            val a = arg.split(':')
+            val slot = a[0].toInt(); val mode = a.getOrElse(1) { "" }
+            var mask = NET_MASKS[mode] ?: error("bad mode")
+            if (a.getOrNull(2) == "no2g" && mode != "2g") mask = mask and G2.inv()
             val r = ShellEnv.run("cmd", "phone", "set-allowed-network-types-for-users", "-s", slot.toString(),
                 java.lang.Long.toBinaryString(mask))
             if (r.exit == 0) "network: $mode" else "error: ${r.out.trim()}"
         }
         "network-mode-get" -> {
-            val out = ShellEnv.run("cmd", "phone", "get-allowed-network-types-for-users", "-s", arg.toInt().toString()).out
-            val mask = Regex("[01]{8,}").find(out)?.value?.toLongOrNull(2) ?: return "?"
-            NET_MASKS.entries.firstOrNull { it.value == mask }?.key ?: if (mask and NR != 0L) "5g" else "custom"
+            networkMode(ShellEnv.run("cmd", "phone", "get-allowed-network-types-for-users", "-s", arg.toInt().toString()).out)
         }
         "apn-list" -> ShellEnv.run("content", "query", "--uri", "content://telephony/carriers/current",
             "--projection", "_id:name:apn:type:numeric:current").out.trim()

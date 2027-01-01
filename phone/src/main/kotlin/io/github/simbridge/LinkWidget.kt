@@ -24,7 +24,7 @@ class LinkWidget : AppWidgetProvider() {
             val title = ctx.getString(if (online) R.string.dash_connected else R.string.dash_offline)
             val detail = buildList {
                 gw?.battery?.let { add("🔋 $it%" + if (gw.charging) " ⚡" else "") }
-                gw?.sims?.firstOrNull()?.let { add(it.carrier.ifBlank { it.name } + " " + it.network) }
+                gw?.sims?.firstOrNull()?.let { add(core.sims.label(it.slot) + " " + it.network) }
                 if (isEmpty()) add(link.detail)
             }.joinToString("  ·  ")
             val key = "$online|$detail"

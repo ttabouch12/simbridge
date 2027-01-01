@@ -1,5 +1,6 @@
 package io.github.sparkcyf.voicesipagent.sip
 
+import io.github.sparkcyf.voicesipagent.sip.media.AudioCodec
 import io.github.sparkcyf.voicesipagent.sip.media.RtpParams
 import io.github.sparkcyf.voicesipagent.sip.media.RtpSession
 import io.github.sparkcyf.voicesipagent.sip.media.Sdp
@@ -69,6 +70,17 @@ internal class SipCall(
     private var rtp: RtpSession? = null
     private var rtpParams: RtpParams? = null
     private val sdpSessionId = ua.newSdpSessionId()
+
+    /** Over Bluetooth, Opus first if this phone has it. Settled once: the offer and what we take back must agree. */
+    private val callCodecs: List<AudioCodec> by lazy {
+        val bluetooth = LinkMux.isMuxHost(peerAddr?.address?.hostAddress ?: config.account.server.takeUnless { config.serverMode })
+        val plain = config.codecs - AudioCodec.OPUS
+        if (bluetooth && config.opus?.ready == true) listOf(AudioCodec.OPUS) + plain else plain
+    }
+
+    /** What we can take now. The RTP clock can't change under a running stream, so Opus stays Opus. */
+    private val codecs: List<AudioCodec>
+        get() = rtpParams?.codec?.let { cur -> callCodecs.filter { (it == AudioCodec.OPUS) == (cur == AudioCodec.OPUS) } } ?: callCodecs
 
     // SRTP: our key encrypts what we send; the peer's key (from its SDP) decrypts what we receive.
     private val localKey: String? = if (config.srtp != SrtpMode.OFF) SrtpContext.newInlineKey() else null
@@ -170,7 +182,7 @@ internal class SipCall(
         callerForRetry?.sim?.let { req.headers.set(TextMeta.SIM, it.toString()) }
         auth?.let { req.headers.add(it.first, it.second) }
         req.headers.add("Content-Type", "application/sdp")
-        req.body = localSdp(config.codecs.map { it.payloadType to it }, Sdp.DEFAULT_TE_PT, "sendrecv",
+        req.body = localSdp(codecs.map { it.payloadType to it }, Sdp.DEFAULT_TE_PT, "sendrecv",
             cryptoFor(null), savp = config.srtp == SrtpMode.REQUIRED).toByteArray()
         req.headers.remove("Accept")
         inviteReq = req
@@ -193,7 +205,7 @@ internal class SipCall(
             if (r.code == 183 && rtp == null && state == LegState.RINGING && r.contentType == "application/sdp") {
                 // Early media: the far end sends audio before answering (an operator message, network ringback).
                 val sdp = Sdp.parse(r.bodyText)
-                val codec = sdp?.firstSupportedCodec(config.codecs)
+                val codec = sdp?.firstSupportedCodec(codecs)
                 if (sdp != null && codec != null && srtpAcceptable(sdp)) {
                     startMedia(paramsFor(sdp, codec))
                     log.info("call $id early media (${codec.name})")
@@ -213,7 +225,7 @@ internal class SipCall(
                 return
             }
             val answer = Sdp.parse(r.bodyText)
-            val codec = answer?.firstSupportedCodec(config.codecs)
+            val codec = answer?.firstSupportedCodec(codecs)
             if (answer == null || codec == null || !srtpAcceptable(answer)) {
                 log.warn("call $id: unusable SDP answer${if (answer != null && codec != null) " (no SRTP)" else ""}")
                 sendBye()
@@ -281,8 +293,8 @@ internal class SipCall(
         routeSet = req.headers.getAll("Record-Route")
         tx.respond(ua.buildResponse(req, 100))
         val sdp = if (req.contentType == "application/sdp") Sdp.parse(req.bodyText) else null
-        if (sdp == null || sdp.firstSupportedCodec(config.codecs) == null || !srtpAcceptable(sdp)) {
-            log.warn("call $id: no acceptable SDP offer${if (sdp != null && sdp.firstSupportedCodec(config.codecs) != null) " (SRTP required)" else ""}")
+        if (sdp == null || sdp.firstSupportedCodec(codecs) == null || !srtpAcceptable(sdp)) {
+            log.warn("call $id: no acceptable SDP offer${if (sdp != null && sdp.firstSupportedCodec(codecs) != null) " (SRTP required)" else ""}")
             tx.respond(ua.buildResponse(req, 488, localTag))
             return false
         }
@@ -302,7 +314,7 @@ internal class SipCall(
         val tx = inviteServerTx ?: return
         val sdp = offer ?: return
         if (direction != LegDirection.INBOUND || tx.isFinal || state >= LegState.CONNECTED) return
-        val codec = sdp.firstSupportedCodec(config.codecs)!!
+        val codec = sdp.firstSupportedCodec(codecs)!!
         val resp = ua.buildResponse(tx.request, 200, localTag)
         resp.headers.add("Contact", "<${ua.contactUri()}>")
         ua.addCapabilities(resp)
@@ -323,7 +335,7 @@ internal class SipCall(
         publishMedia(rtp)
     }
 
-    private fun answerSdp(sdp: SdpAudio, codec: io.github.sparkcyf.voicesipagent.sip.media.AudioCodec): ByteArray =
+    private fun answerSdp(sdp: SdpAudio, codec: AudioCodec): ByteArray =
         answerBody ?: localSdp(listOf(sdp.payloadFor(codec) to codec), sdp.telephoneEventPt(codec.clockRate), Sdp.answerDirection(sdp.direction),
             cryptoFor(sdp), sdp.secure).toByteArray().also { answerBody = it }
 
@@ -332,7 +344,7 @@ internal class SipCall(
         val tx = inviteServerTx ?: return
         val sdp = offer ?: return
         if (direction != LegDirection.INBOUND || tx.isFinal || state >= LegState.CONNECTED || earlySent) return
-        val codec = sdp.firstSupportedCodec(config.codecs)!!
+        val codec = sdp.firstSupportedCodec(codecs)!!
         val resp = ua.buildResponse(tx.request, 183, localTag)
         resp.headers.add("Contact", "<${ua.contactUri()}>")
         resp.headers.add("Content-Type", "application/sdp")
@@ -394,7 +406,7 @@ internal class SipCall(
         resp.headers.add("Contact", "<${ua.contactUri()}>")
         val cur = rtpParams
         if (sdp != null) {
-            val codec = sdp.firstSupportedCodec(config.codecs)
+            val codec = sdp.firstSupportedCodec(codecs)
             if (codec == null || !srtpAcceptable(sdp)) {
                 tx.respond(ua.buildResponse(req, 488))
                 return
@@ -414,7 +426,7 @@ internal class SipCall(
     }
 
     private fun applyRemoteSdp(sdp: SdpAudio) {
-        val codec = sdp.firstSupportedCodec(config.codecs) ?: return
+        val codec = sdp.firstSupportedCodec(codecs) ?: return
         if (!srtpAcceptable(sdp)) { log.warn("call $id: ignoring SDP without SRTP"); return }
         val p = paramsFor(sdp, codec)
         if (p != rtpParams) log.info("call $id media update: ${codec.name} hold=${sdp.isOnHold}")
@@ -489,7 +501,7 @@ internal class SipCall(
 
     // ------------------------------------------------------------ media helpers
 
-    private fun paramsFor(sdp: SdpAudio, codec: io.github.sparkcyf.voicesipagent.sip.media.AudioCodec) = RtpParams(
+    private fun paramsFor(sdp: SdpAudio, codec: AudioCodec) = RtpParams(
         remote = InetSocketAddress(InetAddress.getByName(sdp.address), sdp.port),
         codec = codec,
         payloadType = sdp.payloadFor(codec),
@@ -508,7 +520,7 @@ internal class SipCall(
         }
         val sock = rtpSocket ?: return
         config.onMedia?.invoke(sock.localPort, p.remote.port)
-        rtp = RtpSession(sock, p) { d, ms -> publishDtmf(d, ms) }.also { it.start() }
+        rtp = RtpSession(sock, p, config.opus) { d, ms -> publishDtmf(d, ms) }.also { it.start() }
     }
 
     private fun stopMedia() {
@@ -517,7 +529,7 @@ internal class SipCall(
     }
 
     private fun localSdp(
-        codecs: List<Pair<Int, io.github.sparkcyf.voicesipagent.sip.media.AudioCodec>>, tePt: Int?, direction: String,
+        codecs: List<Pair<Int, AudioCodec>>, tePt: Int?, direction: String,
         crypto: SdpCrypto? = null, savp: Boolean = true,
     ): String = Sdp.build(sdpSessionId, sdpVersion++, ua.localIpFor(peer), rtpSocket?.localPort ?: 0, codecs, tePt, direction, crypto, savp)
 
@@ -540,12 +552,13 @@ internal class SipCall(
      * codec we'll pick from the offer. The gateway opens cellular audio at the same rate.
      */
     val negotiatedRate: Int?
-        get() = rtpParams?.codec?.clockRate ?: offer?.firstSupportedCodec(config.codecs)?.clockRate
+        get() = rtpParams?.codec?.pcmRate ?: offer?.firstSupportedCodec(codecs)?.pcmRate
 
     /** Diagnostics for UIs and logs. */
     val mediaStats: String
         get() = rtp?.let {
             "${rtpParams?.codec?.name} rtp tx=${it.packetsSent} rx=${it.packetsReceived} underruns=${it.jitterUnderruns}" +
-                (if (rtpParams?.srtpTx != null) " srtp authFail=${it.authFailures}" else " plain")
+                (if (rtpParams?.srtpTx != null) " srtp authFail=${it.authFailures}" else " plain") +
+                (if (rtpParams?.codec == AudioCodec.OPUS) " opus late=${it.opusLate} bad=${it.opusBad} failed=${it.opusFailures}" else "")
         } ?: "no media"
 }
