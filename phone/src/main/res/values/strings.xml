@@ -1053,4 +1053,20 @@
     <string name="chk_metered">Hotspot data</string>
     <string name="chk_metered_ok">Metered: apps hold back their big downloads and syncing.</string>
     <string name="chk_metered_fix">Android treats this hotspot like home Wi-Fi, so apps may sync and use your mobile data. In the Wi-Fi settings, open the hotspot and set it to metered.</string>
+    <string name="demo_offer">No second phone here?</string>
+    <string name="demo_offer_text">Try the app with invented people and a pretend SIM phone. Nothing is sent, and no real call is made.</string>
+    <string name="demo_start">Try the demo</string>
+    <string name="demo_on">This is the demo</string>
+    <string name="demo_on_text">The people are invented. Nothing is sent, and no real call is made.</string>
+    <string name="demo_leave">Leave the demo</string>
+    <string name="demo_ring">Let it ring</string>
+    <string name="demo_calling">Calling</string>
+    <string name="demo_incoming">Incoming call</string>
+    <string name="demo_no_call">Demo: this is not a real call.</string>
+    <string name="demo_answer">Answer</string>
+    <string name="demo_decline">Decline</string>
+    <string name="demo_hang_up">Hang up</string>
+    <string name="demo_reply_1">Got it, thanks!</string>
+    <string name="demo_reply_2">Sounds good</string>
+    <string name="demo_reply_3">Great, talk to you later</string>
 </resources>

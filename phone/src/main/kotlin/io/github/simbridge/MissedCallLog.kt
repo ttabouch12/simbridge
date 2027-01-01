@@ -41,6 +41,9 @@ object MissedCallLog {
         file(ctx).edit().putString("log", new.toString()).apply()
     }
 
+    /** Only the app's own list (Play edition). */
+    @Synchronized fun clear(ctx: Context) = file(ctx).edit().clear().apply()
+
     @Synchronized private fun own(ctx: Context): List<Entry> {
         val a = JSONArray(file(ctx).getString("log", "[]"))
         return (0 until a.length()).map { a.getJSONObject(it) }

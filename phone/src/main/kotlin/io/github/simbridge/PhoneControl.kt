@@ -168,6 +168,9 @@ class PhoneControl(private val core: LinkCore) {
 
     fun clearNotice() { _notice.value = null }
 
+    /** The demo's pretend SIM phone; null = gone again. */
+    fun pretend(o: JSONObject?) { _status.value = o?.let(GatewayStatus::parse) }
+
     fun handle(json: String) {
         val o = runCatching { JSONObject(json) }.getOrNull() ?: return
         when (o.optString("op")) {

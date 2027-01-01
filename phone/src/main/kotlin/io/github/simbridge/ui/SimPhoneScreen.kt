@@ -104,6 +104,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import io.github.simbridge.BuildConfig
+import io.github.simbridge.Demo
 import io.github.simbridge.GatewayStatus
 import io.github.simbridge.LinkCore
 import io.github.simbridge.LinkState
@@ -145,8 +146,10 @@ fun SimPhoneScreen(core: LinkCore, tool: Tool? = null, onTool: (Tool?) -> Unit =
     if (tool == null) PageScaffold(stringResource(R.string.tab_sim_phone), onBack = null, onRefresh = { refreshNow(core) }) {
         // Not set up yet: only the way in. A wall of dead switches explains nothing.
         var closed by remember { mutableIntStateOf(0) }
-        val guide = remember(closed, link) { core.prefs.paired == null || core.prefs.setupOpen }
+        val demo = BuildConfig.PLAY && remember(link) { Demo.on(core) }
+        val guide = remember(closed, link) { core.prefs.paired == null && !Demo.on(core) || core.prefs.setupOpen }
         if (guide) { SetupGuide(core) { core.prefs.setupOpen = false; closed++ }; return@PageScaffold }
+        if (demo) DemoCard(core)
         val moving by core.control.movingTo.collectAsState()
         StatusCard(core, s, link, moving?.takeIf { !online }, onPair) { onTool(Tool.CHECK) }
         if (BuildConfig.PLAY) { LinkHealth(core, s); return@PageScaffold }

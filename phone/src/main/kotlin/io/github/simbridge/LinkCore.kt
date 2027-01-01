@@ -106,6 +106,7 @@ class LinkCore(val context: Context) {
             store.failInterrupted(startedAt)
             WakeKeeper.scheduleTexts(context, store)
         }
+        if (BuildConfig.PLAY) Demo.resume(this)
         scope.launch { connectLoop() }
         scope.launch { status.collect { offlineSince = if (it.state == LinkState.CONNECTED) 0 else offlineSince.takeIf { t -> t > 0 } ?: System.currentTimeMillis() } }
     }
@@ -146,6 +147,7 @@ class LinkCore(val context: Context) {
 
     /** Stores a pairing scanned from the SIM phone's QR code and connects to it. */
     fun pair(g: PairedGateway) {
+        if (BuildConfig.PLAY) Demo.end(this)
         if (prefs.paired == null) prefs.setupOpen = true
         prefs.paired = g
         prefs.lastHost = null
@@ -188,6 +190,10 @@ class LinkCore(val context: Context) {
         var searchingSince = 0L
         while (true) {
             val pg = prefs.paired
+            if (pg == null && BuildConfig.PLAY && Demo.on(this)) {
+                _status.value = LinkStatus(LinkState.CONNECTED, network = "Wi-Fi")
+                waitKick(60_000); continue
+            }
             if (pg == null) {
                 dropUa()
                 _status.value = LinkStatus(LinkState.NEEDS_PASSWORD, detail =
@@ -560,6 +566,7 @@ class LinkCore(val context: Context) {
     }
 
     private fun deliverMms(id: Long, address: String, text: String, files: List<Attachment>, sim: Int) {
+        if (BuildConfig.PLAY && Demo.on(this)) { Demo.deliver(this, id, address); return }
         val to = if (Group.isGroup(address)) Group.members(address) else listOf(address)
         val ok = control.sendMms(to, text, Mms.partsJson(context, files), "m$id", sim)
         if (!ok) { store.setStatus(id, Msg.FAILED); kick() }
@@ -629,6 +636,7 @@ class LinkCore(val context: Context) {
     fun blockRulesChanged() = control.pushBlockRules()
 
     private fun deliver(id: Long, address: String, text: String, sim: Int) {
+        if (BuildConfig.PLAY && Demo.on(this)) { Demo.deliver(this, id, address); return }
         val u = ua
         if (u == null || !u.status.ready) { store.setStatus(id, Msg.FAILED); kick(); return }
         // The ref brings back "sent" and "delivered" reports for this message.

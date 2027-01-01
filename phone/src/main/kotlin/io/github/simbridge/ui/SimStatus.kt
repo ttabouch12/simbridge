@@ -58,6 +58,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import io.github.simbridge.GatewayStatus
+import io.github.simbridge.BuildConfig
+import io.github.simbridge.Demo
 import io.github.simbridge.LinkCore
 import io.github.simbridge.LinkState
 import io.github.simbridge.LinkStatus
@@ -138,6 +140,7 @@ fun StatusChip(core: LinkCore, onClick: () -> Unit) {
 @Composable
 fun LinkBanner(core: LinkCore, onClick: () -> Unit) {
     val link by core.status.collectAsState()
+    if (BuildConfig.PLAY && Demo.on(core)) { DemoCard(core, Modifier.padding(horizontal = 16.dp, vertical = 4.dp)); return }
     if (link.state == LinkState.CONNECTED) return
     val lost = rememberLost(core, link)
     val text = if (link.state == LinkState.SEARCHING) stringResource(R.string.looking) else link.detail.ifBlank { stringResource(R.string.dash_offline) }

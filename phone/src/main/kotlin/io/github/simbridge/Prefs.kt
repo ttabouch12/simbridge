@@ -73,6 +73,11 @@ class Prefs(context: Context) {
         get() = p.getBoolean("setup_open", false)
         set(v) = p.edit().putBoolean("setup_open", v).apply()
 
+    /** The demo without a SIM phone is running, see [Demo]. */
+    var demo: Boolean
+        get() = p.getBoolean("demo", false)
+        set(v) = p.edit().putBoolean("demo", v).apply()
+
     /** Last address the SIM phone answered on, tried first after a restart. */
     var lastHost: String?
         get() = p.getString("last_host", null)

@@ -393,4 +393,17 @@
     <string name="skip">Skip</string>
     <string name="sg_ready_text">Leave this phone on, with Wi-Fi or mobile data. You can open this guide again under App and help.</string>
     <string name="call_not_seen_where">Android on the SIM phone doesn\'t show SimBridge its own calls. There, open SimBridge Gateway &gt; App and help &gt; Calls and audio and set Call access to Default dialer.</string>
+    <string name="demo_offer">No second phone here?</string>
+    <string name="demo_start">Try the demo</string>
+    <string name="demo_title">Demo</string>
+    <string name="demo_about">This is the demo</string>
+    <string name="demo_about_text">See what happens when your main phone is paired. Nothing is sent, and no real call is made.</string>
+    <string name="demo_text_in">A text arrives</string>
+    <string name="demo_call_in">Someone calls</string>
+    <string name="demo_text_1">The SIM in this phone gets a text.</string>
+    <string name="demo_text_2">SimBridge sends it to your main phone, encrypted and without a server.</string>
+    <string name="demo_text_3">Your main phone shows it. Your reply goes out through this SIM.</string>
+    <string name="demo_call_1">The SIM in this phone gets a call.</string>
+    <string name="demo_call_2">The sound goes to your main phone, encrypted and without a server.</string>
+    <string name="demo_call_3">Your main phone rings, and you answer there.</string>
 </resources>
