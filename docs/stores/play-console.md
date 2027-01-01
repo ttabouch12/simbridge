@@ -29,7 +29,9 @@ App signing: let Google create the signing key. The key that signed these files 
 **App access, for the reviewer:**
 
 ```
-SimBridge needs two Android phones. Phone A holds a SIM card and runs SimBridge Gateway and Shizuku (on Google Play). Phone B runs SimBridge. There is no account or password.
+With one phone: open the app and tap "Try the demo" in the setup guide. It shows the app with invented people. No account or password is needed.
+
+The real use needs two Android phones. Phone A holds a SIM card and runs SimBridge Gateway and Shizuku (on Google Play). Phone B runs SimBridge. There is no account or password.
 1. Phone A: open SimBridge Gateway and follow the setup guide (permissions, Shizuku, Wireless debugging).
 2. Phone B: open SimBridge and scan the QR code that phone A shows under "Pair a phone".
 3. Call or text the SIM in phone A. The call rings and the text arrives on phone B.
@@ -73,7 +75,7 @@ Use invented contacts and numbers of your own phones. No real texts.
 
 - A new personal account needs at least 12 testers who stay in the closed test for 14 days in a row before it may ask
   for production. This is for each app. The same 12 people can test both.
-- Testers need two Android phones to try everything.
+- Testers with one phone can use *Try the demo* in both apps. The real thing needs two Android phones.
 - Then *Apply for production access* and answer the questions about the test.
 
 ## 6. Risks
@@ -81,7 +83,7 @@ Use invented contacts and numbers of your own phones. No real texts.
 - The SMS use is a *temporary exception* that Google has to approve. It can say no. Then the SIM phone app can only go to
   Play without texts.
 - Google may not like an app that needs Shizuku for call sound. Shizuku itself is on Play.
-- Reviewers need two phones, so the videos matter.
+- Reviewers may only use the demo, so the videos matter.
 - There is another SimBridge with a SimBridge Gateway, for iPhone (simbridge.app), not related to this project. That is why
   the main app's name has "SIM over Wi-Fi" in it.
 

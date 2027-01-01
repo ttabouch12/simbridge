@@ -3,6 +3,7 @@
 ## SimBridge 2.14.1
 
 - First version for Google Play: calls and texts only, see [the Google Play edition](docs/play-edition.md).
+  It has a demo for people with one phone.
 - SimBridge Gateway has an icon like the main app's.
 - The text of the license is now inside both apps.
 

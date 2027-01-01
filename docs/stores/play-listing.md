@@ -19,7 +19,7 @@ Keep the SIM in a spare phone and carry only your main phone. SimBridge brings t
 You need two phones:
 • the phone with the SIM runs SimBridge Gateway, together with the free app Shizuku
 • this app goes on your main phone (Android 14 or newer)
-A step-by-step guide in both apps helps you set them up. You pair the phones with a QR code.
+A step-by-step guide in both apps helps you set them up. You pair the phones with a QR code. Only one phone at hand? Try the demo first.
 
 WHAT IT DOES
 • Calls ring on your main phone, and you call from the SIM's number
