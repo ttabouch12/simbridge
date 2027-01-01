@@ -1,6 +1,8 @@
 # Changelog
 
-## SimBridge 2.14.0-beta3
+## SimBridge 2.14.0
+
+The main changes since 2.13.1. More about some of them is in the beta sections below. **Update both apps.**
 
 **New interface, in both apps**
 - The main app opens on *Messages*. Signal and battery of the SIM phone are at the top of every tab.
@@ -11,6 +13,17 @@
 - *SimBridge Gateway* starts with one switch and says in one sentence how it is doing. *Check* shows what needs a fix.
 - Updates now download by themselves on Wi-Fi only.
 - The main app should open faster: Android compiles its code earlier.
+
+**Privacy and security** (everything is off until you turn it on, except the encryption)
+- *App lock* with fingerprint or PIN, in both apps.
+- Saved texts and call transcripts are always encrypted on the main phone. They are converted once. Going back to an
+  older version shows an empty list.
+- *Private mode, auto-delete, wipe PIN, hide the screen*, and *connect only through the VPN*.
+- GitHub builds every release again from the source and compares it with the published APKs. You can
+  [check this yourself](docs/verify.md).
+
+**Setup**
+- Both apps have a setup guide that takes you through every step, from Shizuku to a free test call.
 
 **Our own and open code instead of Google's**
 - The main app has no closed Google code any more, in any edition, so all of it can be read and checked. It went from 65 MB to about 10 MB.
@@ -26,10 +39,12 @@
   the names. Turn the second one on once under *Calling accounts*; SimBridge shows you where.
 - Fixed: the SIMs in the Phone app turned themselves off after a restart, and the SIM choice on SimBridge's own
   keypad was ignored for calls.
-- *Calls over Bluetooth* use Opus: the same HD sound with about a third of the data. Both apps need this version.
-- Small gaps that came back every second in calls over Bluetooth: the app now waits for late sound instead of
-  skipping it each time.
-- When your phone is on another Wi-Fi than the SIM phone, Bluetooth takes over after about 25 seconds instead of 50.
+
+**Link between the phones**
+- *Bluetooth backup:* pair the two phones once and turn it on once. Without Wi-Fi, SimBridge then connects over
+  Bluetooth by itself, for calls in HD, texts and controls (not internet).
+- *Wi-Fi Direct* is faster, and SimBridge leaves it when both phones are back on the same Wi-Fi.
+- Fixed: changing the hotspot band failed (#35).
 
 **More**
 - *Never use 2G:* a switch for each SIM under *SIM phone > Mobile network and data*. Fake cell towers use 2G to
@@ -47,6 +62,17 @@
   and opens the setting to change it (#35).
 - Fixed: the chosen network mode (5G, 4G...) wasn't shown on phones that list the network types by name, such as
   the Galaxy A56.
+
+**Changed since the betas**
+- Calls over Bluetooth use Opus, which needs about a third of the data, and the small gaps in them are gone.
+- On another Wi-Fi than the SIM phone, Bluetooth takes over after about 25 seconds instead of 50.
+
+**Removed**
+- *Photo and file backup.* Copies you already have stay in the "SimBridge Backup" folder on the SIM phone.
+- *Internet speed test* with fast.com. The speed test between the two phones stays.
+
+**Good to know**
+- On some tablets with a custom ROM, Android still refuses SimBridge's calls (#32).
 
 ## SimBridge 2.14.0-beta2
 
